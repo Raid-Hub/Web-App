@@ -14,6 +14,7 @@ import { z } from "zod"
 import { QueryClient, Hydrate, dehydrate, useQuery } from "@tanstack/react-query"
 import { getLeaderboard } from "../../../services/raidhub/getLeaderboard"
 import { usePage } from "../../../hooks/util/usePage"
+import { LeaderboardMeta } from "@/types/leaderboards"
 
 type WorldsFirstLeaderboadProps = {
     raid: ListedRaid
@@ -70,7 +71,11 @@ export const getStaticProps: GetStaticProps<WorldsFirstLeaderboadProps, { raid: 
         )
 
         // clear the static query if it's not marked as complete
-        const prefetched = queryClient.getQueryData(["worldsfirst", RaidToUrlPaths[raid], 0]) as any
+        const prefetched = queryClient.getQueryData<LeaderboardMeta>([
+            "worldsfirst",
+            RaidToUrlPaths[raid],
+            0
+        ]) as any
 
         if (prefetched.incomplete) {
             return {
@@ -144,7 +149,7 @@ const WorldsFirstLeaderboad = ({ raid }: { raid: ListedRaid }) => {
                 title={"World First " + raidName}
                 subtitle={toCustomDateString(ReleaseDate[raid], locale)}
                 raid={raid}
-                entries={query.data ?? []}
+                entries={query.data?.entries ?? []}
                 isLoading={query.isLoading}
                 type={"API"}
                 page={page}
