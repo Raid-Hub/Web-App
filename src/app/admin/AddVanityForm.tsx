@@ -21,7 +21,7 @@ export const AddVanityForm = () => {
     } = useForm<FormState>()
 
     return (
-        <form onSubmit={handleSubmit(state => mutate(state))}>
+        <form onSubmit={handleSubmit(state => mutate(state))} style={{ maxWidth: "600px" }}>
             <h2>Vanity Creation</h2>
             <Flex $align="flex-start" $padding={0.5}>
                 <label>Destiny Membership Id</label>
