@@ -1,5 +1,5 @@
 import { type Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Leaderboard } from "~/app/leaderboards/Leaderboard"
 import { baseMetadata } from "~/lib/metadata"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
@@ -94,12 +94,31 @@ export default async function Page({ params }: DynamicParams) {
     if (!raid) {
         notFound()
     }
-    const category = params.category === "all" ? undefined : params.category
-
-    const categoryId = SpeedrunVariables[raid.path]?.categoryId
+    const speedrunData = SpeedrunVariables[raid.path]
+    const categoryId = speedrunData?.categoryId
     if (!categoryId) {
         notFound()
     }
+
+    const variableValues = speedrunData.variable?.values
+    const requestedCategory: string = params.category
+
+    // Legacy "any" links: map to the raid's "any-percent" board, or "all" when the raid has no variables
+    if (requestedCategory === "any") {
+        if (!variableValues) {
+            redirect(`/leaderboards/team/${params.raid}/speedrun/all`)
+        } else if (variableValues["any-percent"]) {
+            redirect(`/leaderboards/team/${params.raid}/speedrun/any-percent`)
+        }
+    }
+
+    if (requestedCategory !== "all") {
+        if (!variableValues || !(requestedCategory in variableValues)) {
+            notFound()
+        }
+    }
+
+    const category = params.category === "all" ? undefined : params.category
 
     return (
         <Leaderboard
