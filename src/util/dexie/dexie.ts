@@ -17,6 +17,7 @@ import type {
     DestinySeasonDefinition
 } from "bungie-net-core/models"
 import Dexie from "dexie"
+import { isBrowserExtensionError } from "~/lib/sentry/extension"
 import type ClientBungieClient from "~/services/bungie/ClientBungieClient"
 import { type Prettify, type RGBA } from "~/types/generic"
 import { o } from "../o"
@@ -476,6 +477,11 @@ const dexieDB = new CustomDexie()
 
 if (typeof window !== "undefined") {
     window.addEventListener("unhandledrejection", event => {
+        // Rejections from browser-extension scripts are not Dexie errors — leave them alone.
+        if (isBrowserExtensionError(event.reason)) {
+            return
+        }
+
         if (
             !isDexieManifestStorageError(event.reason) &&
             !isDexieConnectionLostError(event.reason)

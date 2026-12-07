@@ -1,9 +1,10 @@
-import type { ErrorEvent } from "@sentry/nextjs"
+import type { ErrorEvent, EventHint } from "@sentry/nextjs"
 import { BungieHTMLError, BungiePlatformError } from "~/models/BungieAPIError"
 import BaseBungieClient from "~/services/bungie/BungieClient"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import type { RaidHubErrorCode } from "~/services/raidhub/types"
 import { classifyAuthError } from "./context"
+import { isBrowserExtensionError, isBrowserExtensionUrl } from "./extension"
 import { isOptionalBungieQueryKey } from "./react-query"
 import type { SentryQueryMeta } from "./types"
 
@@ -250,6 +251,24 @@ function eventHasAppStackFrame(event: ErrorEvent): boolean {
     )
 }
 
+/**
+ * True when the event's stack frames come only from browser-extension scripts.
+ * The Next.js SDK rewrites frame filenames (e.g. `chrome-extension://<id>/x.js` → `app:///x.js`),
+ * so `abs_path` and the original exception's raw stack are checked as well.
+ */
+function isBrowserExtensionEvent(event: ErrorEvent, hint?: EventHint): boolean {
+    if (isBrowserExtensionError(hint?.originalException)) {
+        return true
+    }
+
+    const frames = event.exception?.values?.flatMap(value => value.stacktrace?.frames ?? []) ?? []
+    if (frames.length === 0) {
+        return false
+    }
+
+    return frames.every(frame => isBrowserExtensionUrl(frame.abs_path ?? frame.filename))
+}
+
 /** Shared skip rules for explicit capture paths (tRPC link, global-error, server). */
 export function shouldSkipCapture(error: unknown): boolean {
     if (isBenignClientAbort(error)) {
@@ -367,7 +386,12 @@ export function shouldSkipAuthServerCapture(err: {
  * Global handler path only (Sentry auto-instrumentation, not captureClientException).
  * App-frame errors always pass through so we can fix real bugs.
  */
-export function shouldDropClientEvent(event: ErrorEvent): boolean {
+export function shouldDropClientEvent(event: ErrorEvent, hint?: EventHint): boolean {
+    // Errors thrown entirely inside browser-extension scripts are not RaidHub bugs.
+    if (isBrowserExtensionEvent(event, hint)) {
+        return true
+    }
+
     const text = getEventErrorText(event)
 
     if (
