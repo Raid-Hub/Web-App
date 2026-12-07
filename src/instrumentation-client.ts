@@ -7,6 +7,7 @@ import {
     getSentryRelease,
     getTracesSampleRate
 } from "./lib/sentry/env"
+import { BROWSER_EXTENSION_URL_PATTERNS } from "./lib/sentry/extension"
 import { sentrySharedOptions } from "./lib/sentry/shared-options"
 
 installBrowserCompatShims()
@@ -21,6 +22,7 @@ if (dsn) {
         tracesSampleRate: getTracesSampleRate(),
         debug: process.env.NODE_ENV !== "production",
         ...sentrySharedOptions,
+        denyUrls: BROWSER_EXTENSION_URL_PATTERNS,
         beforeSend: beforeSendClientEvent
     })
 }
