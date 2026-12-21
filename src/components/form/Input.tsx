@@ -4,15 +4,15 @@ import React, { type CSSProperties, type InputHTMLAttributes } from "react"
 import { cn } from "~/lib/tw"
 
 export type InputProps = {
-    $size: number
-    $pl?: number
-    $insetRight?: number
+    size: number
+    paddingLeft?: number
+    insetRight?: number
 }
 
 export const Input = React.forwardRef<
     HTMLInputElement,
-    InputHTMLAttributes<HTMLInputElement> & InputProps
->(({ $size, $pl, $insetRight, className, style, ...props }, ref) => (
+    Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & InputProps
+>(({ size, paddingLeft, insetRight, className, style, ...props }, ref) => (
     <input
         ref={ref}
         className={cn(
@@ -23,13 +23,13 @@ export const Input = React.forwardRef<
         )}
         style={
             {
-                height: `${$size / 2}em`,
-                padding: `${$size / 4}em`,
-                paddingLeft: `${$size / 4 + ($pl ?? 0)}em`,
-                fontSize: `${$size / 6}rem`,
-                borderRadius: `${$size * 1.5}px`,
-                "--input-pr": `${$size / 4 + ($insetRight ?? 0)}em`,
-                "--input-pr-narrow": `${$size / 4}em`,
+                height: `${size / 2}em`,
+                padding: `${size / 4}em`,
+                paddingLeft: `${size / 4 + (paddingLeft ?? 0)}em`,
+                fontSize: `${size / 6}rem`,
+                borderRadius: `${size * 1.5}px`,
+                "--input-pr": `${size / 4 + (insetRight ?? 0)}em`,
+                "--input-pr-narrow": `${size / 4}em`,
                 ...style
             } as CSSProperties
         }

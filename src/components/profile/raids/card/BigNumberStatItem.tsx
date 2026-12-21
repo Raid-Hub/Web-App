@@ -21,7 +21,7 @@ const BigNumberStatItem = ({
         <div className="flex flex-col text-center">
             {isLoading ? (
                 <Loading
-                    $alpha={0.75}
+                    alpha={0.75}
                     style={{
                         borderRadius: "5px",
                         minHeight: "2rem",

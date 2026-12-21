@@ -21,9 +21,9 @@ export const FinderPlayerSearch = memo(
         return (
             <div ref={searchContainerRef} className="relative w-full">
                 <SearchInput
-                    $size={5}
-                    $pl={1.5}
-                    $insetRight={6}
+                    size={5}
+                    paddingLeft={1.5}
+                    insetRight={6}
                     placeholder="Search for a Friend..."
                     value={enteredText}
                     onClick={() => setIsShowingResults(true)}

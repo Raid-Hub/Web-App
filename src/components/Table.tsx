@@ -2,14 +2,14 @@ import { type CSSProperties, type TableHTMLAttributes } from "react"
 import { cn } from "~/lib/tw"
 
 export const Table = ({
-    $padding,
-    $align,
+    padding,
+    centered,
     className,
     style,
     ...props
 }: TableHTMLAttributes<HTMLTableElement> & {
-    $padding?: number
-    $align?: true
+    padding?: number
+    centered?: true
 }) => (
     <table
         className={cn(
@@ -19,13 +19,13 @@ export const Table = ({
             "[&_:is(th,td)]:text-[0.875rem] [&_:is(th,td)]:font-medium [&_:is(th,td)]:tracking-[0.04em] max-md:[&_:is(th,td)]:text-[0.75rem]",
             "[&_:is(th,td):first-child]:border-l [&_:is(th,td):last-child]:border-r",
             "[&_th]:text-left",
-            $align && "[&_td]:text-center",
+            centered && "[&_td]:text-center",
             className
         )}
         style={
             {
-                "--table-py": `${$padding ?? 1}rem`,
-                "--table-px": `${($padding ?? 1) * 1.5}rem`,
+                "--table-py": `${padding ?? 1}rem`,
+                "--table-px": `${(padding ?? 1) * 1.5}rem`,
                 ...style
             } as CSSProperties
         }

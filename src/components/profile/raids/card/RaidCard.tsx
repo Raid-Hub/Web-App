@@ -182,7 +182,7 @@ export default function RaidCard({
                 <div className="relative flex items-stretch justify-between gap-[0.5em]">
                     {isLoadingActivities ? (
                         <div className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
-                            <Loading $alpha={0.75} />
+                            <Loading alpha={0.75} />
                         </div>
                     ) : (
                         <DotGraphWrapper activities={activities} targetDot={hoveredTag} />
