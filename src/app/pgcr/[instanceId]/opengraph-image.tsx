@@ -250,7 +250,7 @@ export default async function Image(props: PGCRPageProps) {
             fonts: [
                 {
                     name: "Inter",
-                    data: await interSemiBold,
+                    data: await interSemiBold.then(b => { console.error('FONTDBG', b.length, b.subarray(0,8).toString('hex')); return b }),
                     style: "normal",
                     weight: 400
                 }
