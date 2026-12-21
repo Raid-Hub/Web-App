@@ -3,7 +3,6 @@
 import { Collection } from "@discordjs/collection"
 import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
-import { Loading } from "~/components/Loading"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { WeeklyProgress } from "~/components/profile/raids/expanded/WeeklyProgress"
 import { useLocale } from "~/components/providers/LocaleManager"
@@ -14,6 +13,7 @@ import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
+import { Skeleton } from "~/shad/skeleton"
 import { medianElement } from "~/util/math"
 import { formattedNumber, secondsToHMS, secondsToYDHMS } from "~/util/presentation/formatting"
 import BigNumberStatItem from "./BigNumberStatItem"
@@ -182,7 +182,7 @@ export default function RaidCard({
                 <div className="relative flex items-stretch justify-between gap-[0.5em]">
                     {isLoadingActivities ? (
                         <div className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
-                            <Loading $alpha={0.75} />
+                            <Skeleton className="h-full w-full rounded-[inherit] bg-[rgb(20_20_20/0.75)]" />
                         </div>
                     ) : (
                         <DotGraphWrapper activities={activities} targetDot={hoveredTag} />
