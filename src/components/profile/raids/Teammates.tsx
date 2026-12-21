@@ -59,7 +59,7 @@ export const Teammates = () => {
 
     return (
         <div className="relative w-full">
-            <Table>
+            <Table className="max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
                 <TableHeader>
                     <TableRow>
                         <TableHead numeric>#</TableHead>
@@ -72,32 +72,33 @@ export const Teammates = () => {
                 <TableBody>
                     {teammates.data.map((teammate, idx) => (
                         <TableRow key={teammate.playerInfo.membershipId}>
-                            <TableCell numeric className="text-subtle w-10 text-base">
+                            <TableCell numeric className="text-subtle w-10 text-sm sm:text-base">
                                 {idx + 1}
                             </TableCell>
                             <TableCell className="w-full">
                                 <Link
                                     href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
-                                    className="flex items-center gap-4 text-inherit">
+                                    className="flex items-center gap-3 text-inherit sm:gap-4">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
                                         unoptimized
+                                        className="size-8 sm:size-12"
                                         width={48}
                                         height={48}
                                     />
-                                    <span className="text-base">
+                                    <span className="text-sm sm:text-base">
                                         {getBungieDisplayName(teammate.playerInfo)}
                                     </span>
                                 </Link>
                             </TableCell>
-                            <TableCell numeric className="text-base">
+                            <TableCell numeric className="text-sm sm:text-base">
                                 {teammate.clears}
                             </TableCell>
-                            <TableCell numeric className="text-base">
+                            <TableCell numeric className="text-sm sm:text-base">
                                 {teammate.instanceCount}
                             </TableCell>
-                            <TableCell numeric className="text-base">
+                            <TableCell numeric className="text-sm sm:text-base">
                                 {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
                             </TableCell>
                         </TableRow>
