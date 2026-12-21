@@ -6,5 +6,3 @@ export const tryGetRaidDefinition = (raid: string, manifest: RaidHubManifestResp
         null
     )
 }
-
-export const getRaidDefinition = tryGetRaidDefinition

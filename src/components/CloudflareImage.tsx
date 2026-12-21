@@ -3,7 +3,6 @@
 import Image, { type ImageLoader } from "next/image"
 import { useCallback, type ComponentPropsWithoutRef } from "react"
 import { HomePageSplash } from "~/lib/activity-images"
-import { VaultEmblems } from "~/lib/bungie-foundation-emblems"
 import { cn } from "~/lib/tw"
 import { type ImageSize } from "~/services/raidhub/types"
 import { useRaidHubManifest } from "./providers/RaidHubManifestManager"
@@ -74,7 +73,6 @@ const CloudflareStaticImages = {
             large: "large.jpg"
         }
     },
-    ...VaultEmblems,
     ...HomePageSplash
 } as const satisfies Record<
     string,
@@ -83,7 +81,7 @@ const CloudflareStaticImages = {
 
 export type CloudflareStaticImageId = keyof typeof CloudflareStaticImages
 
-export const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
+const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const minWidth = (width * (quality || 75)) / 100
 
@@ -110,7 +108,7 @@ export const CloudflareStaticImage = ({
     <Image loader={cloudflareStaticImageLoader} {...props} src={cloudflareId} alt={alt} />
 )
 
-export const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
+const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
     return `https://cdn.raidhub.io/content/${path.startsWith("/") ? path.slice(1) : path}`
 }
 
