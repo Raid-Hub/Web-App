@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server"
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
+import { isUniqueViolation } from "~/lib/server/prismaErrors"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { adminProcedure } from "../.."
 
@@ -97,15 +98,7 @@ export const createVanity = adminProcedure
 
             return updated
         } catch (err) {
-            if (
-                err instanceof Prisma.PrismaClientKnownRequestError &&
-                err.code === "P2002" &&
-                err.meta &&
-                err.meta.modelName === "Profile" &&
-                Array.isArray(err.meta.target) &&
-                err.meta.target.length === 1 &&
-                err.meta.target.includes("vanity")
-            ) {
+            if (isUniqueViolation(err, "destiny_profile", "vanity")) {
                 throw new TRPCError({
                     message: "Vanity already exists",
                     code: "BAD_REQUEST"
