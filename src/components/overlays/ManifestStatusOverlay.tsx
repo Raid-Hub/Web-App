@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTimeout } from "~/hooks/util/useTimeout"
+import { Alert } from "~/shad/alert"
 
 export const ManifestStatusOverlay = (
     props:
@@ -49,10 +50,10 @@ export const ManifestStatusOverlay = (
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <div className="bg-status-error p-3">
+                        <Alert variant="error" className="p-3">
                             <b>Error</b>: Fail to load Bungie.net manifest:{" "}
                             <i>{props.error.message}</i>
-                        </div>
+                        </Alert>
                     </Overlay>
                 )
             )
@@ -60,7 +61,7 @@ export const ManifestStatusOverlay = (
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <div className="bg-status-error p-3">
+                        <Alert variant="error" className="p-3">
                             <div className="mb-4">
                                 <b>Error:</b> Failed to save manifest definitions:{" "}
                                 {props.error instanceof AggregateError ? (
@@ -93,7 +94,7 @@ export const ManifestStatusOverlay = (
                                 </Link>
                                 .
                             </div>
-                        </div>
+                        </Alert>
                     </Overlay>
                 )
             )

@@ -3,8 +3,6 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
-import { TabSelector } from "~/components/TabSelector"
-import ToggleSwitch from "~/components/ToggleSwitch"
 import ReloadArrow from "~/components/icons/ReloadArrow"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -18,6 +16,7 @@ import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
+import { Switch } from "~/shad/switch"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
@@ -183,23 +182,23 @@ export const RaidsWrapper = () => {
         <FilterContextProvider>
             <ProfileError error={playerErrors.find(e => e instanceof RaidHubError)} />
             <div className="flex max-w-full min-w-full flex-row flex-wrap items-center justify-between gap-4">
-                <TabSelector>
-                    <Tab aria-selected={tab === "classic"} onClick={() => setTab("classic")}>
+                <div role="tablist" className="flex flex-wrap items-end justify-start p-2">
+                    <Tab selected={tab === "classic"} onClick={() => setTab("classic")}>
                         Classic
                     </Tab>
-                    <Tab aria-selected={tab === "pantheon"} onClick={() => setTab("pantheon")}>
+                    <Tab selected={tab === "pantheon"} onClick={() => setTab("pantheon")}>
                         Pantheon
                     </Tab>
-                    <Tab aria-selected={tab === "history"} onClick={() => setTab("history")}>
+                    <Tab selected={tab === "history"} onClick={() => setTab("history")}>
                         History
                     </Tab>
-                    <Tab aria-selected={tab === "teammates"} onClick={() => setTab("teammates")}>
+                    <Tab selected={tab === "teammates"} onClick={() => setTab("teammates")}>
                         Teammates
                     </Tab>
-                    <Tab aria-selected={tab === "finder"} onClick={() => setTab("finder")}>
+                    <Tab selected={tab === "finder"} onClick={() => setTab("finder")}>
                         Finder
                     </Tab>
-                </TabSelector>
+                </div>
                 <div className="flex items-center justify-center gap-4">
                     {(tab === "classic" || tab === "pantheon") && (
                         <>
@@ -207,11 +206,10 @@ export const RaidsWrapper = () => {
                                 <FilterSelect />
                             </ToolbarItem>
                             <ToolbarItem label="Expanded">
-                                <ToggleSwitch
+                                <Switch
                                     id="expand-cards"
-                                    value={isExpanded}
-                                    onToggle={setIsExpanded}
-                                    size={20}
+                                    checked={isExpanded}
+                                    onCheckedChange={setIsExpanded}
                                 />
                             </ToolbarItem>
                         </>
@@ -239,9 +237,15 @@ export const RaidsWrapper = () => {
     )
 }
 
-const Tab = (props: ComponentPropsWithoutRef<"h4">) => (
-    <h4
-        className="text-fg-secondary my-[0.2em] p-2 text-base font-light tracking-[0.25cap] uppercase"
+const Tab = ({
+    selected,
+    ...props
+}: Omit<ComponentPropsWithoutRef<"button">, "role" | "type"> & { selected: boolean }) => (
+    <button
+        type="button"
+        role="tab"
+        aria-selected={selected}
+        className="text-fg-secondary border-line-dark aria-selected:border-brand my-[0.2em] cursor-pointer border-b-[1.5px] bg-transparent p-2 text-base font-light tracking-[0.25cap] uppercase transition-[border] duration-150 ease-in max-md:text-[0.75rem]"
         {...props}
     />
 )

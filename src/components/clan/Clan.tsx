@@ -5,13 +5,13 @@ import { type GroupMember } from "bungie-net-core/models"
 import { useMemo } from "react"
 import { ClanMember, type ClanMemberProps } from "~/app/clan/ClanMember"
 import { StatBox } from "~/app/clan/StatBox"
-import { ErrorCard } from "~/components/ErrorCard"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useClan, useMembersOfGroup } from "~/services/bungie/hooks"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanStats } from "~/services/raidhub/useClanStats"
+import { Alert } from "~/shad/alert"
 import { fixClanName } from "~/util/destiny/fixClanName"
 import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 import { urlHighlight } from "~/util/presentation/urlHighlight"
@@ -113,7 +113,11 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
     if (isLoading) return null
 
     if (isError) {
-        return <ErrorCard>{String(error)}</ErrorCard>
+        return (
+            <Alert variant="error" className="p-4">
+                {String(error)}
+            </Alert>
+        )
     }
 
     const aggStats = clanStatsQuery.data?.aggregateStats.stats
@@ -273,7 +277,9 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         </div>
                     </div>
                     {clanBannerMembersError && (
-                        <ErrorCard>{clanBannerMembersError.message}</ErrorCard>
+                        <Alert variant="error" className="p-4">
+                            {clanBannerMembersError.message}
+                        </Alert>
                     )}
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-[2em] [--min:250px]">
                         {clanMembersWithStats.map(member => (

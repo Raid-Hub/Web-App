@@ -5,7 +5,6 @@ import { bungieClanBannerBannerLayerUrl } from "~/util/destiny"
 import { RGBAToHex } from "~/util/destiny/rgba"
 import { getClan, getClanBannerDefinitions, type PageProps } from "../server"
 
-export const runtime = "edge"
 // Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.
 export const fetchCache = "default-cache"
 
