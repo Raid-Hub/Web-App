@@ -31,8 +31,8 @@ const BigNumberStatItem = ({
             ) : (
                 <p
                     className={cn(
-                        "my-1 font-bold tabular-nums",
-                        extraLarge ? "text-2xl" : "text-sm whitespace-nowrap"
+                        "my-2 font-extrabold tabular-nums",
+                        extraLarge ? "text-[1.625rem]" : "text-base whitespace-nowrap"
                     )}>
                     {href ? (
                         <Link href={href} className="text-raidhub">
@@ -43,7 +43,7 @@ const BigNumberStatItem = ({
                     )}
                 </p>
             )}
-            <p className="text-subtle my-1 text-xs font-semibold tracking-wider whitespace-pre-line uppercase">
+            <p className="text-subtle my-2 text-xs font-semibold tracking-wider whitespace-pre-line uppercase">
                 {name}
             </p>
         </div>

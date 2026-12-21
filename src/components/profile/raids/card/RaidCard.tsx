@@ -157,7 +157,7 @@ export default function RaidCard({
     }, [activities])
 
     return (
-        <Card className="flex-1 basis-0 gap-0 overflow-hidden">
+        <Card className="hover:border-line-strong bg-card/65 flex-1 basis-0 gap-0 overflow-hidden transition-colors">
             <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden">
                 <CloudflareActivitySplash
                     className="h-full max-h-full w-full scale-[1.15] object-cover opacity-95 transition-all duration-[600ms] ease-in-out hover:scale-[1.2]"
@@ -181,8 +181,8 @@ export default function RaidCard({
                         />
                     )}
                 </div>
-                <div className="absolute bottom-3 px-4">
-                    <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <div className="absolute bottom-4 px-4">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {tags?.map(tag => (
                             <RaidTagLabel
                                 completed={tag.activity.completed}
@@ -199,15 +199,16 @@ export default function RaidCard({
                             />
                         ))}
                     </div>
-                    <span className="text-xl font-bold text-white uppercase">
+                    <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
                         {activityDefinition?.isRaid
                             ? activityDefinition.name
                             : getVersionString(displayVersionId)}
                     </span>
                 </div>
             </div>
-            <div className="px-4">
+            <div className="h-full bg-black/20 px-6">
                 <div className="relative flex items-stretch justify-between gap-2">
+                    {" "}
                     {isLoadingActivities ? (
                         <div className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
                             <Loading $alpha={0.75} />
@@ -215,7 +216,7 @@ export default function RaidCard({
                     ) : (
                         <DotGraphWrapper activities={activities} targetDot={hoveredTag} />
                     )}
-                    <div className="ml-2 flex flex-[0] flex-col justify-center">
+                    <div className="ml-4 flex flex-[0] flex-col justify-center">
                         <BigNumberStatItem
                             displayValue={activities?.filter(a => a.player.completed).size ?? 0}
                             isLoading={isLoadingActivities}
@@ -225,7 +226,7 @@ export default function RaidCard({
                     </div>
                 </div>
 
-                <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t py-2 text-center">
+                <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
                     <BigNumberStatItem
                         displayValue={
                             recentClear ? secondsToHMS(recentClear.duration, false) : "N/A"
@@ -255,7 +256,7 @@ export default function RaidCard({
                 </div>
                 {isExpanded && (
                     <>
-                        <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t py-2 text-center">
+                        <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
                             <BigNumberStatItem
                                 displayValue={
                                     stats ? secondsToYDHMS(stats.timePlayedSeconds, 2) : 0

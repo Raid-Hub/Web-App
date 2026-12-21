@@ -45,7 +45,7 @@ const RaidTagLabel = ({
 
     return label ? (
         <Link
-            className="flex h-full cursor-pointer items-center justify-center gap-1 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase"
+            className="border-line flex h-full cursor-pointer items-center justify-center gap-1.5 border bg-black/50 px-1.5 py-0.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase"
             href={`/pgcr/${instanceId}`}
             onMouseEnter={handleHover}
             onMouseLeave={handleLeave}>
