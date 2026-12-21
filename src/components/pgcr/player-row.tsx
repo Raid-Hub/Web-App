@@ -40,7 +40,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
 
     const getCharacterIcon = useGetCharacterClass()
 
-    // player.completed ? "opacity-25 md:opacity-10" : "opacity-15 md:opacity-5"
     return (
         <Button
             variant="ghost"

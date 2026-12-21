@@ -18,11 +18,3 @@ export function safeSetItem(key: string, value: string): void {
         // Private browsing / disabled storage — caller keeps in-memory state only.
     }
 }
-
-export function safeRemoveItem(key: string): void {
-    try {
-        localStorage.removeItem(key)
-    } catch {
-        // noop
-    }
-}
