@@ -1,5 +1,4 @@
 import { type Collection } from "@discordjs/collection"
-import { Fragment } from "react"
 import { PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
 import PlayerRow from "~/components/pgcr/player-row"
 import {
@@ -9,9 +8,8 @@ import {
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { CardContent } from "~/shad/card"
 import { ScrollArea } from "~/shad/scroll-area"
-import { Separator } from "~/shad/separator"
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
 interface PGCRPlayersProps {
@@ -172,44 +170,63 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
         }
     ]
 
-    const playerList = sortScores.map((_, id) => (
-        <Fragment key={id}>
-            <Separator className="bg-zinc-800" />
-            <PlayerRow player={data.players.find(p => p.playerInfo.membershipId === id)!} />
-        </Fragment>
-    ))
-
-    const playerListClassName =
-        "bg-background w-full overflow-x-auto border-x-1 border-b-1 border-zinc-800"
+    const playerList = (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Player</TableHead>
+                    <TableHead numeric>Kills</TableHead>
+                    <TableHead numeric>Deaths</TableHead>
+                    <TableHead numeric className="hidden md:table-cell">
+                        Assists
+                    </TableHead>
+                    <TableHead numeric className="hidden md:table-cell">
+                        Kill Share
+                    </TableHead>
+                    <TableHead numeric>Time</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {sortScores.map((_, id) => (
+                    <PlayerRow
+                        key={id}
+                        player={data.players.find(p => p.playerInfo.membershipId === id)!}
+                    />
+                ))}
+            </TableBody>
+        </Table>
+    )
 
     return (
-        <CardContent className="space-y-6 bg-black p-2 md:p-6">
-            {/* Players Section */}
+        <div className="space-y-8">
+            <div
+                className={cn(
+                    "grid items-start gap-8",
+                    data.playerCount > 1 && "xl:grid-cols-[3fr_2fr]"
+                )}>
+                <section className="min-w-0">
+                    <h2 className="mb-3 text-lg font-semibold">Players</h2>
+                    {sortScores.size > 12 ? (
+                        <ScrollArea className="max-h-[calc(12*2.75rem+2.5rem)]">
+                            {playerList}
+                        </ScrollArea>
+                    ) : (
+                        playerList
+                    )}
+                </section>
 
-            <div className="gap-1 rounded-lg border-none py-0 md:rounded-none">
-                <div className="grid w-full grid-cols-7 justify-center p-2 text-xs font-medium text-zinc-500 uppercase md:grid-cols-9">
-                    <h3 className="col-span-4 min-w-[200px] text-sm">Summary</h3>
-                    <div className="text-center">Kills</div>
-                    <div className="text-center">Deaths</div>
-                    <div className="hidden text-center md:block">Assists</div>
-                    <div className="hidden text-center md:block">Kill Share</div>
-                    <div className="text-center">Time</div>
-                </div>
-
-                {sortScores.size > 12 ? (
-                    <ScrollArea className={cn(playerListClassName, "max-h-[calc(12*4rem+12*1px)]")}>
-                        {playerList}
-                    </ScrollArea>
-                ) : (
-                    <div className={playerListClassName}>{playerList}</div>
+                {data.playerCount > 1 && (
+                    <section className="min-w-0">
+                        <h2 className="mb-3 text-lg font-semibold">Team</h2>
+                        <PGCRTeamSummary
+                            mvp={mvpPlayer ?? undefined}
+                            columns={teamSummaryColumns}
+                        />
+                    </section>
                 )}
             </div>
 
-            {data.playerCount > 1 && (
-                <PGCRTeamSummary mvp={mvpPlayer ?? undefined} columns={teamSummaryColumns} />
-            )}
-
             <AllPgcrWeaponsWrapper {...totals} />
-        </CardContent>
+        </div>
     )
 }

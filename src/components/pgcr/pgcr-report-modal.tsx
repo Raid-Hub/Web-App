@@ -72,18 +72,16 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[600px]">
                 {isSuccess ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <div className="mb-4 rounded-full bg-green-500/20 p-3">
-                            <Check className="h-8 w-8 text-green-500" />
-                        </div>
+                        <Check className="text-status-success mb-4 size-8" />
                         <h2 className="mb-2 text-xl font-semibold">Report Submitted</h2>
-                        <p className="mb-6 text-zinc-400">Thank you for your report.</p>
+                        <p className="text-muted-foreground mb-6">Thank you for your report.</p>
                         <Button onClick={() => onOpenChange(false)}>Close</Button>
                     </div>
                 ) : (
                     <>
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
-                                <AlertTriangle className="h-5 w-5 text-red-500" />
+                                <AlertTriangle className="text-destructive h-5 w-5" />
                                 Report Raid
                             </DialogTitle>
                             <DialogDescription>

@@ -7,6 +7,7 @@ import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
 
 interface WeaponData {
@@ -47,28 +48,17 @@ export const WeaponTable = ({
     }
 
     return (
-        <div
-            className={cn(
-                "overflow-x-auto bg-zinc-950",
-                !compact && "rounded-lg border border-zinc-800"
-            )}>
-            <div
-                className="grid min-w-max divide-x divide-zinc-800"
-                style={{
-                    gridTemplateColumns: `repeat(${slots.length}, minmax(${compact ? "9rem" : "11rem"}, 1fr))`
-                }}>
-                {slots.map(slot => (
-                    <WeaponSlot
-                        key={slot.label}
-                        label={slot.label}
-                        weapons={slot.weapons}
-                        weaponsMap={weaponsMap}
-                        totalKills={stats.kills}
-                        showUsers={showUsers}
-                        compact={compact}
-                    />
-                ))}
-            </div>
+        <div className={cn("grid items-start gap-8", compact ? "gap-6" : "lg:grid-cols-3")}>
+            {slots.map(slot => (
+                <WeaponSlot
+                    key={slot.label}
+                    label={slot.label}
+                    weapons={slot.weapons}
+                    weaponsMap={weaponsMap}
+                    totalKills={stats.kills}
+                    showUsers={showUsers}
+                />
+            ))}
         </div>
     )
 }
@@ -78,25 +68,26 @@ const WeaponSlot = ({
     weapons,
     weaponsMap,
     totalKills,
-    showUsers,
-    compact = false
+    showUsers
 }: {
     label: string
     weapons: Collection<number, WeaponData>
     weaponsMap: ReturnType<typeof usePGCRContext>["weaponsMap"]
     totalKills: number
     showUsers: boolean
-    compact?: boolean
 }) => (
-    <div className={compact ? "min-w-[9rem]" : "min-w-[11rem]"}>
-        <div className="border-b border-zinc-800 px-2.5 py-2 text-center text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
-            {label}
-        </div>
-        <div className="divide-y divide-zinc-800">
+    <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>{label}</TableHead>
+                <TableHead numeric>Kills</TableHead>
+                <TableHead numeric>Share</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
             {weapons.map((weapon, hash) => (
                 <WeaponRow
                     key={hash}
-                    compact={compact}
                     weaponHash={hash}
                     kills={weapon.kills}
                     precisionKills={weapon.precisionKills}
@@ -107,8 +98,8 @@ const WeaponSlot = ({
                     showUsers={showUsers}
                 />
             ))}
-        </div>
-    </div>
+        </TableBody>
+    </Table>
 )
 
 interface WeaponRowProps {
@@ -130,72 +121,67 @@ const WeaponRow = ({
     icon,
     users,
     showUsers,
-    weaponHash,
-    compact = false
-}: WeaponRowProps & { compact?: boolean }) => {
+    weaponHash
+}: WeaponRowProps) => {
     const { data } = usePGCRContext()
     const imageUrl = bungieItemUrl(icon ?? "")
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
 
     return (
-        <div
-            className={cn(
-                "flex items-center gap-2 px-2.5 py-2",
-                !compact && "md:gap-3 md:px-3 md:py-2.5"
-            )}>
-            <div
-                className={cn(
-                    "flex shrink-0 items-center justify-center overflow-hidden bg-zinc-800",
-                    compact ? "size-7" : "size-8 md:size-9"
-                )}>
-                {imageUrl && (
-                    <Image
-                        unoptimized
-                        src={imageUrl}
-                        alt={weaponName}
-                        className="h-full w-full object-contain"
-                        width={72}
-                        height={72}
-                    />
-                )}
-            </div>
-            <div className="min-w-0 flex-1">
-                <Link
-                    className="block truncate text-xs font-medium hover:text-white md:text-sm"
-                    target="_blank"
-                    rel="noopener"
-                    href={`https://destiny.report/w/${weaponHash}`}>
-                    {weaponName}
-                </Link>
-                {showUsers ? (
-                    <span
-                        title={Array.from(users)
-                            .map(id =>
-                                getBungieDisplayName(
-                                    data.players.find(
-                                        player => player.playerInfo.membershipId === id
-                                    )!.playerInfo,
-                                    { excludeCode: true }
-                                )
-                            )
-                            .join(", ")}
-                        className="text-[10px] text-zinc-500">
-                        {users.size} player{users.size !== 1 ? "s" : ""}
-                    </span>
-                ) : (
-                    <span className="text-[10px] text-zinc-500">
-                        {precisionPct.toFixed(0)}% precision
-                    </span>
-                )}
-            </div>
-            <div className="shrink-0 text-right">
-                <div className="text-primary/90 text-sm font-semibold tabular-nums md:text-base">
-                    {kills.toLocaleString()}
+        <TableRow>
+            <TableCell className="py-2">
+                <div className="flex items-center gap-3">
+                    <div className="bg-raise flex size-8 shrink-0 items-center justify-center overflow-hidden">
+                        {imageUrl && (
+                            <Image
+                                unoptimized
+                                src={imageUrl}
+                                alt={weaponName}
+                                className="h-full w-full object-contain"
+                                width={72}
+                                height={72}
+                            />
+                        )}
+                    </div>
+                    <div className="min-w-0">
+                        <Link
+                            className="hover:text-foreground block max-w-[14rem] truncate"
+                            target="_blank"
+                            rel="noopener"
+                            href={`https://destiny.report/w/${weaponHash}`}>
+                            {weaponName}
+                        </Link>
+                        {showUsers ? (
+                            <span
+                                title={Array.from(users)
+                                    .map(id =>
+                                        getBungieDisplayName(
+                                            data.players.find(
+                                                player => player.playerInfo.membershipId === id
+                                            )!.playerInfo,
+                                            { excludeCode: true }
+                                        )
+                                    )
+                                    .join(", ")}
+                                className="text-subtle text-xs">
+                                {users.size} player{users.size !== 1 ? "s" : ""}
+                            </span>
+                        ) : (
+                            <span className="text-subtle text-xs">
+                                {precisionPct.toFixed(0)}% precision
+                            </span>
+                        )}
+                    </div>
                 </div>
-                <div className="text-[10px] text-zinc-500 tabular-nums">{sharePct.toFixed(1)}%</div>
-            </div>
-        </div>
+            </TableCell>
+            <TableCell numeric className="py-2">
+                {kills.toLocaleString()}
+            </TableCell>
+            <TableCell numeric className="text-subtle py-2">
+                {sharePct.toFixed(1)}%
+            </TableCell>
+        </TableRow>
     )
 }
 
@@ -232,13 +218,20 @@ export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
         }
     }, [data, weaponsMap])
 
+    if (!kineticWeapons.size && !energyWeapons.size && !powerWeapons.size) {
+        return null
+    }
+
     return (
-        <WeaponTable
-            kineticWeapons={kineticWeapons}
-            energyWeapons={energyWeapons}
-            powerWeapons={powerWeapons}
-            stats={stats}
-            showUsers
-        />
+        <section>
+            <h2 className="mb-3 text-lg font-semibold">Weapons</h2>
+            <WeaponTable
+                kineticWeapons={kineticWeapons}
+                energyWeapons={energyWeapons}
+                powerWeapons={powerWeapons}
+                stats={stats}
+                showUsers
+            />
+        </section>
     )
 }
