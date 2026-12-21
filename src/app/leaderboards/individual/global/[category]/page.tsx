@@ -31,7 +31,7 @@ type DynamicParams = {
     params: Promise<{
         category: CategoryParam
     }>
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 export async function generateMetadata(props: DynamicParams): Promise<Metadata> {

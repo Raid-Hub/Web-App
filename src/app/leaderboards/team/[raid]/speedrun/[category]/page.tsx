@@ -19,7 +19,7 @@ type DynamicParams = {
         raid: string
         category: RTABoardCategory | "all"
     }>
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 export async function generateStaticParams() {

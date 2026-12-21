@@ -19,7 +19,7 @@ type DynamicParams = {
         raid: string
         version: string
     }>
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 const tryGetDefinitions = (

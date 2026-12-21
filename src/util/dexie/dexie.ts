@@ -405,7 +405,7 @@ class CustomDexie extends Dexie implements Tables {
 
 export function isIndexedDBAvailable(): boolean {
     try {
-        return typeof indexedDB !== "undefined" && indexedDB !== null
+        return typeof indexedDB !== "undefined"
     } catch {
         return false
     }

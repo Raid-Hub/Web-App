@@ -16,7 +16,7 @@ export const fetchCache = "default-no-store"
 
 type DynamicParams = {
     params: Promise<PathParamsForLeaderboardURL<"/leaderboard/team/contest/{raid}">>
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 export async function generateMetadata(props: DynamicParams): Promise<Metadata> {

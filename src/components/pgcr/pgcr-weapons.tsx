@@ -134,7 +134,7 @@ const WeaponRow = ({
     compact = false
 }: WeaponRowProps & { compact?: boolean }) => {
     const { data } = usePGCRContext()
-    const imageUrl = bungieItemUrl(icon ?? "")
+    const imageUrl = bungieItemUrl(icon)
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
 

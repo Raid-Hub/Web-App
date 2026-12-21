@@ -77,7 +77,7 @@ export default memo(function DotGraphWrapper({
             max += 1
         }
 
-        const orderedByDuration = activities.map(a => a.duration).sort((a, b) => a - b) ?? []
+        const orderedByDuration = activities.map(a => a.duration).sort((a, b) => a - b)
         const avg = median(orderedByDuration)
         return findCurve([min, MIN_Y], [avg, LINE_Y], [max, MAX_Y])
     }, [activities])
@@ -145,7 +145,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
             <svg
                 ref={svgRef}
                 style={{
-                    width: SPACING * (dots?.size ?? 200) + "px",
+                    width: SPACING * dots.size + "px",
                     height: FULL_HEIGHT,
                     minWidth: "100%"
                 }}>
