@@ -16,7 +16,8 @@ import { useRaidHubActivtiesFirstPage, useRaidHubInstance } from "~/services/rai
 import { Badge } from "~/shad/badge"
 import { Card, CardContent } from "~/shad/card"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { formattedTimeSince, secondsToHMS } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
+import { secondsToHMS } from "~/util/presentation/formatting"
 import { Latest } from "./Latest"
 
 export const LatestRaid = () => {

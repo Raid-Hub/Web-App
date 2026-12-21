@@ -5,8 +5,8 @@ import { useMemo, type ReactNode } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubStatus } from "~/services/raidhub/useRaidHubStatus"
 import { Alert } from "~/shad/alert"
-import { round } from "~/util/math"
-import { formattedTimeSince, secondsToString } from "~/util/presentation/formatting"
+import { formattedTimeSince, toTimeOfDayString, toTimestampString } from "~/util/presentation/dates"
+import { formattedNumber, secondsToString } from "~/util/presentation/formatting"
 
 type AtlasState =
     | {
@@ -194,11 +194,7 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
             return (
                 <RaidHubStatsBanner alertLevel="warn">
                     {`RaidHub activity crawling is currently paused. Latest activity crawled at: `}
-                    <b>
-                        {state.lastCompletedDate.toLocaleString(locale, {
-                            timeZoneName: "short"
-                        })}
-                    </b>
+                    <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
                 </RaidHubStatsBanner>
             )
         case "warn":
@@ -211,13 +207,7 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
                         state.estimatedCatchupDate.getTime() > Date.now() && (
                             <>
                                 {`We expect this issue to be resolved by `}
-                                <b>
-                                    {state.estimatedCatchupDate.toLocaleTimeString(locale, {
-                                        timeZoneName: "short",
-                                        hour: "numeric",
-                                        minute: "numeric"
-                                    })}
-                                </b>
+                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b>
                                 {` (${formattedTimeSince(state.estimatedCatchupDate)}).`}
                             </>
                         )}
@@ -229,11 +219,7 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
             return (
                 <RaidHubStatsBanner alertLevel="alert">
                     {`Alert: No new activities are currently being added (${state.reason}). Latest activity crawled at: `}
-                    <b>
-                        {state.lastCompletedDate.toLocaleString(locale, {
-                            timeZoneName: "short"
-                        })}
-                    </b>
+                    <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
                     {`. We apologize for the inconvenience and are working to resolve the issue.`}
                 </RaidHubStatsBanner>
             )
@@ -266,10 +252,11 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                     </p>
                     <p>
                         The backlog size is currently{" "}
-                        <strong>{state.backlogSize.toLocaleString()}</strong> with an additional{" "}
+                        <strong>{formattedNumber(state.backlogSize, locale, 0)}</strong> with an
+                        additional{" "}
                         <strong>
-                            {round(state.incomingRate * 60, 0).toLocaleString()} instances coming in
-                            every minute.
+                            {formattedNumber(state.incomingRate * 60, locale, 0)} instances coming
+                            in every minute.
                         </strong>
                     </p>
                 </RaidHubStatsBanner>
@@ -280,23 +267,18 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                     <p>
                         Warning: Bungie recently unredacted a batch of PGCRs. We are currently
                         processing a backlog of{" "}
-                        <strong>{state.backlogSize.toLocaleString()} instances</strong> at a rate of{" "}
+                        <strong>{formattedNumber(state.backlogSize, locale, 0)} instances</strong>{" "}
+                        at a rate of{" "}
                         <strong>
-                            {round(state.resolveRate * 60, 0).toLocaleString()} instances per
+                            {formattedNumber(state.resolveRate * 60, locale, 0)} instances per
                             minute.
                         </strong>
                         {state.estimatedCatchupDate && (
                             <>
                                 {" "}
                                 We expect to be fully caught up by{" "}
-                                <b>
-                                    {state.estimatedCatchupDate.toLocaleTimeString(locale, {
-                                        timeZoneName: "short",
-                                        hour: "numeric",
-                                        minute: "numeric"
-                                    })}
-                                </b>{" "}
-                                ({formattedTimeSince(state.estimatedCatchupDate)})
+                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b> (
+                                {formattedTimeSince(state.estimatedCatchupDate)})
                             </>
                         )}
                     </p>
@@ -308,9 +290,10 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                     <p>
                         Warning: Bungie recently unredacted a batch of PGCRs. We are currently
                         processing a backlog of{" "}
-                        <strong>{state.backlogSize.toLocaleString()} instances</strong> at a rate of{" "}
+                        <strong>{formattedNumber(state.backlogSize, locale, 0)} instances</strong>{" "}
+                        at a rate of{" "}
                         <strong>
-                            {round(state.resolveRate * 60, 0).toLocaleString()} instances per
+                            {formattedNumber(state.resolveRate * 60, locale, 0)} instances per
                             minute.
                         </strong>{" "}
                         The most recent activity crawled was terminated at{" "}
@@ -324,14 +307,8 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                             <>
                                 {" "}
                                 We expect to be fully caught up by{" "}
-                                <b>
-                                    {state.estimatedCatchupDate.toLocaleTimeString(locale, {
-                                        timeZoneName: "short",
-                                        hour: "numeric",
-                                        minute: "numeric"
-                                    })}
-                                </b>{" "}
-                                ({formattedTimeSince(state.estimatedCatchupDate)})
+                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b> (
+                                {formattedTimeSince(state.estimatedCatchupDate)})
                             </>
                         )}
                     </p>

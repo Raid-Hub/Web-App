@@ -2,6 +2,7 @@
 
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubPlayerPopulation } from "~/services/raidhub/useRaidHubPlayerPopulation"
+import { toMediumDateString } from "~/util/presentation/dates"
 import { PopulationGraph } from "./PopulationGraph"
 
 export default function Page() {
@@ -17,13 +18,9 @@ export default function Page() {
             <h1 style={{ marginBottom: "0.2rem" }}>Hourly Player Population</h1>
             <div style={{ marginBottom: "1.25rem" }}>
                 <i>
-                    {yesterday.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
+                    {toMediumDateString(yesterday, locale)}
                     {" - "}
-                    {now.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
+                    {toMediumDateString(now, locale)}
                 </i>
             </div>
             {query.isSuccess && <PopulationGraph data={query.data} />}
