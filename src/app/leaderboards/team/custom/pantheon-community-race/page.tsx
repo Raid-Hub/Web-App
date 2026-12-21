@@ -72,13 +72,14 @@ export default async function Page({ searchParams }: { searchParams: Record<stri
 
     return (
         <Leaderboard
-            heading={
+            heading={actions => (
                 <PageHeader
                     label={activity.name}
                     title={version.name}
                     description="Community Race Leaderboard"
+                    actions={actions}
                 />
-            }
+            )}
             hasPages
             hasSearch
             external={false}

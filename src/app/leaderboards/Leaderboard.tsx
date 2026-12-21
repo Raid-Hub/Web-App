@@ -15,7 +15,7 @@ export type PageProps<T extends RaidHubLeaderboardURL, X extends boolean = false
 } & (X extends false ? { apiUrl: T; params: PathParamsForLeaderboardURL<T> } : unknown)
 
 export const Leaderboard = <T extends RaidHubLeaderboardURL, X extends boolean>(props: {
-    heading: ReactNode
+    heading: (actions: ReactNode) => ReactNode
     entries: ReactNode
     extraControls?: ReactNode
     hasPages: boolean
@@ -25,14 +25,18 @@ export const Leaderboard = <T extends RaidHubLeaderboardURL, X extends boolean>(
 }) => {
     return (
         <PageWrapper pageProps={props.pageProps}>
-            {props.heading}
-            <div className="border-line relative mb-6 flex flex-wrap items-center justify-between gap-4 border-y py-2">
-                {/* Required to suspend because of the useSearchParams() hook */}
+            {props.heading(
+                /* Required to suspend because of the useSearchParams() hook */
                 <Suspense>
-                    {props.extraControls}
-                    <LeaderboardControls hasPages={props.hasPages} hasSearch={props.hasSearch} />
+                    <div className="flex flex-wrap items-center gap-2">
+                        {props.extraControls}
+                        <LeaderboardControls
+                            hasPages={props.hasPages}
+                            hasSearch={props.hasSearch}
+                        />
+                    </div>
                 </Suspense>
-            </div>
+            )}
             <LeaderboardEntriesSuspense>{props.entries}</LeaderboardEntriesSuspense>
         </PageWrapper>
     )

@@ -97,13 +97,14 @@ export default async function Page({
 
     return (
         <Leaderboard
-            heading={
+            heading={actions => (
                 <PageHeader
                     label={activity?.name ?? "The Pantheon"}
                     title={definition.name}
                     description={`${categoryName} Leaderboard`}
+                    actions={actions}
                 />
-            }
+            )}
             hasPages
             hasSearch
             external={false}

@@ -64,13 +64,14 @@ export default async function Page({ params, searchParams }: DynamicParams) {
 
     return (
         <Leaderboard
-            heading={
+            heading={actions => (
                 <PageHeader
                     label="Individual Leaderboards"
                     title={categoryName}
                     description={definition.name}
+                    actions={actions}
                 />
-            }
+            )}
             hasPages
             hasSearch
             external={false}

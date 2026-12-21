@@ -77,7 +77,9 @@ export default async function Page({ params, searchParams }: DynamicParams) {
             hasSearch
             hasPages
             external={false}
-            heading={<PageHeader label="Global Leaderboards" title={categoryName} />}
+            heading={actions => (
+                <PageHeader label="Global Leaderboards" title={categoryName} actions={actions} />
+            )}
             entries={
                 <LeaderboardSSR
                     page={searchParams.page ?? "1"}

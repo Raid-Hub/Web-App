@@ -79,7 +79,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
             {props.hasSearch && (
                 <LeaderboardSearch queryKeyWithoutPage={queryKey} mutationFn={mutationFn} />
             )}
-            <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-1">
                 <Button
                     variant="ghost"
                     size="icon"

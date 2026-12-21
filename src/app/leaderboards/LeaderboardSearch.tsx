@@ -27,7 +27,7 @@ export const LeaderboardSearch = (args: {
     return (
         <form
             ref={ref}
-            className="flex max-w-sm min-w-48 flex-1 items-center"
+            className="relative w-64"
             onSubmit={e => e.preventDefault()}
             onClick={() => setIsShowingResults(true)}>
             <Input
@@ -39,7 +39,7 @@ export const LeaderboardSearch = (args: {
                 placeholder="Search the Leaderboard"
             />
             {isShowingResults && !!results.size && (
-                <div className="absolute top-full right-0 left-0 z-10 mt-1">
+                <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
                     <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto border p-2">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] max-md:grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))]">
                             {results.map((result, idx) => (

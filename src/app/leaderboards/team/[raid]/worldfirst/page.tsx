@@ -55,7 +55,7 @@ export default async function Page({ params, searchParams }: DynamicParams) {
 
     return (
         <Leaderboard
-            heading={
+            heading={actions => (
                 <PageHeader
                     label="World First Leaderboards"
                     title={definition.name}
@@ -66,8 +66,9 @@ export default async function Page({ params, searchParams }: DynamicParams) {
                               ? "Contest"
                               : "Normal"
                     }
+                    actions={actions}
                 />
-            }
+            )}
             hasPages
             hasSearch
             external={false}

@@ -103,7 +103,7 @@ export default async function Page({ params, searchParams }: DynamicParams) {
 
     return (
         <Leaderboard
-            heading={
+            heading={actions => (
                 <PageHeader
                     label={isPantheon ? activity.name : "First Completion Leaderboards"}
                     title={isPantheon ? version.name : "First Completions Leaderboard"}
@@ -112,8 +112,9 @@ export default async function Page({ params, searchParams }: DynamicParams) {
                             ? "First Completions Leaderboard"
                             : `${version.name} ${activity.name}`
                     }
+                    actions={actions}
                 />
-            }
+            )}
             hasPages
             hasSearch
             external={false}
