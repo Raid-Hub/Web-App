@@ -44,7 +44,7 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
         <Link
             href={`/profile/${bungie.destinyUserInfo.membershipId}`}
             className={cn(
-                "border-line hover:bg-raidhub/5 text-foreground relative flex items-center gap-4 border-b px-3 py-2 text-start transition-colors",
+                "border-line hover:bg-raise text-foreground relative flex items-center gap-4 border-b px-3 py-2 text-start transition-colors",
                 displayName.length > 25 && "col-span-2"
             )}>
             <div className="relative size-10 shrink-0">

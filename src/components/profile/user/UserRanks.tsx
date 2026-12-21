@@ -12,7 +12,7 @@ export const UserRanks = () => {
 
     return (
         playerQuery.data && (
-            <div className="border-line grid grid-cols-5 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
+            <div className="border-line grid grid-cols-5 gap-x-6 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
                 <StatCard
                     title="WFR Score"
                     leaderboardPath="world-first-rankings"
@@ -107,13 +107,15 @@ const StatCard = ({
     const Comp = leaderboardPath ? Link : "div"
     return (
         <Comp
-            className="border-line hover:bg-raidhub/5 flex flex-col gap-0.5 border-l px-3 first:border-l-0 first:pl-0 max-md:odd:border-l-0 max-md:odd:pl-0"
+            className="group flex min-w-0 flex-col gap-0.5"
             href={`/leaderboards/individual/global/${leaderboardPath}?player=${destinyMembershipId}`}>
-            <span className="text-subtle text-xs font-semibold tracking-wider uppercase">
+            <span className="text-subtle group-hover:text-foreground text-xs font-semibold tracking-wider uppercase transition-colors">
                 {title}
             </span>
-            <span className="text-sm tabular-nums">{tierName}</span>
-            <span className="text-muted-foreground text-sm tabular-nums">{value}</span>
+            <span className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
+                <span>{tierName}</span>
+                <span className="text-muted-foreground">{value}</span>
+            </span>
         </Comp>
     )
 }

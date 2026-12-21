@@ -17,7 +17,7 @@ export const Table = ({
             "[&_:is(th,td)]:border-line [&_:is(th,td)]:border-b [&_:is(th,td)]:px-(--table-px) [&_:is(th,td)]:py-(--table-py)",
             "[&_th]:text-subtle [&_th]:border-line-strong [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wider [&_th]:uppercase",
             "[&_td]:text-sm [&_td]:tabular-nums",
-            "[&_tbody_tr:hover]:bg-raidhub/5",
+            "[&_tbody_tr:hover]:bg-raise",
             $align && "[&_td]:text-center",
             className
         )}

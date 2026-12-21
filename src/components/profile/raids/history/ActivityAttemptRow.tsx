@@ -19,7 +19,7 @@ export const ActivityAttemptRow = ({ activity }: { activity: RaidHubInstanceForP
         <Link
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
-            className="hover:bg-raidhub/5 grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-4 py-2 transition-colors sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]">
+            className="hover:bg-raise grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-4 py-2 transition-colors sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]">
             <time className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {date.toLocaleTimeString(undefined, {
                     hour: "numeric",

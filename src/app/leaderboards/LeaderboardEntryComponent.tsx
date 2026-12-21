@@ -43,7 +43,7 @@ export const LeaderboardEntryComponent = ({
         <div
             ref={rowRef}
             className={cn(
-                "border-line hover:bg-raidhub/5 relative flex w-full break-inside-avoid items-center gap-4 border-b px-3 py-2 transition-colors",
+                "border-line hover:bg-raise relative flex w-full break-inside-avoid items-center gap-4 border-b px-3 py-2 transition-colors",
                 isTargetted && "bg-muted"
             )}>
             {entry.url && (

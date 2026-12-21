@@ -66,7 +66,7 @@ export const ActivityClusterBlock = ({
             <button
                 type="button"
                 onClick={() => setExpanded(value => !value)}
-                className="hover:bg-raidhub/5 focus-visible:ring-ring flex w-full items-start gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+                className="hover:bg-raise focus-visible:ring-ring flex w-full items-start gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
                 <ClusterThumb activityId={cluster.activityId} versionId={cluster.versionId} />
 
                 <div className="min-w-0 flex-1">
