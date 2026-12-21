@@ -196,7 +196,7 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
 
     return (
         <DefinitionsCacheContext.Provider value={cache}>
-            {queryState.isFetching && queryState.failureCount < 1 ? (
+            {queryState.isLoading && queryState.failureCount < 1 ? (
                 <ManifestStatusOverlay status="bungie-loading" />
             ) : mutationState.isLoading ? (
                 <ManifestStatusOverlay status="dexie-loading" />
