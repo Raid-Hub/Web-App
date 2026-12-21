@@ -31,7 +31,6 @@ Both need Docker and the `op` CLI signed in to the personal 1Password account; t
 
 Gotchas outside those scripts:
 
-- On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build (#413). Until that is fixed, run `bun add --no-save @libsql/darwin-arm64@0.3.18` after every `bun install` (the version must match the installed `libsql`).
 - The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
 - `BUNGIE_API_KEY` and `RAIDHUB_API_KEY` are inlined at build time, so rebuild after either changes. When comparing two builds, run each with `next start` on its own port and open each in its own isolated browser context (Raid-Hub/API#169).
 
