@@ -151,6 +151,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                         locale,
                                         3
                                     )}
+                                    locale={locale}
                                     secondaryValue={formattedNumber(
                                         aggStats.totalContestScore,
                                         locale,
@@ -162,6 +163,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 <StatBox
                                     label="Full Clears"
                                     primaryValue={formattedNumber(aggStats.freshClears, locale, 0)}
+                                    locale={locale}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageFreshClears,
                                         locale,
@@ -173,6 +175,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 <StatBox
                                     label="Clears"
                                     primaryValue={formattedNumber(aggStats.clears, locale, 0)}
+                                    locale={locale}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageClears,
                                         locale,
@@ -184,6 +187,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 <StatBox
                                     label="Sherpas"
                                     primaryValue={formattedNumber(aggStats.sherpas, locale, 0)}
+                                    locale={locale}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageSherpas,
                                         locale,
@@ -199,6 +203,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                         aggStats.averageTimePlayedSeconds,
                                         2
                                     )}
+                                    locale={locale}
                                     aggLabel="Avg"
                                     rank={aggRanks?.timePlayedSecondsRank}
                                 />
@@ -209,6 +214,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                             primaryValue={new Date(clan.detail.creationDate).toLocaleDateString(
                                 locale
                             )}
+                            locale={locale}
                             secondaryValue={`${Math.floor(
                                 (Date.now() - new Date(clan.detail.creationDate).getTime()) /
                                     86400000
@@ -223,6 +229,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                     locale,
                                     0
                                 )}
+                                locale={locale}
                                 secondaryValue={
                                     clanLevelProgression.level !== clanLevelProgression.levelCap
                                         ? formattedNumber(

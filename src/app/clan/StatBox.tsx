@@ -7,12 +7,14 @@ export const StatBox = ({
     primaryValue,
     secondaryValue,
     aggLabel,
+    locale,
     rank
 }: {
     label: string
     primaryValue: string
     secondaryValue?: string
     aggLabel: string
+    locale: string
     rank?: number | null
 }) => {
     return (
@@ -22,7 +24,9 @@ export const StatBox = ({
                 <div className="stat-box-value">
                     <span>{primaryValue}</span>
                 </div>
-                {rank != null && <div className="stat-box-rank">Rank #{rank.toLocaleString()}</div>}
+                {rank != null && (
+                    <div className="stat-box-rank">Rank #{rank.toLocaleString(locale)}</div>
+                )}
                 <div className="stat-box-agg-value">
                     {secondaryValue ? (
                         <>
