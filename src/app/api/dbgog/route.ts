@@ -33,7 +33,7 @@ export async function GET(req: Request) {
             const ab = font.buffer.slice(font.byteOffset, font.byteOffset + font.byteLength)
             return new ImageResponse(createElement("div", { style: { display: "flex", fontFamily: "Inter" } }, "hello"), {
                 width: 200, height: 100,
-                fonts: [{ name: "Inter", data: ab as ArrayBuffer, style: "normal", weight: 400 }]
+                fonts: [{ name: "Inter", data: ab, style: "normal", weight: 400 }]
             })
         }
         if (step === "renderbuf") {
