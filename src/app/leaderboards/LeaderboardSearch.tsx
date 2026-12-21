@@ -34,7 +34,7 @@ export const LeaderboardSearch = (args: {
                 value={enteredText}
                 onChange={e => setValue(e.target.value)}
                 placeholder="Search the Leaderboard"
-                $size={5}
+                size={5}
             />
             {isShowingResults && !!results.size && (
                 <div className="absolute top-[115%] right-0 left-0 z-[1] backdrop-blur-[5px]">
