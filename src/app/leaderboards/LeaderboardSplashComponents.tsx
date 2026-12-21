@@ -1,12 +1,6 @@
-"use client"
-
 import Link from "next/link"
-import { cloneElement, isValidElement } from "react"
-import styled, { css } from "styled-components"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { H4 } from "~/components/__deprecated__/typography/H4"
-import { $media } from "~/lib/media"
+import { cloneElement, isValidElement, type ComponentProps } from "react"
+import { cn } from "~/lib/tw"
 
 export const Splash = (props: {
     title: string
@@ -14,41 +8,23 @@ export const Splash = (props: {
     tertiaryTitle: string
     children: React.ReactNode
 }) => (
-    <Panel $fullWidth style={{ marginBottom: "1rem" }}>
-        <Flex $direction="column" $gap={0}>
-            <H4 $mBlock={0.25}>{props.tertiaryTitle}</H4>
-            <Title>{props.title}</Title>
-            {props.subtitle && <Subtitle>{props.subtitle}</Subtitle>}
-        </Flex>
+    <div className="relative mb-4 w-full max-w-full overflow-auto border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+        <div className="flex flex-col items-center justify-center gap-0 p-4">
+            <h4 className="text-fg-secondary my-[0.25em] text-[1rem] font-light tracking-[0.25cap] uppercase">
+                {props.tertiaryTitle}
+            </h4>
+            <h1 className="my-0 text-center text-[2rem] [text-shadow:3px_0px_7px_rgba(81,67,21,0.8),-3px_0px_7px_rgba(81,67,21,0.8),0px_4px_7px_rgba(81,67,21,0.8)] min-[1440px]:text-[3rem]">
+                {props.title}
+            </h1>
+            {props.subtitle && (
+                <div className="text-center text-[1.75rem] [text-shadow:3px_0px_7px_rgba(81,67,21,0.8),-3px_0px_7px_rgba(81,67,21,0.8),0px_4px_7px_rgba(81,67,21,0.8)] min-[1440px]:text-[2.75rem]">
+                    {props.subtitle}
+                </div>
+            )}
+        </div>
         {props.children}
-    </Panel>
+    </div>
 )
-
-const shadow = css`
-    text-shadow:
-        3px 0px 7px rgba(81, 67, 21, 0.8),
-        -3px 0px 7px rgba(81, 67, 21, 0.8),
-        0px 4px 7px rgba(81, 67, 21, 0.8);
-`
-
-const Title = styled.h1`
-    ${shadow}
-    text-align: center;
-    font-size: 2rem;
-    ${$media.min.desktop`
-        font-size: 3rem;
-    `}
-    margin-block: 0;
-`
-
-const Subtitle = styled.div`
-    ${shadow}
-    text-align: center;
-    font-size: 1.75rem;
-    ${$media.min.desktop`
-        font-size: 2.75rem;
-    `}
-`
 
 export const TooltipWrapper = ({
     title,
@@ -59,6 +35,6 @@ export const TooltipWrapper = ({
     children: JSX.Element
 }) => (isValidElement(children) ? cloneElement(children, { title } as { title: string }) : children)
 
-export const ExtLink = styled(Link).attrs({ target: "_blank" })`
-    display: flex;
-`
+export const ExtLink = ({ className, ...props }: ComponentProps<typeof Link>) => (
+    <Link target="_blank" className={cn("flex", className)} {...props} />
+)

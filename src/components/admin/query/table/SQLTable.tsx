@@ -3,9 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
-import styled from "styled-components"
 import { Table } from "~/components/Table"
-import { Panel } from "~/components/__deprecated__/Panel"
 import { Cell } from "./Cell"
 import { ColumnLabel } from "./ColumnLabel"
 import { ColumnFormats } from "./formats"
@@ -43,7 +41,9 @@ export function SQLTable<T extends string[]>({
                 {isEditing ? "Save" : "Edit"}
             </button>
 
-            <TableArea ref={ref}>
+            <div
+                ref={ref}
+                className="border-line-dark/60 relative w-max max-w-full overflow-auto border bg-[linear-gradient(78deg,rgba(1,0,17,1)_0%,rgba(1,0,17,1)_25%,rgb(19,1,10)_48%,rgba(1,0,17,1)_91%,rgba(19,3,1,1)_100%)] p-[2em]">
                 <Image
                     src="/logo.png"
                     alt="logo"
@@ -53,7 +53,7 @@ export function SQLTable<T extends string[]>({
                 />
                 <h2 style={{ textAlign: "center", marginTop: 0 }}>{title}</h2>
                 <div>
-                    <Table $align>
+                    <Table centered>
                         <thead>
                             <tr>
                                 {columnLabels.map((label, idx) => (
@@ -80,40 +80,12 @@ export function SQLTable<T extends string[]>({
                             ))}
                         </tbody>
                     </Table>
-                    <Attribution>
+                    <div className="[&_a]:text-fg-orange mt-[1em] text-left text-[0.8em] italic [&_a]:tracking-[0.04em]">
                         <span>Source: </span>
                         <Link href="https://raidhub.io">raidhub.io</Link>
-                    </Attribution>
+                    </div>
                 </div>
-            </TableArea>
+            </div>
         </form>
     )
 }
-
-const TableArea = styled(Panel)`
-    position: relative;
-    padding: 2em;
-
-    background: linear-gradient(
-        78deg,
-        rgba(1, 0, 17, 1) 0%,
-        rgba(1, 0, 17, 1) 25%,
-        rgb(19, 1, 10) 48%,
-        rgba(1, 0, 17, 1) 91%,
-        rgba(19, 3, 1, 1) 100%
-    );
-`
-
-const Attribution = styled.div`
-    font-size: 0.8em;
-    text-align: left;
-
-    margin-top: 1em;
-
-    font-style: italic;
-
-    & a {
-        letter-spacing: 0.04em;
-        color: ${({ theme }) => theme.colors.text.orange};
-    }
-`

@@ -1,10 +1,9 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import RaidCard from "~/components/__deprecated__/profile/raids/RaidCard"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RaidCardContext } from "./RaidCardContext"
+import RaidCard from "./card/RaidCard"
 
 const getPantheonSectionTitle = (activityName: string) => {
     if (activityName === "Pantheon") return activityName
@@ -38,7 +37,7 @@ const PantheonModeGrid = ({
     isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
 }) => (
-    <Grid as="section" $minCardWidth={325} $minCardWidthMobile={300} $fullWidth $relative>
+    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {modes
             .toSorted((a, b) => b - a)
             .map(mode => (
@@ -51,7 +50,7 @@ const PantheonModeGrid = ({
                     <RaidCard leaderboardEntry={null} isExpanded={isExpanded} />
                 </RaidCardContext>
             ))}
-    </Grid>
+    </section>
 )
 
 export const PantheonLayout = ({
