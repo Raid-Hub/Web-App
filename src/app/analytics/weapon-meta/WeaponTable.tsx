@@ -13,7 +13,7 @@ export const WeaponTable = ({
     return (
         <section id={id} className="relative">
             <h2>{title} Weapons</h2>
-            <Table $padding={0.5}>
+            <Table padding={0.5}>
                 <thead>
                     <tr>
                         <th>#</th>

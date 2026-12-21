@@ -53,7 +53,7 @@ export function SQLTable<T extends string[]>({
                 />
                 <h2 style={{ textAlign: "center", marginTop: 0 }}>{title}</h2>
                 <div>
-                    <Table $align>
+                    <Table centered>
                         <thead>
                             <tr>
                                 {columnLabels.map((label, idx) => (
