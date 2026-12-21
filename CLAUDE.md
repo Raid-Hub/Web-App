@@ -1,5 +1,15 @@
 # Web-App agent instructions
 
+## Hard rule: nothing is done until it is verified
+
+"Verified" means you ran the real site or build and looked at the result. Typecheck, lint and "it compiles" are not verification of behavior. Before you say a change works, finish a task, or open a PR as ready:
+
+1. Run every gate in "Verifying a change" that applies to the change, yourself.
+2. Write what you ran and what you saw in the PR's "Verified test plan" section.
+3. If a gate cannot run (missing secret, broken preview), stop. Tell the owner exactly what is needed, keep the PR in draft, and write "not verified: <blocker>". Never use mocks or stubs of the real API, and never swap in a weaker check and call it done.
+
+CI enforces this: the "Verified test plan" check fails any non-draft PR that lacks the section, has empty entries, or contains "not verified".
+
 Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
 
 ## Setup and checks
