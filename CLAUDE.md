@@ -22,7 +22,7 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 ## Building locally
 
-`bun run build` needs a real RaidHub API, because the root layout and `generateStaticParams` fetch the manifest at build time, and the data pages need real data. The `infra` repo owns the scripts that set that up (Raid-Hub/infra#47, folder `local-environments/`; read its README):
+`bun run build` needs a real RaidHub API, because the root layout and `generateStaticParams` fetch the manifest at build time, and the data pages need real data. The `infra` repo owns the scripts that set that up (folder `local-environments/`; read its README):
 
 1. `local-environments/backend.sh` starts the real API with a seeded database and a minted key and writes `Web-App/.env.local`.
 2. `local-environments/data.sh` loads your most recent real raid instances from Bungie, so `/profile/<id>` and `/pgcr/<id>` render real content.
