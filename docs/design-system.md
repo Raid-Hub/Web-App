@@ -190,7 +190,7 @@ import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
 </Card>
 ```
 
-Do not pass your own `rounded-*`, `shadow-*` or `border-*` colors to `Card`; the existing callers that do are listed under "Known exceptions awaiting migration".
+Do not pass your own `rounded-*`, `shadow-*` or `border-*` colors to `Card`; no caller passes them any more.
 
 ### Alert
 
@@ -259,8 +259,7 @@ Two older components should not be used by new pages:
 - Admin tables (`src/components/admin/reporting/tabs/report-details-tab.tsx`, `src/components/admin/reporting/tabs/instance-info-tab.tsx`) override row borders and header color with `border-white/10` and `text-white/60`.
 - `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
 - `src/components/overlays/DestinyServiceStatusBanner.tsx` still uses solid `status-info` and `status-warning` fills instead of `Alert`.
-- `Card` callers that pass their own shadow and radius: `src/components/home/HomeBuckets.tsx`, `src/components/profile/transitory/LatestRaid.tsx`, `src/components/pgcr/pgcr-view.tsx`, `src/components/pgcr/pgcr-multi-timeline.tsx`.
-- Bare `rounded` is hard-coded by Tailwind to 4px, and the radius tokens do not zero it. Six uses remain, in five files: `src/app/leaderboards/LeaderboardEntryComponent.tsx` (two), `src/components/multi/multi-loader.tsx` (two), `src/components/navigation/ShortcutsDialog.tsx`, `src/components/profile/raids/expanded/CharacterWeeklyProgress.tsx`.
+- Bare `rounded` is hard-coded by Tailwind to 4px, and the radius tokens do not zero it. Three uses remain, in two files: `src/components/multi/multi-loader.tsx` (two) and `src/components/navigation/ShortcutsDialog.tsx`.
 - On weapon meta, the ledger header text sits 12px right of the section headings because of cell padding (`px-3`).
 
 ## Verifying a UI change
