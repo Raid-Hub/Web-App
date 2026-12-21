@@ -24,7 +24,7 @@ const opItemEvents: Record<
     quickfang: { start: new Date("2025-09-16T17:00:00Z"), end: new Date("2025-09-23T17:00:00Z") },
     shattershafts: {
         start: new Date("2026-01-27T17:00:00Z"),
-        end: new Date("2025-02-03T17:00:00Z")
+        end: new Date("2026-02-03T17:00:00Z")
     }
 }
 
