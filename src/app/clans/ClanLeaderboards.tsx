@@ -1,7 +1,14 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight, ChevronsLeft, RefreshCw } from "lucide-react"
+import {
+    ArrowDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsLeft,
+    ChevronsUpDown,
+    RefreshCw
+} from "lucide-react"
 import Link from "next/link"
 import { useCallback, useState } from "react"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
@@ -49,7 +56,7 @@ export const ClanLeaderboards = () => {
 
     const registerHeading = useCallback(
         (columnName: ClanStatsColumns, title?: string): THParams => ({
-            isActive: sortColumn === columnName,
+            isActive: (sortColumn ?? "weighted_contest_score") === columnName,
             title:
                 title ??
                 columnName
@@ -127,14 +134,14 @@ export const ClanLeaderboards = () => {
                             Clan
                         </TableHead>
                         <TH
-                            width="w-24"
+                            width="w-28"
                             {...registerHeading(
                                 "weighted_contest_score",
                                 "Weighted World First Score"
                             )}
                         />
                         <TH
-                            width="w-24"
+                            width="w-28"
                             {...registerHeading("total_contest_score", "Total World First Score")}
                         />
                         <TH {...registerHeading("fresh_clears", "Full Clears")} />
@@ -246,12 +253,20 @@ const TH = ({ isActive, title, setSortColumn, width = "w-20" }: THParams) => {
         <TableHead
             numeric
             onClick={setSortColumn}
+            aria-sort={isActive ? "descending" : undefined}
             className={cn(
                 "hover:text-foreground h-auto cursor-pointer px-2 py-2 align-bottom leading-tight tracking-normal whitespace-normal transition-colors",
                 width,
                 isActive && "text-foreground"
             )}>
-            {title} {isActive ? "▼" : ""}
+            <span className="inline-flex items-end justify-end gap-1">
+                <span>{title}</span>
+                {isActive ? (
+                    <ArrowDown className="text-raidhub mb-0.5 size-3 shrink-0" />
+                ) : (
+                    <ChevronsUpDown className="mb-0.5 size-3 shrink-0 opacity-40" />
+                )}
+            </span>
         </TableHead>
     )
 }
