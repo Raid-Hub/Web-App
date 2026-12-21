@@ -16,8 +16,7 @@
         "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
         "check:vanity-slugs": "bun scripts/check-vanity-slugs.mjs",
         "build": "bun scripts/check-env.ts && bun prisma generate && next build",
-        "test": "bun test",
-        "deploy": "./vercel/dev-deploy.sh"
+        "test": "bun test"
     },
     "dependencies": {
         "@auth/core": "0.41.3",

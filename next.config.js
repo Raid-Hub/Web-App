@@ -10,6 +10,9 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     serverExternalPackages: ["supports-color"],
+    outputFileTracingIncludes: {
+        "/pgcr/*/opengraph-image": ["./src/app/pgcr/*/Inter-SemiBold.ttf", "./public/logo.png"]
+    },
     experimental: {
         // Next 15 defaults both to 0; these are the Next 14 client router cache durations (seconds).
         staleTimes: { dynamic: 30, static: 180 }
@@ -18,6 +21,7 @@ const nextConfig = {
     env: {
         APP_ENV: process.env.APP_ENV,
         APP_VERSION: process.env.APP_VERSION,
+        DEPLOY_URL: process.env.DEPLOY_URL,
         BUNGIE_API_KEY: process.env.BUNGIE_API_KEY,
         RAIDHUB_API_URL: process.env.RAIDHUB_API_URL ?? "https://api.raidhub.io",
         RAIDHUB_API_KEY: process.env.RAIDHUB_API_KEY,
@@ -27,13 +31,7 @@ const nextConfig = {
         SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
     images: {
-        remotePatterns: [
-            /** Only optimize images from our cdn */
-            {
-                protocol: "https",
-                hostname: "cdn.raidhub.io"
-            }
-        ]
+        unoptimized: true
     },
     redirects: async () => {
         return [
