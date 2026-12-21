@@ -4,6 +4,36 @@
 
 Before this system the stylesheet carried two color systems side by side, the legacy `fg-`, `surface-`, `line-` and `brand-` tokens and the shadcn tokens, and pages styled their own tables, tabs and titles. This document describes the single replacement: one set of color tokens in `src/app/global.css`, one set of components in `src/components/ui`, and the rules for using them. The components are imported through the `~/shad/*` alias, which maps to `src/components/ui/*`.
 
+## Principles
+
+Being able to screenshot the website is a core part of the design. The visual gate in `CLAUDE.md` compares the same routes on main and on the branch at 1440px and 390px, and a design that cannot be compared that way cannot be reviewed. Every page has to meet the following.
+
+- It renders its final state with no click, hover or scroll needed to reveal content.
+- Nothing floats over the content on first paint. Modals, popups and toasts that open on load hide the page behind them in every screenshot.
+- Loading settles into the same layout it will keep. Skeletons match the loaded structure, so the page does not jump when data arrives, and nothing in the main content loops an animation.
+- It lays out the same way every time at both widths, and it never scrolls sideways at 390px. Wide tables scroll inside their own container.
+- It can be shown with real data. A screenshot of empty tables proves nothing about the design, so the local environment has to be loaded with real data before a UI change is reviewed. See "Getting real data locally" below.
+
+### Getting real data locally
+
+The scripts live in the sibling `infra` repo (`infra/local-environments/README.md` explains them). They write only to an isolated Postgres on port 5433, so API tests that wipe the shared database on port 5432 cannot empty it.
+
+1. `infra/local-environments/backend.sh` starts the database stack and the API on port 8100 and writes `Web-App/.env.local`.
+2. `infra/local-environments/data.sh` loads a player's most recent real raid instances from Bungie, along with their teammates, and refreshes the leaderboard views. Set `RAIDHUB_LOCAL_BUNGIE_NAME` to a Bungie name and `RAIDHUB_LOCAL_INSTANCES` to how many raids to load; 60 is enough to fill the individual leaderboards.
+3. Clans come from a separate crawl. In `Services`, build `go build -o bin/leaderboard-clan-crawl ./tools/leaderboard-clan-crawl`, source `Services/.env` with `POSTGRES_PORT=5433` and a Bungie API key in the environment, and run `./bin/leaderboard-clan-crawl` with no flags.
+4. Weapon meta only shows the last 7 days. Load a player who raided this week with `data.sh`; a player whose last raid was older leaves the page empty.
+
+### Density
+
+The layout is dense. Things are relatively square-ish, spacing is tight, and there is no wasted space. Content is arranged in compact blocks that fill the width, not in long thin strips with empty space around them. RaidHub is a stats tool people scan, so the default is more information per screen.
+
+- Content fills its container. A table or list never hugs one side and leaves the rest of the row empty; columns divide the available width equally, and a page with several tables or cards lays them out in a grid.
+- Cards in a grid size to their own content. They do not stretch to the height of the tallest neighbor and leave empty panels; use `items-start`, or pack cards into columns.
+- Pages use the width they have. `PageWrapper` gives a fixed gutter (16px on phones, 24px from `sm` up) and a generous maximum width, not a percentage of the viewport that gives away the sides on wide screens.
+- Spacing comes from one scale: 4, 8, 12, 16, 24 and 32px (Tailwind `1`, `2`, `3`, `4`, `6`, `8`). Between a page header and its first bar or table there are 24px, and between major sections there are 32px. Do not stack extra margins on top.
+- Rows are as tall as their content needs: `py-2` for table and list rows. Add height only when the row holds an icon or image that needs it.
+- An empty state takes one row and says why it is empty. It does not reserve the space the data would have had.
+
 ## Rules
 
 - Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
@@ -227,7 +257,7 @@ Two older components should not be used by new pages:
 
 - Admin reporting tabs (`src/components/admin/reporting/reporting-tabs.tsx`, `src/components/admin/reporting/report-panel.tsx`) still pass a filled `bg-black/40` and a right border from the old tab look.
 - Admin tables (`src/components/admin/reporting/tabs/report-details-tab.tsx`, `src/components/admin/reporting/tabs/instance-info-tab.tsx`) override row borders and header color with `border-white/10` and `text-white/60`.
-- `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners.
+- `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
 - `src/components/overlays/DestinyServiceStatusBanner.tsx` still uses solid `status-info` and `status-warning` fills instead of `Alert`.
 - `Card` callers that pass their own shadow and radius: `src/components/home/HomeBuckets.tsx`, `src/components/profile/transitory/LatestRaid.tsx`, `src/components/pgcr/pgcr-view.tsx`, `src/components/pgcr/pgcr-multi-timeline.tsx`.
 - Bare `rounded` is hard-coded by Tailwind to 4px, and the radius tokens do not zero it. Six uses remain, in five files: `src/app/leaderboards/LeaderboardEntryComponent.tsx` (two), `src/components/multi/multi-loader.tsx` (two), `src/components/navigation/ShortcutsDialog.tsx`, `src/components/profile/raids/expanded/CharacterWeeklyProgress.tsx`.
