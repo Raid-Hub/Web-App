@@ -33,9 +33,6 @@ export type RaidHubAPIErrorResponse<E extends RaidHubErrorCode = RaidHubErrorCod
 
 // Components
 export type RaidHubErrorCode = Component<"ErrorCode">
-export type RaidHubLeaderboardPagination = Component<"LeaderboardPagination">
-export type RaidHubIndividualGlobalLeaderboardCategory =
-    Component<"IndividualGlobalLeaderboardCategory">
 
 export type RaidHubDestinyMembershipType = Component<"DestinyMembershipType">
 
@@ -56,7 +53,6 @@ export type RaidHubClanMemberStats = Component<"ClanMemberStats">
 export type RaidHubWeaponMetric = Component<"WeaponMetric">
 
 export type RaidHubLeaderboardData = Component<"LeaderboardIndividualGlobalResponse">
-export type RaidHubIndividualLeaderboardEntry = Component<"IndividualLeaderboardEntry">
 
 export type RaidHubLeaderboardURL = RaidHubGetPath &
     (
@@ -93,7 +89,6 @@ export type InstanceFinderQuery = NonNullable<
 >
 
 export type InstanceFlag = Component<"InstanceFlag">
-export type InstanceBlacklist = Component<"InstanceBlacklist">
 export type InstancePlayerStanding = Component<"InstancePlayerStanding">
 export type InstancePlayerFlag = Component<"InstancePlayerFlag">
 export type CheatLevel = Component<"CheatLevel">
@@ -105,7 +100,6 @@ export type ImageSize = Component<"ImageSize">
 export type RaidHubManifestResponse = Component<"ManifestResponse">
 export type RaidHubPlayerHistoryResponse = Component<"PlayerHistoryResponse">
 export type RaidHubPlayerProfileResponse = Component<"PlayerProfileResponse">
-export type RaidHubPlayerSearchResponse = Component<"PlayerSearchResponse">
 export type RaidHubAdminQueryResponse = Component<"AdminQueryResponse">
 export type RaidHubLeaderboardClanResponse = Component<"LeaderboardClanResponse">
 export type RaidHubTeammatesResponse = Component<"PlayerTeammatesResponse">
