@@ -16,7 +16,7 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 1. Create `.env.local` (gitignored) from `example.env`. `RAIDHUB_API_KEY` is required; without it the build dies with `ApiKeyError: Missing API Key` while collecting page data. Ask the owner for a key; never commit one.
 2. Set `APP_ENV=local` so Prisma uses `file:./prisma/raidhub-sqlite.db` instead of Turso.
-3. On Apple Silicon the lockfile only carries `@libsql/linux-x64-gnu`, so page-data collection fails with `Cannot find module '@libsql/darwin-arm64'`. Fix without touching package.json: `bun add --no-save @libsql/darwin-arm64@0.3.18` (version must match the installed `libsql`, currently 0.3.18; 0.5.5 fails with `not enough arguments`). Re-run after every `bun install`.
+3. On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build. A fresh resolve fixes it but drifts many `^` ranges (`next-auth` beta.19 to beta.32, Sentry, Tailwind), and `bun update libsql` adds an unwanted direct dependency, so neither is safe without a working build to validate. The lasting fix belongs with the libSQL client decision in the Cloudflare plan (#402). Until then, work around locally with `bun add --no-save @libsql/darwin-arm64@0.3.18` (must match the installed `libsql`) and re-run after every `bun install`.
 4. The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
 
 ## Conventions
