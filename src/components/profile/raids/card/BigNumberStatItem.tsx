@@ -35,7 +35,7 @@ const BigNumberStatItem = ({
                         extraLarge ? "text-[1.625rem]" : "text-base whitespace-nowrap"
                     )}>
                     {href ? (
-                        <Link href={href} className="text-raidhub">
+                        <Link href={href} className="text-hyperlink">
                             {displayValue}
                         </Link>
                     ) : (
