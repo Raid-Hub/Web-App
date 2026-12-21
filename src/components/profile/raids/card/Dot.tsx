@@ -8,7 +8,6 @@ import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RADIUS, SKULL_FACTOR, SPACING, STAR_OFFSETS } from "./DotGraph"
 import { type DotTooltipProps } from "./DotTooltip"
-import styles from "./raids.module.css"
 
 type DotProps = {
     activity: RaidHubInstanceForPlayer
@@ -19,7 +18,6 @@ type DotProps = {
     setTooltip(data: DotTooltipProps | null): void
 }
 
-/** @deprecated */
 const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }: DotProps) => {
     const { raidId } = useRaidCardContext()
     const { getActivityDefinition } = useRaidHubManifest()
@@ -85,7 +83,7 @@ const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }
             ref={ref}
             onMouseEnter={handleHover}
             onMouseLeave={handleMouseLeave}
-            className={[styles.dot, styles["dot-hover"]].join(" ")}>
+            className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">
             <circle
                 className="text-blue-400"
                 fill={
@@ -130,7 +128,6 @@ const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }
                 />
             )}
             <rect
-                className={styles["dot-hit"]}
                 x={centerX - hitRadius}
                 y={centerY - hitRadius}
                 width={hitRadius * 2}

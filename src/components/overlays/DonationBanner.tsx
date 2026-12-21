@@ -4,10 +4,7 @@
 import { AnimatePresence, m } from "framer-motion"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import styled from "styled-components"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
-import { $media } from "~/lib/media"
 
 export const DonationBanner = () => {
     const [isMounted, setIsMounted] = useState(false)
@@ -41,7 +38,8 @@ export const DonationBanner = () => {
     return (
         <AnimatePresence>
             {shouldShowBanner && (
-                <DonationBannerStyled
+                <m.div
+                    className="bg-[#e3e3e3] p-1 text-center font-semibold tracking-[0.05rem] text-[#050505] min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-[320px] min-[640px]:rounded-2xl min-[640px]:shadow-[0_4px_10px_rgba(0,0,0,0.1)]"
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 50 }}
@@ -51,91 +49,32 @@ export const DonationBanner = () => {
                             delay: 1
                         }
                     }}>
-                    <h3>Support RaidHub</h3>
-                    <p>
+                    <h3 className="mx-0 mt-0 mb-2 text-[1.25rem] font-bold text-[#333]">
+                        Support RaidHub
+                    </h3>
+                    <p className="mb-4 text-left text-[0.9rem] text-[#444]">
                         RaidHub is committed to operating <u>ad-free</u> and remaining free to use.
                         If you enjoy using RaidHub and would like to see it continue to be
                         maintained, please consider supporting us by becoming a member or tipping us
                         on Ko-fi.
                     </p>
-                    <Flex $gap={0.5} $crossAxis="stretch">
-                        <Link href="https://ko-fi.com/raidhub" target="_blank" style={{ flex: 1 }}>
-                            <SButton className="support">Support RaidHub</SButton>
+                    <div className="flex items-stretch justify-center gap-2 p-4">
+                        <Link href="https://ko-fi.com/raidhub" target="_blank" className="flex-1">
+                            <button className="cursor-pointer rounded-lg border-none bg-[#ff3b72] px-4 py-2 text-[0.9rem] font-semibold text-white transition-[background] duration-200 ease-[ease] hover:bg-[#e63363]">
+                                Support RaidHub
+                            </button>
                         </Link>
-                        <SButton
-                            className="dismiss"
+                        <button
+                            className="cursor-pointer rounded-lg border-none bg-[gray] px-4 py-2 text-[0.9rem] font-semibold text-white transition-[background] duration-200 ease-[ease] hover:bg-[#5a5a5a]"
                             onClick={() => {
                                 setKofiBannerDismissDate(new Date().toISOString())
                                 setKofiBannerNotShown(0)
                             }}>
                             Not Today
-                        </SButton>
-                    </Flex>
-                </DonationBannerStyled>
+                        </button>
+                    </div>
+                </m.div>
             )}
         </AnimatePresence>
     )
 }
-
-const DonationBannerStyled = styled(m.div)`
-    ${$media.min.tablet`
-        position: fixed;
-        right: 1rem;
-        bottom: 1rem;
-        z-index: 100;
-
-        width: 320px;
-        border-radius: 1rem;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        padding: 1rem;
-    `}
-    padding: 0.25rem;
-
-    background-color: #e3e3e3;
-    color: #050505;
-    letter-spacing: 0.05rem;
-    font-weight: 600;
-    text-align: center;
-
-    h3 {
-        margin: 0 0 0.5rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #333;
-    }
-
-    p {
-        text-align: left;
-        font-size: 0.9rem;
-        color: #444;
-        margin-bottom: 1rem;
-    }
-`
-
-const SButton = styled.button`
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-    border: none;
-
-    &.support {
-        background-color: #ff3b72;
-        color: white;
-
-        &:hover {
-            background-color: #e63363;
-        }
-    }
-
-    &.dismiss {
-        background-color: gray;
-        color: white;
-
-        &:hover {
-            background-color: #5a5a5a;
-        }
-    }
-`

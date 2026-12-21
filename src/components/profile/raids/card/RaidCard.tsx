@@ -17,12 +17,10 @@ import {
 import { medianElement } from "~/util/math"
 import { formattedNumber, secondsToHMS, secondsToYDHMS } from "~/util/presentation/formatting"
 import BigNumberStatItem from "./BigNumberStatItem"
-import DotGraphWrapper, { FULL_HEIGHT } from "./DotGraph"
+import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
 import RaceTagLabel from "./RaceTagLabel"
 import RaidTagLabel from "./RaidTagLabel"
-import styles from "./raids.module.css"
 
-/** @deprecated */
 export default function RaidCard({
     leaderboardEntry,
     isExpanded
@@ -158,17 +156,17 @@ export default function RaidCard({
     }, [activities])
 
     return (
-        <div className={styles.card}>
-            <div className={styles["card-img-container"]}>
+        <div className="flex flex-1 basis-0 flex-col overflow-hidden rounded-[2px] border border-[rgba(111,111,111,0.229)]">
+            <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden border-b border-[rgba(111,111,111,0.229)]">
                 <CloudflareActivitySplash
-                    className={styles["card-background"]}
+                    className="h-full max-h-full w-full scale-[1.15] object-cover opacity-95 transition-all duration-[600ms] ease-in-out hover:scale-[1.2]"
                     priority
                     width={960}
                     height={540}
                     activityId={raidId}
                     versionId={versionId}
                 />
-                <div className={styles["card-top"]}>
+                <div className="absolute top-0 w-full">
                     {firstContestClear && (
                         <RaceTagLabel
                             rank={firstContestClear.rank}
@@ -181,8 +179,8 @@ export default function RaidCard({
                         />
                     )}
                 </div>
-                <div className={styles["img-overlay-bottom"]}>
-                    <div className={styles["card-challenge-tags"]}>
+                <div className="absolute bottom-[1em] px-[1em]">
+                    <div className="mb-[0.4em] flex flex-wrap items-center gap-[0.35em]">
                         {tags?.map(tag => (
                             <RaidTagLabel
                                 completed={tag.activity.completed}
@@ -199,23 +197,23 @@ export default function RaidCard({
                             />
                         ))}
                     </div>
-                    <span className={styles["card-title"]}>
+                    <span className="text-[length:x-large] font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgba(0,0,0,0.6)]">
                         {activityDefinition?.isRaid
                             ? activityDefinition.name
                             : getVersionString(displayVersionId)}
                     </span>
                 </div>
             </div>
-            <div className={styles["card-content"]}>
-                <div className={styles["graph-content"]}>
+            <div className="h-full bg-[#0000002c] px-[1.5em]">
+                <div className="relative flex items-stretch justify-between gap-[0.5em]">
                     {isLoadingActivities ? (
-                        <div className={styles["dots-container"]} style={{ height: FULL_HEIGHT }}>
+                        <div className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
                             <Loading $alpha={0.75} />
                         </div>
                     ) : (
                         <DotGraphWrapper activities={activities} targetDot={hoveredTag} />
                     )}
-                    <div className={styles["graph-right"]}>
+                    <div className="ml-[1em] flex flex-[0] flex-col justify-center">
                         <BigNumberStatItem
                             displayValue={activities?.filter(a => a.player.completed).size ?? 0}
                             isLoading={isLoadingActivities}
@@ -225,7 +223,7 @@ export default function RaidCard({
                     </div>
                 </div>
 
-                <div className={styles.timings}>
+                <div className="flex flex-wrap items-start justify-around gap-[1em] border-t border-[rgba(111,111,111,0.229)] p-[1em] text-center">
                     <BigNumberStatItem
                         displayValue={
                             recentClear ? secondsToHMS(recentClear.duration, false) : "N/A"
@@ -255,7 +253,7 @@ export default function RaidCard({
                 </div>
                 {isExpanded && (
                     <>
-                        <div className={styles.timings}>
+                        <div className="flex flex-wrap items-start justify-around gap-[1em] border-t border-[rgba(111,111,111,0.229)] p-[1em] text-center">
                             <BigNumberStatItem
                                 displayValue={
                                     stats ? secondsToYDHMS(stats.timePlayedSeconds, 2) : 0

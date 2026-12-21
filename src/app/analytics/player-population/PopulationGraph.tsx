@@ -9,8 +9,6 @@ import {
     YAxis,
     type TooltipProps
 } from "recharts"
-import styled from "styled-components"
-import { Container } from "~/components/__deprecated__/layout/Container"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { type RaidHubMetricsPopulationRollingDayResponse } from "~/services/raidhub/types"
@@ -67,11 +65,7 @@ export const PopulationGraph = memo(function PopulationGraph({
     )
 
     return (
-        <Container
-            style={{
-                overflowX: "auto",
-                overflowY: "hidden"
-            }}>
+        <div className="relative overflow-x-auto overflow-y-hidden">
             <LineChart
                 width={width}
                 height={height}
@@ -158,7 +152,7 @@ export const PopulationGraph = memo(function PopulationGraph({
                 Note: Values for recent hours are adjusted in order to compensate for incomplete
                 data. Expect some skew at the beginning of the hour.
             </p>
-        </Container>
+        </div>
     )
 })
 
@@ -170,7 +164,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
     const { locale } = useLocale()
     if (active && payload?.length) {
         return (
-            <StyledTooltip>
+            <div className="border border-white bg-black px-[15px] py-2 text-[0.875rem] [&_p]:text-white">
                 <p>{new Date(label as number).toLocaleString(locale)}</p>
                 {payload
                     .toSorted((a, b) => b.value! - a.value!)
@@ -189,19 +183,9 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
                         )}
                     </strong>
                 </p>
-            </StyledTooltip>
+            </div>
         )
     }
 
     return null
 }
-
-const StyledTooltip = styled.div`
-    background-color: black;
-    padding: 8px 15px;
-    border: 1px solid white;
-    font-size: 0.875rem;
-    p {
-        color: white;
-    }
-`

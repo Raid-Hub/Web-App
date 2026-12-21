@@ -11,7 +11,7 @@ import TwitchIcon from "~/components/icons/TwitchIcon"
 import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
 import { trpc } from "~/lib/trpc"
-import styles from ".//account.module.css"
+import { AccountButton } from "./AccountButton"
 import Connection from "./Connection"
 import IconUploadForm from "./IconUploadForm"
 import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
@@ -72,23 +72,25 @@ const Account = ({ session, providers }: AccountProps) => {
     return (
         <>
             <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
-            <section className={[styles.section, styles.flex].join(" ")}>
-                <div className={[styles.buttons, styles["glossy-bg"]].join(" ")}>
+            <section className="mb-[1em] flex flex-col flex-wrap content-start">
+                <div className="flex flex-wrap gap-[1em] rounded-[10px] bg-[#1a191941] p-[2em]">
                     {session?.user.profiles.map(profile => (
                         <Link
                             key={profile.destinyMembershipId}
                             href={`/profile/${profile.destinyMembershipId}`}>
-                            <button>
+                            <AccountButton>
                                 View Profile (
                                 {bungieMembershipTypeMap[profile.destinyMembershipType]})
-                            </button>
+                            </AccountButton>
                         </Link>
                     ))}
-                    <button onClick={() => signIn("bungie", {}, "reauth=true")}>
+                    <AccountButton onClick={() => signIn("bungie", {}, "reauth=true")}>
                         Sign in with a different bungie account
-                    </button>
-                    <button onClick={() => signOut({ callbackUrl: "/" })}>Log Out</button>
-                    <button
+                    </AccountButton>
+                    <AccountButton onClick={() => signOut({ callbackUrl: "/" })}>
+                        Log Out
+                    </AccountButton>
+                    <AccountButton
                         onClick={() => {
                             if (
                                 window.confirm(
@@ -98,18 +100,18 @@ const Account = ({ session, providers }: AccountProps) => {
                                 deleteUserMutation()
                             }
                         }}
-                        className={styles.destructive}>
+                        className="bg-[rgb(225,51,51)] text-white">
                         {"Delete Account"}
-                    </button>
+                    </AccountButton>
                 </div>
             </section>
-            <section className={[styles.section, styles.flex].join(" ")}>
+            <section className="mb-[1em] flex flex-col flex-wrap content-start">
                 <h2>Manage Account</h2>
                 <IconUploadForm />
             </section>
-            <section className={styles.section}>
+            <section className="mb-[1em]">
                 <h2>Manage Connections</h2>
-                <div className={styles.connections}>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,450px))] gap-[2em]">
                     {discordProvider && (
                         <Connection
                             unlink={() => unlinkAccountFromUser({ providerId: "discord" })}

@@ -67,7 +67,6 @@
         "server-only": "0.0.1",
         "sharp": "0.33.4",
         "sonner": "^2.0.3",
-        "styled-components": "6.1.8",
         "superjson": "1.13.1",
         "tailwind-merge": "^3.2.0",
         "tailwindcss": "^4.1.7",

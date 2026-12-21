@@ -1,5 +1,5 @@
 import { type SVGComponent } from "~/components/SVG"
-import styles from "./account.module.css"
+import { AccountButton } from "./AccountButton"
 
 export default function Connection({
     unlink,
@@ -17,21 +17,21 @@ export default function Connection({
     const canLink = !username
 
     return (
-        <div className={styles["glossy-bg"]}>
-            <div className={styles["connection-head"]}>
-                <h3>{serviceName}</h3>
+        <div className="rounded-[10px] bg-[#1a191941] p-[2em]">
+            <div className="mb-[1em] flex flex-row justify-start gap-[1em]">
+                <h3 className="m-0">{serviceName}</h3>
                 <i>{username}</i>
-                <div className={styles["social-icon-container"]}>
+                <div className="ml-auto">
                     <Icon color="white" sx={35} className="size-8 text-white" />
                 </div>
             </div>
-            <div className={styles.buttons}>
-                <button onClick={link} disabled={!canLink}>
+            <div className="flex flex-wrap gap-[1em]">
+                <AccountButton onClick={link} disabled={!canLink}>
                     Add {serviceName}
-                </button>
-                <button onClick={unlink} disabled={canLink}>
+                </AccountButton>
+                <AccountButton onClick={unlink} disabled={canLink}>
                     Unlink {serviceName}
-                </button>
+                </AccountButton>
             </div>
         </div>
     )

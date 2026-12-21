@@ -1,6 +1,6 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
-import { ClanComponent } from "~/components/__deprecated__/clan/Clan"
+import { ClanComponent } from "~/components/clan/Clan"
 import { PageWrapper } from "~/components/PageWrapper"
 import { baseMetadata } from "~/lib/metadata"
 import { fixClanName } from "~/util/destiny/fixClanName"

@@ -14,9 +14,6 @@ const nextConfig = {
         serverComponentsExternalPackages: ["supports-color"]
     },
     reactStrictMode: false,
-    compiler: {
-        styledComponents: true
-    },
     env: {
         APP_ENV: process.env.APP_ENV,
         APP_VERSION: process.env.APP_VERSION,

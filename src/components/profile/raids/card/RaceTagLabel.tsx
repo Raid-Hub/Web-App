@@ -2,9 +2,7 @@ import Link from "next/link"
 import { useCallback, useMemo } from "react"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
 import { Tag } from "~/models/tag"
-import styles from "./raids.module.css"
 
-/** @deprecated */
 const RaceTagLabel = ({
     rank,
     isChallenge,
@@ -38,7 +36,7 @@ const RaceTagLabel = ({
 
     return label ? (
         <Link
-            className={styles["race-tag"]}
+            className="absolute h-min cursor-pointer rounded-br-[2px] bg-[rgba(161,105,0,0.857)] p-[0.5em] whitespace-nowrap text-white"
             href={`/pgcr/${instanceId}`}
             onMouseEnter={handleHover}
             onMouseLeave={handleLeave}>

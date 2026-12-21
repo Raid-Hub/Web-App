@@ -1,19 +1,18 @@
-"use client"
+import { type ComponentPropsWithoutRef } from "react"
+import { cn } from "~/lib/tw"
 
-import styled, { keyframes } from "styled-components"
-
-const pulse = keyframes`
-    0% {
-        opacity: 0.95;
-    }
-    50% {
-        opacity: 0.5;
-    }
-    100% {
-        opacity: 0.95;
-    }
-`
-export const Loading = styled.div<{
+export const Loading = ({
+    $fill = true,
+    $speed = 1,
+    $alpha = 0.5,
+    $borderRadius,
+    $flex: _flex,
+    $minWidth: _minWidth,
+    $minHeight: _minHeight,
+    className,
+    style,
+    ...props
+}: ComponentPropsWithoutRef<"div"> & {
     $flex?: number
     $fill?: boolean
     $speed?: number
@@ -21,26 +20,19 @@ export const Loading = styled.div<{
     $minHeight?: string
     $borderRadius?: string
     $alpha?: number
-}>`
-    animation: ${pulse} 4s ease-in-out 0.5s infinite;
-    animation-duration: ${props => (props.$speed ?? 1) * 1.5}s;
-    animation-timing-function: ease-in-out;
-    animation-delay: 0.5s;
-    animation-iteration-count: infinite;
-    animation-direction: normal;
-    animation-fill-mode: none;
-    animation-play-state: running;
-
-    border-radius: ${({ $borderRadius }) => $borderRadius ?? "inherit"};
-
-    ${props => (props.$fill ? "height: 100%; width: 100%;" : "")}
-    background-color: rgba(20, 20, 20, ${props => props.$alpha});
-`
-
-Loading.defaultProps = {
-    $fill: true,
-    $speed: 1,
-    $minWidth: "100%",
-    $minHeight: "100%",
-    $alpha: 0.5
-}
+}) => (
+    <div
+        className={cn(
+            "animate-loading-pulse rounded-[inherit]",
+            $fill && "h-full w-full",
+            className
+        )}
+        style={{
+            animationDuration: `${$speed * 1.5}s`,
+            backgroundColor: `rgba(20, 20, 20, ${$alpha})`,
+            ...($borderRadius ? { borderRadius: $borderRadius } : {}),
+            ...style
+        }}
+        {...props}
+    />
+)
