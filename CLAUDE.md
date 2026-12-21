@@ -31,7 +31,7 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 ## Conventions
 
-- New UI uses Tailwind and `src/components/ui` primitives. Do not add styled-components or anything under `src/components/__deprecated__` (#403).
+- New UI uses Tailwind and the components in `src/components/ui`, following `docs/design-system.md`. Do not add styled-components or anything under `src/components/__deprecated__` (#403).
 - Profile and PGCR routes must not import Radix select/tooltip; use native `<select>` and `title` (enforced by ESLint).
 - Never use `localStorage` directly; use `~/lib/storage/safeStorage`.
 - Vanity slugs: `routing/reserved-vanity-slugs.json` must match top-level dirs in `src/app` (`bun check:vanity-slugs`).
