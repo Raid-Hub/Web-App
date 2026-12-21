@@ -94,7 +94,6 @@ export const useRaidHubActivities = (
 
     const handleSuccessfulFirstPage = useCallback((data: RaidHubPlayerHistoryResponse) => {
         setCursors(oldCursors => {
-            // TODO: clear query cache for all cursors
             // Clear the old cursors
             oldCursors.get(data.membershipId)?.clear()
             return oldCursors
