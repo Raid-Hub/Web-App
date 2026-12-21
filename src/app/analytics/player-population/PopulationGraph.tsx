@@ -162,10 +162,6 @@ export const PopulationGraph = memo(function PopulationGraph({
     )
 })
 
-// This is a workaround for a limitation in the recharts library
-XAxis.defaultProps = undefined
-YAxis.defaultProps = undefined
-
 const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     const { locale } = useLocale()
     if (active && payload?.length) {

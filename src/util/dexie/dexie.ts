@@ -157,20 +157,19 @@ class CustomDexie extends Dexie implements Tables {
                 destinyManifest: manifest,
                 tableName: "DestinyInventoryItemLiteDefinition",
                 language: language
-            }).then(items =>
-                this.transaction("rw", this.items, async () => {
-                    const itemsWithHashes = Object.entries(items)
-                        // Weapon & Emblems
-                        .filter(([, item]) => item.itemType === 3 || item.itemType === 14)
-                        .map(([hash, item]) => ({
-                            ...item,
-                            hash: Number(hash)
-                        }))
-                    dispatch(["items", itemsWithHashes])
-                    await this.items.clear()
-                    return this.items.bulkPut(itemsWithHashes)
-                })
-            ),
+            }).then(items => {
+                const itemsWithHashes = Object.entries(items)
+                    // Weapon & Emblems
+                    .filter(([, item]) => item.itemType === 3 || item.itemType === 14)
+                    .map(([hash, item]) => ({
+                        ...item,
+                        hash: Number(hash)
+                    }))
+                dispatch(["items", itemsWithHashes])
+                return this.transaction("rw", this.items, () =>
+                    this.items.clear().then(() => this.items.bulkPut(itemsWithHashes))
+                )
+            }),
 
             getDestinyManifestComponent(client, {
                 destinyManifest: manifest,
