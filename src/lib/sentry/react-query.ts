@@ -8,7 +8,7 @@
 export const sentryOptionalQueryMeta = { sentryCapture: false as const }
 
 /** Prefix match on queryKey — first N segments must equal. */
-export const OPTIONAL_BUNGIE_QUERY_PREFIXES: readonly (readonly string[])[] = [
+const OPTIONAL_BUNGIE_QUERY_PREFIXES: readonly (readonly string[])[] = [
     ["bungie", "manifest"],
     ["bungie", "platform-settings"],
     ["bungie", "global-alerts"],

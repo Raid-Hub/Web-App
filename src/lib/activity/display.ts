@@ -25,7 +25,7 @@ export type ActivityDisplayParts = {
 }
 
 /** Version-specific labels (Challenge, etc.) that belong in the title, not attempt tags. */
-export const getIntrinsicVersionLabel = (
+const getIntrinsicVersionLabel = (
     versionId: number,
     versionName: string,
     isContest: boolean

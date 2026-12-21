@@ -83,28 +83,11 @@ export function usePlayerSearch() {
         forceUpdateQuery("")
     }, [forceUpdateQuery])
 
-    // /**
-    //  * Redirect if only one result is found and the user has pressed enter
-    //  */
-    // if (
-    //     enterPressed &&
-    //     props?.navigateOnEnter &&
-    //     !raidHubSearchQuery.isStale &&
-    //     raidHubSearchQuery.isSuccess &&
-    //     raidHubSearchQuery.data.length === 1
-    // ) {
-    //     const result = raidHubSearchQuery.data[0]
-    //     setEnterPressed(false)
-    //     props.onRedirect?.(result)
-    //     router.push(`/profile/${result.membershipId}`)
-    // }
-
     return {
         value: enteredText,
         setValue: setEnteredText,
         debouncedQuery,
         results: filteredResults,
-        // handleFormSubmit,
         clearQuery,
         isLoading:
             raidHubSearchQuery.isFetching ||

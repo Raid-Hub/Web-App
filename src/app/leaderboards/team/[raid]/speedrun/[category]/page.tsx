@@ -23,7 +23,8 @@ type DynamicParams = {
 }
 
 export async function generateStaticParams() {
-    const manifest = await prefetchManifest()
+    const manifest = await prefetchManifest().catch(() => null)
+    if (!manifest) return []
 
     return Object.values(manifest.activityDefinitions)
         .filter(d => d.isRaid)

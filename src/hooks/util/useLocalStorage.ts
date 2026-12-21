@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react"
 import { safeGetItem, safeSetItem } from "~/lib/storage/safeStorage"
 
-export { safeGetItem, safeRemoveItem, safeSetItem } from "~/lib/storage/safeStorage"
-
 export const useLocalStorage = <V extends string | boolean | number | object | null>(
     key: string,
     defaultValue: V | (() => V)
