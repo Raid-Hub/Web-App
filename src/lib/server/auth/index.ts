@@ -1,6 +1,6 @@
 import "server-only"
 
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
+import { Prisma } from "@prisma/client"
 import NextAuth from "next-auth"
 import DiscordProvider from "next-auth/providers/discord"
 import TwitchProvider from "next-auth/providers/twitch"
@@ -42,7 +42,7 @@ const {
     logger: {
         error(err) {
             console.error(err)
-            if (err.cause instanceof PrismaClientKnownRequestError) {
+            if (err.cause instanceof Prisma.PrismaClientKnownRequestError) {
                 console.error("Error Metadata", JSON.stringify(err.cause.meta, null, 2))
             }
             if (getSentryDsnForServer()) {
@@ -63,7 +63,7 @@ const {
                     },
                     extra: {
                         ...authContext.extra,
-                        ...(err.cause instanceof PrismaClientKnownRequestError
+                        ...(err.cause instanceof Prisma.PrismaClientKnownRequestError
                             ? { prisma_code: err.cause.code, prisma_meta: err.cause.meta }
                             : {})
                     }
