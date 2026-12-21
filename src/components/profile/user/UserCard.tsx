@@ -135,9 +135,9 @@ export function UserCard() {
                 }}>
                 {!!raidHubUser?.badges.length && (
                     <div className="top-1/2 left-40 z-20 flex gap-4 border-1 bg-zinc-700/30 p-2 max-sm:h-16 md:absolute md:-translate-y-1/2 md:bg-zinc-700/50">
-                        {raidHubUser?.badges
-                            ?.slice(0, 5)
-                            .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
+                        {raidHubUser.badges.slice(0, 5).map(badge => (
+                            <ProfileBadge key={badge.id} {...badge} size={24} />
+                        ))}
                     </div>
                 )}
             </CardHeader>

@@ -68,7 +68,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
                 .replace(/-hant$/i, "-cht") as DestinyManifestLanguage
         )
 
-        setUserAgent(userAgentFromString(navigator.userAgent ?? ""))
+        setUserAgent(userAgentFromString(navigator.userAgent))
 
         document.documentElement.setAttribute("lang", matchedLanguage)
     }, [])
