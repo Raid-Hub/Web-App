@@ -1,29 +1,16 @@
-import styled from "styled-components"
-import { $media } from "~/lib/media"
-import { Flex } from "./__deprecated__/layout/Flex"
+import { type HTMLAttributes } from "react"
+import { cn } from "~/lib/tw"
 
-export const TabSelector = styled(Flex).attrs({
-    $padding: 0.5,
-    $gap: 0,
-    $direction: "row",
-    $align: "flex-start",
-    $crossAxis: "flex-end",
-    $wrap: true
-})`
-    & [aria-selected] {
-        border-bottom: 1.5px solid ${props => props.theme.colors.border.dark};
-        transition: border 150ms ease-in;
-    }
-    & [aria-selected="true"] {
-        border-bottom: 1.5px solid ${props => props.theme.colors.brand.primary};
-    }
-    & > * {
-        cursor: pointer;
-    }
-
-    ${$media.max.mobile`
-        & h4 {
-            font-size: 0.75rem;
-        }
-    `}
-`
+export const TabSelector = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
+    <div
+        className={cn(
+            "flex flex-wrap items-end justify-start gap-0 p-2",
+            "[&_[aria-selected]:not([aria-selected=true])]:border-line-dark [&_[aria-selected]]:border-b-[1.5px] [&_[aria-selected]]:transition-[border] [&_[aria-selected]]:duration-150 [&_[aria-selected]]:ease-in",
+            "[&_[aria-selected=true]]:border-brand",
+            "[&>*]:cursor-pointer",
+            "max-md:[&_h4]:text-[0.75rem]",
+            className
+        )}
+        {...props}
+    />
+)

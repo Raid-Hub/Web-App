@@ -1,11 +1,9 @@
 "use client"
 
-import type { GlobalAlert, GlobalAlertLevel } from "bungie-net-core/models"
+import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
-import styled from "styled-components"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Container } from "~/components/__deprecated__/layout/Container"
+import { cn } from "~/lib/tw"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { formattedTimeSince } from "~/util/presentation/formatting"
 
@@ -14,6 +12,9 @@ const commonQueryOptions = {
     refetchOnReconnect: true,
     refetchOnWindowFocus: true
 }
+
+const panelClassName =
+    "relative w-full max-w-full overflow-auto border border-line-dark/60 p-2 transition-transform duration-100 ease-in-out"
 
 const offlineSoonTodayAlertKeys = [
     "D2-OfflineSoonToday",
@@ -66,65 +67,39 @@ export const DestinyServiceStatusBanner = () => {
     }, [d2ServersOnline, alerts])
 
     return (
-        <Container $fullWidth>
+        <div className="relative w-full">
             {d2ServersOnline === false && <Destiny2OfflineBanner />}
             {filteredAlerts?.map(alert => (
                 <Destiny2AlertBanner key={alert.AlertKey} alert={alert} />
             ))}
-        </Container>
+        </div>
     )
 }
 
 const Destiny2OfflineBanner = () => (
-    <StyledDestiny2OfflineBanner>
+    <div className={cn(panelClassName, "bg-status-info")}>
         Destiny 2 game servers are currently offline.
-    </StyledDestiny2OfflineBanner>
+    </div>
 )
 
 const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
-        <StyledDestiny2AlertBanner $alertLevel={props.alert.AlertLevel}>
-            <Link target="_blank" href={props.alert.AlertLink} style={{ color: "unset" }}>
+        <div
+            className={cn(
+                panelClassName,
+                props.alert.AlertLevel === 1 && "bg-status-info text-fg-white",
+                (props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3) &&
+                    "bg-status-warning text-black",
+                props.alert.AlertLevel !== 1 &&
+                    props.alert.AlertLevel !== 2 &&
+                    props.alert.AlertLevel !== 3 &&
+                    "bg-surface-medium text-fg-white"
+            )}>
+            <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />
-                <div
-                    style={{
-                        fontSize: "0.875rem",
-                        marginTop: "0.25rem"
-                    }}>
-                    Posted {formattedTimeSince(timestamp)}
-                </div>
+                <div className="mt-1 text-[0.875rem]">Posted {formattedTimeSince(timestamp)}</div>
             </Link>
-        </StyledDestiny2AlertBanner>
+        </div>
     )
 }
-
-const StyledDestiny2OfflineBanner = styled(Panel).attrs({ $fullWidth: true })`
-    background-color: ${props => props.theme.colors.background.info};
-`
-
-const StyledDestiny2AlertBanner = styled(Panel).attrs({ $fullWidth: true })<{
-    $alertLevel: GlobalAlertLevel
-}>`
-    background-color: ${props => {
-        switch (props.$alertLevel) {
-            case 1:
-                return props.theme.colors.background.info
-            case 2:
-            case 3:
-                return props.theme.colors.background.warning
-            default:
-                return props.theme.colors.background.medium
-        }
-    }};
-
-    color: ${props => {
-        switch (props.$alertLevel) {
-            case 2:
-            case 3:
-                return "black"
-            default:
-                return props.theme.colors.text.white
-        }
-    }};
-`

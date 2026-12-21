@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from "react"
 import { Loading } from "~/components/Loading"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { RaidsWrapper } from "./raids/RaidsWrapper"
 import { CurrentActivity } from "./transitory/CurrentActivity"
 import { LatestRaid } from "./transitory/LatestRaid"
@@ -29,33 +28,18 @@ const TransitorySuspense = ({
 )
 
 export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: string }) => (
-    <Flex $direction="column" $padding={0} $crossAxis="flex-start">
-        <Flex
-            $direction="column"
-            $padding={0}
-            $align="flex-start"
-            $crossAxis="stretch"
-            $fullWidth
-            style={{ columnGap: "4rem", maxWidth: "100%" }}>
+    <div className="flex flex-col items-start justify-center gap-4">
+        <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-x-16 gap-y-4">
             <UserCard />
-            <Flex
-                $padding={0}
-                $direction="row"
-                $wrap
-                $align="flex-start"
-                $crossAxis="stretch"
-                style={{
-                    flexGrow: 1,
-                    flexBasis: "100%"
-                }}>
+            <div className="flex grow basis-full flex-row flex-wrap items-stretch justify-start gap-4">
                 <Suspense key={destinyMembershipId} fallback={null}>
                     <CurrentActivity />
                 </Suspense>
                 <TransitorySuspense destinyMembershipId={destinyMembershipId}>
                     <LatestRaid />
                 </TransitorySuspense>
-            </Flex>
-        </Flex>
+            </div>
+        </div>
         <RaidsWrapper />
-    </Flex>
+    </div>
 )

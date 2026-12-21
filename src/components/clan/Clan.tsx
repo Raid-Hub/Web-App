@@ -6,7 +6,6 @@ import { useMemo } from "react"
 import { ClanMember, type ClanMemberProps } from "~/app/clan/ClanMember"
 import { StatBox } from "~/app/clan/StatBox"
 import { ErrorCard } from "~/components/ErrorCard"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
@@ -16,7 +15,6 @@ import { useClanStats } from "~/services/raidhub/useClanStats"
 import { fixClanName } from "~/util/destiny/fixClanName"
 import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 import { urlHighlight } from "~/util/presentation/urlHighlight"
-import styles from "./clan.module.css"
 
 /**
  * @deprecated
@@ -124,15 +122,16 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
 
     return (
         <div>
-            <div className={styles["name-and-motto"]}>
-                <h1 className={styles.name}>
-                    {clanName} <span className={styles["call-sign"]}>{`[${clanCallsign}]`}</span>
+            <div className="flex flex-row items-center gap-[1em]">
+                <h1 className="flex items-center gap-[0.2em] text-[2rem]">
+                    {clanName}{" "}
+                    <span className="text-[1.5rem] font-normal">{`[${clanCallsign}]`}</span>
                 </h1>
-                <h3 className={styles.motto}>
+                <h3 className="text-[1.375rem] font-normal text-[rgb(193,189,189)]">
                     <i>{clanMotto}</i>
                 </h3>
             </div>
-            <section className={styles.overview}>
+            <section className="flex flex-row flex-wrap gap-[2em]">
                 <div className="relative flex [flex-basis:min(max(20%,200px),300px)] items-start justify-center max-sm:hidden">
                     <ClanBannerComponent
                         id={"lg" + clan.detail.groupId}
@@ -140,8 +139,8 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         sx={20}
                     />
                 </div>
-                <div className={styles.about}>
-                    <Flex $align="flex-start" $crossAxis="stretch" $padding={0} $wrap>
+                <div className="min-w-[min(100%,350px)] flex-[2] whitespace-pre-line [&_a]:text-[rgb(251,183,81)]">
+                    <div className="flex flex-wrap items-stretch justify-start gap-4">
                         {aggStats && (
                             <>
                                 <StatBox
@@ -240,35 +239,22 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 }
                             />
                         )}
-                    </Flex>
+                    </div>
                     <p>{urlHighlight(clan.detail.about)}</p>
                 </div>
             </section>
 
             {!isLoadingClanMembers && (
                 <section>
-                    <div
-                        style={{
-                            display: "flex",
-                            flexDirection: "row",
-                            flexWrap: "wrap",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            gap: "1rem",
-                            margin: "1rem 0"
-                        }}>
-                        <h2
-                            key={"title"}
-                            style={{
-                                margin: 0
-                            }}>
+                    <div className="my-4 flex flex-row flex-wrap items-center justify-between gap-4">
+                        <h2 key={"title"} className="m-0">
                             Members (
                             {isLoadingClanMembers || clanBannerMembersError
                                 ? "?"
                                 : allClanMembers.length}{" "}
                             / 100)
                         </h2>
-                        <Flex $padding={0} $gap={0.75}>
+                        <div className="flex items-center justify-center gap-3">
                             {"Sort by"}
                             <select
                                 className="bg-black"
@@ -284,12 +270,12 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 <option value="sherpas">Sherpas</option>
                                 <option value="totalTimePlayedSeconds">In Raid Time</option>
                             </select>
-                        </Flex>
+                        </div>
                     </div>
                     {clanBannerMembersError && (
                         <ErrorCard>{clanBannerMembersError.message}</ErrorCard>
                     )}
-                    <div className={styles.members}>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-[2em] [--min:250px]">
                         {clanMembersWithStats.map(member => (
                             <ClanMember
                                 key={member.bungie.destinyUserInfo.membershipId}
