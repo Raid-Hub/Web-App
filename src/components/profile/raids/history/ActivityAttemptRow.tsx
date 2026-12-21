@@ -2,11 +2,11 @@ import Link from "next/link"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { Tag } from "~/models/tag"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Badge } from "~/shad/badge"
-import { secondsToHMS } from "~/util/presentation/formatting"
 
 export const ActivityAttemptRow = ({
     activity,

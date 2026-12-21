@@ -5,9 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
-import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
 
 interface WeaponData {
     kills: number

@@ -1,8 +1,8 @@
 import { type Collection } from "@discordjs/collection"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFilterContext } from "~/components/profile/raids/FilterContext"
+import { median } from "~/lib/math"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
-import { median } from "~/util/math"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
 

@@ -1,10 +1,10 @@
 "use client"
 
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
 interface ColumnLeaderEntry {
     player: RaidHubInstancePlayerExtended

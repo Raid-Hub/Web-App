@@ -3,6 +3,7 @@ import { Check, Flag, Shield, ShieldCheck, Trash, TriangleAlert, X } from "lucid
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
+import { getBungieDisplayName } from "~/lib/destiny"
 import { trpc } from "~/lib/trpc"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
@@ -19,7 +20,6 @@ import { Form, FormField } from "~/shad/form"
 import { MultiSelect } from "~/shad/multi-select"
 import { Textarea } from "~/shad/textarea"
 import { type PGCRReportDetails } from "~/types/api"
-import { getBungieDisplayName } from "~/util/destiny"
 import { ReportPanelItemBox } from "../report-panel-item-box"
 
 export function ActionsTab({

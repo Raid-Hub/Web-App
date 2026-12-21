@@ -2,7 +2,7 @@
 
 import { type ReactNode } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
-import { toCustomDateString } from "~/util/presentation/dates"
+import { toCustomDateString } from "~/lib/presentation/dates"
 
 export const LegalPage = (props: { title: string; effectiveDate: Date; children: ReactNode }) => {
     return (

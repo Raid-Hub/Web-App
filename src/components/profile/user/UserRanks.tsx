@@ -2,10 +2,10 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { secondsToHMS, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
 import { useRaidHubPlayer } from "~/services/raidhub/useRaidHubPlayers"
-import { secondsToHMS, secondsToYDHMS } from "~/util/presentation/formatting"
 
 export const UserRanks = () => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
