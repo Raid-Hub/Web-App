@@ -10,7 +10,7 @@
 
 CI enforces this: the "Verified test plan" check fails any non-draft PR that lacks the section, has empty entries, or contains "not verified".
 
-Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
+Next.js 15 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
 
 ## Setup and checks
 

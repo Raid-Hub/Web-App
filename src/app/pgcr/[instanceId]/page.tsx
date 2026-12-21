@@ -15,7 +15,8 @@ import { isValidInstanceId } from "~/util/destiny/routeParams"
 
 export const revalidate = 0
 
-export default async function Page({ params }: PGCRPageProps) {
+export default async function Page(props: PGCRPageProps) {
+    const params = await props.params
     assertValidPath(params.instanceId)
     const activity = await prefetchActivity(params.instanceId)
     return (
@@ -25,7 +26,8 @@ export default async function Page({ params }: PGCRPageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PGCRPageProps): Promise<Metadata> {
+export async function generateMetadata(props: PGCRPageProps): Promise<Metadata> {
+    const params = await props.params
     if (!isValidInstanceId(params.instanceId)) {
         notFound()
     }

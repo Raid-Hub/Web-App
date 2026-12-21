@@ -5,7 +5,7 @@ import styled from "styled-components"
 /**
  * @deprecated Use Tailwind's `flex` and `aspect-ratio` utilities instead.
  */
-export const Flex = styled.div<{
+export const Flex = styled.div.attrs<{
     $relative?: boolean
     $padding?: number
     $paddingX?: number
@@ -16,7 +16,16 @@ export const Flex = styled.div<{
     $crossAxis?: "center" | "flex-start" | "flex-end" | "stretch"
     $fullWidth?: boolean
     $wrap?: boolean
-}>`
+}>(props => ({
+    $relative: props.$relative ?? false,
+    $padding: props.$padding ?? 1,
+    $gap: props.$gap ?? 1,
+    $direction: props.$direction ?? "row",
+    $align: props.$align ?? "center",
+    $crossAxis: props.$crossAxis ?? "center",
+    $fullWidth: props.$fullWidth ?? false,
+    $wrap: props.$wrap ?? false
+}))`
     display: flex;
     position: ${({ $relative }) => ($relative ? "relative" : "static")};
 
@@ -33,16 +42,3 @@ export const Flex = styled.div<{
         $paddingY && `padding-top: ${$paddingY}rem; padding-bottom: ${$paddingY}rem;`}
     ${({ $fullWidth }) => $fullWidth && "min-width: 100%; "}
 `
-
-Flex.defaultProps = {
-    $relative: false,
-    $padding: 1,
-    $paddingX: undefined,
-    $paddingY: undefined,
-    $gap: 1,
-    $direction: "row",
-    $align: "center",
-    $crossAxis: "center",
-    $fullWidth: false,
-    $wrap: false
-}

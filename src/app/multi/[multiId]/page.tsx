@@ -14,12 +14,13 @@ const prefetchMultiPGCR = reactRequestDedupe(async (multiId: string) => {
 })
 
 interface PageProps {
-    params: {
+    params: Promise<{
         multiId: string
-    }
+    }>
 }
 
-export default async function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+    const params = await props.params
     const multi = await prefetchMultiPGCR(params.multiId)
 
     return (
@@ -38,7 +39,8 @@ export default async function Page({ params }: PageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
     const multi = await prefetchMultiPGCR(params.multiId)
 
     return {

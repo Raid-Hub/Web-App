@@ -27,7 +27,9 @@ interface StyledSvgProps {
     $absolute?: boolean
     $pointer?: boolean
 }
-const StyledSvg = styled.svg<StyledSvgProps>`
+const StyledSvg = styled.svg.attrs<StyledSvgProps>(props => ({
+    $color: props.$color ?? "white"
+}))`
     aspect-ratio: 1/1;
     ${({ $pointer }) => $pointer && "cursor: pointer"};
     ${({ $absolute }) => $absolute && "position: absolute;"}
@@ -52,9 +54,6 @@ const StyledSvg = styled.svg<StyledSvgProps>`
             ? `&:hover:not([aria-disabled="true"]) {fill: ${theme.colors.icon[$hoverColor]};}`
             : ""}
 `
-StyledSvg.defaultProps = {
-    $color: "white"
-}
 
 export const SVG = forwardRef<SVGSVGElement, AtLeast<SVGWrapperProps, "viewBox">>(
     ({ sx, color, hoverColor, children, absolute, pointer, ...restOfProps }, ref) => (
