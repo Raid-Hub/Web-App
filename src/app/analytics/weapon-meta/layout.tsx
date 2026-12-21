@@ -1,8 +1,9 @@
 import { type ReactNode } from "react"
+import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { baseMetadata } from "~/lib/metadata"
 
 export default function Layout({ children }: { children: ReactNode }) {
-    return <>{children}</>
+    return <DestinyManifestManager>{children}</DestinyManifestManager>
 }
 
 const title = "Weapon Meta"
