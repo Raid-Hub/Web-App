@@ -71,7 +71,8 @@ export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
                 {mvp && (
                     <TableRow>
                         <TableCell className="text-raidhub py-2 font-semibold">MVP</TableCell>
-                        <TableCell colSpan={4} className="py-2">
+                        <TableCell className="py-2" />
+                        <TableCell colSpan={3} className="py-2">
                             <PlayerButton player={mvp} />
                         </TableCell>
                     </TableRow>

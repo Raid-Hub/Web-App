@@ -6,7 +6,6 @@ import {
     formatTeamSharePercentage
 } from "~/lib/pgcr/formatting"
 import { type PlayerStats } from "~/lib/pgcr/types"
-import { cn } from "~/lib/tw"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import { ScrollArea } from "~/shad/scroll-area"
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
@@ -199,11 +198,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
 
     return (
         <div className="space-y-8">
-            <div
-                className={cn(
-                    "grid items-start gap-8",
-                    data.playerCount > 1 && "xl:grid-cols-[3fr_2fr]"
-                )}>
+            <div className="space-y-8">
                 <section className="min-w-0">
                     <h2 className="mb-3 text-lg font-semibold">Players</h2>
                     {sortScores.size > 12 ? (
@@ -216,7 +211,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
                 </section>
 
                 {data.playerCount > 1 && (
-                    <section className="min-w-0">
+                    <section className="max-w-4xl min-w-0">
                         <h2 className="mb-3 text-lg font-semibold">Team</h2>
                         <PGCRTeamSummary
                             mvp={mvpPlayer ?? undefined}
