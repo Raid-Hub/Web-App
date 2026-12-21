@@ -101,7 +101,7 @@ export async function postRaidHubApi<
     )
 }
 
-function createHeaders(init?: HeadersInit) {
+export function createHeaders(init?: HeadersInit) {
     const headers = new Headers(init)
     const apiKey = process.env.RAIDHUB_API_KEY
     if (apiKey) {
@@ -121,7 +121,7 @@ function createHeaders(init?: HeadersInit) {
     return headers
 }
 
-async function fetchRaidHub<R>(
+export async function fetchRaidHub<R>(
     url: URL,
     init: RequestInit,
     fetchFn = fetch
