@@ -1,7 +1,6 @@
 import type { Viewport } from "next"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
-// import { BungieFoundationBanner } from "~/components/overlays/BungieFoundationBanner"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
 import { DestinyServiceStatusBanner } from "~/components/overlays/DestinyServiceStatusBanner"
 import { DonationBanner } from "~/components/overlays/DonationBanner"
