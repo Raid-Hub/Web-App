@@ -151,7 +151,7 @@ import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
     </CardArt>
     <CardRows>
         <CardRow asChild accent>
-            <Link href="/leaderboards/sunset">Leaderboards</Link>
+            <Link href="/leaderboards">Leaderboards</Link>
         </CardRow>
         <CardRow asChild>
             <Link href="/clans">Clans</Link>
