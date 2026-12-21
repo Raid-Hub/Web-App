@@ -25,6 +25,7 @@
             "~/lib/*": ["./lib/*"],
             "~/models/*": ["./models/*"],
             "~/services/*": ["./services/*"],
+            "~/test/*": ["./test/*"],
             "~/types/*": ["./types/*"],
             "~/util/*": ["./util/*"]
         },
