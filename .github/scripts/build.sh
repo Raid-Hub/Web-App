@@ -4,6 +4,7 @@ set -e
 # translate its build variables into the host-neutral ones used below. Nothing
 # after this block reads VERCEL_*.
 if [ -n "$VERCEL_ENV" ] && [ "$VERCEL_ENV" != "production" ]; then
+    export DEPLOY_URL="https://$VERCEL_URL"
     if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then
         export APP_ENV="staging"
         export DEPLOY_URL="https://staging.raidhub.io"
