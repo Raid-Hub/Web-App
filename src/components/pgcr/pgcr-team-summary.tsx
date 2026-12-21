@@ -6,14 +6,14 @@ import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
-export interface ColumnLeaderEntry {
+interface ColumnLeaderEntry {
     player: RaidHubInstancePlayerExtended
     value: string
     shareLabel?: string
     caption?: string
 }
 
-export interface TeamSummaryColumn {
+interface TeamSummaryColumn {
     label: string
     teamValue: string
     leaders: ColumnLeaderEntry[]

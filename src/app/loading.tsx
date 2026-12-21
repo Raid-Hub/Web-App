@@ -1,6 +1,5 @@
 import { PageWrapper } from "~/components/PageWrapper"
 
-// TODO
 export default function LoadingSuspense() {
     return (
         <PageWrapper>

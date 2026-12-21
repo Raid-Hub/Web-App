@@ -11,7 +11,7 @@ export type RetryOptions = {
 
 const defaultBackoff = (attempt: number) => Math.pow(2, attempt - 1) * 100
 
-export class RetryError extends Error {
+class RetryError extends Error {
     constructor(
         message: string,
         public readonly attempts: number,
@@ -57,7 +57,6 @@ export function withRetries<F extends (...args: any[]) => Promise<unknown>>(
                 }
 
                 const waitMs = backoff(attempt)
-                // eslint-disable-next-line no-await-in-loop
                 await new Promise(resolve => setTimeout(resolve, waitMs))
             }
         }

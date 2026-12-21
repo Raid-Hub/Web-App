@@ -1,10 +1,10 @@
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
 /** Gap before starting a new play session (same calendar day). */
-export const PLAY_SESSION_GAP_MS = 4 * 60 * 60 * 1000
+const PLAY_SESSION_GAP_MS = 4 * 60 * 60 * 1000
 
 /** Gap before splitting clusters of the same activity within a session. */
-export const ACTIVITY_CLUSTER_GAP_MS = 2 * 60 * 60 * 1000
+const ACTIVITY_CLUSTER_GAP_MS = 2 * 60 * 60 * 1000
 
 export type ActivityCluster = {
     id: string
@@ -37,7 +37,7 @@ const isSameCalendarDay = (a: Date, b: Date) =>
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate()
 
-export const getLocalDateKey = (date: Date) => {
+const getLocalDateKey = (date: Date) => {
     const year = date.getFullYear()
     const month = String(date.getMonth() + 1).padStart(2, "0")
     const day = String(date.getDate()).padStart(2, "0")
@@ -54,7 +54,7 @@ const sortNewestFirst = (activities: readonly RaidHubInstanceForPlayer[]) =>
         .filter(a => new Date(a.dateCompleted).getTime() <= Date.now())
         .sort((a, b) => new Date(b.dateCompleted).getTime() - new Date(a.dateCompleted).getTime())
 
-export const getActivityClusterBucketKey = (activity: RaidHubInstanceForPlayer) =>
+const getActivityClusterBucketKey = (activity: RaidHubInstanceForPlayer) =>
     `${activity.activityId}:${activity.versionId}:${activity.isContest ? 1 : 0}`
 
 const clusterWithinSession = (
