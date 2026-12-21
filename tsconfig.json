@@ -37,7 +37,7 @@
         ]
     },
     "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "next.config.js"],
-    "exclude": ["node_modules"],
+    "exclude": ["node_modules", "open-next.config.ts"],
     "ts-node": {
         "compilerOptions": {
             "module": "commonjs"
