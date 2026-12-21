@@ -3,8 +3,6 @@
 import { useQueryClient, type QueryKey } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import { usePageProps } from "~/components/PageWrapper"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import NextArrow from "~/components/icons/NextArrow"
 import PreviousArrow from "~/components/icons/PreviousArrow"
 import PreviousArrowSkip from "~/components/icons/PreviousArrowSkip"
@@ -83,8 +81,8 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
             {props.hasSearch && (
                 <LeaderboardSearch queryKeyWithoutPage={queryKey} mutationFn={mutationFn} />
             )}
-            <Panel>
-                <Flex $padding={0}>
+            <div className="relative w-max max-w-full overflow-auto border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+                <div className="flex items-center justify-center gap-4">
                     <ReloadArrow
                         sx={25}
                         color="white"
@@ -120,8 +118,8 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                             />
                         </>
                     )}
-                </Flex>
-            </Panel>
+                </div>
+            </div>
         </>
     )
 }

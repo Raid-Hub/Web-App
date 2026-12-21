@@ -6,7 +6,6 @@ import React from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { z } from "zod"
 import { trpc } from "~/lib/trpc"
-import styles from "./account.module.css"
 
 const errMsg = "Invalid API Key format: "
 const zFormSchema = z.object({
@@ -53,8 +52,10 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
         const err = isError ? error : errors.apiKey
 
         return (
-            <dialog className={[styles["api-key-modal"], styles["glossy-bg"]].join(" ")} ref={ref}>
-                <button onClick={closeModal} className={styles["api-key-modal-close-button"]}>
+            <dialog
+                className="fixed z-10 max-w-[700px] rounded-[10px] bg-[#1a191941] p-[2em] backdrop-blur-[25px] [&_a]:text-[#ed904e] [&_button]:cursor-pointer [&_em]:font-medium [&_form]:flex [&_form]:flex-row [&_form]:flex-wrap [&_form]:gap-[1em] [&_li]:p-[0.5em]"
+                ref={ref}>
+                <button onClick={closeModal} className="absolute top-[0.7em] right-[0.7em]">
                     x
                 </button>
                 <h3>Connect with Speedrun.com</h3>
@@ -115,7 +116,7 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
                     <button type="submit" disabled={isLoading}>
                         Submit
                     </button>
-                    {err && <div className={styles["api-key-modal-err"]}>{err.message}</div>}
+                    {err && <div className="text-[red]">{err.message}</div>}
                 </form>
             </dialog>
         )

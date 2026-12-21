@@ -1,16 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import Image from "next/image"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
-import styled from "styled-components"
-import { type DefaultTheme } from "styled-components/dist/types"
 import { z } from "zod"
 import { usePageProps } from "~/components/PageWrapper"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useSeasons } from "~/hooks/dexie"
 import { type ProfileProps } from "~/lib/profile/types"
+import { cn } from "~/lib/tw"
 import { type InstanceFinderQuery } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
@@ -138,7 +135,8 @@ export const InstanceFinderForm = ({
 
     return (
         <FormProvider {...form}>
-            <Form
+            <form
+                className="border-line-medium/50 flex flex-row flex-wrap gap-4 border p-4"
                 onSubmit={form.handleSubmit(({ players, ...restOfData }) => {
                     onSubmit({
                         ...restOfData,
@@ -147,7 +145,7 @@ export const InstanceFinderForm = ({
                             : undefined
                     })
                 })}>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start" $fullWidth>
+                <FieldGroup fullWidth>
                     <Label>Players</Label>
                     <p
                         style={{
@@ -157,30 +155,30 @@ export const InstanceFinderForm = ({
                         You may select up to 6 additional players
                     </p>
                     <FinderPlayerSearch onSelect={player => playersArray.append(player)} />
-                    <PlayerGrid>
+                    <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-8 gap-y-2 p-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
                         {player.data && <SinglePlayerDisplay player={player.data} />}
                         {playersArray.fields.map((field, index) => (
                             <SinglePlayerDisplay player={field} key={field.membershipId}>
                                 <Button
                                     type="button"
-                                    $color="destructive"
+                                    variant="destructive"
                                     onClick={() => playersArray.remove(index)}>
                                     Remove
                                 </Button>
                             </SinglePlayerDisplay>
                         ))}
-                    </PlayerGrid>
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                    </div>
+                </FieldGroup>
+                <FieldGroup>
                     <Select label="Activity" options={activityOptions} field="activityId" />
                     <Select label="Version" options={versionOptions} field="versionId" />
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                </FieldGroup>
+                <FieldGroup>
                     <Select label="Completed" options={booleanOptions} field="completed" />
                     <Select label="Fresh" options={booleanOptions} field="fresh" />
                     <Select label="Flawless" options={booleanOptions} field="flawless" />
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                </FieldGroup>
+                <FieldGroup>
                     <Select label="Player Count" options={playerCountOptions} field="playerCount" />
                     <Select
                         label="Min Player Count"
@@ -192,8 +190,8 @@ export const InstanceFinderForm = ({
                         options={playerCountOptions}
                         field="maxPlayerCount"
                     />
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                </FieldGroup>
+                <FieldGroup>
                     <Input
                         label="Min Duration (seconds)"
                         type="number"
@@ -204,32 +202,32 @@ export const InstanceFinderForm = ({
                         type="number"
                         field="maxDurationSeconds"
                     />
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                </FieldGroup>
+                <FieldGroup>
                     <Select label="Season" field="season" options={seasonsOptions} />
                     <Select label="Min Season" field="minSeason" options={seasonsOptions} />
                     <Select label="Max Season" field="maxSeason" options={seasonsOptions} />
-                </Flex>
-                <Flex $direction="column" $align="flex-start" $crossAxis="flex-start">
+                </FieldGroup>
+                <FieldGroup>
                     <Input label="Min Date" type="date" field="minDate" />
                     <Input label="Max Date" type="date" field="maxDate" />
-                </Flex>
-                <Flex $padding={0} $fullWidth>
-                    <Button type="submit" $color="info">
+                </FieldGroup>
+                <div className="flex min-w-full items-center justify-center gap-4">
+                    <Button type="submit" variant="info">
                         Search
                     </Button>
                     <Button
                         style={{ flex: 1 }}
                         type="reset"
-                        $color="destructive"
+                        variant="destructive"
                         onClick={() => {
                             form.reset()
                             playersArray.remove()
                         }}>
                         Clear
                     </Button>
-                </Flex>
-            </Form>
+                </div>
+            </form>
         </FormProvider>
     )
 }
@@ -242,7 +240,7 @@ function SinglePlayerDisplay({
     children?: React.ReactNode
 }) {
     return (
-        <SinglePlayerDisplayStyled>
+        <div className="border-line-medium/50 flex items-center justify-start gap-[1em] border [&_button]:mr-[1em] [&_button]:ml-auto [&_button]:flex-[0]">
             <Image
                 src={bungieProfileIconUrl(player.iconPath)}
                 unoptimized
@@ -252,7 +250,7 @@ function SinglePlayerDisplay({
             />
             <div>{getBungieDisplayName(player)}</div>
             {children}
-        </SinglePlayerDisplayStyled>
+        </div>
     )
 }
 
@@ -267,10 +265,10 @@ function Input({
 }) {
     const { register } = useFormContext<FormState>()
     return (
-        <InputContainer>
+        <div className="flex flex-col">
             <Label>{label}</Label>
-            <InputField type={type} {...register(field)} />
-        </InputContainer>
+            <input type={type} className="border-line-medium/50 border p-2" {...register(field)} />
+        </div>
     )
 }
 
@@ -288,9 +286,9 @@ function Select<T extends keyof FormState>({
 }) {
     const { register } = useFormContext<FormState>()
     return (
-        <InputContainer>
+        <div className="flex flex-col">
             <Label>{label}</Label>
-            <SelectField {...register(field)}>
+            <select className="border-line-medium/50 border p-2" {...register(field)}>
                 <option value="" className="bg-black">
                     Not Selected
                 </option>
@@ -302,85 +300,41 @@ function Select<T extends keyof FormState>({
                         {option.label}
                     </option>
                 ))}
-            </SelectField>
-        </InputContainer>
+            </select>
+        </div>
     )
 }
 
-const Form = styled.form`
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 16px;
-    border: 1px solid color-mix(in srgb, ${({ theme }) => theme.colors.border.medium}, #0000 50%);
-`
+const Label = (props: ComponentPropsWithoutRef<"label">) => (
+    <label className="mb-1 text-[14px]" {...props} />
+)
 
-const PlayerGrid = styled(Grid).attrs({
-    $minCardWidth: 350,
-    $minCardWidthMobile: 275
-})`
-    width: 100%;
+const FieldGroup = ({ fullWidth, children }: { fullWidth?: boolean; children: ReactNode }) => (
+    <div
+        className={cn(
+            "flex flex-col items-start justify-start gap-4 p-4",
+            fullWidth && "min-w-full"
+        )}>
+        {children}
+    </div>
+)
 
-    row-gap: 8px;
-    column-gap: 32px;
+const buttonVariants = {
+    destructive: "bg-[rgb(160,79,79)] hover:bg-[rgb(160,79,79)]/50",
+    info: "bg-status-info hover:bg-status-info/50"
+}
 
-    padding: 8px;
-`
-
-const SinglePlayerDisplayStyled = styled.div`
-    display: flex;
-    border: 1px solid color-mix(in srgb, ${({ theme }) => theme.colors.border.medium}, #0000 50%);
-
-    justify-content: flex-start;
-    align-items: center;
-    gap: 1em;
-
-    & button {
-        flex: 0;
-        margin-right: 1em;
-        margin-left: auto;
-    }
-`
-
-const InputContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-`
-
-const Label = styled.label`
-    font-size: 14px;
-    margin-bottom: 4px;
-`
-
-const InputField = styled.input`
-    padding: 8px;
-    border: 1px solid color-mix(in srgb, ${({ theme }) => theme.colors.border.medium}, #0000 50%);
-`
-
-const SelectField = styled.select`
-    padding: 8px;
-    border: 1px solid color-mix(in srgb, ${({ theme }) => theme.colors.border.medium}, #0000 50%);
-`
-
-const Button = styled.button<{
-    $color: keyof DefaultTheme["colors"]["button"]
-}>`
-    padding: 8px 16px;
-    background-color: ${({ theme, $color }) => theme.colors.button[$color]};
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-
-    width: 100%;
-
-    transition: background-color 0.1s;
-    &:hover {
-        background-color: color-mix(
-            in srgb,
-            ${({ theme, $color }) => theme.colors.button[$color]},
-            #0000 50%
-        );
-    }
-`
+const Button = ({
+    variant,
+    className,
+    ...props
+}: ComponentPropsWithoutRef<"button"> & { variant: keyof typeof buttonVariants }) => (
+    <button
+        className={cn(
+            "w-full cursor-pointer rounded-[4px] border-0 px-4 py-2 text-white transition-[background-color] duration-100",
+            buttonVariants[variant],
+            className
+        )}
+        {...props}
+    />
+)

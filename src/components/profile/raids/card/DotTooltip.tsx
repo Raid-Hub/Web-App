@@ -6,7 +6,6 @@ import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { secondsToHMS, wrapText } from "~/util/presentation/formatting"
 import { getRelativeTime } from "~/util/presentation/pastDates"
 import { FULL_HEIGHT } from "./DotGraph"
-import styles from "./raids.module.css"
 
 export type DotTooltipProps = {
     offset: {
@@ -17,7 +16,6 @@ export type DotTooltipProps = {
     activity: RaidHubInstanceForPlayer
 }
 
-/** @deprecated */
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     const { getVersionString } = useRaidHubManifest()
     const dateString = useMemo(
@@ -43,7 +41,7 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     return (
         <div
             role="tooltip"
-            className={styles["dot-tooltip"]}
+            className="pointer-events-none absolute flex -translate-y-1/2 flex-col flex-nowrap justify-center rounded-[9px] border bg-black/65 p-[5px] text-center text-[0.7rem] text-white transition-opacity duration-200 ease-in-out select-none hover:hidden"
             style={{
                 top: `${(offset.y / FULL_HEIGHT) * 100}%`,
                 left: `${offset.x}px`,
@@ -59,12 +57,12 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                         : DotFail
             }}>
             <div>{secondsToHMS(activity.duration, false)}</div>
-            <div className={styles["dot-tooltip-date"]}>{dateString}</div>
-            <hr />
-            <div className={styles["dot-tooltip-tags"]}>
+            <div className="text-[rgb(170,170,170)]">{dateString}</div>
+            <hr className="my-[0.3em] border-[0.1px] opacity-40" />
+            <div className="flex flex-col">
                 <span>{lowman}</span>
                 <span>{activity.flawless && Tag.FLAWLESS}</span>
-                <span className={styles["dot-tooltip-wrap"]}>{versionString}</span>
+                <span className="whitespace-pre-line">{versionString}</span>
             </div>
         </div>
     )

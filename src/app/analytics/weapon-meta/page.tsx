@@ -3,8 +3,6 @@
 import Link from "next/link"
 import { useRef } from "react"
 import { z } from "zod"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
@@ -51,21 +49,15 @@ export default function Page() {
                     })}
                 </i>
             </div>
-            <Container>
-                <Flex
-                    $padding={0}
-                    $wrap
-                    $align="flex-start"
-                    style={{
-                        marginBottom: "1rem"
-                    }}>
+            <div className="relative">
+                <div className="mb-4 flex flex-wrap items-center justify-start gap-4">
                     <div>
-                        <Flex as="nav" $align="flex-start" $padding={0} id="slot-nav">
+                        <nav className="flex items-center justify-start gap-4" id="slot-nav">
                             <label htmlFor="slot-nav">{"Jump: "}</label>
                             <Link href="#kinetic">Kinetic</Link>
                             <Link href="#energy">Energy</Link>
                             <Link href="#power">Power</Link>
-                        </Flex>
+                        </nav>
                     </div>
                     <div>
                         <label
@@ -88,9 +80,9 @@ export default function Page() {
                             <option value="usage">Usage</option>
                         </select>
                     </div>
-                </Flex>
+                </div>
                 <WeaponTables sort={sort} count={count} />
-            </Container>
+            </div>
         </div>
     )
 }

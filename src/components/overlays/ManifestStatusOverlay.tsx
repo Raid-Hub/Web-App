@@ -1,6 +1,5 @@
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import styled, { keyframes } from "styled-components"
+import { useEffect, useState, type ReactNode } from "react"
 import { useTimeout } from "~/hooks/util/useTimeout"
 
 export const ManifestStatusOverlay = (
@@ -36,118 +35,75 @@ export const ManifestStatusOverlay = (
     switch (props.status) {
         case "bungie-loading":
             return (
-                <StyledManifestStatusOverlay>
-                    <OverlayContainer>
-                        <SpinnerIcon $type="bungie" />
-                    </OverlayContainer>
-                </StyledManifestStatusOverlay>
+                <Overlay>
+                    <div className="size-[40px] animate-spin rounded-full border-4 border-[rgba(100,100,100,0.3)] border-t-[rgb(255,100,57)]/90" />
+                </Overlay>
             )
         case "dexie-loading":
             return (
-                <StyledManifestStatusOverlay>
-                    <OverlayContainer>
-                        <SpinnerIcon $type="dexie" />
-                    </OverlayContainer>
-                </StyledManifestStatusOverlay>
+                <Overlay>
+                    <div className="size-[40px] animate-spin rounded-full border-4 border-[rgba(100,100,100,0.3)] border-t-[#3498db]/90" />
+                </Overlay>
             )
         case "bungie-error":
             return (
                 !isErrorHidden && (
-                    <StyledManifestStatusOverlay>
-                        <OverlayContainer>
-                            <ErrorMesssage>
-                                <b>Error</b>: Fail to load Bungie.net manifest:{" "}
-                                <i>{props.error.message}</i>
-                            </ErrorMesssage>
-                        </OverlayContainer>
-                    </StyledManifestStatusOverlay>
+                    <Overlay>
+                        <div className="bg-status-error p-3">
+                            <b>Error</b>: Fail to load Bungie.net manifest:{" "}
+                            <i>{props.error.message}</i>
+                        </div>
+                    </Overlay>
                 )
             )
         case "dexie-error":
             return (
                 !isErrorHidden && (
-                    <StyledManifestStatusOverlay>
-                        <OverlayContainer>
-                            <ErrorMesssage>
-                                <div style={{ marginBottom: "1rem" }}>
-                                    <b>Error:</b> Failed to save manifest definitions:{" "}
-                                    {props.error instanceof AggregateError ? (
-                                        <ul>
-                                            {props.error.errors.slice(0, 3).map((e, idx) => (
-                                                <li key={idx}>
-                                                    {e instanceof Error ? e.message : String(e)}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : Array.isArray(props.error) ? (
-                                        <ul>
-                                            {props.error.slice(0, 3).map((e, idx) => (
-                                                <li key={idx}>{e.message}</li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        props.error.message
-                                    )}
-                                </div>
-                                <div>
-                                    Please try refreshing the page. If that does not work, please
-                                    contact us at{" "}
-                                    <Link
-                                        href="https://discord.raidhub.io"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{ color: "lightblue" }}>
-                                        discord.raidhub.io
-                                    </Link>
-                                    .
-                                </div>
-                            </ErrorMesssage>
-                        </OverlayContainer>
-                    </StyledManifestStatusOverlay>
+                    <Overlay>
+                        <div className="bg-status-error p-3">
+                            <div className="mb-4">
+                                <b>Error:</b> Failed to save manifest definitions:{" "}
+                                {props.error instanceof AggregateError ? (
+                                    <ul>
+                                        {props.error.errors.slice(0, 3).map((e, idx) => (
+                                            <li key={idx}>
+                                                {e instanceof Error ? e.message : String(e)}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : Array.isArray(props.error) ? (
+                                    <ul>
+                                        {props.error.slice(0, 3).map((e, idx) => (
+                                            <li key={idx}>{e.message}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    props.error.message
+                                )}
+                            </div>
+                            <div>
+                                Please try refreshing the page. If that does not work, please
+                                contact us at{" "}
+                                <Link
+                                    href="https://discord.raidhub.io"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[lightblue]">
+                                    discord.raidhub.io
+                                </Link>
+                                .
+                            </div>
+                        </div>
+                    </Overlay>
                 )
             )
     }
 }
 
-const StyledManifestStatusOverlay = styled.aside`
-    pointer-events: none;
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-`
-
-const OverlayContainer = styled.div`
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: flex-end;
-    max-width: min(50%, 300px);
-`
-
-const rotate = keyframes`
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-`
-
-const SpinnerIcon = styled.div<{
-    $type: "bungie" | "dexie"
-}>`
-    border: 4px solid rgba(100, 100, 100, 0.3);
-    border-top: 4px solid
-        color-mix(
-            in srgb,
-            ${({ theme, $type }) => ($type === "bungie" ? theme.colors.icon.orange : "#3498db")},
-            #0000 10%
-        );
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    animation: ${rotate} 1s linear infinite; /* Animation to rotate the spinner */
-`
-
-const ErrorMesssage = styled.div`
-    background-color: ${({ theme }) => theme.colors.background.error};
-    padding: 0.75rem;
-`
+const Overlay = (props: { children: ReactNode }) => (
+    <aside className="pointer-events-none fixed z-10 size-full">
+        <div className="absolute right-[10px] bottom-[10px] flex max-w-[min(50%,300px)] justify-end">
+            {props.children}
+        </div>
+    </aside>
+)

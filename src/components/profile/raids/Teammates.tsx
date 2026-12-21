@@ -4,12 +4,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
-import styled from "styled-components"
 import { ErrorCard } from "~/components/ErrorCard"
 import { usePageProps } from "~/components/PageWrapper"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
@@ -43,33 +39,37 @@ export const Teammates = () => {
     })
 
     if (teammates.isLoading) {
-        return <Container>Loading Teammates... This might take a couple of seconds</Container>
+        return (
+            <div className="relative">Loading Teammates... This might take a couple of seconds</div>
+        )
     }
 
     if (teammates.isError) {
         return (
-            <Container $fullWidth>
+            <div className="relative w-full">
                 <ErrorCard>
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
                 </ErrorCard>
-            </Container>
+            </div>
         )
     }
 
     return (
-        <Container $fullWidth>
-            <Grid>
+        <div className="relative w-full">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                 {teammates.data.map((teammate, idx) => (
                     <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <Rank>{idx + 1}</Rank>
-                        <Flex $direction="column" $gap={0.25} $padding={0}>
+                        <div className="text-fg-secondary absolute top-[5px] left-[5px]">
+                            {idx + 1}
+                        </div>
+                        <div className="flex flex-col items-center justify-center gap-1">
                             <Link
                                 href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
                                 style={{ color: "unset" }}>
-                                <Flex $direction="row" $align="flex-start" $gap={1}>
+                                <div className="flex items-center justify-start gap-4 p-4">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
@@ -78,16 +78,9 @@ export const Teammates = () => {
                                         height={48}
                                     />
                                     <div>{getBungieDisplayName(teammate.playerInfo)}</div>
-                                </Flex>
+                                </div>
                             </Link>
-                            <Flex
-                                $direction="row"
-                                $gap={0.5}
-                                $paddingY={0.5}
-                                $paddingX={1.5}
-                                style={{ fontSize: "0.75rem" }}
-                                $align="space-around"
-                                $fullWidth>
+                            <div className="flex min-w-full items-center justify-around gap-2 px-6 py-2 text-[0.75rem]">
                                 <div>
                                     <div>
                                         <b>Clears</b>
@@ -108,21 +101,14 @@ export const Teammates = () => {
                                         {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
                                     </div>
                                 </div>
-                            </Flex>
-                        </Flex>
+                            </div>
+                        </div>
                     </Card>
                 ))}
-            </Grid>
-        </Container>
+            </div>
+        </div>
     )
 }
-
-const Rank = styled.div`
-    position: absolute;
-    color: ${props => props.theme.colors.text.secondary};
-    top: 5px;
-    left: 5px;
-`
 
 const getErrorMessage = (errorCode: RaidHubErrorCode) => {
     switch (errorCode) {

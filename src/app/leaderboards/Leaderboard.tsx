@@ -1,7 +1,6 @@
 import { type QueryKey } from "@tanstack/react-query"
 import { Suspense, type ReactNode } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import {
     type PathParamsForLeaderboardURL,
     type RaidHubLeaderboardURL
@@ -26,11 +25,11 @@ export const Leaderboard = <T extends RaidHubLeaderboardURL, X extends boolean>(
 }) => {
     return (
         <PageWrapper pageProps={props.pageProps} className="max-w-500">
-            <Flex $padding={0}>
-                <Flex $direction="column" $padding={0} $gap={1.5}>
-                    <div style={{ minWidth: "calc(min(95%, 500px))" }}>
+            <div className="flex items-center justify-center gap-4">
+                <div className="flex flex-col items-center justify-center gap-6">
+                    <div className="min-w-[calc(min(95%,500px))]">
                         {props.heading}
-                        <Flex $padding={0} $relative>
+                        <div className="relative flex items-center justify-center gap-4">
                             {/* Required to suspend because of the useSearchParams() hook */}
                             <Suspense>
                                 {props.extraControls}
@@ -39,11 +38,11 @@ export const Leaderboard = <T extends RaidHubLeaderboardURL, X extends boolean>(
                                     hasSearch={props.hasSearch}
                                 />
                             </Suspense>
-                        </Flex>
+                        </div>
                     </div>
                     <LeaderboardEntriesSuspense>{props.entries}</LeaderboardEntriesSuspense>
-                </Flex>
-            </Flex>
+                </div>
+            </div>
         </PageWrapper>
     )
 }

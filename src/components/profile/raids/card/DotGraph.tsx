@@ -5,7 +5,9 @@ import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { median } from "~/util/math"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
-import styles from "./raids.module.css"
+
+export const DOTS_CONTAINER_CLASS =
+    "my-[1em] max-h-full min-w-[200px] flex-1 overflow-x-auto overflow-y-hidden [direction:rtl] [scrollbar-color:rgba(253,149,22,0.895)_#29292930] [scrollbar-width:thin] hover:[scrollbar-color:rgba(247,187,97,0.895)_#29292930] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-[rgba(253,149,22,0.895)] [&::-webkit-scrollbar-thumb:hover]:bg-[rgba(247,187,97,0.895)] [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-[#29292930]"
 
 // constants used to manage the height of the graph
 const CANVAS_HEIGHT = 60
@@ -42,7 +44,6 @@ type DotGraphWrapperProps = {
     targetDot: string | null
 }
 
-/** @deprecated */
 export default memo(function DotGraphWrapper({
     activities: unfilteredActivities,
     targetDot
@@ -139,10 +140,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
     const dotArr = useMemo(() => Array.from(dots.values()), [dots])
 
     return (
-        <div
-            ref={containerRef}
-            className={styles["dots-container"]}
-            style={{ height: FULL_HEIGHT }}>
+        <div ref={containerRef} className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
             {dotTooltipData && <DotTooltip {...dotTooltipData} />}
             <svg
                 ref={svgRef}

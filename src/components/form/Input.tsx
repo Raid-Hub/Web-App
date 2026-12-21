@@ -1,7 +1,7 @@
 "use client"
 
-import styled from "styled-components"
-import { $media } from "~/lib/media"
+import React, { type CSSProperties, type InputHTMLAttributes } from "react"
+import { cn } from "~/lib/tw"
 
 export type InputProps = {
     $size: number
@@ -9,40 +9,32 @@ export type InputProps = {
     $insetRight?: number
 }
 
-export const Input = styled.input<InputProps>`
-    height: ${({ $size }) => $size / 2}em;
-    width: 100%;
-    padding: ${({ $size }) => $size / 4}em;
-    padding-left: ${({ $pl, $size }) => $size / 4 + ($pl ?? 0)}em;
-    padding-right: ${({ $insetRight, $size }) => $size / 4 + ($insetRight ?? 0)}em;
-    ${({ $size }) => $media.max.tablet`
-        padding-right: ${$size / 4}em;
-    `}
+export const Input = React.forwardRef<
+    HTMLInputElement,
+    InputHTMLAttributes<HTMLInputElement> & InputProps
+>(({ $size, $pl, $insetRight, className, style, ...props }, ref) => (
+    <input
+        ref={ref}
+        className={cn(
+            "border-line-dark/40 bg-surface-medium/20 w-full border shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease]",
+            "pr-(--input-pr) max-lg:pr-(--input-pr-narrow)",
+            "placeholder:text-fg-tertiary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            className
+        )}
+        style={
+            {
+                height: `${$size / 2}em`,
+                padding: `${$size / 4}em`,
+                paddingLeft: `${$size / 4 + ($pl ?? 0)}em`,
+                fontSize: `${$size / 6}rem`,
+                borderRadius: `${$size * 1.5}px`,
+                "--input-pr": `${$size / 4 + ($insetRight ?? 0)}em`,
+                "--input-pr-narrow": `${$size / 4}em`,
+                ...style
+            } as CSSProperties
+        }
+        {...props}
+    />
+))
 
-    font-size: ${({ $size }) => $size / 6}rem;
-
-    border-radius: ${({ $size }) => $size * 1.5}px;
-    border: 1px solid color-mix(in srgb, ${props => props.theme.colors.border.dark}, #0000 60%);
-
-    background-color: color-mix(
-        in srgb,
-        ${({ theme }) => theme.colors.background.medium},
-        #0000 80%
-    );
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    transition: color 0.2s;
-
-    &::placeholder {
-        color: color-mix(in srgb, ${({ theme }) => theme.colors.text.tertiary}, #0000 60%);
-    }
-
-    &:focus-visible {
-        outline: none;
-        ring: 1;
-    }
-
-    &:disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-    }
-`
+Input.displayName = "Input"

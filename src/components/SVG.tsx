@@ -1,17 +1,27 @@
-"use client"
-
-import { forwardRef, type ComponentPropsWithoutRef } from "react"
-import styled, { css, type DefaultTheme } from "styled-components"
-import { $media } from "~/lib/media"
-import { type deviceSizes } from "~/lib/theme"
+import { forwardRef, type CSSProperties, type ComponentPropsWithoutRef } from "react"
+import { cn } from "~/lib/tw"
 import type { AtLeast } from "~/types/generic"
-import { o } from "~/util/o"
+
+type DeviceSize = "tiny" | "mobile" | "tablet" | "laptop" | "desktop"
+
+type IconColor =
+    | "white"
+    | "lightGray"
+    | "gray"
+    | "orange"
+    | "success"
+    | "error"
+    | "twitch"
+    | "twitter"
+    | "youtube"
+    | "bungie"
+    | "discord"
 
 export type SVGWrapperProps = Omit<
     {
-        sx?: number | Partial<Record<keyof typeof deviceSizes, number>>
-        color?: "none" | keyof DefaultTheme["colors"]["icon"]
-        hoverColor?: keyof DefaultTheme["colors"]["icon"]
+        sx?: number | Partial<Record<DeviceSize, number>>
+        color?: "none" | IconColor
+        hoverColor?: IconColor
         absolute?: boolean
         pointer?: boolean
     } & React.SVGProps<SVGSVGElement>,
@@ -20,56 +30,83 @@ export type SVGWrapperProps = Omit<
 
 export type SVGComponent = (props: SVGWrapperProps) => JSX.Element
 
-interface StyledSvgProps {
-    $sx?: number | Partial<Record<keyof typeof deviceSizes, number>>
-    $color?: "none" | keyof DefaultTheme["colors"]["icon"]
-    $hoverColor?: keyof DefaultTheme["colors"]["icon"]
-    $absolute?: boolean
-    $pointer?: boolean
-}
-const StyledSvg = styled.svg.attrs<StyledSvgProps>(props => ({
-    $color: props.$color ?? "white"
-}))`
-    aspect-ratio: 1/1;
-    ${({ $pointer }) => $pointer && "cursor: pointer"};
-    ${({ $absolute }) => $absolute && "position: absolute;"}
-    ${({ $sx }) =>
-        typeof $sx === "number"
-            ? `width: ${$sx}px;`
-            : typeof $sx === "object"
-              ? o.map(
-                    $sx,
-                    (device, value) => css`
-                        ${$media.max[device]`
-                             width: ${value}px;
-                        `}
-                    `
-                )
-              : ""}
+const fillClasses = {
+    white: "fill-fg-white",
+    lightGray: "fill-icon-light-gray",
+    gray: "fill-icon-gray",
+    orange: "fill-[rgb(255,100,57)]",
+    success: "fill-status-success",
+    error: "fill-[rgb(245,103,98)]",
+    twitch: "fill-social-twitch",
+    twitter: "fill-social-twitter",
+    youtube: "fill-social-youtube",
+    bungie: "fill-social-bungie",
+    discord: "fill-social-discord"
+} as const satisfies Record<IconColor, string>
 
-    ${({ theme, $color }) => $color !== "none" && `fill: ${theme.colors.icon[$color ?? "white"]}`};
+const hoverFillClasses = {
+    white: "[&:hover:not([aria-disabled=true])]:fill-fg-white",
+    lightGray: "[&:hover:not([aria-disabled=true])]:fill-icon-light-gray",
+    gray: "[&:hover:not([aria-disabled=true])]:fill-icon-gray",
+    orange: "[&:hover:not([aria-disabled=true])]:fill-[rgb(255,100,57)]",
+    success: "[&:hover:not([aria-disabled=true])]:fill-status-success",
+    error: "[&:hover:not([aria-disabled=true])]:fill-[rgb(245,103,98)]",
+    twitch: "[&:hover:not([aria-disabled=true])]:fill-social-twitch",
+    twitter: "[&:hover:not([aria-disabled=true])]:fill-social-twitter",
+    youtube: "[&:hover:not([aria-disabled=true])]:fill-social-youtube",
+    bungie: "[&:hover:not([aria-disabled=true])]:fill-social-bungie",
+    discord: "[&:hover:not([aria-disabled=true])]:fill-social-discord"
+} as const satisfies Record<IconColor, string>
 
-    ${({ theme, $hoverColor }) =>
-        $hoverColor && theme.colors.icon[$hoverColor]
-            ? `&:hover:not([aria-disabled="true"]) {fill: ${theme.colors.icon[$hoverColor]};}`
-            : ""}
-`
+const deviceWidthClasses = {
+    tiny: "max-[340px]:w-(--svg-sx-tiny)",
+    mobile: "max-md:w-(--svg-sx-mobile)",
+    tablet: "max-lg:w-(--svg-sx-tablet)",
+    laptop: "max-[2560px]:w-(--svg-sx-laptop)",
+    desktop: "max-[9999px]:w-(--svg-sx-desktop)"
+} as const satisfies Record<DeviceSize, string>
 
 export const SVG = forwardRef<SVGSVGElement, AtLeast<SVGWrapperProps, "viewBox">>(
-    ({ sx, color, hoverColor, children, absolute, pointer, ...restOfProps }, ref) => (
-        <StyledSvg
-            ref={ref}
-            $sx={sx}
-            $color={color}
-            $hoverColor={hoverColor}
-            $absolute={absolute}
-            $pointer={pointer}
-            width={typeof sx === "number" ? sx : undefined}
-            xmlns="http://www.w3.org/2000/svg"
-            {...restOfProps}>
-            {children}
-        </StyledSvg>
-    )
+    (
+        {
+            sx,
+            color = "white",
+            hoverColor,
+            children,
+            absolute,
+            pointer,
+            className,
+            style,
+            ...restOfProps
+        },
+        ref
+    ) => {
+        const deviceSizes = typeof sx === "object" ? (Object.keys(sx) as DeviceSize[]) : []
+        const sxStyle: CSSProperties =
+            typeof sx === "number"
+                ? { width: sx }
+                : Object.fromEntries(deviceSizes.map(d => [`--svg-sx-${d}`, `${sx?.[d]}px`]))
+
+        return (
+            <svg
+                ref={ref}
+                width={typeof sx === "number" ? sx : undefined}
+                xmlns="http://www.w3.org/2000/svg"
+                className={cn(
+                    className,
+                    "aspect-square",
+                    pointer && "cursor-pointer",
+                    absolute && "absolute",
+                    deviceSizes.map(d => deviceWidthClasses[d]),
+                    color !== "none" && fillClasses[color],
+                    hoverColor && hoverFillClasses[hoverColor]
+                )}
+                style={{ ...sxStyle, ...style }}
+                {...restOfProps}>
+                {children}
+            </svg>
+        )
+    }
 )
 
 SVG.displayName = "SVG"

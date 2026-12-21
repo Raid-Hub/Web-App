@@ -1,8 +1,6 @@
 "use client"
 
 import { useCallback, useRef, useState, type ReactNode } from "react"
-import styled from "styled-components"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { usePageChange } from "~/hooks/util/usePageChange"
 import { AccountDropdown } from "./AccountDropdown"
@@ -19,22 +17,13 @@ export const AccountIcon = (props: { children: ReactNode }) => {
     usePageChange(closeDropdown)
 
     return (
-        <Container ref={ref}>
-            <IconContainer $padding={0} onClick={() => setIsDropdownOpen(v => !v)}>
+        <div className="relative" ref={ref}>
+            <div
+                className="relative flex aspect-square cursor-pointer items-center justify-center gap-4 overflow-hidden"
+                onClick={() => setIsDropdownOpen(v => !v)}>
                 {props.children}
-            </IconContainer>
+            </div>
             <AccountDropdown isDropdownOpen={isDropdownOpen} />
-        </Container>
+        </div>
     )
 }
-
-const Container = styled.div`
-    position: relative;
-`
-
-const IconContainer = styled(Flex)`
-    position: relative;
-    aspect-ratio: 1/1;
-    cursor: pointer;
-    overflow: hidden;
-`

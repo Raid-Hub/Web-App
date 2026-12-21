@@ -1,15 +1,10 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
-import { useCallback, useMemo } from "react"
-import styled from "styled-components"
+import { useCallback, useMemo, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { TabSelector } from "~/components/TabSelector"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import RaidCard from "~/components/__deprecated__/profile/raids/RaidCard"
-import ToggleSwitch from "~/components/__deprecated__/reusable/ToggleSwitch"
-import { H4 } from "~/components/__deprecated__/typography/H4"
+import ToggleSwitch from "~/components/ToggleSwitch"
 import ReloadArrow from "~/components/icons/ReloadArrow"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -29,6 +24,7 @@ import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
 import { RaidCardContext } from "./RaidCardContext"
 import { Teammates } from "./Teammates"
+import RaidCard from "./card/RaidCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
 
 type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
@@ -128,12 +124,7 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <Grid
-                        as="section"
-                        $minCardWidth={325}
-                        $minCardWidthMobile={300}
-                        $fullWidth
-                        $relative>
+                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
                         {listedRaidIds.map(raidId => (
                             <RaidCardContext
                                 key={raidId}
@@ -146,7 +137,7 @@ export const RaidsWrapper = () => {
                                 />
                             </RaidCardContext>
                         ))}
-                    </Grid>
+                    </section>
                 )
             case "pantheon":
                 return (
@@ -191,15 +182,7 @@ export const RaidsWrapper = () => {
     return (
         <FilterContextProvider>
             <ProfileError error={playerErrors.find(e => e instanceof RaidHubError)} />
-            <Flex
-                $direction="row"
-                $padding={0}
-                $align="space-between"
-                $fullWidth
-                $wrap
-                style={{
-                    maxWidth: "100%"
-                }}>
+            <div className="flex max-w-full min-w-full flex-row flex-wrap items-center justify-between gap-4">
                 <TabSelector>
                     <Tab aria-selected={tab === "classic"} onClick={() => setTab("classic")}>
                         Classic
@@ -217,45 +200,24 @@ export const RaidsWrapper = () => {
                         Finder
                     </Tab>
                 </TabSelector>
-                <Flex $padding={0}>
+                <div className="flex items-center justify-center gap-4">
                     {(tab === "classic" || tab === "pantheon") && (
                         <>
-                            <Flex $padding={0.2} $gap={0.4} $direction="column">
-                                <H4
-                                    style={{
-                                        margin: 0,
-                                        fontSize: "0.75rem"
-                                    }}>
-                                    Filter
-                                </H4>
+                            <ToolbarItem label="Filter">
                                 <FilterSelect />
-                            </Flex>
-                            <Flex $padding={0.2} $gap={0.4} $direction="column">
-                                <H4
-                                    style={{
-                                        margin: 0,
-                                        fontSize: "0.75rem"
-                                    }}>
-                                    Expanded
-                                </H4>
+                            </ToolbarItem>
+                            <ToolbarItem label="Expanded">
                                 <ToggleSwitch
                                     id="expand-cards"
                                     value={isExpanded}
                                     onToggle={setIsExpanded}
                                     size={20}
                                 />
-                            </Flex>
+                            </ToolbarItem>
                         </>
                     )}
                     {tab !== "teammates" && (
-                        <Flex $padding={0.2} $gap={0.4} $direction="column">
-                            <H4
-                                style={{
-                                    margin: 0,
-                                    fontSize: "0.75rem"
-                                }}>
-                                Refresh
-                            </H4>
+                        <ToolbarItem label="Refresh">
                             <ReloadArrow
                                 onClick={() => {
                                     if (!isLoadingMainData) {
@@ -268,15 +230,27 @@ export const RaidsWrapper = () => {
                                 hoverColor={isLoadingMainData ? undefined : "orange"}
                                 cursor={isLoadingMainData ? "not-allowed" : "pointer"}
                             />
-                        </Flex>
+                        </ToolbarItem>
                     )}
-                </Flex>
-            </Flex>
+                </div>
+            </div>
             {TabView}
         </FilterContextProvider>
     )
 }
 
-const Tab = styled(H4).attrs({ $mBlock: 0.2 })`
-    padding: 0.5rem;
-`
+const Tab = (props: ComponentPropsWithoutRef<"h4">) => (
+    <h4
+        className="text-fg-secondary my-[0.2em] p-2 text-base font-light tracking-[0.25cap] uppercase"
+        {...props}
+    />
+)
+
+const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
+    <div className="flex flex-col items-center justify-center gap-[0.4rem] p-[0.2rem]">
+        <h4 className="text-fg-secondary m-0 text-[0.75rem] font-light tracking-[0.25cap] uppercase">
+            {label}
+        </h4>
+        {children}
+    </div>
+)

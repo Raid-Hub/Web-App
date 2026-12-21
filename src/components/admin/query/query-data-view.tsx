@@ -2,8 +2,6 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
-import styled from "styled-components"
-import { Panel } from "~/components/__deprecated__/Panel"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import {
     type RaidHubAdminQueryBody,
@@ -29,7 +27,7 @@ export const DataView = ({
             if (mutation.error.errorCode === "AdminQuerySyntaxError") {
                 const cause = mutation.error.cause as RaidHubErrorSchema<"AdminQuerySyntaxError">
                 return (
-                    <ErrorMessage>
+                    <div className="bg-[#f8d7da] px-5 py-3 text-[#721c24]">
                         <h3>SQL Error</h3>
                         <p>
                             <strong>Name:</strong> {cause.name}
@@ -60,35 +58,43 @@ export const DataView = ({
                                 {cause.line.slice(cause.position)}
                             </p>
                         )}
-                    </ErrorMessage>
+                    </div>
                 )
             } else {
-                return <ErrorMessage>{mutation.error.errorCode}</ErrorMessage>
+                return (
+                    <div className="bg-[#f8d7da] px-5 py-3 text-[#721c24]">
+                        {mutation.error.errorCode}
+                    </div>
+                )
             }
         }
         return (
-            <ErrorMessage>
+            <div className="bg-[#f8d7da] px-5 py-3 text-[#721c24]">
                 {"An error occurred"} {(mutation.error as Error).message}
-            </ErrorMessage>
+            </div>
         )
     }
     if (mutation.isSuccess) {
         if (mutation.data.type === "HIGH COST") {
             return (
-                <WarningMessage>
+                <div className="text-[yellow]">
                     <div>Warning: High Query Cost</div>Estimated Query duration:{" "}
                     <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
-                </WarningMessage>
+                </div>
             )
         }
         if (mutation.data.type === "EXPLAIN") {
             return (
-                <Panel>
+                <div className="border-line-dark/60 bg-surface-dark/60 relative w-max max-w-full overflow-auto border p-2">
                     <pre>{mutation.data.data.join("\n")}</pre>
-                </Panel>
+                </div>
             )
         } else if (!mutation.data.data.length) {
-            return <Panel>{"No rows :("}</Panel>
+            return (
+                <div className="border-line-dark/60 bg-surface-dark/60 relative w-max max-w-full overflow-auto border p-2">
+                    {"No rows :("}
+                </div>
+            )
         } else {
             return (
                 <SQLTable
@@ -101,13 +107,3 @@ export const DataView = ({
     }
     return null
 }
-
-const ErrorMessage = styled.div`
-    color: #721c24;
-    background-color: #f8d7da;
-    padding: 0.75rem 1.25rem;
-`
-
-const WarningMessage = styled.div`
-    color: yellow;
-`

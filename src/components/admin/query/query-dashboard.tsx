@@ -1,9 +1,7 @@
 "use client"
 
 import { useEffect, useState, type MouseEventHandler } from "react"
-import styled from "styled-components"
 import { PageWrapper } from "~/components/PageWrapper"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useRaidHubAdminQuery } from "~/services/raidhub/hooks"
 import { DataView } from "./query-data-view"
@@ -87,7 +85,7 @@ export function QueryDashboard() {
 
     return (
         <PageWrapper>
-            <Flex $align="flex-start" $padding={0.25}>
+            <div className="flex items-center justify-start gap-4 p-1">
                 {!!Object.keys(store).length && (
                     <select
                         className="bg-black"
@@ -126,9 +124,10 @@ export function QueryDashboard() {
                     Delete
                 </button>
                 {unsavedChanges && <div>Unsaved Changes</div>}
-            </Flex>
-            <Container onSubmit={e => e.preventDefault()}>
-                <CodeTextArea
+            </div>
+            <form className="mb-[1.5em] w-full" onSubmit={e => e.preventDefault()}>
+                <textarea
+                    className="w-full resize-y rounded-[5px] bg-[rgb(26,26,26)] p-[10px] [font-family:'Courier_New',monospace] text-[18px]"
                     placeholder="Enter SQL query here"
                     rows={10}
                     cols={50}
@@ -136,7 +135,7 @@ export function QueryDashboard() {
                     value={queryText}
                     onChange={e => setQueryText(e.target.value)}
                 />
-                <Flex $align="flex-start" $padding={0.25}>
+                <div className="flex items-center justify-start gap-4 p-1">
                     <button onClick={handleSubmit} type="submit" disabled={submitBtnsDisabled}>
                         Submit
                     </button>
@@ -157,12 +156,16 @@ export function QueryDashboard() {
                         Clear Results
                     </button>
 
-                    {mutation.isLoading && <CancelButton onClick={cancel}>Cancel</CancelButton>}
-                </Flex>
-            </Container>
+                    {mutation.isLoading && (
+                        <button className="bg-[rgb(160,79,79)]" type="button" onClick={cancel}>
+                            Cancel
+                        </button>
+                    )}
+                </div>
+            </form>
             <DataView title={queryTitle} mutation={mutation} />
             {mutation.data?.type === "HIGH COST" && (
-                <Flex $align="flex-start">
+                <div className="flex items-center justify-start gap-4 p-4">
                     <button
                         onClick={() =>
                             mutation.mutate({
@@ -173,31 +176,14 @@ export function QueryDashboard() {
                         }>
                         Continue anyways
                     </button>
-                    <CancelButton onClick={() => mutation.reset()}>Cancel</CancelButton>
-                </Flex>
+                    <button
+                        className="bg-[rgb(160,79,79)]"
+                        type="button"
+                        onClick={() => mutation.reset()}>
+                        Cancel
+                    </button>
+                </div>
             )}
         </PageWrapper>
     )
 }
-
-const Container = styled.form`
-    width: 100%;
-    margin-bottom: 1.5em;
-`
-
-const CodeTextArea = styled.textarea`
-    width: 100%;
-    font-family: "Courier New", monospace;
-
-    font-size: 18px;
-    padding: 10px;
-
-    border-radius: 5px;
-    resize: vertical;
-
-    background-color: rgb(26, 26, 26);
-`
-
-const CancelButton = styled.button.attrs({ type: "button" })`
-    background-color: ${({ theme }) => theme.colors.button.destructive};
-`
