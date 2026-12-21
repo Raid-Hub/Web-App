@@ -12,7 +12,7 @@ const variants = {
         className: "text-status-info"
     },
     firstClear: {
-        title: "First Clear",
+        title: "1st",
         description: "First time completing this activity",
         className: "text-status-success/80"
     },
