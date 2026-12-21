@@ -22,12 +22,18 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 ## Building locally
 
-`bun run build` cannot complete without secrets, because the root layout and `generateStaticParams` fetch the RaidHub manifest at build time.
+`bun run build` needs a real RaidHub API, because the root layout and `generateStaticParams` fetch the manifest at build time, and the data pages need real data. The `infra` repo owns the scripts that set that up (folder `local-environments/`; read its README):
 
-1. Create `.env.local` (gitignored) from `example.env`. `RAIDHUB_API_KEY` is required; without it the build dies with `ApiKeyError: Missing API Key` while collecting page data. Ask the owner for a key; never commit one.
-2. Set `APP_ENV=local` so Prisma uses `file:./prisma/raidhub-sqlite.db` instead of Turso.
-3. On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build. A fresh resolve fixes it but drifts many `^` ranges (`next-auth` beta.19 to beta.32, Sentry, Tailwind), and `bun update libsql` adds an unwanted direct dependency, so neither is safe without a working build to validate. The lasting fix belongs with the libSQL client decision in the Cloudflare plan (#402). Until then, work around locally with `bun add --no-save @libsql/darwin-arm64@0.3.18` (must match the installed `libsql`) and re-run after every `bun install`.
-4. The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
+1. `local-environments/backend.sh` starts the real API with a seeded database and a minted key and writes `Web-App/.env.local`.
+2. `local-environments/data.sh` loads your most recent real raid instances from Bungie, so `/profile/<id>` and `/pgcr/<id>` render real content.
+
+Both need Docker and the `op` CLI signed in to the personal 1Password account; the Bungie key is in the vault `RaidHub`. Known local gaps (the `/status` banner error, empty splash-image lists) are listed in that README.
+
+Gotchas outside those scripts:
+
+- On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build (#413). Until that is fixed, run `bun add --no-save @libsql/darwin-arm64@0.3.18` after every `bun install` (the version must match the installed `libsql`).
+- The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
+- `BUNGIE_API_KEY` and `RAIDHUB_API_KEY` are inlined at build time, so rebuild after either changes. When comparing two builds, run each with `next start` on its own port and open each in its own isolated browser context (Raid-Hub/API#169).
 
 ## Conventions
 
