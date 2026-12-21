@@ -3,8 +3,8 @@ import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManage
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
 import { Tag } from "~/models/tag"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import { compactTimeSince } from "~/util/presentation/dates"
 import { secondsToHMS, wrapText } from "~/util/presentation/formatting"
-import { getRelativeTime } from "~/util/presentation/pastDates"
 import { FULL_HEIGHT } from "./DotGraph"
 
 export type DotTooltipProps = {
@@ -19,7 +19,7 @@ export type DotTooltipProps = {
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     const { getVersionString } = useRaidHubManifest()
     const dateString = useMemo(
-        () => getRelativeTime(new Date(activity.dateCompleted)),
+        () => compactTimeSince(new Date(activity.dateCompleted)),
         [activity.dateCompleted]
     )
 

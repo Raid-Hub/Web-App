@@ -6,6 +6,7 @@ import { cn } from "~/lib/tw"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import type { RaidHubActivityDefinition, RaidHubManifestResponse } from "~/services/raidhub/types"
 import { CardTitle } from "~/shad/card"
+import { toCustomDateString } from "~/util/presentation/dates"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 import { HomeCard } from "./HomeCard"
 
@@ -64,12 +65,7 @@ export const Buckets = async () => {
 function formatReleaseDate(iso: string | null | undefined): string | null {
     if (!iso) return null
 
-    return new Date(iso).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC"
-    })
+    return toCustomDateString(new Date(iso), "en-US", "UTC")
 }
 
 function SplashHeader({

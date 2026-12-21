@@ -16,7 +16,7 @@ export const fetchCache = "default-no-store"
 
 type DynamicParams = {
     params: Promise<PathParamsForLeaderboardURL<"/leaderboard/individual/raid/{raid}/{category}">>
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 const getCategoryName = (category: Awaited<DynamicParams["params"]>["category"]) => {

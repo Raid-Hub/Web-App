@@ -16,7 +16,8 @@ import { useRaidHubActivtiesFirstPage, useRaidHubInstance } from "~/services/rai
 import { Badge } from "~/shad/badge"
 import { Card, CardContent } from "~/shad/card"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { formattedTimeSince, secondsToHMS } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
+import { secondsToHMS } from "~/util/presentation/formatting"
 import { Latest } from "./Latest"
 
 export const LatestRaid = () => {
@@ -92,7 +93,7 @@ const LatestRaidCard = ({
     const profileCompleted = profilePlayer?.completed ?? false
 
     return (
-        <Latest playerCount={latestActivity.playerCount ?? 6}>
+        <Latest playerCount={latestActivity.playerCount}>
             <Link href={`/pgcr/${latestActivity.instanceId}`} className="block h-full text-inherit">
                 <Card className="border-border/60 bg-card/65 hover:border-border/80 h-full flex-col gap-0 overflow-hidden rounded-lg py-0 shadow-sm transition-colors">
                     <div className="relative h-24 shrink-0 overflow-hidden sm:h-28">

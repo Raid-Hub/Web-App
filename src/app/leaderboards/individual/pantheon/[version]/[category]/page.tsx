@@ -21,7 +21,7 @@ type PantheonVersionLeaderboardDynamicParams = {
     params: Promise<
         PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
     >
-    searchParams: Promise<Record<string, string>>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 const tryGetDefinitions = (
