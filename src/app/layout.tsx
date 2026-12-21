@@ -1,4 +1,5 @@
 import type { Viewport } from "next"
+import { Manrope } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
@@ -21,6 +22,11 @@ import "./global.css"
 import { Header } from "./header/Header"
 import { HeaderContent } from "./header/HeaderContent"
 
+const manrope = Manrope({
+    subsets: ["latin", "latin-ext", "cyrillic", "vietnamese"],
+    display: "swap"
+})
+
 export const runtime = "nodejs"
 export const fetchCache = "default-no-store"
 export const revalidate = false
@@ -34,14 +40,8 @@ export default async function RootLayout(params: { children: ReactNode }) {
             suppressHydrationWarning>
             <head>
                 <meta name="discord:site" content="https://discord.raidhub.io" />
-
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
-                    rel="stylesheet"
-                />
             </head>
-            <body className="relative m-0 flex min-h-[100svh] flex-col font-[Manrope,sans-serif]">
+            <body className={`relative m-0 flex min-h-[100svh] flex-col ${manrope.className}`}>
                 <QueryManager>
                     <BungieClientProvider>
                         <TooltipProvider delayDuration={400} disableHoverableContent>
