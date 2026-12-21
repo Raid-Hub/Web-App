@@ -30,7 +30,7 @@ export const Teammates = () => {
                 {
                     headers: session.data?.raidHubAccessToken?.value
                         ? {
-                              Authorization: `Bearer ${session.data?.raidHubAccessToken?.value}`
+                              Authorization: `Bearer ${session.data.raidHubAccessToken.value}`
                           }
                         : {}
                 }

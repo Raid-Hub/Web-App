@@ -290,7 +290,7 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                                 {" "}
                                 We expect to be fully caught up by{" "}
                                 <b>
-                                    {state.estimatedCatchupDate?.toLocaleTimeString(locale, {
+                                    {state.estimatedCatchupDate.toLocaleTimeString(locale, {
                                         timeZoneName: "short",
                                         hour: "numeric",
                                         minute: "numeric"
@@ -325,7 +325,7 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                                 {" "}
                                 We expect to be fully caught up by{" "}
                                 <b>
-                                    {state.estimatedCatchupDate?.toLocaleTimeString(locale, {
+                                    {state.estimatedCatchupDate.toLocaleTimeString(locale, {
                                         timeZoneName: "short",
                                         hour: "numeric",
                                         minute: "numeric"

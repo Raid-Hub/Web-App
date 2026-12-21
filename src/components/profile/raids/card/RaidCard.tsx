@@ -99,7 +99,7 @@ export default function RaidCard({
     const { fastestFullClear, averageClear, stats } = useMemo(() => {
         const freshFulls = activities?.filter(basicActivityFilter).filter(a => a.fresh)
         const fastestFullClear = freshFulls?.size
-            ? freshFulls?.reduce<RaidHubInstanceForPlayer>((curr, nxt) =>
+            ? freshFulls.reduce<RaidHubInstanceForPlayer>((curr, nxt) =>
                   nxt.duration < curr.duration ? nxt : curr
               )
             : undefined
@@ -155,7 +155,7 @@ export default function RaidCard({
                 </div>
                 <div className="absolute bottom-[1em] px-[1em]">
                     <div className="mb-[0.4em] flex flex-wrap items-center gap-[0.35em]">
-                        {tags?.map(tag => (
+                        {tags.map(tag => (
                             <RaidTagLabel
                                 completed={tag.activity.completed}
                                 key={tag.activity.instanceId}

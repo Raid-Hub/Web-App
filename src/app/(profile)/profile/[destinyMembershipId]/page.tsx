@@ -109,7 +109,7 @@ export default async function Page(props: PageProps) {
 
     const pageProps: ProfileProps = {
         ...params,
-        destinyMembershipType: basicProfile?.membershipType ?? 0,
+        destinyMembershipType: basicProfile.membershipType,
         ssrRaidHubBasic: basicProfile,
         ssrRaidHubProfile: raidHubProfile,
         ssrAppProfile: appProfile,
