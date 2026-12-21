@@ -10,7 +10,6 @@ import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import { CardContent } from "~/shad/card"
-import { ScrollArea } from "~/shad/scroll-area"
 import { Separator } from "~/shad/separator"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
@@ -197,9 +196,13 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
                 </div>
 
                 {sortScores.size > 12 ? (
-                    <ScrollArea className={cn(playerListClassName, "max-h-[calc(12*4rem+12*1px)]")}>
+                    <div
+                        className={cn(
+                            playerListClassName,
+                            "max-h-[calc(12*4rem+12*1px)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+                        )}>
                         {playerList}
-                    </ScrollArea>
+                    </div>
                 ) : (
                     <div className={playerListClassName}>{playerList}</div>
                 )}
