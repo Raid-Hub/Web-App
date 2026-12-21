@@ -46,7 +46,7 @@ export const Buckets = () => {
     )
 
     return (
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-4">
+        <div className="columns-1 gap-4 md:columns-2 xl:columns-3 2xl:columns-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
             {raidsBeforeEpic.map(raid => (
                 <RaidCard key={raid.id} raid={raid} />
             ))}

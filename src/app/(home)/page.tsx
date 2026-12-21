@@ -24,23 +24,9 @@ export async function generateMetadata() {
 export default async function Page() {
     return (
         <PageWrapper className="max-w-[120rem]">
-            <PageHeader
-                label="Destiny 2 raid leaderboards"
-                title={<HomeLogo />}
-                actions={<HomeSearchButton />}
-            />
-            <section className="mb-8">
-                <h2 className="text-subtle mb-3 text-xs font-semibold tracking-wider uppercase">
-                    Quick links
-                </h2>
-                <HomeQuickLinks />
-            </section>
-            <section>
-                <h2 className="text-subtle mb-3 text-xs font-semibold tracking-wider uppercase">
-                    Raids
-                </h2>
-                <Buckets />
-            </section>
+            <PageHeader title={<HomeLogo />} actions={<HomeSearchButton />} />
+            <HomeQuickLinks className="mb-8" />
+            <Buckets />
         </PageWrapper>
     )
 }

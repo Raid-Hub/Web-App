@@ -45,9 +45,9 @@ const navLinks: { title: string; href: string; icon: LucideIcon }[] = [
     }
 ]
 
-export const HomeQuickLinks = () => {
+export const HomeQuickLinks = ({ className }: { className?: string }) => {
     return (
-        <nav aria-label="Quick access">
+        <nav aria-label="Quick access" className={className}>
             <ul className="flex flex-wrap gap-2">
                 {navLinks.map(link => (
                     <li key={link.href}>
