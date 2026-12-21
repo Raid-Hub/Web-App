@@ -48,9 +48,9 @@ export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: stri
                     flexGrow: 1,
                     flexBasis: "100%"
                 }}>
-                <TransitorySuspense destinyMembershipId={destinyMembershipId}>
+                <Suspense key={destinyMembershipId} fallback={null}>
                     <CurrentActivity />
-                </TransitorySuspense>
+                </Suspense>
                 <TransitorySuspense destinyMembershipId={destinyMembershipId}>
                     <LatestRaid />
                 </TransitorySuspense>

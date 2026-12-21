@@ -11,7 +11,7 @@ import { LocaleManager } from "~/components/providers/LocaleManager"
 import { QueryManager } from "~/components/providers/QueryManager"
 import { RaidHubManifestManager } from "~/components/providers/RaidHubManifestManager"
 import { BungieClientProvider } from "~/components/providers/session/BungieClientProvider"
-import { SessionManager } from "~/components/providers/session/ServerSessionManager"
+import { ClientSessionManager } from "~/components/providers/session/ClientSessionManager"
 import { SearchCommand } from "~/components/search/search-command"
 import { SearchProvider } from "~/components/search/search-provider"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -53,7 +53,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                 <QueryManager>
                     <BungieClientProvider>
                         <TooltipProvider delayDuration={400} disableHoverableContent>
-                            <SessionManager>
+                            <ClientSessionManager>
                                 <LocaleManager>
                                     <ClientComponentManager>
                                         <DestinyManifestManager>
@@ -82,7 +82,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                         </DestinyManifestManager>
                                     </ClientComponentManager>
                                 </LocaleManager>
-                            </SessionManager>
+                            </ClientSessionManager>
                         </TooltipProvider>
                     </BungieClientProvider>
                 </QueryManager>

@@ -9,9 +9,10 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    serverExternalPackages: ["supports-color"],
     experimental: {
-        // Disabled: experimental React + PPR causes client DOM reconciliation errors on profile/vanity/PGCR routes.
-        serverComponentsExternalPackages: ["supports-color"]
+        // Next 15 defaults both to 0; these are the Next 14 client router cache durations (seconds).
+        staleTimes: { dynamic: 30, static: 180 }
     },
     reactStrictMode: false,
     compiler: {

@@ -4,5 +4,5 @@
         "src/components/ui/**": ["exports", "types"]
     },
     // Resolved at runtime or by the host rather than through imports.
-    "ignoreDependencies": ["sharp", "@libsql/linux-x64-gnu", "katex", "@sentry/core"]
+    "ignoreDependencies": ["sharp", "katex", "@sentry/core"]
 }
