@@ -243,11 +243,6 @@ export default function Page() {
 
 The `fg-*`, `surface-*`, `line-*` (`line-light`, `line-medium`, `line-dark`) and `brand-*` color tokens still exist in `@theme inline` only as aliases, so pages that have not been migrated keep rendering. New code must not use them. They are deleted when the last page is migrated. The plain `line` and `line-strong` tokens are part of the current system and are not legacy.
 
-Two older components should not be used by new pages:
-
-- `src/components/Table.tsx`: use `Table` from `~/shad/table`. It is still used by weapon meta (`src/app/analytics/weapon-meta/WeaponTable.tsx`) and `InstanceTable`.
-- `src/components/TabSelector.tsx`: use `~/shad/tabs`, or the nav pattern in `src/app/analytics/AnalyticsNav.tsx`. It styles with `border-line-dark` and `border-brand`, both legacy tokens.
-
 ## Known exceptions awaiting migration
 
 - `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
