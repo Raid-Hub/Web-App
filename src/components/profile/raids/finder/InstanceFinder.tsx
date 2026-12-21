@@ -59,8 +59,8 @@ export const InstanceFinder = () => {
 
     return (
         <div className="w-full max-w-full space-y-4">
-            <h1 className="text-2xl">Instance Finder</h1>
-            <p>
+            <h2 className="text-lg font-semibold">Instance Finder</h2>
+            <p className="text-muted-foreground text-sm">
                 This tool allows you to search for specific raids which you have participated in.
                 Use the filters below to narrow down your search.
             </p>
@@ -85,7 +85,7 @@ const InstanceFinderInternal = memo(() => {
                 />
             </div>
             <div>
-                <h2 className="mt-8 mb-2 text-xl font-semibold">Results</h2>
+                <h3 className="mt-6 mb-2 text-lg font-semibold">Results</h3>
                 <div className="overflow-x-auto">
                     {state.isIdle && <p>Enter your search criteria above to find instances.</p>}
                     {state.isLoading && <p>Loading...</p>}

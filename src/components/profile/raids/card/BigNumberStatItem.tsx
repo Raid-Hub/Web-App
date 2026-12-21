@@ -23,7 +23,6 @@ const BigNumberStatItem = ({
                 <Loading
                     $alpha={0.75}
                     style={{
-                        borderRadius: "5px",
                         minHeight: "2rem",
                         minWidth: "100%",
                         display: "flex"
@@ -32,11 +31,11 @@ const BigNumberStatItem = ({
             ) : (
                 <p
                     className={cn(
-                        "my-[0.5em] font-extrabold",
-                        extraLarge ? "text-[1.625rem]" : "whitespace-nowrap"
+                        "my-1 font-bold tabular-nums",
+                        extraLarge ? "text-2xl" : "text-sm whitespace-nowrap"
                     )}>
                     {href ? (
-                        <Link href={href} className="text-[#ffc7b4]">
+                        <Link href={href} className="text-raidhub">
                             {displayValue}
                         </Link>
                     ) : (
@@ -44,7 +43,9 @@ const BigNumberStatItem = ({
                     )}
                 </p>
             )}
-            <p className="my-[0.5em] text-[12px] text-[rgb(100,100,100)] uppercase">{name}</p>
+            <p className="text-subtle my-1 text-xs font-semibold tracking-wider whitespace-pre-line uppercase">
+                {name}
+            </p>
         </div>
     )
 }

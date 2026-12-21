@@ -157,7 +157,7 @@ const CurrentActivityCard = (props: {
 
     return (
         <Latest playerCount={props.partyMembers.length}>
-            <Card className="h-full overflow-hidden">
+            <Card className="h-full gap-0 overflow-hidden">
                 <div className="relative min-h-[80px]">
                     <Image
                         src={bungiePgcrImageUrl(activity?.pgcrImage)}
@@ -168,7 +168,7 @@ const CurrentActivityCard = (props: {
                         style={{ objectFit: "cover" }}
                     />
                 </div>
-                <div className="flex flex-col items-start justify-center gap-1 p-4">
+                <div className="flex flex-col items-start justify-center gap-1 p-4 text-sm">
                     <Link
                         target="_blank"
                         href={`https://guardian.report?${new URLSearchParams({
@@ -176,18 +176,18 @@ const CurrentActivityCard = (props: {
                             guardians: props.partyMembers.map(pm => pm.membershipId).join(","),
                             referrer: "raidhub"
                         }).toString()}`}>
-                        <h4 className="text-fg-secondary my-[0.25em] text-base font-light tracking-[0.25cap] uppercase">
+                        <h4 className="text-subtle text-xs font-semibold tracking-wider uppercase">
                             <div className="flex items-center justify-center gap-4">
                                 {"In Game"}
                                 <svg width={8} height={8}>
-                                    <circle r={3} fill="red" cx="50%" cy="50%" />
+                                    <circle r={3} className="fill-status-error" cx="50%" cy="50%" />
                                 </svg>
                                 {formatElapsedTime(elapsedTime)}
                             </div>
                         </h4>
                     </Link>
                     {activityName}
-                    <div className="mt-[1.5em] grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
+                    <div className="mt-3 grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-3 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                         {props.partyMembers.map(pm => (
                             <PartyMember
                                 key={pm.membershipId}
@@ -220,7 +220,7 @@ const PartyMember = ({
     return (
         <div className="relative">
             <Link href={`/profile/${partyMember.membershipId}`} style={{ color: "unset" }}>
-                <div className="flex items-center justify-start gap-4">
+                <div className="flex items-center justify-start gap-3">
                     <Image src={iconSrc} unoptimized width={32} height={32} alt={displayName} />
                     <span>{displayName}</span>
                 </div>

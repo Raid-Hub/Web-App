@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
-import { ErrorCard } from "~/components/ErrorCard"
 import { usePageProps } from "~/components/PageWrapper"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
-import { Card } from "~/shad/card"
+import { Alert } from "~/shad/alert"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 import { secondsToYDHMS } from "~/util/presentation/formatting"
 
@@ -40,72 +40,66 @@ export const Teammates = () => {
 
     if (teammates.isLoading) {
         return (
-            <div className="relative">Loading Teammates... This might take a couple of seconds</div>
+            <div className="text-muted-foreground relative text-sm">
+                Loading Teammates... This might take a couple of seconds
+            </div>
         )
     }
 
     if (teammates.isError) {
         return (
             <div className="relative w-full">
-                <ErrorCard>
+                <Alert variant="alert" className="flex-col gap-0">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
-                </ErrorCard>
+                </Alert>
             </div>
         )
     }
 
     return (
         <div className="relative w-full">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
-                {teammates.data.map((teammate, idx) => (
-                    <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <div className="text-fg-secondary absolute top-[5px] left-[5px]">
-                            {idx + 1}
-                        </div>
-                        <div className="flex flex-col items-center justify-center gap-1">
-                            <Link
-                                href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
-                                style={{ color: "unset" }}>
-                                <div className="flex items-center justify-start gap-4 p-4">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead numeric>#</TableHead>
+                        <TableHead>Player</TableHead>
+                        <TableHead numeric>Clears</TableHead>
+                        <TableHead numeric>Instances</TableHead>
+                        <TableHead numeric>Duration</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {teammates.data.map((teammate, idx) => (
+                        <TableRow key={teammate.playerInfo.membershipId}>
+                            <TableCell numeric className="text-subtle w-10">
+                                {idx + 1}
+                            </TableCell>
+                            <TableCell className="w-full">
+                                <Link
+                                    href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
+                                    className="flex items-center gap-3 text-inherit">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
                                         unoptimized
-                                        width={48}
-                                        height={48}
+                                        width={32}
+                                        height={32}
                                     />
-                                    <div>{getBungieDisplayName(teammate.playerInfo)}</div>
-                                </div>
-                            </Link>
-                            <div className="flex min-w-full items-center justify-around gap-2 px-6 py-2 text-[0.75rem]">
-                                <div>
-                                    <div>
-                                        <b>Clears</b>
-                                    </div>
-                                    <div>{teammate.clears}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Instances</b>
-                                    </div>
-                                    <div>{teammate.instanceCount}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Duration</b>
-                                    </div>
-                                    <div>
-                                        {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-            </div>
+                                    <span>{getBungieDisplayName(teammate.playerInfo)}</span>
+                                </Link>
+                            </TableCell>
+                            <TableCell numeric>{teammate.clears}</TableCell>
+                            <TableCell numeric>{teammate.instanceCount}</TableCell>
+                            <TableCell numeric>
+                                {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
         </div>
     )
 }

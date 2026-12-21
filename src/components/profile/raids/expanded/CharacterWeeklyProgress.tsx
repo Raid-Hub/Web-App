@@ -7,6 +7,7 @@ import type {
 import Image from "next/image"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useClassDefinition } from "~/hooks/dexie"
+import { cn } from "~/lib/tw"
 import { bungieIconUrl } from "~/util/destiny"
 
 export const CharacterWeeklyProgress = ({
@@ -19,14 +20,14 @@ export const CharacterWeeklyProgress = ({
     const classDefinition = useClassDefinition(character.classHash)
 
     return (
-        <div className="border p-2">
-            <div className="mb-4 flex items-center gap-2">
-                <h5 className="text-lg font-semibold">{classDefinition?.displayProperties.name}</h5>
+        <div className="border-line border p-2">
+            <div className="mb-2 flex items-center gap-2">
+                <h5 className="text-sm font-semibold">{classDefinition?.displayProperties.name}</h5>
                 <div className="relative aspect-square min-h-8">
                     <Image src={bungieIconUrl(character.emblemPath)} alt="" fill unoptimized />
                 </div>
             </div>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
                 {milestone.activities.map(a => (
                     <MilestoneActivity key={a.activityHash} activity={a} />
                 ))}
@@ -59,10 +60,11 @@ function EncounterProgress({ phase }: { phase: DestinyMilestoneActivityPhase }) 
             <rect
                 width={20}
                 height={20}
-                stroke="#6B7280" // Tailwind's gray-500
                 strokeWidth={2}
-                fill={phase.complete ? "#0CA51240" : "none"}
-                className="rounded"
+                className={cn(
+                    "stroke-subtle",
+                    phase.complete ? "fill-status-success/25" : "fill-none"
+                )}
             />
         </svg>
     )

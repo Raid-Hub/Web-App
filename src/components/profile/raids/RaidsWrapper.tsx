@@ -125,7 +125,7 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
                         {listedRaidIds.map(raidId => (
                             <RaidCardContext
                                 key={raidId}

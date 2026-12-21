@@ -10,6 +10,7 @@ import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
 import { type InstanceFinderQuery } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
+import { Button } from "~/shad/button"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 import { FinderPlayerSearch } from "./InstanceFinderPlayerSearch"
 
@@ -136,7 +137,7 @@ export const InstanceFinderForm = ({
     return (
         <FormProvider {...form}>
             <form
-                className="border-line-medium/50 flex flex-row flex-wrap gap-4 border p-4"
+                className="border-line flex flex-row flex-wrap gap-4 border p-4"
                 onSubmit={form.handleSubmit(({ players, ...restOfData }) => {
                     onSubmit({
                         ...restOfData,
@@ -147,21 +148,18 @@ export const InstanceFinderForm = ({
                 })}>
                 <FieldGroup fullWidth>
                     <Label>Players</Label>
-                    <p
-                        style={{
-                            margin: 0,
-                            fontSize: "0.75rem"
-                        }}>
+                    <p className="text-muted-foreground text-xs">
                         You may select up to 6 additional players
                     </p>
                     <FinderPlayerSearch onSelect={player => playersArray.append(player)} />
-                    <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-8 gap-y-2 p-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
+                    <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-4 gap-y-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
                         {player.data && <SinglePlayerDisplay player={player.data} />}
                         {playersArray.fields.map((field, index) => (
                             <SinglePlayerDisplay player={field} key={field.membershipId}>
                                 <Button
                                     type="button"
                                     variant="destructive"
+                                    size="sm"
                                     onClick={() => playersArray.remove(index)}>
                                     Remove
                                 </Button>
@@ -213,11 +211,9 @@ export const InstanceFinderForm = ({
                     <Input label="Max Date" type="date" field="maxDate" />
                 </FieldGroup>
                 <div className="flex min-w-full items-center justify-center gap-4">
-                    <Button type="submit" variant="info">
-                        Search
-                    </Button>
+                    <Button type="submit">Search</Button>
                     <Button
-                        style={{ flex: 1 }}
+                        className="flex-1"
                         type="reset"
                         variant="destructive"
                         onClick={() => {
@@ -240,7 +236,7 @@ function SinglePlayerDisplay({
     children?: React.ReactNode
 }) {
     return (
-        <div className="border-line-medium/50 flex items-center justify-start gap-[1em] border [&_button]:mr-[1em] [&_button]:ml-auto [&_button]:flex-[0]">
+        <div className="border-line flex items-center justify-start gap-3 border [&_button]:mr-3 [&_button]:ml-auto">
             <Image
                 src={bungieProfileIconUrl(player.iconPath)}
                 unoptimized
@@ -267,7 +263,11 @@ function Input({
     return (
         <div className="flex flex-col">
             <Label>{label}</Label>
-            <input type={type} className="border-line-medium/50 border p-2" {...register(field)} />
+            <input
+                type={type}
+                className="border-input bg-background focus-visible:ring-ring h-9 border px-3 text-sm outline-none focus-visible:ring-1"
+                {...register(field)}
+            />
         </div>
     )
 }
@@ -288,15 +288,12 @@ function Select<T extends keyof FormState>({
     return (
         <div className="flex flex-col">
             <Label>{label}</Label>
-            <select className="border-line-medium/50 border p-2" {...register(field)}>
-                <option value="" className="bg-black">
-                    Not Selected
-                </option>
+            <select
+                className="border-input bg-background focus-visible:ring-ring h-9 border px-2 text-sm outline-none focus-visible:ring-1"
+                {...register(field)}>
+                <option value="">Not Selected</option>
                 {options.map(option => (
-                    <option
-                        key={String(option.value)}
-                        value={String(option.value)}
-                        className="bg-black">
+                    <option key={String(option.value)} value={String(option.value)}>
                         {option.label}
                     </option>
                 ))}
@@ -306,35 +303,15 @@ function Select<T extends keyof FormState>({
 }
 
 const Label = (props: ComponentPropsWithoutRef<"label">) => (
-    <label className="mb-1 text-[14px]" {...props} />
+    <label className="text-subtle mb-1 text-xs font-semibold tracking-wider uppercase" {...props} />
 )
 
 const FieldGroup = ({ fullWidth, children }: { fullWidth?: boolean; children: ReactNode }) => (
     <div
         className={cn(
-            "flex flex-col items-start justify-start gap-4 p-4",
+            "flex min-w-48 flex-1 flex-col justify-start gap-3",
             fullWidth && "min-w-full"
         )}>
         {children}
     </div>
-)
-
-const buttonVariants = {
-    destructive: "bg-[rgb(160,79,79)] hover:bg-[rgb(160,79,79)]/50",
-    info: "bg-status-info hover:bg-status-info/50"
-}
-
-const Button = ({
-    variant,
-    className,
-    ...props
-}: ComponentPropsWithoutRef<"button"> & { variant: keyof typeof buttonVariants }) => (
-    <button
-        className={cn(
-            "w-full cursor-pointer rounded-[4px] border-0 px-4 py-2 text-white transition-[background-color] duration-100",
-            buttonVariants[variant],
-            className
-        )}
-        {...props}
-    />
 )
