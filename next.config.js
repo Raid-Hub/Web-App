@@ -10,12 +10,29 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     serverExternalPackages: ["supports-color"],
-    outputFileTracingIncludes: {
-        "/pgcr/*/opengraph-image": ["./src/app/pgcr/*/Inter-SemiBold.ttf", "./public/logo.png"]
-    },
     experimental: {
         // Next 15 defaults both to 0; these are the Next 14 client router cache durations (seconds).
         staleTimes: { dynamic: 30, static: 180 }
+    },
+    // workerd has no filesystem, so files imported with ?inline are embedded as data URLs.
+    webpack: config => {
+        // Next's image loader would turn the png into a JS module, so keep it off ?inline imports.
+        for (const rule of config.module.rules) {
+            if (
+                rule.test instanceof RegExp &&
+                rule.resourceQuery?.not &&
+                rule.test.test("logo.png")
+            ) {
+                rule.resourceQuery.not.push(/inline/)
+            }
+        }
+        config.module.rules.push({
+            test: /\.(ttf|png)$/,
+            resourceQuery: /inline/,
+            type: "asset",
+            parser: { dataUrlCondition: { maxSize: Infinity } }
+        })
+        return config
     },
     reactStrictMode: false,
     env: {

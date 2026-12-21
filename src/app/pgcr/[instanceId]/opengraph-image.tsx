@@ -1,15 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
-import { readFile } from "node:fs/promises"
-import { join } from "node:path"
-import { FallbackSplash } from "~/components/CloudflareImage"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { baseUrl } from "~/lib/server/utils"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
+import logo from "../../../../public/logo.png?inline"
+import interSemiBold from "./Inter-SemiBold.ttf?inline"
 
 const size = {
     width: 800,
@@ -22,13 +22,6 @@ export const fetchCache = "default-cache"
 // Image generation
 export default async function Image(props: PGCRPageProps) {
     const { instanceId } = await props.params
-    const interSemiBold = readFile(
-        join(process.cwd(), "src/app/pgcr/[instanceId]/Inter-SemiBold.ttf")
-    )
-    const logo = readFile(join(process.cwd(), "public/logo.png")).then(
-        buf => `data:image/png;base64,${buf.toString("base64")}`
-    )
-
     const [activity, manifest] = await Promise.all([
         prefetchActivity(instanceId),
         prefetchManifest()
@@ -183,7 +176,7 @@ export default async function Image(props: PGCRPageProps) {
                             width: 36,
                             height: 36
                         }}>
-                        <img src={await logo} alt="" />
+                        <img src={logo} alt="" />
                     </div>
                     <div
                         style={{
@@ -253,7 +246,7 @@ export default async function Image(props: PGCRPageProps) {
             fonts: [
                 {
                     name: "Inter",
-                    data: await interSemiBold,
+                    data: Buffer.from(interSemiBold.split(",")[1], "base64"),
                     style: "normal",
                     weight: 400
                 }
