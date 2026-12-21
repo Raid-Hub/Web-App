@@ -6,6 +6,10 @@ import { useForm, type SubmitHandler } from "react-hook-form"
 import { useSession } from "~/hooks/app/useSession"
 import { trpc } from "~/lib/trpc"
 import { uploadProfileIcon } from "~/services/s3/uploadProfileIcon"
+import { Alert } from "~/shad/alert"
+import { Button } from "~/shad/button"
+import { Input } from "~/shad/input"
+import { Label } from "~/shad/label"
 
 type FormValues = {
     image: File
@@ -82,24 +86,17 @@ const IconUploadForm = () => {
     }
 
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-row flex-wrap gap-[2em] rounded-[10px] bg-[#1a191941] p-[2em]">
-            <div className="flex flex-row gap-[1em]">
-                {imageSrc && <Image src={imageSrc} alt="selected icon" width={50} height={50} />}
-                <div className="flex flex-col">
-                    <label>Icon: </label>{" "}
-                    <input type="file" accept="image/*" onChange={handleFileChange} />
-                </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap items-end gap-4">
+            {imageSrc && <Image src={imageSrc} alt="selected icon" width={50} height={50} />}
+            <div className="flex w-full max-w-sm flex-col gap-2">
+                <Label htmlFor="account-icon">Icon</Label>
+                <Input id="account-icon" type="file" accept="image/*" onChange={handleFileChange} />
             </div>
-            {err && <div className="text-[red]">{err.message}</div>}
-            {error && <div className="text-[red]">{error.message}</div>}
-            <button
-                type="submit"
-                disabled={isLoading}
-                className="cursor-pointer self-center rounded-[15px] border-none p-[10px] font-extrabold uppercase transition-[background-color] duration-200 ease-out">
+            <Button type="submit" size="sm" disabled={isLoading}>
                 Save
-            </button>
+            </Button>
+            {err && <Alert variant="alert">{err.message}</Alert>}
+            {error && <Alert variant="alert">{error.message}</Alert>}
         </form>
     )
 }
