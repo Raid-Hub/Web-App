@@ -32,10 +32,10 @@ export const PopulationGraph = memo(function PopulationGraph({
     data: RaidHubMetricsPopulationRollingDayResponse
 }) {
     const [selectedLine, setSelectedLine] = useState<number | null>(null)
-    const { locale, userAgent } = useLocale()
+    const { locale, device } = useLocale()
     const { activeRaids, getActivityDefinition } = useRaidHubManifest()
 
-    const isMobile = userAgent.device.type === "mobile"
+    const isMobile = device.isMobile
     const width = isMobile ? 350 : 1150
     const height = isMobile ? 350 : 500
 
