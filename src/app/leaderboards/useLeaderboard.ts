@@ -18,6 +18,10 @@ export type UseLeaderboardResult<T extends "player" | "team" = "player" | "team"
     Error
 >
 
+// Matches the 900s ISR window of the leaderboard pages, so server-rendered initialData younger
+// than that is not refetched on mount.
+const LEADERBOARD_STALE_TIME_MS = 900_000
+
 export const useLeaderboard = <R, K extends QueryKey, T extends "player" | "team">(params: {
     initialData?: R
     initialDataUpdatedAt?: number
@@ -26,7 +30,7 @@ export const useLeaderboard = <R, K extends QueryKey, T extends "player" | "team
     select: (data: R) => Entries<T>
 }) =>
     useQuery<R, Error, Entries<T>, K>({
-        staleTime: 30_000,
+        staleTime: LEADERBOARD_STALE_TIME_MS,
         keepPreviousData: false,
         suspense: true,
         enabled: typeof window !== "undefined",
