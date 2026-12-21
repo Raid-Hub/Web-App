@@ -31,7 +31,7 @@ const nextConfig = {
         SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
     images: {
-        unoptimized: true
+        remotePatterns: [{ protocol: "https", hostname: "cdn.raidhub.io" }]
     },
     redirects: async () => {
         return [
