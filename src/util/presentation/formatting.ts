@@ -14,48 +14,6 @@ export function truncatedNumber(num: number, locale: string): string {
     }
 }
 
-export function toCustomDateString(date: Date, locale: string): string {
-    return date.toLocaleDateString(locale, {
-        month: "long",
-        day: "numeric",
-        year: "numeric"
-    })
-}
-export function toCustomTimeString(date: Date, locale: string): string {
-    return date.toLocaleTimeString(locale, {
-        month: "numeric",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "numeric"
-    })
-}
-
-export function formattedTimeSince(date: Date, locale: string | undefined = undefined): string {
-    const now = new Date()
-    const secondsPast = Math.floor((now.getTime() - date.getTime()) / 1000)
-    const absSecondsPast = Math.abs(secondsPast)
-
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
-
-    if (absSecondsPast < 60) {
-        return rtf.format(-secondsPast, "second")
-    }
-    if (absSecondsPast < 3600) {
-        return rtf.format(-Math.floor(secondsPast / 60), "minute")
-    }
-    if (absSecondsPast < 86400) {
-        return rtf.format(-Math.floor(secondsPast / 3600), "hour")
-    }
-    if (absSecondsPast < 2592000) {
-        return rtf.format(-Math.floor(secondsPast / 86400), "day")
-    }
-    if (absSecondsPast < 31536000) {
-        return rtf.format(-Math.floor(secondsPast / 2592000), "month")
-    }
-    return rtf.format(-Math.floor(secondsPast / 31536000), "year")
-}
-
 export function secondsToString(seconds: number): string {
     const time = Math.round(seconds)
     if (time < 60) {

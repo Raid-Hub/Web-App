@@ -21,8 +21,8 @@ import {
 } from "~/shad/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
+import { compactTimeSince } from "~/util/presentation/dates"
 import { secondsToHMS } from "~/util/presentation/formatting"
-import { getRelativeTime } from "~/util/presentation/pastDates"
 import { ReportPanelItemBox } from "../report-panel-item-box"
 
 interface InstanceInfoTabProps {
@@ -419,7 +419,7 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                                         </Link>
                                     </TableCell>
                                     <TableCell className="text-sm">
-                                        {getRelativeTime(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt))}
                                     </TableCell>
                                     <TableCell className="text-sm">
                                         <span

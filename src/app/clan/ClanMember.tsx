@@ -8,7 +8,8 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { cn } from "~/lib/tw"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { formattedNumber, formattedTimeSince, secondsToYDHMS } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
+import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 export interface ClanMemberProps {
     bungie: GroupMember

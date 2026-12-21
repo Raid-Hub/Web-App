@@ -18,7 +18,7 @@ import {
     CommandSeparator
 } from "~/shad/command"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { formattedTimeSince } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
 import { useSearchContext } from "./search-provider"
 
 type SearchStore = {

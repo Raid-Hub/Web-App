@@ -6,7 +6,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { bungieProfileIconUrl } from "~/util/destiny"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { formattedTimeSince } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
 
 export const SinglePlayerSearchResult = (props: {
     size: number

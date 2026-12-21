@@ -7,7 +7,7 @@ import { useActivitySessions } from "~/hooks/useActivitySessions"
 import { parseLocalDateKey } from "~/lib/activity/sessions"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
-import { formattedTimeSince, toCustomDateString } from "~/util/presentation/formatting"
+import { formattedTimeSince, toCustomDateString } from "~/util/presentation/dates"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
 import { PlaySessionBlock } from "./PlaySessionBlock"
 

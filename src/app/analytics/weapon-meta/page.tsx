@@ -7,6 +7,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
+import { toMediumDateString } from "~/util/presentation/dates"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"
@@ -40,13 +41,9 @@ export default function Page() {
             </h1>
             <div style={{ marginBottom: "1.25rem" }}>
                 <i>
-                    {lastWeek.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
+                    {toMediumDateString(lastWeek, locale)}
                     {" - "}
-                    {now.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
+                    {toMediumDateString(now, locale)}
                 </i>
             </div>
             <div className="relative">

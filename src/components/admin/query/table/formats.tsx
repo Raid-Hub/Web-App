@@ -1,7 +1,8 @@
 import Image from "next/image"
 import { z } from "zod"
 import { bungieProfileIconUrl } from "~/util/destiny"
-import { formattedNumber, formattedTimeSince, secondsToYDHMS } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
+import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 export const ColumnFormats = {
     string: (props: { value: string }) => <>{props.value.toString()}</>,

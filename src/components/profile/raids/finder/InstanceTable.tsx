@@ -11,7 +11,7 @@ import { useSeasons } from "~/hooks/dexie"
 import { type RaidHubInstanceWithPlayers } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { Checkbox } from "~/shad/checkbox"
-import { toCustomTimeString } from "~/util/presentation/formatting"
+import { toCustomDateTimeString } from "~/util/presentation/dates"
 import { MultiConfirmationModal } from "./MultiConfirmationModal"
 
 export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPlayers[] }) => {
@@ -141,7 +141,7 @@ const InstanceTableRow = memo(
                         instance.versionId
                     )}`}{" "}
                 </td>
-                <td>{toCustomTimeString(new Date(instance.dateCompleted), locale)}</td>
+                <td>{toCustomDateTimeString(new Date(instance.dateCompleted), locale)}</td>
                 <td>{seasonName ?? "Loading..."}</td>
                 <td>
                     {attrs.map(attribute => (
