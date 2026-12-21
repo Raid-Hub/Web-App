@@ -101,6 +101,7 @@ const LatestRaidCard = ({
                             versionId={latestActivity.versionId}
                             fill
                             priority
+                            sizes="(min-width: 1024px) 800px, 100vw"
                             alt="raid background image"
                             className="object-cover object-[center_30%] brightness-[0.8]"
                         />

@@ -110,32 +110,6 @@ export default function RaidCard({
             ? medianElement(freshFulls.toSorted((a, b) => a.duration - b.duration))
             : undefined
 
-        // TODO: Implement this
-        // const now = new Date()
-        // const nextReset = new Date(now)
-
-        // let daysToAdd = 2 - now.getUTCDay()
-        // if (daysToAdd < 0) daysToAdd += 7 // If it's past Tuesday, add a week
-        // if (daysToAdd === 0 && now.getUTCHours() >= 17) {
-        //     // If it's Tuesday but past 17:00, wait for next Tuesday
-        //     daysToAdd = 7
-        // }
-
-        // nextReset.setUTCHours(17, 0, 0, 0)
-        // nextReset.setUTCDate(now.getUTCDate() + daysToAdd)
-
-        // const millisecondsInWeek = 604800000
-        // const uniqueLootedCharacterWeeks = new Set<string>()
-        // activities
-        //     ?.filter(a => a.player.completed)
-        //     .forEach(a => {
-        //         const reverseWeekNum = Math.ceil(
-        //             (nextReset.getTime() - new Date(a.dateCompleted).getTime()) / millisecondsInWeek
-        //         )
-        //         // +
-        //         uniqueLootedCharacterWeeks.add(a.player.characterId + reverseWeekNum)
-        //     })
-
         const stats = activities?.reduce(
             (acc, curr) => {
                 acc.timePlayedSeconds += curr.player.timePlayedSeconds
@@ -162,9 +136,9 @@ export default function RaidCard({
             <div className={styles["card-img-container"]}>
                 <CloudflareActivitySplash
                     className={styles["card-background"]}
-                    priority
                     width={960}
                     height={540}
+                    sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                     activityId={raidId}
                     versionId={versionId}
                 />

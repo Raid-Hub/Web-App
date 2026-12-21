@@ -3,7 +3,7 @@ import styled, { css } from "styled-components"
 /**
  * @deprecated
  */
-export const Panel = styled.div<{
+export const Panel = styled.div.attrs<{
     $maxWidth?: number
     $minWidth?: number
     $fullWidth?: boolean
@@ -11,7 +11,7 @@ export const Panel = styled.div<{
     $static?: boolean
     $padding?: number
     $backropBlur?: boolean
-}>`
+}>(props => ({ $padding: props.$padding ?? 0.5 }))`
     ${({
         theme,
         $maxWidth,
@@ -40,7 +40,3 @@ export const Panel = styled.div<{
         `}
     `}
 `
-
-Panel.defaultProps = {
-    $padding: 0.5
-}
