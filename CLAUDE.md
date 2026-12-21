@@ -22,12 +22,20 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 ## Building locally
 
-`bun run build` cannot complete without secrets, because the root layout and `generateStaticParams` fetch the RaidHub manifest at build time.
+`bun run build` needs a real RaidHub API, because the root layout and `generateStaticParams` fetch the manifest at build time, and the data pages need real data. Two scripts set that up with no secrets to ask for:
 
-1. Create `.env.local` (gitignored) from `example.env`. `RAIDHUB_API_KEY` is required; without it the build dies with `ApiKeyError: Missing API Key` while collecting page data. Ask the owner for a key; never commit one.
-2. Set `APP_ENV=local` so Prisma uses `file:./prisma/raidhub-sqlite.db` instead of Turso.
-3. On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build. A fresh resolve fixes it but drifts many `^` ranges (`next-auth` beta.19 to beta.32, Sentry, Tailwind), and `bun update libsql` adds an unwanted direct dependency, so neither is safe without a working build to validate. The lasting fix belongs with the libSQL client decision in the Cloudflare plan (#402). Until then, work around locally with `bun add --no-save @libsql/darwin-arm64@0.3.18` (must match the installed `libsql`) and re-run after every `bun install`.
-4. The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
+1. `scripts/local-backend.sh` starts the real API from `origin/main` (own worktree `../API-local`), a Postgres seeded with the real definitions, a local S3 for the API's R2 listing, mints a local API key, and writes `.env.local`. Needs Docker, bun, and the sibling `../API` and `../Services` checkouts.
+2. `scripts/local-data.sh` loads your most recent real raid instances from Bungie into that database (through a local Zeus gateway and the Services `process-single-pgcr` tool), so `/profile/<id>` and `/pgcr/<id>` render real content.
+
+The Bungie key lives in 1Password (personal account, vault RaidHub, items "Bungie Local API Key 1" and "Bungie Local API Key 2"); both scripts read it with `op read`, and `$BUNGIE_API_KEY` overrides it. If `op` is not signed in, run `op signin --account my.1password.com`.
+
+Known local gaps: `/status` returns a RabbitMQ error (the status banner shows) because Services' RabbitMQ queues are not declared locally, and `process-single-pgcr` panics after committing when it cannot publish follow-up jobs; the data is stored before that.
+
+Gotchas the scripts do not cover:
+
+- On Apple Silicon the build fails with `Cannot find module '@libsql/darwin-arm64'`. Root cause: `bun.lockb` is stale and carries none of libsql's per-platform optional binaries, and a `@libsql/linux-x64-gnu@0.5.5` devDependency (version-mismatched with `libsql@0.3.18`) was pinned to patch the Vercel linux build (#413). Until that is fixed, run `bun add --no-save @libsql/darwin-arm64@0.3.18` after every `bun install` (the version must match the installed `libsql`).
+- The `supports-color` "Module not found" warnings from Sentry/OpenTelemetry are expected noise.
+- `BUNGIE_API_KEY` is inlined at build time, so rebuild after changing it. Run `next start` for each site you compare in its own isolated browser context, or a cached API response with a different `Access-Control-Allow-Origin` will fail CORS (Raid-Hub/API#169).
 
 ## Conventions
 
