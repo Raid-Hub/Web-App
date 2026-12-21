@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
-import { ErrorCard } from "~/components/ErrorCard"
 import { usePageProps } from "~/components/PageWrapper"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
+import { Alert } from "~/shad/alert"
 import { Card } from "~/shad/card"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 import { secondsToYDHMS } from "~/util/presentation/formatting"
@@ -47,12 +47,12 @@ export const Teammates = () => {
     if (teammates.isError) {
         return (
             <div className="relative w-full">
-                <ErrorCard>
+                <Alert variant="error" className="p-4">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
-                </ErrorCard>
+                </Alert>
             </div>
         )
     }

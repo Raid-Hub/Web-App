@@ -1,10 +1,9 @@
 "use client"
 
 import { Command as CommandPrimitive } from "cmdk"
-import { SearchIcon } from "lucide-react"
+import { Loader2Icon, SearchIcon } from "lucide-react"
 import * as React from "react"
 
-import { Spinner } from "~/components/Spinner"
 import { cn } from "~/lib/tw"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/shad/dialog"
 
@@ -67,7 +66,7 @@ function CommandInput({
             data-slot="command-input-wrapper"
             className="flex h-9 items-center gap-2 border-b px-3">
             {loading ? (
-                <Spinner stroke={2} className="box-border size-4" />
+                <Loader2Icon className="size-4 shrink-0 animate-spin" />
             ) : (
                 <SearchIcon className="size-4 shrink-0 opacity-50" />
             )}
