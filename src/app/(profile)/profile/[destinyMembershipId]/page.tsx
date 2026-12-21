@@ -18,9 +18,9 @@ import { isValidDestinyMembershipId } from "~/util/destiny/routeParams"
 export const revalidate = 0
 
 type PageProps = {
-    params: {
+    params: Promise<{
         destinyMembershipId: string
-    }
+    }>
 }
 
 function isBenignLinkedProfilesError(err: unknown): boolean {
@@ -39,7 +39,8 @@ function isBenignLinkedProfilesError(err: unknown): boolean {
     return false
 }
 
-export default async function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+    const params = await props.params
     if (!isValidDestinyMembershipId(params.destinyMembershipId)) {
         notFound()
     }
@@ -122,7 +123,8 @@ export default async function Page({ params }: PageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
     if (!isValidDestinyMembershipId(params.destinyMembershipId)) {
         notFound()
     }
