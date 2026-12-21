@@ -165,7 +165,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={a}
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={a.instanceId === targetDot}
                     />
                 ))}
@@ -180,7 +179,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={targetted}
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={true}
                     />
                 )}
