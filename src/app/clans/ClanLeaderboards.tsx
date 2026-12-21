@@ -16,7 +16,12 @@ import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
-type THParams = { title: string; setSortColumn: () => void; isActive: boolean }
+type THParams = {
+    title: string
+    setSortColumn: () => void
+    isActive: boolean
+    width?: string
+}
 
 const ROWS_PER_PAGE = 50
 
@@ -115,15 +120,21 @@ export const ClanLeaderboards = () => {
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="bg-background sticky left-0 z-10 w-10">#</TableHead>
-                        <TableHead className="bg-background sticky left-10 z-10">Clan</TableHead>
+                        <TableHead className="max-lg:bg-background left-0 z-10 w-10 max-lg:sticky">
+                            #
+                        </TableHead>
+                        <TableHead className="max-lg:bg-background left-10 z-10 max-lg:sticky">
+                            Clan
+                        </TableHead>
                         <TH
+                            width="w-24"
                             {...registerHeading(
                                 "weighted_contest_score",
                                 "Weighted World First Score"
                             )}
                         />
                         <TH
+                            width="w-24"
                             {...registerHeading("total_contest_score", "Total World First Score")}
                         />
                         <TH {...registerHeading("fresh_clears", "Full Clears")} />
@@ -132,8 +143,12 @@ export const ClanLeaderboards = () => {
                         <TH {...registerHeading("average_clears", "Avg Clears")} />
                         <TH {...registerHeading("sherpas")} />
                         <TH {...registerHeading("average_sherpas", "Avg Sherpas")} />
-                        <TH {...registerHeading("time_played_seconds", "In Raid Time")} />
                         <TH
+                            width="w-28"
+                            {...registerHeading("time_played_seconds", "In Raid Time")}
+                        />
+                        <TH
+                            width="w-28"
                             {...registerHeading("average_time_played_seconds", "Avg In Raid Time")}
                         />
                     </TableRow>
@@ -146,14 +161,14 @@ export const ClanLeaderboards = () => {
                                   <TableRow key={entry.clan.groupId}>
                                       <TableCell
                                           className={cn(
-                                              "bg-background sticky left-0 z-10 py-2 tabular-nums",
+                                              "max-lg:bg-background left-0 z-10 py-2 tabular-nums max-lg:sticky",
                                               rank <= 3
                                                   ? "text-raidhub font-semibold"
                                                   : "text-subtle"
                                           )}>
                                           {rank}
                                       </TableCell>
-                                      <TableCell className="bg-background sticky left-10 z-10 overflow-hidden py-2">
+                                      <TableCell className="max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky">
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
                                               className="text-inherit">
@@ -207,10 +222,10 @@ export const ClanLeaderboards = () => {
                           })
                         : Array.from({ length: ROWS_PER_PAGE }, (_, idx) => (
                               <TableRow key={idx}>
-                                  <TableCell className="bg-background text-subtle sticky left-0 z-10 py-2 tabular-nums">
+                                  <TableCell className="max-lg:bg-background text-subtle left-0 z-10 py-2 tabular-nums max-lg:sticky">
                                       {(page - 1) * ROWS_PER_PAGE + idx + 1}
                                   </TableCell>
-                                  <TableCell className="bg-background sticky left-10 z-10 py-2">
+                                  <TableCell className="max-lg:bg-background left-10 z-10 py-2 max-lg:sticky">
                                       <Skeleton className="h-10 w-40" />
                                   </TableCell>
                                   {Array.from({ length: 10 }, (_, col) => (
@@ -226,13 +241,14 @@ export const ClanLeaderboards = () => {
     )
 }
 
-const TH = ({ isActive, title, setSortColumn }: THParams) => {
+const TH = ({ isActive, title, setSortColumn, width = "w-20" }: THParams) => {
     return (
         <TableHead
             numeric
             onClick={setSortColumn}
             className={cn(
-                "hover:text-foreground h-auto w-24 cursor-pointer px-2 py-2 align-bottom leading-tight tracking-normal whitespace-normal transition-colors",
+                "hover:text-foreground h-auto cursor-pointer px-2 py-2 align-bottom leading-tight tracking-normal whitespace-normal transition-colors",
+                width,
                 isActive && "text-foreground"
             )}>
             {title} {isActive ? "▼" : ""}

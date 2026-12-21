@@ -14,7 +14,8 @@ export const LeaderboardEntriesLoading = () => {
     return (
         <section
             className={cn(
-                layout === "individual" && "columns-1 gap-x-8 [column-rule:1px_solid_var(--line)] lg:columns-2 2xl:columns-3"
+                layout === "individual" &&
+                    "columns-1 gap-x-8 [column-rule:1px_solid_var(--line)] lg:columns-2 2xl:columns-3"
             )}>
             {Array.from({ length: entriesPerPage }, (_, idx) => (
                 <div
