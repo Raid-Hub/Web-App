@@ -5,7 +5,7 @@ import type { ErrorEvent, EventHint } from "@sentry/nextjs"
 const NEXTJS_CONTROL_FLOW_ERRORS = ["NEXT_NOT_FOUND", "NEXT_REDIRECT"] as const
 
 /** Standalone Prisma spans sampled as transactions — Turso latency noise, not app bugs. */
-export function shouldDropSentryTransaction(event: TransactionEvent): boolean {
+function shouldDropSentryTransaction(event: TransactionEvent): boolean {
     const transaction =
         typeof event === "object" && event !== null && "transaction" in event
             ? (event as { transaction?: unknown }).transaction
@@ -35,8 +35,6 @@ export const sentrySharedOptions = {
             return null
         }
 
-        // TransactionEvent from @sentry/nextjs is `any` in ESLint; tsc expects the full event back.
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Sentry SDK transaction callback
         return event
     },
     ignoreErrors: [...NEXTJS_CONTROL_FLOW_ERRORS, "Unexpected token '{'"]

@@ -9,7 +9,8 @@ import { getClan, type PageProps } from "../server"
 
 export const revalidate = 0
 
-export default async function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+    const params = await props.params
     if (!isValidClanGroupId(params.groupId)) {
         notFound()
     }
@@ -26,7 +27,8 @@ export default async function Page({ params }: PageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
     if (!isValidClanGroupId(params.groupId)) {
         notFound()
     }

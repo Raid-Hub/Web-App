@@ -1,6 +1,14 @@
 import { animate } from "framer-motion"
 import Link from "next/link"
-import { useCallback, useEffect, useRef, type MouseEvent } from "react"
+import {
+    memo,
+    useCallback,
+    useEffect,
+    useRef,
+    type Dispatch,
+    type MouseEvent,
+    type SetStateAction
+} from "react"
 import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -14,11 +22,10 @@ type DotProps = {
     centerX: number
     centerY: number
     isTargeted: boolean
-    tooltipData: DotTooltipProps | null
-    setTooltip(data: DotTooltipProps | null): void
+    setTooltip: Dispatch<SetStateAction<DotTooltipProps | null>>
 }
 
-const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }: DotProps) => {
+const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setTooltip }: DotProps) {
     const { raidId } = useRaidCardContext()
     const { getActivityDefinition } = useRaidHubManifest()
     const isRaid = !!getActivityDefinition(raidId)?.isRaid
@@ -42,16 +49,9 @@ const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }
         [activity, centerY, setTooltip]
     )
 
-    const handleMouseLeave = useCallback(
-        ({}: MouseEvent) => {
-            tooltipData &&
-                setTooltip({
-                    ...tooltipData,
-                    isShowing: false
-                })
-        },
-        [tooltipData, setTooltip]
-    )
+    const handleMouseLeave = useCallback(() => {
+        setTooltip(current => current && { ...current, isShowing: false })
+    }, [setTooltip])
 
     useEffect(() => {
         if (isTargeted && ref.current) {
@@ -136,7 +136,7 @@ const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }
             />
         </Link>
     )
-}
+})
 
 type StarProps = { x: number; y: number; spinning: boolean }
 const Star = ({ x, y, spinning }: StarProps) => {

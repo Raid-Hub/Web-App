@@ -1,73 +1,61 @@
-"use client"
-
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState } from "react"
-import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
+import { getActivePantheonIds, PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
-import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
-import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
+import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
+import type { RaidHubActivityDefinition, RaidHubManifestResponse } from "~/services/raidhub/types"
+import { CardTitle } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
+import { HomeCard } from "./HomeCard"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
 type LinkSection = { title: string; links: LinkItem[] }
 
-const cardClass =
-    "border-border/60 bg-card/65 flex h-full flex-col gap-0 overflow-hidden rounded-lg py-0 shadow-sm"
-const headerClass = "relative h-28 cursor-pointer p-0 md:cursor-default"
-const contentClass =
-    "divide-border/50 bg-muted/15 divide-y overflow-hidden p-0 transition-all duration-200 md:block"
 const rowClass =
     "hover:bg-raidhub/5 group flex items-center justify-between gap-3 px-4 py-2 transition-colors"
 
-export const Buckets = () => {
-    const {
-        listedRaidIds,
-        pantheonIds,
-        activePantheonIds,
-        activePantheonVersions,
-        pantheonSunsetVersions,
-        getActivityDefinition
-    } = useRaidHubManifest()
+export const Buckets = async () => {
+    const manifest = await prefetchManifest()
+    const { listedRaidIds, pantheonIds, activityDefinitions } = manifest
+    const activePantheonIds = getActivePantheonIds(manifest)
+    const activePantheonVersions = manifest.pantheonVersionIds ?? []
+    const pantheonSunsetVersions = manifest.pantheonSunsetVersionIds ?? []
 
-    const raids = useMemo(
-        () =>
-            listedRaidIds
-                .filter(id => !pantheonIds.includes(id))
-                .toSorted((a, b) => b - a)
-                .map(id => getActivityDefinition(id))
-                .filter((raid): raid is RaidHubActivityDefinition => raid != null),
-        [listedRaidIds, pantheonIds, getActivityDefinition]
-    )
+    const raids = listedRaidIds
+        .filter(id => !pantheonIds.includes(id))
+        .toSorted((a, b) => b - a)
+        .map(id => activityDefinitions[id] ?? null)
+        .filter((raid): raid is RaidHubActivityDefinition => raid != null)
 
     const epicDpIndex = raids.findIndex(raid => raid.path === "desertperpetualepic")
     const raidsBeforeEpic = epicDpIndex === -1 ? raids : raids.slice(0, epicDpIndex)
     const raidsFromEpic = epicDpIndex === -1 ? [] : raids.slice(epicDpIndex)
 
-    const sunsetPantheonId = useMemo(
-        () => pantheonIds.find(id => getActivityDefinition(id)?.isSunset) ?? null,
-        [pantheonIds, getActivityDefinition]
-    )
+    const sunsetPantheonId = pantheonIds.find(id => activityDefinitions[id]?.isSunset) ?? null
 
     return (
         <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-stretch gap-3 sm:gap-4">
             {raidsBeforeEpic.map(raid => (
-                <RaidCard key={raid.id} raid={raid} />
+                <RaidCard key={raid.id} raid={raid} manifest={manifest} />
             ))}
             {activePantheonVersions.length > 0 && (
                 <PantheonCard
+                    manifest={manifest}
                     activityId={activePantheonIds[0] ?? null}
                     versions={activePantheonVersions}
                     includeCommunityRace
                 />
             )}
             {raidsFromEpic.map(raid => (
-                <RaidCard key={raid.id} raid={raid} />
+                <RaidCard key={raid.id} raid={raid} manifest={manifest} />
             ))}
             {pantheonSunsetVersions.length > 0 && (
-                <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
+                <PantheonCard
+                    manifest={manifest}
+                    activityId={sunsetPantheonId}
+                    versions={pantheonSunsetVersions}
+                />
             )}
         </div>
     )
@@ -79,7 +67,8 @@ function formatReleaseDate(iso: string | null | undefined): string | null {
     return new Date(iso).toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
-        year: "numeric"
+        year: "numeric",
+        timeZone: "UTC"
     })
 }
 
@@ -87,27 +76,24 @@ function SplashHeader({
     title,
     activityId,
     versionId,
-    releaseDate,
-    expanded,
-    onToggle
+    releaseDate
 }: {
     title: string
     activityId?: number | null
     versionId?: number | null
     releaseDate?: string | null
-    expanded: boolean
-    onToggle: () => void
 }) {
     const formattedReleaseDate = formatReleaseDate(releaseDate)
 
     return (
-        <CardHeader className={headerClass} onClick={onToggle}>
+        <>
             {activityId ? (
                 <CloudflareActivitySplash
                     activityId={activityId}
                     versionId={versionId ?? undefined}
                     alt=""
                     fill
+                    sizes="(min-width: 1408px) 25vw, (min-width: 1056px) 33vw, (min-width: 704px) 50vw, 100vw"
                     className="object-cover object-[center_30%] brightness-[0.8]"
                 />
             ) : (
@@ -124,13 +110,7 @@ function SplashHeader({
                     {title}
                 </CardTitle>
             </div>
-            <ChevronRight
-                className={cn(
-                    "absolute right-4 bottom-3.5 z-1 size-4 text-white/70 transition-transform md:hidden",
-                    expanded && "rotate-90"
-                )}
-            />
-        </CardHeader>
+        </>
     )
 }
 
@@ -175,36 +155,28 @@ function SplitLinkSection({ title, links }: LinkSection) {
     )
 }
 
-function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
-    const { resprisedRaidIds, getVersionsForActivity } = useRaidHubManifest()
-    const [expanded, setExpanded] = useState(false)
-    const sections = useMemo(
-        () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity),
-        [raid, resprisedRaidIds, getVersionsForActivity]
-    )
+function RaidCard({
+    raid,
+    manifest
+}: {
+    raid: RaidHubActivityDefinition
+    manifest: RaidHubManifestResponse
+}) {
+    const sections = buildRaidSections(raid, manifest)
 
     return (
-        <Card className={cardClass}>
-            <SplashHeader
-                title={raid.name}
-                activityId={raid.id}
-                releaseDate={raid.releaseDate}
-                expanded={expanded}
-                onToggle={() => setExpanded(e => !e)}
-            />
-            <CardContent
-                className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
-                    expanded
-                        ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
-                )}>
-                {sections.map(section => (
-                    <SplitLinkSection key={section.title} {...section} />
-                ))}
-            </CardContent>
-        </Card>
+        <HomeCard
+            header={
+                <SplashHeader
+                    title={raid.name}
+                    activityId={raid.id}
+                    releaseDate={raid.releaseDate}
+                />
+            }>
+            {sections.map(section => (
+                <SplitLinkSection key={section.title} {...section} />
+            ))}
+        </HomeCard>
     )
 }
 
@@ -215,81 +187,64 @@ const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
 }
 
 function PantheonCard({
+    manifest,
     activityId,
     versions,
     includeCommunityRace = false
 }: {
+    manifest: RaidHubManifestResponse
     activityId: number | null
     versions: readonly number[]
     includeCommunityRace?: boolean
 }) {
-    const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
-    const [expanded, setExpanded] = useState(false)
-    const title =
-        (activityId != null ? getActivityDefinition(activityId)?.name : null) ?? "The Pantheon"
-    const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
+    const activity = activityId != null ? manifest.activityDefinitions[activityId] : null
+    const title = activity?.name ?? "The Pantheon"
 
-    const versionGroups = useMemo(
-        () =>
-            versions
-                .toSorted((a, b) => b - a)
-                .map(version => {
-                    const path = getUrlPathForVersion(version)
-                    if (!path) return null
+    const versionGroups = versions
+        .toSorted((a, b) => b - a)
+        .map(version => {
+            const definition = manifest.versionDefinitions[version]
+            const path = definition?.path
+            if (!path) return null
 
-                    return {
-                        title: getVersionString(version),
-                        links: [
-                            ...(includeCommunityRace &&
-                            version === PANTHEON_COMMUNITY_RACE_VERSION_ID
-                                ? [PANTHEON_COMMUNITY_RACE_LINK]
-                                : []),
-                            {
-                                href: `/leaderboards/team/pantheon/first/${path}`,
-                                label: "First Completions"
-                            },
-                            {
-                                href: `/leaderboards/individual/pantheon/${path}/freshClears`,
-                                label: "Full Clears"
-                            }
-                        ]
+            return {
+                title: definition.name,
+                links: [
+                    ...(includeCommunityRace && version === PANTHEON_COMMUNITY_RACE_VERSION_ID
+                        ? [PANTHEON_COMMUNITY_RACE_LINK]
+                        : []),
+                    {
+                        href: `/leaderboards/team/pantheon/first/${path}`,
+                        label: "First Completions"
+                    },
+                    {
+                        href: `/leaderboards/individual/pantheon/${path}/freshClears`,
+                        label: "Full Clears"
                     }
-                })
-                .filter((group): group is LinkSection => group != null),
-        [versions, getVersionString, getUrlPathForVersion, includeCommunityRace]
-    )
+                ]
+            }
+        })
+        .filter((group): group is LinkSection => group != null)
 
     return (
-        <Card className={cardClass}>
-            <SplashHeader
-                title={title}
-                activityId={activityId}
-                releaseDate={releaseDate}
-                expanded={expanded}
-                onToggle={() => setExpanded(e => !e)}
-            />
-            <CardContent
-                className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
-                    expanded
-                        ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
-                )}>
-                {versionGroups.map(group => (
-                    <SplitLinkSection key={group.title} {...group} />
-                ))}
-            </CardContent>
-        </Card>
+        <HomeCard
+            header={
+                <SplashHeader
+                    title={title}
+                    activityId={activityId}
+                    releaseDate={activity?.releaseDate}
+                />
+            }>
+            {versionGroups.map(group => (
+                <SplitLinkSection key={group.title} {...group} />
+            ))}
+        </HomeCard>
     )
 }
 
 function buildRaidSections(
     raid: RaidHubActivityDefinition,
-    resprisedRaidIds: readonly number[],
-    getVersionsForActivity: (
-        activityId: number
-    ) => readonly { id: number; path: string; name: string; isChallengeMode: boolean }[]
+    manifest: RaidHubManifestResponse
 ): LinkSection[] {
     const path = raid.path
     const team: LinkItem[] = [
@@ -312,13 +267,15 @@ function buildRaidSections(
         })
     }
 
-    const isReprised = resprisedRaidIds.includes(raid.id)
-    const miscBoards = getVersionsForActivity(raid.id).filter(
-        v =>
-            v.id !== 32 &&
-            v.id !== 2 &&
-            ((v.id == 1 ? raid.id >= 15 : !isReprised) || (isReprised && !v.isChallengeMode))
-    )
+    const isReprised = manifest.resprisedRaidIds.includes(raid.id)
+    const miscBoards = (manifest.versionsForActivity[raid.id] ?? [])
+        .map(versionId => manifest.versionDefinitions[versionId])
+        .filter(
+            v =>
+                v.id !== 32 &&
+                v.id !== 2 &&
+                ((v.id == 1 ? raid.id >= 15 : !isReprised) || (isReprised && !v.isChallengeMode))
+        )
 
     for (const version of miscBoards) {
         team.push({

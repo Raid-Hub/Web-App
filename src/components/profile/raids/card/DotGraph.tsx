@@ -11,7 +11,7 @@ export const DOTS_CONTAINER_CLASS =
 
 // constants used to manage the height of the graph
 const CANVAS_HEIGHT = 60
-export const BORDER = 7
+const BORDER = 7
 export const SPACING = 20
 export const RADIUS = 6.5
 // calculated constants
@@ -163,7 +163,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={a}
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={a.instanceId === targetDot}
                     />
                 ))}
@@ -178,7 +177,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={targetted}
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={true}
                     />
                 )}
