@@ -20,7 +20,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
                     <SidebarTrigger className="size-10 rounded-none" />
                 </div>
 
-                {children}
+                <div className="p-4 md:p-6">{children}</div>
             </main>
         </SidebarProvider>
     )

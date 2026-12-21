@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import z from "zod"
 import { trpc } from "~/lib/trpc"
 
+import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "~/shad/form"
@@ -36,7 +37,7 @@ export function RemoveBadgeForm() {
     }
 
     return (
-        <Card className="w-full max-w-[600px]">
+        <Card className="w-full">
             <CardHeader>
                 <CardTitle>Remove a Badge</CardTitle>
                 <CardDescription>
@@ -98,15 +99,15 @@ export function RemoveBadgeForm() {
                         </Button>
 
                         {isError && (
-                            <div className="bg-destructive/15 text-destructive mt-4 rounded-md p-3 text-sm">
-                                <pre className="overflow-auto">
+                            <Alert variant="alert" className="mt-4">
+                                <pre className="min-w-0 overflow-auto">
                                     {JSON.stringify(error.data, null, 2)}
                                 </pre>
-                            </div>
+                            </Alert>
                         )}
 
                         {isSuccess && (
-                            <div className="bg-primary/15 mt-4 rounded-md p-3 text-sm">
+                            <Alert variant="info" className="mt-4 flex-col gap-1">
                                 <div className="font-medium">Remaining badges for {data.name}:</div>
                                 {data.badges.length > 0 ? (
                                     <ul className="mt-2 list-inside list-disc">
@@ -119,7 +120,7 @@ export function RemoveBadgeForm() {
                                         No badges remaining
                                     </p>
                                 )}
-                            </div>
+                            </Alert>
                         )}
                     </form>
                 </Form>

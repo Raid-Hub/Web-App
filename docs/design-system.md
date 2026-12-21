@@ -250,13 +250,11 @@ The `fg-*`, `surface-*`, `line-*` (`line-light`, `line-medium`, `line-dark`) and
 
 Two older components should not be used by new pages:
 
-- `src/components/Table.tsx`: use `Table` from `~/shad/table`. It is still used by weapon meta (`src/app/analytics/weapon-meta/WeaponTable.tsx`), `SQLTable` and `InstanceTable`.
+- `src/components/Table.tsx`: use `Table` from `~/shad/table`. It is still used by weapon meta (`src/app/analytics/weapon-meta/WeaponTable.tsx`) and `InstanceTable`.
 - `src/components/TabSelector.tsx`: use `~/shad/tabs`, or the nav pattern in `src/app/analytics/AnalyticsNav.tsx`. It styles with `border-line-dark` and `border-brand`, both legacy tokens.
 
 ## Known exceptions awaiting migration
 
-- Admin reporting tabs (`src/components/admin/reporting/reporting-tabs.tsx`, `src/components/admin/reporting/report-panel.tsx`) still pass a filled `bg-black/40` and a right border from the old tab look.
-- Admin tables (`src/components/admin/reporting/tabs/report-details-tab.tsx`, `src/components/admin/reporting/tabs/instance-info-tab.tsx`) override row borders and header color with `border-white/10` and `text-white/60`.
 - `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
 - `src/components/overlays/DestinyServiceStatusBanner.tsx` still uses solid `status-info` and `status-warning` fills instead of `Alert`.
 - Bare `rounded` is hard-coded by Tailwind to 4px, and the radius tokens do not zero it. Three uses remain, in two files: `src/components/multi/multi-loader.tsx` (two) and `src/components/navigation/ShortcutsDialog.tsx`.

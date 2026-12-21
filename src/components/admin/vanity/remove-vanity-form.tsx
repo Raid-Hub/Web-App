@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form"
 import z from "zod"
 import { trpc } from "~/lib/trpc"
 
+import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "~/shad/form"
@@ -33,7 +34,7 @@ export function RemoveVanityForm() {
     }
 
     return (
-        <Card className="w-full max-w-[600px]">
+        <Card className="w-full">
             <CardHeader>
                 <CardTitle>Vanity Removal</CardTitle>
                 <CardDescription>Remove a custom vanity URL from a user</CardDescription>
@@ -63,25 +64,25 @@ export function RemoveVanityForm() {
                         </Button>
 
                         {isError && (
-                            <div className="bg-destructive/15 text-destructive mt-4 rounded-md p-3 text-sm">
-                                <pre className="overflow-auto">
+                            <Alert variant="alert" className="mt-4">
+                                <pre className="min-w-0 overflow-auto">
                                     {JSON.stringify(error.data, null, 2)}
                                 </pre>
-                            </div>
+                            </Alert>
                         )}
 
                         {isSuccess && (
-                            <div className="bg-primary/15 mt-4 rounded-md p-3 text-sm">
+                            <Alert variant="info" className="mt-4 flex-col gap-1">
                                 <span>
                                     Vanity removed for {data.user?.name ?? data.destinyMembershipId}
                                     :{" "}
                                     <Link
                                         href={`/profile/${data.destinyMembershipId}`}
-                                        className="text-primary font-medium underline">
+                                        className="text-hyperlink font-medium underline">
                                         /profile/{data.destinyMembershipId}
                                     </Link>
                                 </span>
-                            </div>
+                            </Alert>
                         )}
                     </form>
                 </Form>

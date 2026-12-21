@@ -9,7 +9,6 @@ import { cn } from "~/lib/tw"
 import type { InstancePlayerFlag, InstancePlayerStanding } from "~/services/raidhub/types"
 import { type InstanceFlag, type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
-import { Badge } from "~/shad/badge"
 import { Button } from "~/shad/button"
 import {
     Select,
@@ -39,7 +38,7 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                 <ReportPanelItemBox className="min-w-72" title="Instance Details">
                     <div className="space-y-2 text-sm">
                         <div className="flex justify-start gap-2">
-                            <span className="text-white/60">Instance ID:</span>
+                            <span className="text-muted-foreground">Instance ID:</span>
                             <Link
                                 className="text-hyperlink"
                                 href={`/pgcr/${standing.instanceDetails.instanceId}`}
@@ -48,13 +47,13 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             </Link>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-white/60">Date:</span>
+                            <span className="text-muted-foreground">Date:</span>
                             <span>
                                 {new Date(standing.instanceDetails.dateStarted).toLocaleString()}
                             </span>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-white/60">Activity:</span>
+                            <span className="text-muted-foreground">Activity:</span>
                             <span>
                                 {defs?.activity?.name ?? "Unknown"}:{" "}
                                 {defs?.version?.name ?? "Unknown"}
@@ -62,17 +61,17 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                                 {standing.instanceDetails.fresh ? "Fresh" : "Checkpoint"}
                             </span>
                             {standing.instanceDetails.completed ? (
-                                <Check className="size-4 text-green-400" />
+                                <Check className="text-status-success size-4" />
                             ) : (
-                                <X className="size-4 text-red-400" />
+                                <X className="text-status-error size-4" />
                             )}
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-white/60">Players:</span>
+                            <span className="text-muted-foreground">Players:</span>
                             <span>{standing.instanceDetails.playerCount}</span>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-white/60">Duration:</span>
+                            <span className="text-muted-foreground">Duration:</span>
                             <span>{secondsToHMS(standing.instanceDetails.duration, false)}</span>
                         </div>
                     </div>
@@ -86,7 +85,9 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-white/60">No flags detected for this instance</p>
+                        <p className="text-muted-foreground text-sm">
+                            No flags detected for this instance
+                        </p>
                     )}
                 </ReportPanelItemBox>
 
@@ -94,38 +95,37 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                     className="min-w-56 space-y-1 text-sm"
                     title="Blacklist Information">
                     <div className="flex justify-start gap-2">
-                        <span className="text-white/60">Blacklist Status:</span>
-                        <Badge
-                            variant="outline"
+                        <span className="text-muted-foreground">Blacklist Status:</span>
+                        <span
                             className={cn(
-                                "rounded-sm",
-                                standing.blacklist
-                                    ? "border-red-400/30 bg-red-900/20 text-red-400"
-                                    : "border-green-400/30 bg-green-900/20 text-green-400"
+                                "font-semibold",
+                                standing.blacklist ? "text-status-error" : "text-status-success"
                             )}>
                             {standing.blacklist ? "Blacklisted" : "Not Blacklisted"}
-                        </Badge>
+                        </span>
                     </div>
                     {standing.blacklist && (
                         <>
                             <div className="flex justify-start gap-2">
-                                <span className="text-white/60">Report Source:</span>
+                                <span className="text-muted-foreground">Report Source:</span>
                                 <span className="flex-1">{standing.blacklist.reportSource}</span>
                             </div>
                             {standing.blacklist.cheatCheckVersion && (
                                 <div className="flex justify-start gap-2">
-                                    <span className="text-white/60">CheatCheck Version:</span>
+                                    <span className="text-muted-foreground">
+                                        CheatCheck Version:
+                                    </span>
                                     <span className="flex-1">
                                         {standing.blacklist.cheatCheckVersion}
                                     </span>
                                 </div>
                             )}
                             <div className="flex justify-start gap-2">
-                                <span className="text-white/60">Blacklist Reason:</span>
+                                <span className="text-muted-foreground">Blacklist Reason:</span>
                                 <span className="flex-1">{standing.blacklist.reason}</span>
                             </div>
                             <div className="flex justify-start gap-2">
-                                <span className="text-white/60">Date:</span>
+                                <span className="text-muted-foreground">Date:</span>
                                 <span className="flex-1">
                                     {new Date(standing.blacklist.createdAt).toLocaleString()}
                                 </span>
@@ -148,30 +148,30 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
 
 function InstanceFlagArea(flag: InstanceFlag) {
     return (
-        <div className="space-y-1 rounded-sm border border-white/10 bg-black/30 p-2 text-sm">
+        <div className="border-line space-y-1 border p-2 text-sm">
             <div className="flex justify-start gap-2">
-                <span className="text-white/60">Flagged At:</span>
+                <span className="text-muted-foreground">Flagged At:</span>
                 <span>{new Date(flag.flaggedAt).toLocaleString()}</span>
             </div>
             <div className="flex justify-start gap-2">
-                <span className="text-white/60">Cheat Probability:</span>
+                <span className="text-muted-foreground">Cheat Probability:</span>
                 <span
                     className={cn(
                         flag.cheatProbability > 0.4
-                            ? "text-red-400"
+                            ? "text-status-error"
                             : flag.cheatProbability > 0.15
-                              ? "text-yellow-400"
-                              : "text-green-400"
+                              ? "text-status-warning"
+                              : "text-status-success"
                     )}>
                     {(flag.cheatProbability * 100).toFixed(2)}%
                 </span>
             </div>
             <div className="flex justify-start gap-2">
-                <span className="text-white/60">Detection:</span>
+                <span className="text-muted-foreground">Detection:</span>
                 <span>{getCheatCheckReasonsFromBitmask(flag.cheatCheckBitmask).join(", ")}</span>
             </div>
             <div className="flex justify-start gap-2">
-                <span className="text-white/60">Check Cheat Version:</span>
+                <span className="text-muted-foreground">Check Cheat Version:</span>
                 <span>{flag.cheatCheckVersion}</span>
             </div>
         </div>
@@ -230,8 +230,8 @@ function PlayerBox({ player, instanceId }: { player: InstancePlayerStanding; ins
     }
 
     return (
-        <div className="flex flex-1 flex-col rounded-sm border border-white/10 bg-black/40">
-            <div className="flex-1 space-y-2 border-b border-white/10 p-4">
+        <div className="border-line bg-panel flex flex-1 flex-col border">
+            <div className="border-line flex-1 space-y-2 border-b p-4">
                 <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
                     <h3 className="flex shrink-0 items-center gap-2 text-base font-medium">
                         <Image
@@ -240,7 +240,7 @@ function PlayerBox({ player, instanceId }: { player: InstancePlayerStanding; ins
                             alt="icon"
                             width={24}
                             height={24}
-                            className="h-6 w-6 rounded-sm"
+                            className="size-6"
                         />
                         {getBungieDisplayName(player.playerInfo)}
                     </h3>
@@ -253,21 +253,17 @@ function PlayerBox({ player, instanceId }: { player: InstancePlayerStanding; ins
                         defaultValue={player.playerInfo.cheatLevel.toString()}>
                         <SelectTrigger
                             size="sm"
-                            className={cn("rounded-sm px-2 py-1 text-xs", {
-                                "border-red-400/30 bg-red-900/20 text-red-400":
-                                    selectedCheatLevel >= 3,
-                                "border-orange-400/30 bg-orange-800/20 text-orange-500":
-                                    selectedCheatLevel == 2,
-                                "border-yellow-400/30 bg-yellow-900/20 text-yellow-400":
-                                    selectedCheatLevel == 1,
-                                "border-green-400/30 bg-green-900/20 text-green-400":
-                                    selectedCheatLevel == 0
+                            className={cn("px-2 py-1 text-xs", {
+                                "text-status-error": selectedCheatLevel >= 3,
+                                "text-raidhub": selectedCheatLevel == 2,
+                                "text-status-warning": selectedCheatLevel == 1,
+                                "text-status-success": selectedCheatLevel == 0
                             })}
                             chevronClassName={cn({
-                                "text-red-400": selectedCheatLevel >= 3,
-                                "text-orange-400": selectedCheatLevel == 2,
-                                "text-yellow-400": selectedCheatLevel == 1,
-                                "text-green-400": selectedCheatLevel == 0
+                                "text-status-error": selectedCheatLevel >= 3,
+                                "text-raidhub": selectedCheatLevel == 2,
+                                "text-status-warning": selectedCheatLevel == 1,
+                                "text-status-success": selectedCheatLevel == 0
                             })}>
                             Cheat Level: {cheatLevelStrings[selectedCheatLevel]}
                         </SelectTrigger>
@@ -294,11 +290,11 @@ function PlayerBox({ player, instanceId }: { player: InstancePlayerStanding; ins
                         </Button>
                     )}
                 </div>
-                <p className="text-primary/90 flex items-center text-sm">
+                <p className="flex items-center text-sm">
                     {player.completed ? (
-                        <Check className="mr-2 size-6 text-green-400" />
+                        <Check className="text-status-success mr-2 size-6" />
                     ) : (
-                        <X className="mr-2 size-6 text-red-400" />
+                        <X className="text-status-error mr-2 size-6" />
                     )}
                     <Link
                         href={`/profile/${player.playerInfo.membershipId}`}
@@ -330,7 +326,7 @@ function CurrentFlag({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                     ))}
                 </div>
             ) : (
-                <p className="text-sm text-white/60">No flags detected for this player</p>
+                <p className="text-muted-foreground text-sm">No flags detected for this player</p>
             )}
         </div>
     )
@@ -351,19 +347,19 @@ function PlayerBlacklistedInstances({
         <div>
             <h4 className="mb-2 text-sm font-medium">Other Blacklisted Instances</h4>
             {instances.length > 0 ? (
-                <div className="overflow-hidden rounded-sm bg-black/20">
+                <div>
                     <Table>
                         <TableHeader>
-                            <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Date</TableHead>
-                                <TableHead className="text-white/60">Reason</TableHead>
+                            <TableRow>
+                                <TableHead>Instance ID</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Reason</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {instances.map((instance, instanceIndex) => (
-                                <TableRow key={instanceIndex} className="border-white/10">
-                                    <TableCell className="text-sm">
+                                <TableRow key={instanceIndex}>
+                                    <TableCell>
                                         <Link
                                             className="text-hyperlink"
                                             href={`/pgcr/${instance.instanceId}`}
@@ -371,10 +367,10 @@ function PlayerBlacklistedInstances({
                                             {instance.instanceId}
                                         </Link>
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell>
                                         {new Date(instance.instanceDate).toLocaleDateString()}
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell>
                                         {instance.individualReason ?? instance.reason}
                                     </TableCell>
                                 </TableRow>
@@ -383,7 +379,7 @@ function PlayerBlacklistedInstances({
                     </Table>
                 </div>
             ) : (
-                <p className="text-sm text-white/60">
+                <p className="text-muted-foreground text-sm">
                     No other blacklisted instances for this player
                 </p>
             )}
@@ -396,21 +392,21 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
         <div>
             <h4 className="mb-2 text-sm font-medium">Other Recent Flags</h4>
             {flags.length > 0 ? (
-                <div className="overflow-hidden rounded-sm bg-black/20">
+                <div>
                     <Table>
                         <TableHeader>
-                            <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Date</TableHead>
-                                <TableHead className="text-white/60">Probability</TableHead>
-                                <TableHead className="text-white/60">Detection</TableHead>
-                                <TableHead className="text-white/60">Cheat Check Version</TableHead>
+                            <TableRow>
+                                <TableHead>Instance ID</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Probability</TableHead>
+                                <TableHead>Detection</TableHead>
+                                <TableHead>Cheat Check Version</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {flags.map((flag, flagIndex) => (
-                                <TableRow key={flagIndex} className="border-white/10">
-                                    <TableCell className="text-sm">
+                                <TableRow key={flagIndex}>
+                                    <TableCell>
                                         <Link
                                             className="text-hyperlink"
                                             href={`/pgcr/${flag.instanceId}`}
@@ -418,38 +414,38 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                                             {flag.instanceId}
                                         </Link>
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell>
                                         {getRelativeTime(new Date(flag.flaggedAt))}
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell>
                                         <span
                                             className={cn(
                                                 flag.cheatProbability > 0.7
-                                                    ? "text-red-600"
+                                                    ? "text-destructive font-bold"
                                                     : flag.cheatProbability > 0.4
-                                                      ? "text-red-400"
+                                                      ? "text-status-error"
                                                       : flag.cheatProbability > 0.15
-                                                        ? "text-yellow-400"
-                                                        : "text-green-400"
+                                                        ? "text-status-warning"
+                                                        : "text-status-success"
                                             )}>
                                             {(flag.cheatProbability * 100).toFixed(2)}%
                                         </span>
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell>
                                         {getCheatCheckReasonsFromBitmask(
                                             flag.cheatCheckBitmask
                                         ).join(", ")}
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {flag.cheatCheckVersion}
-                                    </TableCell>
+                                    <TableCell>{flag.cheatCheckVersion}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
                 </div>
             ) : (
-                <p className="text-sm text-white/60">No other recent flags for this player</p>
+                <p className="text-muted-foreground text-sm">
+                    No other recent flags for this player
+                </p>
             )}
         </div>
     )
