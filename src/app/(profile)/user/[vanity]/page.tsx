@@ -29,14 +29,17 @@ export default async function Page({ params }: PageProps) {
         notFound()
     }
 
-    const session = await getServerSession()
+    const [session, publicRaidHubProfile] = await Promise.all([
+        getServerSession(),
+        prefetchRaidHubPlayerProfile(appProfile.destinyMembershipId)
+    ])
 
-    const raidHubProfile = await (session?.raidHubAccessToken
-        ? prefetchRaidHubPlayerProfileAuthenticated(
+    const raidHubProfile = session?.raidHubAccessToken
+        ? await prefetchRaidHubPlayerProfileAuthenticated(
               appProfile.destinyMembershipId,
               session.raidHubAccessToken.value
           )
-        : prefetchRaidHubPlayerProfile(appProfile.destinyMembershipId))
+        : publicRaidHubProfile
 
     const pageProps: ProfileProps = {
         destinyMembershipId: appProfile.destinyMembershipId,
