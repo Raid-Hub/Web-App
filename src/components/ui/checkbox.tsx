@@ -11,7 +11,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         <CheckboxPrimitive.Root
             data-slot="checkbox"
             className={cn(
-                "peer border-input data-[state=checked]:bg-raidhub dark:data-[state=checked]:bg-raidhub data-[state=checked]:border-raidhub focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 border transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:text-black",
+                "peer border-input data-[state=checked]:bg-raidhub dark:data-[state=checked]:bg-raidhub data-[state=checked]:border-raidhub focus-visible:border-raidhub/60 focus-visible:ring-ring aria-invalid:border-destructive size-4 shrink-0 border transition-colors outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:text-black",
                 className
             )}
             {...props}>
