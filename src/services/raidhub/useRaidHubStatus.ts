@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query"
 import { getRaidHubApi } from "./common"
 import { type RaidHubStatusResponse } from "./types"
 
+// Poll interval for states that render no banner on their own
+const HEALTHY_INTERVAL = 300_000
+
 export const useRaidHubStatus = () =>
     useQuery<RaidHubStatusResponse, Error>({
         queryKey: ["raidhub", "status"],
@@ -25,7 +28,7 @@ export const useRaidHubStatus = () =>
                         ) {
                             return 30_000
                         }
-                        return 120_000
+                        return HEALTHY_INTERVAL
                     case "Idle":
                         return 300_000
                     case "Offline":
@@ -42,7 +45,7 @@ export const useRaidHubStatus = () =>
                     case "Crawling":
                         return 15_000
                     case "Live":
-                        return 60_000
+                        return HEALTHY_INTERVAL
                     case "Empty":
                         return 600_000
                 }
