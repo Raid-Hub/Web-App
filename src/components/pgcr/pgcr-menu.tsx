@@ -41,7 +41,7 @@ export const PGCRMenu = () => {
     return (
         <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-zinc-900/50">
+                <Button variant="outline" size="icon" aria-label="Activity options">
                     <MoreVertical className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
@@ -60,7 +60,7 @@ export const PGCRMenu = () => {
                         <DropdownMenuSeparator />
 
                         <DropdownMenuItem
-                            className="cursor-pointer text-red-500"
+                            className="text-destructive cursor-pointer"
                             onClick={() => {
                                 setIsMenuOpen(false)
                                 setIsReportModalOpen(true)
@@ -86,7 +86,7 @@ export const PGCRMenu = () => {
                                 </DropdownMenuItem>
                             ) : (
                                 <DropdownMenuItem
-                                    className="cursor-pointer text-red-500"
+                                    className="text-destructive cursor-pointer"
                                     onClick={() => {
                                         setIsMenuOpen(false)
                                         setIsBlacklistModalOpen(true)

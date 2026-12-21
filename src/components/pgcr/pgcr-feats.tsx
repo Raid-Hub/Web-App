@@ -9,7 +9,7 @@ export const PGCRFeats = () => {
 
     return (
         !!selectedFeats.length && (
-            <div className="flex gap-1 md:gap-2">
+            <span className="flex gap-1">
                 {selectedFeats.map(feat => (
                     <span
                         key={feat.hash}
@@ -20,12 +20,12 @@ export const PGCRFeats = () => {
                             alt={feat.name}
                             width={60}
                             height={60}
-                            className="size-10"
+                            className="size-6"
                             unoptimized
                         />
                     </span>
                 ))}
-            </div>
+            </span>
         )
     )
 }
