@@ -1,10 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo } from "react"
-import styled from "styled-components"
-import { Container } from "~/components/__deprecated__/layout/Container"
+import { useMemo, type ReactNode } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { cn } from "~/lib/tw"
 import { useRaidHubStatus } from "~/services/raidhub/useRaidHubStatus"
 import { round } from "~/util/math"
 import { formattedTimeSince, secondsToString } from "~/util/presentation/formatting"
@@ -176,12 +175,12 @@ export const RaidHubStatusBanner = () => {
     }, [statusQuery])
 
     return (
-        <Container $fullWidth>
+        <div className="relative w-full">
             <RaidHubAtlasBannerInner {...atlasStatus} />
             {atlasStatus.status !== "error" && (
                 <RaidHubFloodgatesBannerInner {...floodgatesStatus} />
             )}
-        </Container>
+        </div>
     )
 }
 
@@ -193,18 +192,18 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
             return null
         case "paused":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="warn">
+                <RaidHubStatsBanner alertLevel="warn">
                     {`RaidHub activity crawling is currently paused. Latest activity crawled at: `}
                     <b>
                         {state.lastCompletedDate.toLocaleString(locale, {
                             timeZoneName: "short"
                         })}
                     </b>
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
         case "warn":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="warn">
+                <RaidHubStatsBanner alertLevel="warn">
                     {`Warning: RaidHub activity crawling has fallen behind. Activites are currently delayed by `}
                     <b>{secondsToString(state.lagSeconds)}</b>
                     {`. `}
@@ -224,11 +223,11 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
                         )}
 
                     {`We apologize for the inconvenience.`}
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
         case "alert":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="alert">
+                <RaidHubStatsBanner alertLevel="alert">
                     {`Alert: No new activities are currently being added (${state.reason}). Latest activity crawled at: `}
                     <b>
                         {state.lastCompletedDate.toLocaleString(locale, {
@@ -236,22 +235,17 @@ const RaidHubAtlasBannerInner = (state: AtlasState) => {
                         })}
                     </b>
                     {`. We apologize for the inconvenience and are working to resolve the issue.`}
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
         case "error":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="error">
+                <RaidHubStatsBanner alertLevel="error">
                     {`An error occurred while checking RaidHub's status: ${state.reason}. Activity crawling may be paused. Please let us know in our `}
-                    <Link
-                        href="https://discord.raidhub.io"
-                        style={{
-                            color: "unset",
-                            textDecoration: "underline"
-                        }}>
+                    <Link href="https://discord.raidhub.io" className="[color:unset] underline">
                         Discord server
                     </Link>
                     {` if you continue to experience issues.`}
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
     }
 }
@@ -264,7 +258,7 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
             return null
         case "closed":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="warn">
+                <RaidHubStatsBanner alertLevel="warn">
                     <p className="mb-2">
                         Warning: Some PGCRs are currently being withheld/redacted by Bungie. This is
                         normal and expected. They will become available when Bungie unblocks them in
@@ -278,11 +272,11 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                             every minute.
                         </strong>
                     </p>
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
         case "emptying":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="warn">
+                <RaidHubStatsBanner alertLevel="warn">
                     <p>
                         Warning: Bungie recently unredacted a batch of PGCRs. We are currently
                         processing a backlog of{" "}
@@ -306,11 +300,11 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                             </>
                         )}
                     </p>
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
         case "emptying2":
             return (
-                <StyledRaidHubStatsBanner $alertLevel="warn">
+                <RaidHubStatsBanner alertLevel="warn">
                     <p>
                         Warning: Bungie recently unredacted a batch of PGCRs. We are currently
                         processing a backlog of{" "}
@@ -341,27 +335,23 @@ const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                             </>
                         )}
                     </p>
-                </StyledRaidHubStatsBanner>
+                </RaidHubStatsBanner>
             )
     }
 }
 
-const StyledRaidHubStatsBanner = styled.div<{
-    $alertLevel: "info" | "warn" | "alert" | "error"
-}>`
-    background-color: ${props => {
-        switch (props.$alertLevel) {
-            case "info":
-                return props.theme.colors.background.info
-            case "warn":
-                return props.theme.colors.background.warning
-            case "alert":
-                return props.theme.colors.background.error
-            case "error":
-                return props.theme.colors.background.error
-        }
-    }};
-    letter-spacing: 0.2px;
-    color: ${props => (props.$alertLevel === "warn" ? "black" : props.theme.colors.text.white)};
-    padding: 0.5rem;
-`
+const RaidHubStatsBanner = (props: {
+    alertLevel: "info" | "warn" | "alert" | "error"
+    children: ReactNode
+}) => (
+    <div
+        className={cn(
+            "p-2 tracking-[0.2px]",
+            props.alertLevel === "warn" && "bg-status-warning text-black",
+            props.alertLevel === "info" && "bg-status-info text-fg-white",
+            (props.alertLevel === "alert" || props.alertLevel === "error") &&
+                "bg-status-error text-fg-white"
+        )}>
+        {props.children}
+    </div>
+)

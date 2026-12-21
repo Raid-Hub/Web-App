@@ -15,9 +15,6 @@ const nextConfig = {
         staleTimes: { dynamic: 30, static: 180 }
     },
     reactStrictMode: false,
-    compiler: {
-        styledComponents: true
-    },
     env: {
         APP_ENV: process.env.APP_ENV,
         APP_VERSION: process.env.APP_VERSION,
