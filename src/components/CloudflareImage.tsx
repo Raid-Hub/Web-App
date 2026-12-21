@@ -2,7 +2,6 @@
 
 import Image, { type ImageLoader } from "next/image"
 import { useCallback, type ComponentPropsWithoutRef } from "react"
-import { HomePageSplash } from "~/lib/activity-images"
 import { cn } from "~/lib/tw"
 import { type ImageSize } from "~/services/raidhub/types"
 import { useRaidHubManifest } from "./providers/RaidHubManifestManager"
@@ -73,7 +72,21 @@ const CloudflareStaticImages = {
             large: "large.jpg"
         }
     },
-    ...HomePageSplash
+    worldFirstSplash: {
+        path: "splash/world-first-belt",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.jpg",
+            large: "large.jpg"
+        }
+    },
+    speedrunPanelSplash: {
+        path: "splash/speedrun-panel",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.webp"
+        }
+    }
 } as const satisfies Record<
     string,
     { path: string; variants: Partial<Record<(typeof cloudflareVariants)[number]["name"], string>> }
