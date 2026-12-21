@@ -2,6 +2,8 @@
 
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubPlayerPopulation } from "~/services/raidhub/useRaidHubPlayerPopulation"
+import { Card } from "~/shad/card"
+import { PageHeader } from "~/shad/page-header"
 import { PopulationGraph } from "./PopulationGraph"
 
 export default function Page() {
@@ -14,19 +16,20 @@ export default function Page() {
 
     return (
         <div>
-            <h1 style={{ marginBottom: "0.2rem" }}>Hourly Player Population</h1>
-            <div style={{ marginBottom: "1.25rem" }}>
-                <i>
-                    {yesterday.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                    {" - "}
-                    {now.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                </i>
-            </div>
-            {query.isSuccess && <PopulationGraph data={query.data} />}
+            <PageHeader
+                label="Analytics"
+                title="Hourly Player Population"
+                description={`${yesterday.toLocaleDateString(locale, {
+                    dateStyle: "medium"
+                })} - ${now.toLocaleDateString(locale, {
+                    dateStyle: "medium"
+                })}`}
+            />
+            {query.isSuccess && (
+                <Card className="p-4">
+                    <PopulationGraph data={query.data} />
+                </Card>
+            )}
         </div>
     )
 }
