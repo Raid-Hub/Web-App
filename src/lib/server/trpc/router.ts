@@ -18,6 +18,7 @@ import { createApiKey, listApiKeys, revokeApiKey } from "./procedures/user/apiKe
 import { deleteUser } from "./procedures/user/delete"
 import { getConnections } from "./procedures/user/getConnections"
 import { getPrimaryAuthenticatedProfile } from "./procedures/user/getPrimaryAuthenticatedProfile"
+import { updateDestinyProfiles } from "./procedures/user/updateDestinyProfiles"
 import { updateProfile } from "./procedures/user/updateProfile"
 import { updateUser } from "./procedures/user/updateUser"
 
@@ -31,6 +32,7 @@ export const appRouter = createTRPCRouter({
 
         update: updateUser,
         updateProfile: updateProfile,
+        updateDestinyProfiles: updateDestinyProfiles,
         generatePresignedIconURL: createPresignedProfilePicURL,
 
         apiKeys: createTRPCRouter({
