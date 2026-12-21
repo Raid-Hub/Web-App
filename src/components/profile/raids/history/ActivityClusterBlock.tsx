@@ -145,6 +145,7 @@ const ClusterThumb = ({ activityId, versionId }: { activityId: number; versionId
             versionId={versionId}
             alt=""
             fill
+            sizes="48px"
             className="object-cover brightness-[0.85]"
         />
 
