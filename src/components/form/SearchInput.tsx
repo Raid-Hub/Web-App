@@ -3,7 +3,7 @@ import { type AtLeast } from "~/types/generic"
 import { Input, type InputProps } from "./Input"
 
 export type SearchInputProps = AtLeast<
-    Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "name" | "autoComplete">,
+    Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "name" | "autoComplete" | "size">,
     "value" | "onChange"
 > &
     InputProps

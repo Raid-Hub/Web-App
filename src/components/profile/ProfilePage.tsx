@@ -15,13 +15,7 @@ const TransitorySuspense = ({
     <Suspense
         key={destinyMembershipId}
         fallback={
-            <Loading
-                $fill
-                $minHeight="250px"
-                $alpha={0.75}
-                $minWidth="200px"
-                style={{ width: "min(100%, 800px)", minHeight: "250px" }}
-            />
+            <Loading fill alpha={0.75} style={{ width: "min(100%, 800px)", minHeight: "250px" }} />
         }>
         {children}
     </Suspense>
