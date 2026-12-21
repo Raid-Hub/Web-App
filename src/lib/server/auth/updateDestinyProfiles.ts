@@ -1,7 +1,6 @@
 import { type DestinyLinkedProfilesResponse } from "bungie-net-core/models"
 import { prisma } from "~/lib/server/prisma"
 
-// TODO: Expose this functionality in a tRPC route
 export const updateDestinyProfiles = async (data: DestinyLinkedProfilesResponse) => {
     const applicableMemberships = data.profiles.filter(
         m =>
