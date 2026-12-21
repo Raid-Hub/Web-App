@@ -134,16 +134,16 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                 }
                 description={clanMotto}
             />
-            <section className="flex flex-row flex-wrap gap-8">
-                <div className="relative flex [flex-basis:min(max(20%,200px),300px)] items-start justify-center max-sm:hidden">
+            <section className="flex flex-row flex-wrap gap-6">
+                <div className="relative flex [flex-basis:150px] items-start justify-center max-sm:hidden">
                     <ClanBannerComponent
                         id={"lg" + clan.detail.groupId}
                         data={clan.detail.clanInfo.clanBannerData}
-                        sx={20}
+                        sx={14}
                     />
                 </div>
                 <div className="[&_a]:text-hyperlink min-w-[min(100%,350px)] flex-[2] whitespace-pre-line">
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-4 md:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:grid-cols-4">
                         {aggStats && (
                             <>
                                 <StatBox
@@ -243,15 +243,15 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                             />
                         )}
                     </div>
-                    <p className="text-muted-foreground mt-6 text-sm">
+                    <p className="text-muted-foreground mt-4 text-sm">
                         {urlHighlight(clan.detail.about)}
                     </p>
                 </div>
             </section>
 
             {!isLoadingClanMembers && (
-                <section className="mt-8">
-                    <div className="border-line mb-6 flex flex-wrap items-center justify-between gap-4 border-y py-2">
+                <section className="mt-6">
+                    <div className="border-line mb-4 flex flex-wrap items-center justify-between gap-4 border-y py-2">
                         <h2 key={"title"} className="text-lg font-semibold">
                             Members (
                             {isLoadingClanMembers || clanBannerMembersError
@@ -288,11 +288,11 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         </div>
                     </div>
                     {clanBannerMembersError && (
-                        <Alert variant="alert" className="mb-6">
+                        <Alert variant="alert" className="mb-4">
                             {clanBannerMembersError.message}
                         </Alert>
                     )}
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-x-8 [--min:250px]">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-x-6 [--min:250px]">
                         {clanMembersWithStats.map(member => (
                             <ClanMember
                                 key={member.bungie.destinyUserInfo.membershipId}
