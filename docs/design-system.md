@@ -239,14 +239,8 @@ export default function Page() {
 }
 ```
 
-## Legacy tokens and components
-
-The `fg-*`, `surface-*`, `line-*` (`line-light`, `line-medium`, `line-dark`) and `brand-*` color tokens still exist in `@theme inline` only as aliases, so pages that have not been migrated keep rendering. New code must not use them. They are deleted when the last page is migrated. The plain `line` and `line-strong` tokens are part of the current system and are not legacy.
-
 ## Known exceptions awaiting migration
 
-- `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
-- `src/components/overlays/DestinyServiceStatusBanner.tsx` still uses solid `status-info` and `status-warning` fills instead of `Alert`.
 - On weapon meta, the ledger header text sits 12px right of the section headings because of cell padding (`px-3`).
 
 ## Verifying a UI change
