@@ -17,6 +17,7 @@
         "sourceMap": true,
         "baseUrl": "src/",
         "paths": {
+            "@prisma/adapter-libsql/web": ["../node_modules/@prisma/adapter-libsql/dist/index-web.d.ts"],
             "~/server/*": ["./app/(server)/*"],
             "~/app/*": ["./app/*"],
             "~/shad/*": ["./components/ui/*"],
