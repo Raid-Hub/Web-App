@@ -16,6 +16,7 @@
         "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
         "check:vanity-slugs": "bun scripts/check-vanity-slugs.mjs",
         "build": "bun scripts/check-env.ts && bun prisma generate && next build",
+        "test": "bun test",
         "deploy": "./vercel/dev-deploy.sh"
     },
     "dependencies": {
@@ -83,6 +84,7 @@
         "@types/uuid": "9.0.2",
         "@typescript-eslint/eslint-plugin": "6.21.0",
         "@typescript-eslint/parser": "6.21.0",
+        "bun-types": "1.3.10",
         "eslint": "8.40.0",
         "eslint-config-next": "15.5.31",
         "husky": "9.0.6",
