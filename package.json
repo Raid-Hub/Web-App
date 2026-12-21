@@ -1,6 +1,9 @@
 {
     "name": "raidhub",
     "private": true,
+    "engines": {
+        "node": ">=22"
+    },
     "license": "UNLICENSED",
     "scripts": {
         "prepare": "husky",
