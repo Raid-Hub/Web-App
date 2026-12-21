@@ -40,9 +40,7 @@ export const Teammates = () => {
 
     if (teammates.isLoading) {
         return (
-            <div className="text-muted-foreground relative text-sm">
-                Loading Teammates... This might take a couple of seconds
-            </div>
+            <div className="relative">Loading Teammates... This might take a couple of seconds</div>
         )
     }
 
@@ -74,26 +72,32 @@ export const Teammates = () => {
                 <TableBody>
                     {teammates.data.map((teammate, idx) => (
                         <TableRow key={teammate.playerInfo.membershipId}>
-                            <TableCell numeric className="text-subtle w-10">
+                            <TableCell numeric className="text-subtle w-10 text-base">
                                 {idx + 1}
                             </TableCell>
                             <TableCell className="w-full">
                                 <Link
                                     href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
-                                    className="flex items-center gap-3 text-inherit">
+                                    className="flex items-center gap-4 text-inherit">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
                                         unoptimized
-                                        width={32}
-                                        height={32}
+                                        width={48}
+                                        height={48}
                                     />
-                                    <span>{getBungieDisplayName(teammate.playerInfo)}</span>
+                                    <span className="text-base">
+                                        {getBungieDisplayName(teammate.playerInfo)}
+                                    </span>
                                 </Link>
                             </TableCell>
-                            <TableCell numeric>{teammate.clears}</TableCell>
-                            <TableCell numeric>{teammate.instanceCount}</TableCell>
-                            <TableCell numeric>
+                            <TableCell numeric className="text-base">
+                                {teammate.clears}
+                            </TableCell>
+                            <TableCell numeric className="text-base">
+                                {teammate.instanceCount}
+                            </TableCell>
+                            <TableCell numeric className="text-base">
                                 {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
                             </TableCell>
                         </TableRow>

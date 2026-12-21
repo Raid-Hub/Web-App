@@ -46,9 +46,7 @@ export const WeeklyProgress = ({ raid }: { raid: number }) => {
 
     return (
         <div className="relative">
-            <h4 className="text-subtle my-2 text-xs font-semibold tracking-wider uppercase">
-                Weekly Progress
-            </h4>
+            <h4 className="my-2 text-base font-semibold">Weekly Progress</h4>
             {typeof state === "string" ? (
                 <div>{state}</div>
             ) : (

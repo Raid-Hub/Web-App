@@ -20,14 +20,14 @@ export const CharacterWeeklyProgress = ({
     const classDefinition = useClassDefinition(character.classHash)
 
     return (
-        <div className="border-line border p-2">
-            <div className="mb-2 flex items-center gap-2">
-                <h5 className="text-sm font-semibold">{classDefinition?.displayProperties.name}</h5>
+        <div className="border-line border bg-black/20 p-2">
+            <div className="mb-4 flex items-center gap-2">
+                <h5 className="text-lg font-semibold">{classDefinition?.displayProperties.name}</h5>
                 <div className="relative aspect-square min-h-8">
                     <Image src={bungieIconUrl(character.emblemPath)} alt="" fill unoptimized />
                 </div>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-4">
                 {milestone.activities.map(a => (
                     <MilestoneActivity key={a.activityHash} activity={a} />
                 ))}
