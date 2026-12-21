@@ -5,8 +5,6 @@ import { bungieClanBannerBannerLayerUrl } from "~/util/destiny"
 import { RGBAToHex } from "~/util/destiny/rgba"
 import { getClan, getClanBannerDefinitions, type PageProps } from "../server"
 
-export const runtime = "edge"
-
 const mast =
     "https://cdn.raidhub.io/cdn-cgi/imagedelivery/85AvSk7Z9-QdHfmk4t5dsw/3be0c292-1e86-4206-189a-ab6cd337d900/medium"
 const sizeFactor = 50

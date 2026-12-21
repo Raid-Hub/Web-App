@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { FallbackSplash } from "~/components/CloudflareImage"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
-import { saferFetch } from "~/lib/server/saferFetch"
 import { baseUrl } from "~/lib/server/utils"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
@@ -15,11 +16,11 @@ const size = {
     height: 450
 }
 
-export const runtime = "edge"
-
 // Image generation
 export default async function Image({ params: { instanceId } }: PGCRPageProps) {
-    const interSemiBold = saferFetch(baseUrl + "/Inter-SemiBold.ttf").then(res => res.arrayBuffer())
+    const interSemiBold = readFile(
+        join(process.cwd(), "src/app/pgcr/[instanceId]/Inter-SemiBold.ttf")
+    )
 
     const [activity, manifest] = await Promise.all([
         prefetchActivity(instanceId),

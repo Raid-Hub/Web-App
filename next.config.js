@@ -29,13 +29,7 @@ const nextConfig = {
         SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
     images: {
-        remotePatterns: [
-            /** Only optimize images from our cdn */
-            {
-                protocol: "https",
-                hostname: "cdn.raidhub.io"
-            }
-        ]
+        unoptimized: true
     },
     redirects: async () => {
         return [

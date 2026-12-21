@@ -111,10 +111,7 @@ function createHeaders(init?: HeadersInit) {
     if (typeof window === "undefined") {
         headers.set(
             "Origin",
-            process.env.DEPLOY_URL ??
-                (process.env.VERCEL_URL
-                    ? `https://${process.env.VERCEL_URL}`
-                    : `https://localhost:${process.env.PORT ?? 3000}`)
+            process.env.DEPLOY_URL ?? `https://localhost:${process.env.PORT ?? 3000}`
         )
     }
 
