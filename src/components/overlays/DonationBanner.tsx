@@ -38,7 +38,7 @@ export const DonationBanner = () => {
         <AnimatePresence>
             {shouldShowBanner && (
                 <m.div
-                    className="bg-[#e3e3e3] p-1 text-center font-semibold tracking-[0.05rem] text-[#050505] min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-[320px] min-[640px]:rounded-2xl min-[640px]:shadow-[0_4px_10px_rgba(0,0,0,0.1)]"
+                    className="bg-[#e3e3e3] p-1 text-center font-semibold tracking-[0.05rem] text-[#050505] min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-[320px] min-[640px]:p-4 min-[640px]:rounded-2xl min-[640px]:shadow-[0_4px_10px_rgba(0,0,0,0.1)]"
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 50 }}
