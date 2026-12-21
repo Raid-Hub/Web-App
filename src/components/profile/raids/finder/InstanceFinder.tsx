@@ -9,6 +9,7 @@ import { useSession } from "~/hooks/app/useSession"
 import { type ProfileProps } from "~/lib/profile/types"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { RETRIABLE_RAIDHUB_ERROR_CODES, useInstances } from "~/services/raidhub/useRaidHubInstances"
+import { Button } from "~/shad/button"
 import { InstanceFinderForm } from "./InstanceFinderForm"
 import { InstanceTable } from "./InstanceTable"
 
@@ -46,12 +47,15 @@ export const InstanceFinder = () => {
                 return (
                     <div>
                         <p>You must be logged in to view this page.</p>
-                        <button
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-2"
                             onClick={() => {
                                 void signIn("bungie")
                             }}>
                             Log In
-                        </button>
+                        </Button>
                     </div>
                 )
         }

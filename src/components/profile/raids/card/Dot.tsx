@@ -85,7 +85,6 @@ const Dot = ({ centerX, activity, centerY, isTargeted, setTooltip, tooltipData }
             onMouseLeave={handleMouseLeave}
             className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">
             <circle
-                className="text-blue-400"
                 fill={
                     activity.player.completed
                         ? activity.isBlacklisted

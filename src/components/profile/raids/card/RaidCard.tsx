@@ -199,7 +199,7 @@ export default function RaidCard({
                             />
                         ))}
                     </div>
-                    <span className="text-xl font-bold text-white uppercase drop-shadow-md">
+                    <span className="text-xl font-bold text-white uppercase">
                         {activityDefinition?.isRaid
                             ? activityDefinition.name
                             : getVersionString(displayVersionId)}
