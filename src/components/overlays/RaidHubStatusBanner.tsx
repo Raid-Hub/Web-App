@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { useMemo, type ReactNode } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { cn } from "~/lib/tw"
 import { useRaidHubStatus } from "~/services/raidhub/useRaidHubStatus"
+import { Alert } from "~/shad/alert"
 import { round } from "~/util/math"
 import { formattedTimeSince, secondsToString } from "~/util/presentation/formatting"
 
@@ -344,14 +344,13 @@ const RaidHubStatsBanner = (props: {
     alertLevel: "info" | "warn" | "alert" | "error"
     children: ReactNode
 }) => (
-    <div
-        className={cn(
-            "p-2 tracking-[0.2px]",
-            props.alertLevel === "warn" && "bg-status-warning text-black",
-            props.alertLevel === "info" && "bg-status-info text-fg-white",
-            (props.alertLevel === "alert" || props.alertLevel === "error") &&
-                "bg-status-error text-fg-white"
-        )}>
-        {props.children}
-    </div>
+    <Alert
+        variant={
+            props.alertLevel === "alert" || props.alertLevel === "error"
+                ? "alert"
+                : props.alertLevel
+        }
+        className="border-x-0">
+        <div>{props.children}</div>
+    </Alert>
 )
