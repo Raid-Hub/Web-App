@@ -5,9 +5,16 @@ import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { cn } from "~/lib/tw"
 import { Tag } from "~/models/tag"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import { Badge } from "~/shad/badge"
 import { secondsToHMS } from "~/util/presentation/formatting"
 
-export const ActivityAttemptRow = ({ activity }: { activity: RaidHubInstanceForPlayer }) => {
+export const ActivityAttemptRow = ({
+    activity,
+    compact = false
+}: {
+    activity: RaidHubInstanceForPlayer
+    compact?: boolean
+}) => {
     const display = useActivityDisplayParts(activity, {
         includeFresh: false,
         excludeTitle: true
@@ -19,25 +26,29 @@ export const ActivityAttemptRow = ({ activity }: { activity: RaidHubInstanceForP
         <Link
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
-            className="hover:bg-raise grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-4 py-2 transition-colors sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]">
-            <time className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            className={cn(
+                "hover:bg-raise grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-3 transition-colors sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]",
+                compact ? "py-2" : "py-2.5"
+            )}>
+            <time className="text-muted-foreground shrink-0 text-[11px] tabular-nums sm:text-xs">
                 {date.toLocaleTimeString(undefined, {
                     hour: "numeric",
                     minute: "2-digit"
                 })}
             </time>
 
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
                 {display?.tags.length ? (
                     display.tags.map(tag => (
-                        <span
+                        <Badge
                             key={tag}
+                            variant="outline"
                             className={cn(
-                                "text-muted-foreground text-xs",
-                                tag === Tag.CHECKPOINT && "text-foreground"
+                                "border-line bg-muted/20 h-5 px-1.5 py-0 text-[10px] font-medium",
+                                tag === Tag.CHECKPOINT && "border-line-strong text-foreground"
                             )}>
                             {tag}
-                        </span>
+                        </Badge>
                     ))
                 ) : (
                     <span className="text-muted-foreground text-xs">Standard</span>
@@ -53,7 +64,7 @@ export const ActivityAttemptRow = ({ activity }: { activity: RaidHubInstanceForP
                 {completed ? <Checkmark sx={16} /> : <Xmark sx={16} />}
             </div>
 
-            <span className="text-muted-foreground w-14 shrink-0 text-right text-xs tabular-nums">
+            <span className="text-muted-foreground w-14 shrink-0 text-right text-[11px] tabular-nums sm:text-xs">
                 {secondsToHMS(activity.duration, false)}
             </span>
         </Link>

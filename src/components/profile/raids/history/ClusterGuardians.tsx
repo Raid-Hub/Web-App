@@ -37,12 +37,12 @@ export const ClusterGuardians = ({
     return (
         <div
             ref={containerRef}
-            className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1", className)}>
+            className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}>
             {visible.map(guardian => (
                 <GuardianChip key={guardian.playerInfo.membershipId} guardian={guardian} />
             ))}
             {overflow > 0 && (
-                <span className="text-muted-foreground inline-flex items-center text-xs tabular-nums">
+                <span className="border-line bg-muted/20 text-muted-foreground inline-flex items-center border px-1.5 py-0.5 text-xs tabular-nums">
                     +{overflow}
                 </span>
             )}

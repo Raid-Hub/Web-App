@@ -12,6 +12,8 @@ import { getActivityClusterStats, type ActivityCluster } from "~/lib/activity/se
 
 import { cn } from "~/lib/tw"
 
+import { Badge } from "~/shad/badge"
+
 import { secondsToHMS } from "~/util/presentation/formatting"
 
 import { ActivityAttemptRow } from "./ActivityAttemptRow"
@@ -62,29 +64,31 @@ export const ActivityClusterBlock = ({
     }
 
     return (
-        <div>
+        <div className="border-line bg-muted/15 overflow-hidden border">
             <button
                 type="button"
                 onClick={() => setExpanded(value => !value)}
-                className="hover:bg-raise focus-visible:ring-ring flex w-full items-start gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+                className="hover:bg-raise focus-visible:ring-ring flex w-full items-start gap-3 px-3 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
                 <ClusterThumb activityId={cluster.activityId} versionId={cluster.versionId} />
 
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <h5 className="truncate text-sm font-semibold">
+                                <h5 className="truncate text-sm font-semibold sm:text-base">
                                     {display?.title ?? "Unknown Activity"}
                                 </h5>
 
                                 {display?.versionLabel && (
-                                    <span className="text-muted-foreground shrink-0 text-xs">
+                                    <Badge
+                                        variant="outline"
+                                        className="border-line bg-background/40 text-foreground h-5 shrink-0 px-1.5 py-0 text-[10px] font-medium">
                                         {display.versionLabel}
-                                    </span>
+                                    </Badge>
                                 )}
                             </div>
 
-                            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
                                 <ClusterStatPill label="attempts" value={stats.attempts} />
 
                                 <ClusterStatPill label="clears" value={stats.clears} />
@@ -100,7 +104,7 @@ export const ActivityClusterBlock = ({
                             <ClusterGuardians
                                 cluster={cluster}
                                 profileMembershipIds={profileMembershipIds}
-                                className="mt-2"
+                                className="mt-2.5"
                             />
                         </div>
 
@@ -116,9 +120,9 @@ export const ActivityClusterBlock = ({
             </button>
 
             {expanded && (
-                <div className="divide-line border-line bg-background/40 divide-y border-t">
+                <div className="divide-line border-line divide-y border-t bg-black/20">
                     {cluster.activities.map(activity => (
-                        <ActivityAttemptRow key={activity.instanceId} activity={activity} />
+                        <ActivityAttemptRow key={activity.instanceId} activity={activity} compact />
                     ))}
                 </div>
             )}
@@ -127,10 +131,10 @@ export const ActivityClusterBlock = ({
 }
 
 const ClusterStatPill = ({ label, value }: { label: string; value: string | number }) => (
-    <span className="inline-flex items-center gap-1 text-sm tabular-nums">
-        <span className="text-subtle">{label}</span>
+    <span className="border-line bg-muted/20 inline-flex items-center gap-1 border px-2 py-0.5 text-xs tabular-nums sm:text-sm">
+        <span className="text-muted-foreground">{label}</span>
 
-        <span className="text-foreground">{value}</span>
+        <span className="text-foreground font-medium">{value}</span>
     </span>
 )
 

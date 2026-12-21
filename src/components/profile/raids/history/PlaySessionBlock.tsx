@@ -32,9 +32,9 @@ export const PlaySessionBlock = ({
     })
 
     return (
-        <Card className="gap-0 overflow-hidden">
-            <header className="border-line border-b px-4 py-2">
-                <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm tabular-nums">
+        <Card className="bg-card/65 gap-0 overflow-hidden">
+            <header className="border-line bg-muted/20 border-b px-4 py-2.5">
+                <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs tabular-nums sm:text-sm">
                     <span>
                         {timeFormatter.format(getPlaySessionStartAt(session))} –{" "}
                         {timeFormatter.format(getPlaySessionEndAt(session))}
@@ -44,7 +44,7 @@ export const PlaySessionBlock = ({
                         <>
                             <Separator orientation="vertical" className="bg-line-strong h-3" />
 
-                            <span className="text-foreground">
+                            <span className="text-foreground/80">
                                 {secondsToHMS(spanSeconds, false)}
                             </span>
                         </>
@@ -52,7 +52,7 @@ export const PlaySessionBlock = ({
                 </div>
             </header>
 
-            <div className="divide-line flex flex-col divide-y">
+            <div className="flex flex-col gap-2.5 p-2.5">
                 {session.clusters.map(cluster => (
                     <ActivityClusterBlock
                         key={cluster.id}

@@ -22,7 +22,7 @@ export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
             title={title}
             className="focus-visible:ring-ring outline-none focus-visible:ring-2"
             onClick={event => event.stopPropagation()}>
-            <span className="hover:text-foreground text-muted-foreground inline-flex max-w-full items-center gap-1 text-xs transition-colors">
+            <span className="border-line bg-muted/20 hover:bg-raise inline-flex max-w-full items-center gap-1 border py-0.5 pr-1.5 pl-0.5 text-xs transition-colors">
                 <Avatar className="size-6 shrink-0 rounded-none">
                     <AvatarImage
                         src={bungieProfileIconUrl(guardian.playerInfo.iconPath)}
@@ -43,7 +43,9 @@ export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
                         ))}
                     </span>
                 ) : null}
-                <span className="max-w-[5.5rem] truncate sm:max-w-[7rem]">{displayName}</span>
+                <span className="max-w-[5.5rem] truncate font-medium sm:max-w-[7rem]">
+                    {displayName}
+                </span>
             </span>
         </Link>
     )

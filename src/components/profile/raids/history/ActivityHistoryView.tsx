@@ -30,7 +30,7 @@ export const ActivityHistoryView = memo(
 
         if (activities.size === 0 && !isLoading) {
             return (
-                <div className="border-line text-muted-foreground border px-4 py-3 text-sm">
+                <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
                     No activity history yet.
                 </div>
             )
@@ -50,7 +50,7 @@ export const ActivityHistoryView = memo(
                                 </span>
                             </div>
 
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-3">
                                 {sessions.map(session => (
                                     <PlaySessionBlock
                                         key={session.id}
