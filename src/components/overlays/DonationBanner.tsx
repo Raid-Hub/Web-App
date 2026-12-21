@@ -45,12 +45,7 @@ export const DonationBanner = () => {
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 50 }}
-                    transition={{
-                        duration: 0.5,
-                        initial: {
-                            delay: 1
-                        }
-                    }}>
+                    transition={{ duration: 0.5 }}>
                     <h3>Support RaidHub</h3>
                     <p>
                         RaidHub is committed to operating <u>ad-free</u> and remaining free to use.

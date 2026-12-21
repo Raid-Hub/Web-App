@@ -24,9 +24,10 @@ export const SessionManager = (props: { children: ReactNode }) => (
 
 async function AsyncSessionProvider(props: { children: ReactNode }) {
     const session = await getServerSession()
+    const isStatic = await isStaticRequest()
 
     return (
-        <ClientSessionManager serverSession={!isStaticRequest() ? session : undefined}>
+        <ClientSessionManager serverSession={!isStatic ? session : undefined}>
             {props.children}
         </ClientSessionManager>
     )

@@ -3,8 +3,8 @@ import "server-only"
 import { headers } from "next/headers"
 import { userAgent } from "next/server"
 
-export const isStaticRequest = () => {
-    const hdrs = headers()
+export const isStaticRequest = async () => {
+    const hdrs = await headers()
     return (
         !userAgent({
             headers: hdrs

@@ -5,9 +5,9 @@ import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { reactRequestDedupe } from "~/util/react-cache"
 
 export type PageProps = {
-    params: {
+    params: Promise<{
         groupId: string
-    }
+    }>
 }
 
 const clanClient = new ServerBungieClient({
