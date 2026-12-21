@@ -2,21 +2,17 @@
 
 import { usePageProps } from "~/components/PageWrapper"
 import { usePage } from "~/hooks/util/usePage"
-import { cn } from "~/lib/tw"
 import { type RaidHubLeaderboardURL } from "~/services/raidhub/types"
 import { Skeleton } from "~/shad/skeleton"
 import { type PageProps } from "./Leaderboard"
+import { LeaderboardColumns } from "./LeaderboardColumns"
 
 export const LeaderboardEntriesLoading = () => {
     const page = usePage()
     const { entriesPerPage, layout } = usePageProps<PageProps<RaidHubLeaderboardURL>>()
 
     return (
-        <section
-            className={cn(
-                layout === "individual" &&
-                    "columns-1 gap-x-8 [column-rule:1px_solid_var(--line)] lg:columns-2 2xl:columns-3"
-            )}>
+        <LeaderboardColumns entriesPerPage={entriesPerPage} stacked={layout !== "individual"}>
             {Array.from({ length: entriesPerPage }, (_, idx) => (
                 <div
                     key={idx}
@@ -40,6 +36,6 @@ export const LeaderboardEntriesLoading = () => {
                     </div>
                 </div>
             ))}
-        </section>
+        </LeaderboardColumns>
     )
 }
