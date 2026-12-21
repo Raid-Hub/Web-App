@@ -2,6 +2,7 @@
 
 import Image, { type ImageLoader } from "next/image"
 import { useCallback, type ComponentPropsWithoutRef } from "react"
+import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { cn } from "~/lib/tw"
 import { type ImageSize } from "~/services/raidhub/types"
 import { useRaidHubManifest } from "./providers/RaidHubManifestManager"
@@ -33,8 +34,6 @@ const cloudflareVariants: {
         h: 1440
     }
 ]
-
-export const FallbackSplash = "https://cdn.raidhub.io/content/splash/pantheon/large.jpg"
 
 const CloudflareStaticImages = {
     raidhubCitySplash: {

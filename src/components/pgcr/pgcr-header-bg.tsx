@@ -1,6 +1,6 @@
 "use client"
 
-import { FallbackSplash } from "../CloudflareImage"
+import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { useRaidHubManifest } from "../providers/RaidHubManifestManager"
 
 export const PGCRHeaderBackground = ({
