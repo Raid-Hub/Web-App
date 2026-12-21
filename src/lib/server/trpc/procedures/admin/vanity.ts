@@ -1,4 +1,4 @@
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
+import { Prisma } from "@prisma/client"
 import { TRPCError } from "@trpc/server"
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { revalidatePath, revalidateTag } from "next/cache"
@@ -98,7 +98,7 @@ export const createVanity = adminProcedure
             return updated
         } catch (err) {
             if (
-                err instanceof PrismaClientKnownRequestError &&
+                err instanceof Prisma.PrismaClientKnownRequestError &&
                 err.code === "P2002" &&
                 err.meta &&
                 err.meta.modelName === "Profile" &&
@@ -130,7 +130,7 @@ export const removeVanity = adminProcedure
                 }
             })
         } catch (err) {
-            if (err instanceof PrismaClientKnownRequestError && err.code === "P2025") {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
                 throw new TRPCError({
                     message: err.message,
                     code: "BAD_REQUEST"
