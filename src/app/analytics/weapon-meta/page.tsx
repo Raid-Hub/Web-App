@@ -8,6 +8,7 @@ import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
 import { PageHeader } from "~/shad/page-header"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"
@@ -41,45 +42,51 @@ export default function Page() {
                 })} - ${now.toLocaleDateString(locale, { dateStyle: "medium" })}`}
             />
             <div className="relative">
-                <div className="mb-4 flex flex-wrap items-center justify-start gap-4">
-                    <div>
-                        <nav className="flex items-center justify-start gap-4" id="slot-nav">
-                            <label htmlFor="slot-nav" className="text-subtle text-sm">
-                                {"Jump: "}
-                            </label>
-                            <Link
-                                href="#kinetic"
-                                className="text-muted-foreground hover:text-foreground text-sm">
-                                Kinetic
-                            </Link>
-                            <Link
-                                href="#energy"
-                                className="text-muted-foreground hover:text-foreground text-sm">
-                                Energy
-                            </Link>
-                            <Link
-                                href="#power"
-                                className="text-muted-foreground hover:text-foreground text-sm">
-                                Power
-                            </Link>
-                        </nav>
-                    </div>
-                    <div>
-                        <label htmlFor="sort-selector" className="text-subtle mr-2 text-sm">
-                            {"Sort by:"}
+                <div className="border-line mb-6 flex flex-wrap items-center justify-between gap-4 border-y py-2">
+                    <nav
+                        className="flex items-center gap-1"
+                        id="slot-nav"
+                        aria-label="Jump to slot">
+                        <span className="text-subtle mr-2 text-xs font-semibold tracking-wider uppercase">
+                            Jump to
+                        </span>
+                        <Link
+                            href="#kinetic"
+                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
+                            Kinetic
+                        </Link>
+                        <Link
+                            href="#energy"
+                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
+                            Energy
+                        </Link>
+                        <Link
+                            href="#power"
+                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
+                            Power
+                        </Link>
+                    </nav>
+                    <div className="flex items-center gap-3">
+                        <label
+                            htmlFor="sort-selector"
+                            className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                            Sort by
                         </label>
-                        <select
-                            className="bg-background border-input h-8 border px-2 text-sm"
-                            id="sort-selector"
+                        <Select
                             value={sort}
-                            onChange={e => {
-                                const value = e.target.value as SortKey
-                                setSort(value)
-                                setParam("sort", value)
+                            onValueChange={value => {
+                                const next = value as SortKey
+                                setSort(next)
+                                setParam("sort", next)
                             }}>
-                            <option value="kills">Kills</option>
-                            <option value="usage">Usage</option>
-                        </select>
+                            <SelectTrigger id="sort-selector" size="sm" className="w-32">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="kills">Kills</SelectItem>
+                                <SelectItem value="usage">Usage</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
                 <WeaponTables sort={sort} count={count} />
