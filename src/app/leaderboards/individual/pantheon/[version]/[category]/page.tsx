@@ -1,7 +1,6 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { findPantheonVersionByPath } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -9,8 +8,8 @@ import {
     type PathParamsForLeaderboardURL,
     type RaidHubManifestResponse
 } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
-import { Splash } from "../../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -99,17 +98,11 @@ export default async function Page({
     return (
         <Leaderboard
             heading={
-                <Splash
-                    tertiaryTitle={activity?.name ?? "The Pantheon"}
+                <PageHeader
+                    label={activity?.name ?? "The Pantheon"}
                     title={definition.name}
-                    subtitle={`${categoryName} Leaderboard`}>
-                    <CloudflareActivitySplash
-                        activityId={definition.associatedActivityId!}
-                        versionId={definition.id}
-                        fill
-                        className="z-[-1]"
-                    />
-                </Splash>
+                    description={`${categoryName} Leaderboard`}
+                />
             }
             hasPages
             hasSearch

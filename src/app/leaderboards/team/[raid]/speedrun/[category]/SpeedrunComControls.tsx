@@ -9,6 +9,7 @@ import UploadIcon from "~/components/icons/Upload"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { useSpeedrunComRules } from "~/services/speedrun-com/useSpeedrunComRules"
+import { Button } from "~/shad/button"
 import { includedIn } from "~/util/helpers"
 import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents"
 
@@ -46,33 +47,41 @@ export const SpeedrunComControls = (props: {
     })
 
     return (
-        <div className="flex items-center justify-center gap-4">
-            <div className="static w-max max-w-full overflow-visible border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
-                <nav className="flex items-center justify-center gap-3 self-end">
-                    <TooltipWrapper id="src-page" title="Speedrun.com Page">
+        <>
+            <nav className="flex items-center gap-1">
+                <TooltipWrapper id="src-page" title="Speedrun.com Page">
+                    <Button variant="ghost" size="icon" asChild>
                         <ExtLink href={getURL()}>
-                            <SpeedrunIcon className="size-7" />
+                            <SpeedrunIcon className="size-5" />
                         </ExtLink>
-                    </TooltipWrapper>
-                    <TooltipWrapper id="src-rules" title="Category Rules">
-                        <RulesIcon sx={25} onClick={openRules} pointer />
-                    </TooltipWrapper>
-                    {!includedIn(sunsetRaidIds, props.raidId) && (
-                        <TooltipWrapper id="src-submit" title="Submit Run">
+                    </Button>
+                </TooltipWrapper>
+                <TooltipWrapper id="src-rules" title="Category Rules">
+                    <Button variant="ghost" size="icon" onClick={openRules}>
+                        <RulesIcon color="none" className="size-5 fill-current" />
+                    </Button>
+                </TooltipWrapper>
+                {!includedIn(sunsetRaidIds, props.raidId) && (
+                    <TooltipWrapper id="src-submit" title="Submit Run">
+                        <Button variant="ghost" size="icon" asChild>
                             <ExtLink href={getSubmitRunURL()}>
-                                <UploadIcon sx={25} />
+                                <UploadIcon color="none" className="size-5 fill-current" />
                             </ExtLink>
-                        </TooltipWrapper>
-                    )}
-                    <TooltipWrapper id="src-discord" title="Speedrun Community Discord">
-                        <ExtLink href="https://discord.gg/d2speedrun">
-                            <DiscordIconOld sx={25} color="white" />
-                        </ExtLink>
+                        </Button>
                     </TooltipWrapper>
-                </nav>
-            </div>
-            <RulesDialog style={{ maxWidth: "800px" }}>
-                <h1> Submission Rules - {getActivityString(props.raidId)}</h1>
+                )}
+                <TooltipWrapper id="src-discord" title="Speedrun Community Discord">
+                    <Button variant="ghost" size="icon" asChild>
+                        <ExtLink href="https://discord.gg/d2speedrun">
+                            <DiscordIconOld color="none" className="size-5 fill-current" />
+                        </ExtLink>
+                    </Button>
+                </TooltipWrapper>
+            </nav>
+            <RulesDialog className="max-w-200">
+                <h2 className="text-lg font-semibold">
+                    Submission Rules - {getActivityString(props.raidId)}
+                </h2>
                 <Markdown
                     components={{
                         h1: "h2",
@@ -82,6 +91,6 @@ export const SpeedrunComControls = (props: {
                     {rules}
                 </Markdown>
             </RulesDialog>
-        </div>
+        </>
     )
 }

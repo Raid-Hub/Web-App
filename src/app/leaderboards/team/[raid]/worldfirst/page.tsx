@@ -1,12 +1,11 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
-import { Splash } from "../../../LeaderboardSplashComponents"
 import { tryGetRaidDefinition } from "../../../util"
 
 export const dynamicParams = true
@@ -57,18 +56,17 @@ export default async function Page({ params, searchParams }: DynamicParams) {
     return (
         <Leaderboard
             heading={
-                <Splash
+                <PageHeader
+                    label="World First Leaderboards"
                     title={definition.name}
-                    subtitle={
+                    description={
                         manifest.resprisedRaidIds.includes(definition.id)
                             ? "Challenge"
                             : manifest.contestRaidIds.includes(definition.id)
                               ? "Contest"
                               : "Normal"
                     }
-                    tertiaryTitle="World First Leaderboards">
-                    <CloudflareActivitySplash activityId={definition.id} fill className="z-[-1]" />
-                </Splash>
+                />
             }
             hasPages
             hasSearch

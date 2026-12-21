@@ -1,7 +1,6 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { getActivePantheonIds, PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -10,8 +9,8 @@ import {
     type RaidHubManifestResponse,
     type RaidHubVersionDefinition
 } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
-import { Splash } from "../../../LeaderboardSplashComponents"
 
 export const revalidate = 900
 export const dynamic = "force-static"
@@ -74,17 +73,11 @@ export default async function Page({ searchParams }: { searchParams: Record<stri
     return (
         <Leaderboard
             heading={
-                <Splash
-                    tertiaryTitle={activity.name}
+                <PageHeader
+                    label={activity.name}
                     title={version.name}
-                    subtitle="Community Race Leaderboard">
-                    <CloudflareActivitySplash
-                        activityId={version.associatedActivityId!}
-                        versionId={version.id}
-                        fill
-                        className="z-[-1]"
-                    />
-                </Splash>
+                    description="Community Race Leaderboard"
+                />
             }
             hasPages
             hasSearch

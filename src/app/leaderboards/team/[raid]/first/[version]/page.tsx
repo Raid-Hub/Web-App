@@ -1,13 +1,12 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { findPantheonVersionByPath } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type RaidHubManifestResponse } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
-import { Splash } from "../../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -105,21 +104,15 @@ export default async function Page({ params, searchParams }: DynamicParams) {
     return (
         <Leaderboard
             heading={
-                <Splash
-                    tertiaryTitle={isPantheon ? activity.name : "First Completion Leaderboards"}
+                <PageHeader
+                    label={isPantheon ? activity.name : "First Completion Leaderboards"}
                     title={isPantheon ? version.name : "First Completions Leaderboard"}
-                    subtitle={
+                    description={
                         isPantheon
                             ? "First Completions Leaderboard"
                             : `${version.name} ${activity.name}`
-                    }>
-                    <CloudflareActivitySplash
-                        activityId={isPantheon ? version.associatedActivityId! : activity.id}
-                        versionId={isPantheon ? version.id : undefined}
-                        fill
-                        className="z-[-1]"
-                    />
-                </Splash>
+                    }
+                />
             }
             hasPages
             hasSearch

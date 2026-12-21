@@ -14,14 +14,14 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
             condition={player.url}
             wrapper={({ children, value }) => (
                 <Link
-                    className="pointer-events-auto [color:unset]"
+                    className="pointer-events-auto text-inherit"
                     href={value}
                     target={value.startsWith("/") ? "" : "_blank"}>
                     {children}
                 </Link>
             )}>
-            <div className="flex flex-1 items-center justify-start gap-4 p-1">
-                <div className="relative aspect-square min-h-[25px]">
+            <div className="flex min-w-0 flex-1 items-center justify-start gap-3">
+                <div className="relative size-6 shrink-0">
                     <Image
                         unoptimized
                         onError={() => setIcon(bungieProfileIconUrl(null))}
@@ -30,7 +30,7 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
                         fill
                     />
                 </div>
-                <span>{player.displayName}</span>
+                <span className="truncate">{player.displayName}</span>
             </div>
         </OptionalWrapper>
     )

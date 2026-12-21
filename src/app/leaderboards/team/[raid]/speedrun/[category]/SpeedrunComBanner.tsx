@@ -1,9 +1,8 @@
 "use client"
 
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
-import { Splash } from "../../../../LeaderboardSplashComponents"
+import { PageHeader } from "~/shad/page-header"
 
 export const SpeedrunComBanner = (props: {
     raidId: number
@@ -17,9 +16,5 @@ export const SpeedrunComBanner = (props: {
         ? SpeedrunVariables[props.raidPath].variable?.values[props.category]?.displayName
         : undefined
 
-    return (
-        <Splash title={title} subtitle={subtitle} tertiaryTitle="Speedrun Leaderboards">
-            <CloudflareActivitySplash activityId={props.raidId} fill className="z-[-1]" />
-        </Splash>
-    )
+    return <PageHeader label="Speedrun Leaderboards" title={title} description={subtitle} />
 }
