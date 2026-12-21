@@ -1,9 +1,9 @@
 import { memo, useCallback, useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
-import { SearchInput } from "~/components/form/SearchInput"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
+import { Input } from "~/shad/input"
 
 export const FinderPlayerSearch = memo(
     ({ onSelect }: { onSelect: (player: RaidHubPlayerInfo) => void }) => {
@@ -20,10 +20,11 @@ export const FinderPlayerSearch = memo(
 
         return (
             <div ref={searchContainerRef} className="relative w-full">
-                <SearchInput
-                    size={5}
-                    paddingLeft={1.5}
-                    insetRight={6}
+                <Input
+                    type="text"
+                    name="search"
+                    autoComplete="off"
+                    className="border-line-dark/40 bg-surface-medium/20 dark:bg-surface-medium/20 placeholder:text-fg-tertiary/40 h-[2.5em] w-full rounded-[7.5px] p-[1.25em] pr-[7.25em] pl-[2.75em] text-[0.8333rem] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease] max-lg:pr-[1.25em] md:text-[0.8333rem]"
                     placeholder="Search for a Friend..."
                     value={enteredText}
                     onClick={() => setIsShowingResults(true)}
