@@ -69,7 +69,7 @@ export function SearchCommand() {
             description="Enter a Guardian's Bungie Name"
             open={open}
             onOpenChange={setOpen}
-            className="rounded-lg border shadow-md md:min-w-[450px]"
+            className="md:min-w-[450px]"
             shouldFilter={false}>
             <CommandInput
                 placeholder="Enter a Guardian's Bungie Name"
@@ -138,7 +138,7 @@ const PlayerCommandItem = ({
                 <Image
                     src={bungieProfileIconUrl(player.iconPath)}
                     alt={getBungieDisplayName(player)}
-                    className="size-8 rounded-sm"
+                    className="size-8"
                     unoptimized
                     width={96}
                     height={96}
