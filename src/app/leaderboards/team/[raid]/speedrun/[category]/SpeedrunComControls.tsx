@@ -7,9 +7,9 @@ import RulesIcon from "~/components/icons/Rules"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import UploadIcon from "~/components/icons/Upload"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { includedIn } from "~/lib/helpers"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { useSpeedrunComRules } from "~/services/speedrun-com/useSpeedrunComRules"
-import { includedIn } from "~/util/helpers"
 import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents"
 
 export const SpeedrunComControls = (props: {

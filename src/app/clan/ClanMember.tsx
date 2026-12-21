@@ -5,11 +5,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { formattedTimeSince } from "~/lib/presentation/dates"
+import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { formattedTimeSince } from "~/util/presentation/dates"
-import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 export interface ClanMemberProps {
     bungie: GroupMember

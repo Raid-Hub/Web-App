@@ -14,7 +14,7 @@ import { cn } from "~/lib/tw"
 
 import { Badge } from "~/shad/badge"
 
-import { secondsToHMS } from "~/util/presentation/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 
 import { ActivityAttemptRow } from "./ActivityAttemptRow"
 

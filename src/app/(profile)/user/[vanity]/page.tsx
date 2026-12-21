@@ -2,6 +2,7 @@ import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { ProfileClientWrapper } from "~/components/profile/ProfileClientWrapper"
 import { ProfilePage } from "~/components/profile/ProfilePage"
+import { bungieProfileIconUrl } from "~/lib/destiny"
 import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByVanity,
@@ -10,7 +11,6 @@ import {
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
 import { getServerSession } from "~/lib/server/auth"
-import { bungieProfileIconUrl } from "~/util/destiny"
 
 export const revalidate = 0
 

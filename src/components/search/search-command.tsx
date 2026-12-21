@@ -7,6 +7,8 @@ import { useCallback, useEffect } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -17,8 +19,6 @@ import {
     CommandList,
     CommandSeparator
 } from "~/shad/command"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { formattedTimeSince } from "~/util/presentation/dates"
 import { useSearchContext } from "./search-provider"
 
 type SearchStore = {

@@ -1,8 +1,8 @@
 /* eslint-disable jsx-a11y/alt-text, @next/next/no-img-element */
 import { ImageResponse } from "next/og"
+import { bungieClanBannerBannerLayerUrl } from "~/lib/destiny"
+import { RGBAToHex } from "~/lib/destiny/rgba"
 import { saferFetch } from "~/lib/server/saferFetch"
-import { bungieClanBannerBannerLayerUrl } from "~/util/destiny"
-import { RGBAToHex } from "~/util/destiny/rgba"
 import { getClan, getClanBannerDefinitions, type PageProps } from "../server"
 
 // Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.

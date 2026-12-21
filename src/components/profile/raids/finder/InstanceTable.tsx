@@ -8,10 +8,10 @@ import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useSeasons } from "~/hooks/dexie"
+import { toCustomDateTimeString } from "~/lib/presentation/dates"
 import { type RaidHubInstanceWithPlayers } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { Checkbox } from "~/shad/checkbox"
-import { toCustomDateTimeString } from "~/util/presentation/dates"
 import { MultiConfirmationModal } from "./MultiConfirmationModal"
 
 export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPlayers[] }) => {

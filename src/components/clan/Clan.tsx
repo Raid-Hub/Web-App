@@ -8,13 +8,13 @@ import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
+import { urlHighlight } from "~/lib/presentation/urlHighlight"
 import { useClan, useMembersOfGroup } from "~/services/bungie/hooks"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanStats } from "~/services/raidhub/useClanStats"
 import { Alert } from "~/shad/alert"
-import { fixClanName } from "~/util/destiny/fixClanName"
-import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
-import { urlHighlight } from "~/util/presentation/urlHighlight"
 
 /**
  * @deprecated

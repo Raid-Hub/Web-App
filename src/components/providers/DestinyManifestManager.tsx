@@ -6,8 +6,6 @@ import { getDestinyManifest } from "bungie-net-core/endpoints/Destiny2"
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 import { useInterval } from "~/hooks/util/useInterval"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
-import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
-import { type BungiePlatformError } from "~/models/BungieAPIError"
 import {
     DB_VERSION,
     isDexieConnectionLostError,
@@ -17,7 +15,9 @@ import {
     useDexie,
     type CustomDexieTable,
     type CustomDexieTableDefinition
-} from "~/util/dexie/dexie"
+} from "~/lib/dexie/dexie"
+import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
+import { type BungiePlatformError } from "~/models/BungieAPIError"
 import { ManifestStatusOverlay } from "../overlays/ManifestStatusOverlay"
 import { useLocale } from "./LocaleManager"
 import { useBungieClient } from "./session/BungieClientProvider"

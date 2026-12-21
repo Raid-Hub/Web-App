@@ -17,13 +17,13 @@ import {
 import { z } from "zod"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useQueryParams, type RaidHubQueryParams } from "~/hooks/util/useQueryParams"
+import { useDexie } from "~/lib/dexie/dexie"
 import { type PGCRPageParams, type PlayerStats } from "~/lib/pgcr/types"
 import {
     type RaidHubFeatDefinition,
     type RaidHubInstanceExtended,
     type RaidHubPlayerInfo
 } from "~/services/raidhub/types"
-import { useDexie } from "~/util/dexie/dexie"
 
 interface ClientStateManagerProps {
     data: RaidHubInstanceExtended

@@ -11,8 +11,8 @@ import {
 } from "recharts"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { formattedNumber } from "~/lib/presentation/formatting"
 import { type RaidHubMetricsPopulationRollingDayResponse } from "~/services/raidhub/types"
-import { formattedNumber } from "~/util/presentation/formatting"
 
 const colors: Record<number, string> = {
     4: "#fffcd1",

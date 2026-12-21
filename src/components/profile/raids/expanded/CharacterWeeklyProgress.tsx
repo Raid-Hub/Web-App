@@ -7,7 +7,7 @@ import type {
 import Image from "next/image"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useClassDefinition } from "~/hooks/dexie"
-import { bungieIconUrl } from "~/util/destiny"
+import { bungieIconUrl } from "~/lib/destiny"
 
 export const CharacterWeeklyProgress = ({
     character,

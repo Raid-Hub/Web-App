@@ -4,8 +4,8 @@ import { Suspense } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
 import { MultiLoader } from "~/components/multi/multi-loader"
 import { baseMetadata } from "~/lib/metadata"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { trpcServer } from "~/lib/server/trpc/rpc"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export const revalidate = 0
 

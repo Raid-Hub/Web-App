@@ -1,6 +1,7 @@
 import type { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { includedIn } from "~/lib/helpers"
 import {
     PANTHEON_V1_NEZAREC_VERSION_ID,
     PANTHEON_V1_ORYX_VERSION_ID,
@@ -10,7 +11,6 @@ import {
     PANTHEON_V2_MORGETH_VERSION_ID
 } from "~/lib/manifest/pantheon"
 import { type RaidHubInstance, type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
-import { includedIn } from "~/util/helpers"
 
 const opItemEvents: Record<
     string,

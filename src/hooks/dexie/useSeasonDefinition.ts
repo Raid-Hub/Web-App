@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks"
-import { useDexie } from "~/util/dexie/dexie"
+import { useDexie } from "~/lib/dexie/dexie"
 
 export function useSeasons(opts?: { reversed?: boolean }) {
     const dexieDB = useDexie()

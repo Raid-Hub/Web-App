@@ -4,10 +4,10 @@ import "server-only"
 import { trpcServer } from "~/lib/server/trpc/rpc"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { saferFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export const getUniqueProfileByVanity = reactRequestDedupe(
     unstable_cache(

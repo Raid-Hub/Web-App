@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation"
 import { getPgcrShortActivityName } from "~/lib/pgcr/formatting"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { Tag } from "~/models/tag"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export const assertValidPath = (instanceId: string) => {
     if (!/^\d+$/.test(instanceId)) {

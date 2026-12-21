@@ -4,12 +4,12 @@ import { ImageResponse } from "next/og"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { FallbackSplash } from "~/components/CloudflareImage"
+import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { baseUrl } from "~/lib/server/utils"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
-import { bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToHMS } from "~/util/presentation/formatting"
 
 const size = {
     width: 800,
