@@ -11,6 +11,7 @@ import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
+import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
@@ -18,6 +19,13 @@ import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 type THParams = { title: string; setSortColumn: () => void; isActive: boolean }
 
 const ROWS_PER_PAGE = 50
+
+const headerProps = {
+    label: "Clans",
+    title: "Clan Leaderboards",
+    description:
+        "Clan leaderboards refresh once per week prior to reset on Monday. Clans with at least one player in the top 1000 of an individual leaderboard are included in the clan leaderboard."
+}
 
 export const ClanLeaderboards = () => {
     const { locale } = useLocale()
@@ -49,56 +57,66 @@ export const ClanLeaderboards = () => {
     )
 
     if (isError) {
-        return <Alert variant="alert">Something went wrong. {error.message}</Alert>
+        return (
+            <>
+                <PageHeader {...headerProps} />
+                <Alert variant="alert">Something went wrong. {error.message}</Alert>
+            </>
+        )
     }
 
     return (
         <>
-            <div className="border-line mb-6 flex items-center justify-end gap-1 border-y py-2">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Refresh"
-                    onClick={() =>
-                        queryClient.refetchQueries([
-                            "raidhub",
-                            "leaderboard",
-                            "clan",
-                            sortColumn ?? "weighted_contest_score",
-                            page
-                        ])
-                    }>
-                    <RefreshCw />
-                </Button>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="First page"
-                    disabled={isFirstPage}
-                    onClick={() => setPage(1)}>
-                    <ChevronsLeft />
-                </Button>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Previous page"
-                    disabled={!canGoBack}
-                    onClick={() => setPage(page => Math.max(1, page - 1))}>
-                    <ChevronLeft />
-                </Button>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Next page"
-                    onClick={() => setPage(page => page + 1)}>
-                    <ChevronRight />
-                </Button>
-            </div>
-            <Table>
+            <PageHeader
+                {...headerProps}
+                actions={
+                    <div className="flex items-center gap-1">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Refresh"
+                            onClick={() =>
+                                queryClient.refetchQueries([
+                                    "raidhub",
+                                    "leaderboard",
+                                    "clan",
+                                    sortColumn ?? "weighted_contest_score",
+                                    page
+                                ])
+                            }>
+                            <RefreshCw />
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label="First page"
+                            disabled={isFirstPage}
+                            onClick={() => setPage(1)}>
+                            <ChevronsLeft />
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label="Previous page"
+                            disabled={!canGoBack}
+                            onClick={() => setPage(page => Math.max(1, page - 1))}>
+                            <ChevronLeft />
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label="Next page"
+                            onClick={() => setPage(page => page + 1)}>
+                            <ChevronRight />
+                        </Button>
+                    </div>
+                }
+            />
+            <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="bg-background sticky left-0 z-10 w-14">#</TableHead>
-                        <TableHead className="bg-background sticky left-14 z-10">Clan</TableHead>
+                        <TableHead className="bg-background sticky left-0 z-10 w-10">#</TableHead>
+                        <TableHead className="bg-background sticky left-10 z-10">Clan</TableHead>
                         <TH
                             {...registerHeading(
                                 "weighted_contest_score",
@@ -128,58 +146,60 @@ export const ClanLeaderboards = () => {
                                   <TableRow key={entry.clan.groupId}>
                                       <TableCell
                                           className={cn(
-                                              "bg-background sticky left-0 z-10 tabular-nums",
+                                              "bg-background sticky left-0 z-10 py-2 tabular-nums",
                                               rank <= 3
                                                   ? "text-raidhub font-semibold"
                                                   : "text-subtle"
                                           )}>
                                           {rank}
                                       </TableCell>
-                                      <TableCell className="bg-background sticky left-14 z-10 min-w-48">
+                                      <TableCell className="bg-background sticky left-10 z-10 overflow-hidden py-2">
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
                                               className="text-inherit">
-                                              <div className="flex items-center justify-start gap-4">
+                                              <div className="flex items-center justify-start gap-3">
                                                   <ClanBannerComponent
                                                       id={entry.clan.groupId}
                                                       data={entry.clan.clanBannerData}
-                                                      sx={4}
+                                                      sx={2}
                                                   />
-                                                  <div className="flex-1">
-                                                      <div>{entry.clan.name}</div>
-                                                      <div className="text-muted-foreground">{`[${entry.clan.callSign}]`}</div>
+                                                  <div className="min-w-0 flex-1">
+                                                      <div className="truncate">
+                                                          {entry.clan.name}
+                                                      </div>
+                                                      <div className="text-muted-foreground truncate">{`[${entry.clan.callSign}]`}</div>
                                                   </div>
                                               </div>
                                           </Link>
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.weightedContestScore, locale, 3)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.totalContestScore, locale, 3)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.freshClears, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.averageFreshClears, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.clears, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.averageClears, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.sherpas, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {formattedNumber(entry.averageSherpas, locale, 0)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {secondsToYDHMS(entry.timePlayedSeconds, 3)}
                                       </TableCell>
-                                      <TableCell numeric>
+                                      <TableCell numeric className="px-2 py-2">
                                           {secondsToYDHMS(entry.averageTimePlayedSeconds, 3)}
                                       </TableCell>
                                   </TableRow>
@@ -187,14 +207,14 @@ export const ClanLeaderboards = () => {
                           })
                         : Array.from({ length: ROWS_PER_PAGE }, (_, idx) => (
                               <TableRow key={idx}>
-                                  <TableCell className="bg-background text-subtle sticky left-0 z-10 tabular-nums">
+                                  <TableCell className="bg-background text-subtle sticky left-0 z-10 py-2 tabular-nums">
                                       {(page - 1) * ROWS_PER_PAGE + idx + 1}
                                   </TableCell>
-                                  <TableCell className="bg-background sticky left-14 z-10 min-w-48">
-                                      <Skeleton className="h-9 w-40" />
+                                  <TableCell className="bg-background sticky left-10 z-10 py-2">
+                                      <Skeleton className="h-10 w-40" />
                                   </TableCell>
                                   {Array.from({ length: 10 }, (_, col) => (
-                                      <TableCell key={col} numeric>
+                                      <TableCell key={col} numeric className="px-2 py-2">
                                           <Skeleton className="ml-auto h-4 w-16" />
                                       </TableCell>
                                   ))}
@@ -212,7 +232,7 @@ const TH = ({ isActive, title, setSortColumn }: THParams) => {
             numeric
             onClick={setSortColumn}
             className={cn(
-                "hover:text-foreground cursor-pointer transition-colors",
+                "hover:text-foreground h-auto w-24 cursor-pointer px-2 py-2 align-bottom leading-tight tracking-normal whitespace-normal transition-colors",
                 isActive && "text-foreground"
             )}>
             {title} {isActive ? "▼" : ""}
