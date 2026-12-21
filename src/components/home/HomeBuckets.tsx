@@ -108,6 +108,7 @@ function SplashHeader({
                     versionId={versionId ?? undefined}
                     alt=""
                     fill
+                    sizes="(min-width: 1408px) 25vw, (min-width: 1056px) 33vw, (min-width: 704px) 50vw, 100vw"
                     className="object-cover object-[center_30%] brightness-[0.8]"
                 />
             ) : (

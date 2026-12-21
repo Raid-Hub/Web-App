@@ -136,9 +136,9 @@ export default function RaidCard({
             <div className={styles["card-img-container"]}>
                 <CloudflareActivitySplash
                     className={styles["card-background"]}
-                    priority
                     width={960}
                     height={540}
+                    sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                     activityId={raidId}
                     versionId={versionId}
                 />
