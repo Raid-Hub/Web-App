@@ -13,12 +13,11 @@ export const Table = ({
 }) => (
     <table
         className={cn(
-            "bg-surface-dark/40 border-collapse",
-            "[&_tr:nth-child(even)]:bg-surface-medium/20",
-            "[&_:is(th,td)]:border-line-dark/60 [&_:is(th,td)]:border-y [&_:is(th,td)]:px-(--table-px) [&_:is(th,td)]:py-(--table-py)",
-            "[&_:is(th,td)]:text-[0.875rem] [&_:is(th,td)]:font-medium [&_:is(th,td)]:tracking-[0.04em] max-md:[&_:is(th,td)]:text-[0.75rem]",
-            "[&_:is(th,td):first-child]:border-l [&_:is(th,td):last-child]:border-r",
-            "[&_th]:text-left",
+            "border-collapse",
+            "[&_:is(th,td)]:border-line [&_:is(th,td)]:border-b [&_:is(th,td)]:px-(--table-px) [&_:is(th,td)]:py-(--table-py)",
+            "[&_th]:text-subtle [&_th]:border-line-strong [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wider [&_th]:uppercase",
+            "[&_td]:text-sm [&_td]:tabular-nums",
+            "[&_tbody_tr:hover]:bg-raidhub/5",
             $align && "[&_td]:text-center",
             className
         )}
