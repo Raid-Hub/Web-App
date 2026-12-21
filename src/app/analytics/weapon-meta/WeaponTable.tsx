@@ -12,7 +12,7 @@ export const WeaponTable = ({
     const id = title.toLowerCase()
     return (
         <section id={id} className="relative">
-            <h2>{title} Weapons</h2>
+            <h2 className="mb-2 text-lg font-semibold">{title} Weapons</h2>
             <Table $padding={0.5}>
                 <thead>
                     <tr>

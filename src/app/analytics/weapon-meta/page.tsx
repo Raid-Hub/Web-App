@@ -7,6 +7,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
+import { PageHeader } from "~/shad/page-header"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"
@@ -32,43 +33,43 @@ export default function Page() {
 
     return (
         <div ref={ref}>
-            <h1
-                style={{
-                    marginBottom: "0.2rem"
-                }}>
-                Weekly Weapon Meta
-            </h1>
-            <div style={{ marginBottom: "1.25rem" }}>
-                <i>
-                    {lastWeek.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                    {" - "}
-                    {now.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                </i>
-            </div>
+            <PageHeader
+                label="Analytics"
+                title="Weekly Weapon Meta"
+                description={`${lastWeek.toLocaleDateString(locale, {
+                    dateStyle: "medium"
+                })} - ${now.toLocaleDateString(locale, { dateStyle: "medium" })}`}
+            />
             <div className="relative">
                 <div className="mb-4 flex flex-wrap items-center justify-start gap-4">
                     <div>
                         <nav className="flex items-center justify-start gap-4" id="slot-nav">
-                            <label htmlFor="slot-nav">{"Jump: "}</label>
-                            <Link href="#kinetic">Kinetic</Link>
-                            <Link href="#energy">Energy</Link>
-                            <Link href="#power">Power</Link>
+                            <label htmlFor="slot-nav" className="text-subtle text-sm">
+                                {"Jump: "}
+                            </label>
+                            <Link
+                                href="#kinetic"
+                                className="text-muted-foreground hover:text-foreground text-sm">
+                                Kinetic
+                            </Link>
+                            <Link
+                                href="#energy"
+                                className="text-muted-foreground hover:text-foreground text-sm">
+                                Energy
+                            </Link>
+                            <Link
+                                href="#power"
+                                className="text-muted-foreground hover:text-foreground text-sm">
+                                Power
+                            </Link>
                         </nav>
                     </div>
                     <div>
-                        <label
-                            htmlFor="sort-selector"
-                            style={{
-                                marginRight: "0.25rem"
-                            }}>
+                        <label htmlFor="sort-selector" className="text-subtle mr-2 text-sm">
                             {"Sort by:"}
                         </label>
                         <select
-                            className="bg-black"
+                            className="bg-background border-input h-8 border px-2 text-sm"
                             id="sort-selector"
                             value={sort}
                             onChange={e => {
