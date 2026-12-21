@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
-import { formattedTimeSince } from "~/util/presentation/formatting"
+import { formattedTimeSince } from "~/util/presentation/dates"
 
 const commonQueryOptions = {
     staleTime: 1000 * 60 * 15,
