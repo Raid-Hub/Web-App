@@ -38,7 +38,7 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 - Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
 - No pills, badges or stat tiles.
-- The brand accent (`raidhub`, peach `#ffc7b4`) is the one accent color. It is used for text (links, stat values, the wordmark, active and highlighted labels) and for the active-tab underline, the focus ring and filled controls (`default` `Button`, checked `Checkbox`), and it may appear elsewhere where it marks something interactive or important. `hyperlink` is an alias of it, not a second color. Row hover is the neutral `hover:bg-raise`. Do not use raw hex or arbitrary values for it; use the token.
+- The brand accent (`raidhub`, peach `#ffc7b4`) is the one accent color and it is for text only: links, stat values, the wordmark, and highlighted or important labels. It is never a fill, border, underline or ring. Active tabs, the filled `default` `Button`, a checked `Checkbox`, focus rings and selection use `foreground` (near white) instead. `hyperlink` is an alias of `raidhub`, not a second color. Row hover is the neutral `hover:bg-raise`. Use the token, never raw hex or arbitrary values.
 - Numbers use tabular figures (`tabular-nums`).
 - Colors come from tokens. Never write a hex or rgb value, never use the raw gray palette (`gray-*`, `zinc-*`, `neutral-*`), and never use arbitrary pixel text sizes such as `text-[13px]`.
 
@@ -56,10 +56,10 @@ All values are copied from `:root` in `src/app/global.css`. Each is registered i
 | `foreground`       | `#fafafa`                 | Primary text                                                    |
 | `muted-foreground` | `#b9b9b9`                 | Secondary text, descriptions                                    |
 | `subtle`           | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs            |
-| `raidhub`          | `#ffc7b4`                 | Brand accent (peach), the only accent color                     |
+| `raidhub`          | `#ffc7b4`                 | Brand accent (peach), text only                                 |
 | `hyperlink`        | `var(--raidhub)`          | Alias of `raidhub` for link text                                |
 | `destructive`      | `#f3453f`                 | Destructive actions and invalid-field borders                   |
-| `ring`             | `rgb(255 199 180 / 0.55)` | Focus ring                                                      |
+| `ring`             | `rgb(255 255 255 / 0.45)` | Focus ring                                                      |
 | `border`           | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer |
 | `input`            | `rgb(255 255 255 / 0.16)` | Form control borders                                            |
 | `accent`           | `#242424`                 | Hover and focus background for menu and select items            |
@@ -76,7 +76,7 @@ The type scale has four sizes:
 
 ### Button
 
-Use `Button` for every clickable action. Variants: `default` (filled accent, black text), `destructive` (red outline), `constructive` (filled green), `outline`, `secondary`, `ghost` and `link`. Sizes: `default`, `sm`, `lg` and `icon`. Pass `asChild` to render a link with button styling.
+Use `Button` for every clickable action. Variants: `default` (filled `foreground`, dark text), `destructive` (red outline), `constructive` (filled green), `outline`, `secondary`, `ghost` and `link`. Sizes: `default`, `sm`, `lg` and `icon`. Pass `asChild` to render a link with button styling.
 
 ```tsx
 import Link from "next/link"
@@ -90,7 +90,7 @@ Do not hand-style a `<button>` or add `rounded-*` or a fill color through `class
 
 ### Input, Textarea, Select, Checkbox
 
-These share one square style: `input` token border, `background` fill, and a 1px accent ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
+These share one square style: `input` token border, `background` fill, and a 1px `foreground` ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
 
 ```tsx
 import { Checkbox } from "~/shad/checkbox"
@@ -116,7 +116,7 @@ Do not restyle a control with its own border or fill; the shared style is what k
 
 ### Tabs
 
-Use `Tabs` for in-page switching of content that is already on the page. The active trigger gets a 2px accent underline and `foreground` text; inactive triggers are `subtle`. The list is a hairline rule with 24px gaps.
+Use `Tabs` for in-page switching of content that is already on the page. The active trigger gets a 2px `foreground` underline and `foreground` text; inactive triggers are `subtle`. The list is a hairline rule with 24px gaps.
 
 ```tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"

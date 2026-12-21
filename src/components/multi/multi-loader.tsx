@@ -18,7 +18,7 @@ export const MultiLoader = ({ multiId, instances }: { multiId: string; instances
                 </span>
                 <div className="bg-raise relative h-2 w-full">
                     <div
-                        className="bg-raidhub absolute top-0 left-0 h-2"
+                        className="bg-foreground absolute top-0 left-0 h-2"
                         style={{ width: `${progress * 100}%` }}
                     />
                 </div>

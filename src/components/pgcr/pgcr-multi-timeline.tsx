@@ -68,7 +68,7 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                                     `Duration: ${secondsToHMS(d.duration, false)}`
                                 ].join("\n")}
                                 className={cn(
-                                    "bg-raidhub/75 border-background absolute top-0 h-full border-x",
+                                    "bg-foreground/60 border-background absolute top-0 h-full border-x",
                                     d.completed && "bg-status-success"
                                 )}
                                 style={{

@@ -134,7 +134,7 @@ html body[data-scroll-locked] {
     --destructive: #f3453f;
     --border: rgb(255 255 255 / 0.09);
     --input: rgb(255 255 255 / 0.16);
-    --ring: rgb(255 199 180 / 0.55);
+    --ring: rgb(255 255 255 / 0.45);
     --hyperlink: var(--raidhub);
     /* custom colors */
     --raidhub: #ffc7b4;
