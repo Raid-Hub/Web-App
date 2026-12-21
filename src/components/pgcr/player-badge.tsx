@@ -14,7 +14,7 @@ const variants = {
     firstClear: {
         title: "First Clear",
         description: "First time completing this activity",
-        className: "text-status-success"
+        className: "text-status-success/80"
     },
     dnf: {
         title: "DNF",
@@ -34,7 +34,7 @@ export const PlayerBadge = ({ variant, className, titleOverride }: PlayerBadgePr
         <span
             title={description}
             className={cn(
-                "text-xs font-semibold tracking-wider whitespace-nowrap uppercase",
+                "text-[0.6875rem] leading-none font-medium tracking-wide whitespace-nowrap uppercase",
                 variantClassName,
                 className
             )}>
