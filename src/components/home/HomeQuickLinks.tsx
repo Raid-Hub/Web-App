@@ -12,7 +12,7 @@ import {
     type LucideIcon
 } from "lucide-react"
 import Link from "next/link"
-import { cn } from "~/lib/tw"
+import { Button } from "~/shad/button"
 
 const navLinks: { title: string; href: string; icon: LucideIcon }[] = [
     { title: "Clans", href: "/clans", icon: Users },
@@ -45,37 +45,18 @@ const navLinks: { title: string; href: string; icon: LucideIcon }[] = [
     }
 ]
 
-const mobileTileClass =
-    "border-border/50 bg-card/40 text-muted-foreground hover:border-raidhub/30 hover:text-raidhub flex flex-col items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-center text-xs transition-colors"
-
-const desktopLinkClass =
-    "text-muted-foreground hover:text-raidhub inline-flex items-center gap-1.5 text-sm transition-colors"
-
 export const HomeQuickLinks = () => {
     return (
         <nav aria-label="Quick access">
-            <ul className="grid grid-cols-3 gap-2 min-[960px]:grid-cols-5 md:grid-cols-4 lg:hidden">
+            <ul className="flex flex-wrap gap-2">
                 {navLinks.map(link => (
                     <li key={link.href}>
-                        <Link href={link.href} className={mobileTileClass}>
-                            <link.icon className="size-5 shrink-0" />
-                            <span>{link.title}</span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-
-            <ul
-                className={cn(
-                    "border-border/40 hidden flex-wrap justify-center gap-x-5 gap-y-2 border-y py-3",
-                    "lg:flex"
-                )}>
-                {navLinks.map(link => (
-                    <li key={link.href}>
-                        <Link href={link.href} className={desktopLinkClass}>
-                            <link.icon className="size-4 shrink-0" />
-                            {link.title}
-                        </Link>
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={link.href}>
+                                <link.icon />
+                                {link.title}
+                            </Link>
+                        </Button>
                     </li>
                 ))}
             </ul>

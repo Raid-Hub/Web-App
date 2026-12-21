@@ -8,19 +8,13 @@ import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
-import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
+import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
 type LinkSection = { title: string; links: LinkItem[] }
 
-const cardClass =
-    "border-border/60 bg-card/65 flex h-full flex-col gap-0 overflow-hidden rounded-lg py-0 shadow-sm"
-const headerClass = "relative h-28 cursor-pointer p-0 md:cursor-default"
-const contentClass =
-    "divide-border/50 bg-muted/15 divide-y overflow-hidden p-0 transition-all duration-200 md:block"
-const rowClass =
-    "hover:bg-raidhub/5 group flex items-center justify-between gap-3 px-4 py-2 transition-colors"
+const collapseClass = "overflow-hidden transition-all duration-200"
 
 export const Buckets = () => {
     const {
@@ -52,7 +46,7 @@ export const Buckets = () => {
     )
 
     return (
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-stretch gap-3 sm:gap-4">
+        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-4">
             {raidsBeforeEpic.map(raid => (
                 <RaidCard key={raid.id} raid={raid} />
             ))}
@@ -101,76 +95,52 @@ function SplashHeader({
     const formattedReleaseDate = formatReleaseDate(releaseDate)
 
     return (
-        <CardHeader className={headerClass} onClick={onToggle}>
+        <CardArt className="cursor-pointer md:cursor-default" onClick={onToggle}>
             {activityId ? (
                 <CloudflareActivitySplash
                     activityId={activityId}
                     versionId={versionId ?? undefined}
                     alt=""
                     fill
-                    className="object-cover object-[center_30%] brightness-[0.8]"
+                    className="object-cover object-[center_30%]"
                 />
             ) : (
                 <div className="bg-muted h-full w-full" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
-            <div className="absolute right-10 bottom-3 left-4 z-1 flex min-w-0 flex-col gap-0.5">
-                {formattedReleaseDate ? (
-                    <span className="text-[10px] font-normal tracking-wide text-white/50 uppercase tabular-nums drop-shadow-md">
-                        {formattedReleaseDate}
-                    </span>
-                ) : null}
-                <CardTitle className="truncate text-lg font-bold text-white/95 drop-shadow-md">
-                    {title}
-                </CardTitle>
-            </div>
+            <CardArtCaption
+                className="max-md:right-10"
+                label={formattedReleaseDate}
+                title={title}
+            />
             <ChevronRight
                 className={cn(
                     "absolute right-4 bottom-3.5 z-1 size-4 text-white/70 transition-transform md:hidden",
                     expanded && "rotate-90"
                 )}
             />
-        </CardHeader>
+        </CardArt>
     )
 }
 
 function LinkRow({ href, label, accent }: LinkItem) {
-    const isGold = accent === "gold"
-
     return (
-        <Link href={href} className={cn(rowClass, isGold && "hover:bg-raidhub/8")}>
-            <span
-                className={cn(
-                    "min-w-0 text-sm transition-colors",
-                    isGold
-                        ? "text-raidhub/80 group-hover:text-raidhub"
-                        : "text-foreground/75 group-hover:text-raidhub"
-                )}>
-                {label}
-            </span>
-            <ChevronRight
-                className={cn(
-                    "size-3.5 shrink-0 transition-colors",
-                    isGold
-                        ? "text-raidhub/60 group-hover:text-raidhub"
-                        : "text-muted-foreground/70 group-hover:text-raidhub"
-                )}
-            />
-        </Link>
+        <CardRow asChild accent={accent === "gold"}>
+            <Link href={href}>{label}</Link>
+        </CardRow>
     )
 }
 
 function SplitLinkSection({ title, links }: LinkSection) {
     return (
-        <div className="border-border/50 flex border-b last:border-b-0">
-            <div className="border-border/50 bg-muted/25 text-foreground/85 flex w-[42%] shrink-0 items-center border-r px-4 py-2 text-sm leading-snug">
+        <div className="flex">
+            <div className="text-subtle w-[38%] shrink-0 px-4 py-2 text-xs leading-5 font-semibold tracking-wider uppercase">
                 {title}
             </div>
-            <div className="divide-border/50 bg-background/25 flex min-w-0 flex-1 flex-col divide-y">
+            <CardRows className="border-line min-w-0 flex-1 border-t-0 border-l">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
-            </div>
+            </CardRows>
         </div>
     )
 }
@@ -184,7 +154,7 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     )
 
     return (
-        <Card className={cardClass}>
+        <Card className="gap-0">
             <SplashHeader
                 title={raid.name}
                 activityId={raid.id}
@@ -192,18 +162,17 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardContent
+            <CardRows
                 className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
+                    collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {sections.map(section => (
                     <SplitLinkSection key={section.title} {...section} />
                 ))}
-            </CardContent>
+            </CardRows>
         </Card>
     )
 }
@@ -260,7 +229,7 @@ function PantheonCard({
     )
 
     return (
-        <Card className={cardClass}>
+        <Card className="gap-0">
             <SplashHeader
                 title={title}
                 activityId={activityId}
@@ -268,18 +237,17 @@ function PantheonCard({
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardContent
+            <CardRows
                 className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
+                    collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {versionGroups.map(group => (
                     <SplitLinkSection key={group.title} {...group} />
                 ))}
-            </CardContent>
+            </CardRows>
         </Card>
     )
 }
