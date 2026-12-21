@@ -3,10 +3,10 @@
 import { type QueryKey } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
-import { SearchInput } from "~/components/form/SearchInput"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { type RaidHubLeaderboardData } from "~/services/raidhub/types"
+import { Input } from "~/shad/input"
 import { useLeaderboardPlayerSearch } from "./useLeaderboardPlayerSearch"
 
 export const LeaderboardSearch = (args: {
@@ -30,11 +30,14 @@ export const LeaderboardSearch = (args: {
             className="flex flex-1 items-center justify-center gap-4"
             onSubmit={e => e.preventDefault()}
             onClick={() => setIsShowingResults(true)}>
-            <SearchInput
+            <Input
+                type="text"
+                name="search"
+                autoComplete="off"
                 value={enteredText}
                 onChange={e => setValue(e.target.value)}
                 placeholder="Search the Leaderboard"
-                size={5}
+                className="border-line-dark/40 bg-surface-medium/20 dark:bg-surface-medium/20 placeholder:text-fg-tertiary/40 h-[2.5em] w-full rounded-[7.5px] p-[1.25em] text-[0.8333rem] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease] md:text-[0.8333rem]"
             />
             {isShowingResults && !!results.size && (
                 <div className="absolute top-[115%] right-0 left-0 z-[1] backdrop-blur-[5px]">
