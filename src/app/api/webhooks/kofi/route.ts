@@ -1,8 +1,6 @@
 import * as Sentry from "@sentry/nextjs"
 import { NextResponse, type NextRequest } from "next/server"
 
-export const runtime = "edge"
-
 export async function POST(request: NextRequest) {
     try {
         const formData = await request.formData()

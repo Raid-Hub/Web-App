@@ -1,24 +1,18 @@
-if [ "$VERCEL_GIT_COMMIT_REF" = "main" ] && [ "$VERCEL_ENV" = "preview" ]; then
-    echo "Building STAGING"
+set -e
 
-    export APP_ENV="staging"
+# Vercel-compat: the Vercel project's build command still runs this script, so
+# translate its build variables into the host-neutral ones used below. Nothing
+# after this block reads VERCEL_*.
+if [ -n "$VERCEL_ENV" ] && [ "$VERCEL_ENV" != "production" ]; then
+    export DEPLOY_URL="https://$VERCEL_URL"
+    if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then
+        export APP_ENV="staging"
+        export DEPLOY_URL="https://staging.raidhub.io"
+    fi
     export APP_VERSION=$(date '+%Y%m%d')-$VERCEL_GIT_COMMIT_SHA
-    export DEPLOY_URL="https://staging.raidhub.io"
-
-    bun prisma generate
-    bun next build
-
-elif [ "$VERCEL_ENV" = "preview" ]; then
-    echo "Building PREVIEW"
-    
-    export APP_VERSION=$(date '+%Y%m%d')-$VERCEL_GIT_COMMIT_SHA
-
-    bun prisma generate
-    bun next build
-
-elif [ "$VERCEL_ENV" = "production" ]; then
-    echo "Building PRODUCTION"
-
-    bun prisma generate
-    bun next build
 fi
+
+echo "Building ${APP_ENV:-production} ${APP_VERSION:+(version $APP_VERSION)}"
+
+bun prisma generate
+bun next build

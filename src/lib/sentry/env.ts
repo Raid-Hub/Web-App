@@ -24,8 +24,6 @@ export function getSentryRelease(): string | undefined {
     if (fromRelease) return fromRelease
     const fromApp = process.env.APP_VERSION?.trim()
     if (fromApp) return fromApp
-    const fromVercel = process.env.VERCEL_GIT_COMMIT_SHA?.trim()
-    if (fromVercel) return fromVercel
     return undefined
 }
 
