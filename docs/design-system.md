@@ -46,23 +46,24 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 All values are copied from `:root` in `src/app/global.css`. Each is registered in `@theme inline`, so it is available as a Tailwind color (`bg-panel`, `text-subtle`, `border-line`).
 
-| Token              | Value                             | Use                                                                            |
-| ------------------ | --------------------------------- | ------------------------------------------------------------------------------ |
-| `background`       | `#0b0b0b`                         | Page background, input background                                              |
-| `panel`            | `#141414`                         | Panels and cards (`card` and `popover` use the same value)                     |
-| `raise`            | `#1b1b1b`                         | Raised surfaces: secondary button, info alert                                  |
-| `line`             | `rgb(255 255 255 / 0.09)`         | Hairlines under rows, card borders, tab-list rule                              |
-| `line-strong`      | `rgb(255 255 255 / 0.16)`         | Rule under table headers, outline button border                                |
-| `foreground`       | `#fafafa`                         | Primary text                                                                   |
-| `muted-foreground` | `#b9b9b9`                         | Secondary text, descriptions                                                   |
-| `subtle`           | `#8c8c8c`                         | Tertiary text: column headers, labels, inactive tabs                           |
-| `raidhub`          | `oklch(0.74 0.1485 57.89)`        | Brand orange, the same value as `hyperlink`; see Rules for where it may appear |
-| `destructive`      | `#f3453f`                         | Destructive actions and invalid-field borders                                  |
-| `ring`             | `oklch(0.74 0.1485 57.89 / 0.55)` | Focus ring                                                                     |
-| `border`           | `rgb(255 255 255 / 0.09)`         | Default border color applied to every element by the base layer                |
-| `input`            | `rgb(255 255 255 / 0.16)`         | Form control borders                                                           |
-| `accent`           | `#242424`                         | Hover and focus background for menu and select items                           |
-| `muted`            | `#1b1b1b`                         | Selected table row background                                                  |
+| Token              | Value                     | Use                                                                        |
+| ------------------ | ------------------------- | -------------------------------------------------------------------------- |
+| `background`       | `#0b0b0b`                 | Page background, input background                                          |
+| `panel`            | `#141414`                 | Panels and cards (`card` and `popover` use the same value)                 |
+| `raise`            | `#1b1b1b`                 | Raised surfaces: secondary button, info alert                              |
+| `line`             | `rgb(255 255 255 / 0.09)` | Hairlines under rows, card borders, tab-list rule                          |
+| `line-strong`      | `rgb(255 255 255 / 0.16)` | Rule under table headers, outline button border                            |
+| `foreground`       | `#fafafa`                 | Primary text                                                               |
+| `muted-foreground` | `#b9b9b9`                 | Secondary text, descriptions                                               |
+| `subtle`           | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs                       |
+| `raidhub`          | `#f0802f`                 | Brand orange, see Rules for where it may appear                            |
+| `hyperlink`        | `#ffc7b4`                 | Link accent: stat links, text links in prose and the `link` Button variant |
+| `destructive`      | `#f3453f`                 | Destructive actions and invalid-field borders                              |
+| `ring`             | `rgb(240 128 47 / 0.55)`  | Focus ring                                                                 |
+| `border`           | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer            |
+| `input`            | `rgb(255 255 255 / 0.16)` | Form control borders                                                       |
+| `accent`           | `#242424`                 | Hover and focus background for menu and select items                       |
+| `muted`            | `#1b1b1b`                 | Selected table row background                                              |
 
 The type scale has four sizes:
 
@@ -80,7 +81,6 @@ Use `Button` for every clickable action. Variants: `default` (filled orange, bla
 ```tsx
 import Link from "next/link"
 import { Button } from "~/shad/button"
-
 ;<Button variant="outline" size="sm" asChild>
     <Link href="/clans">All clans</Link>
 </Button>
@@ -120,7 +120,6 @@ Use `Tabs` for in-page switching of content that is already on the page. The act
 
 ```tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
-
 ;<Tabs defaultValue="overview">
     <TabsList>
         <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -141,7 +140,6 @@ Pass `numeric` to `TableHead` and `TableCell` on number columns. It right-aligns
 
 ```tsx
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-
 ;<Table>
     <TableHeader>
         <TableRow>
@@ -173,7 +171,6 @@ Do not override row borders or header color with `border-white/10` or `text-whit
 import Image from "next/image"
 import Link from "next/link"
 import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
-
 ;<Card>
     <CardArt>
         <Image src={artUrl} alt="" fill className="object-cover" />
@@ -198,7 +195,6 @@ Use `Alert` for site and inline notices. It is a tinted bar with 14px text and `
 
 ```tsx
 import { Alert } from "~/shad/alert"
-
 ;<Alert variant="warn">Bungie services are in maintenance.</Alert>
 ```
 
@@ -211,7 +207,6 @@ Every route starts with `PageHeader`. Props: `title` (required), `label` (small 
 ```tsx
 import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
-
 ;<PageHeader
     label="Analytics"
     title="Weekly Weapon Meta"

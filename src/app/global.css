@@ -134,10 +134,10 @@ html body[data-scroll-locked] {
     --destructive: #f3453f;
     --border: rgb(255 255 255 / 0.09);
     --input: rgb(255 255 255 / 0.16);
-    --ring: oklch(0.74 0.1485 57.89 / 0.55);
-    --hyperlink: oklch(0.74 0.1485 57.89);
+    --ring: rgb(240 128 47 / 0.55);
+    --hyperlink: #ffc7b4;
     /* custom colors */
-    --raidhub: oklch(0.74 0.1485 57.89);
+    --raidhub: #f0802f;
     --panel: #141414;
     --raise: #1b1b1b;
     --line: rgb(255 255 255 / 0.09);
