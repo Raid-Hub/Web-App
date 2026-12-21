@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTimeout } from "~/hooks/util/useTimeout"
+import { Alert } from "~/shad/alert"
 
 export const ManifestStatusOverlay = (
     props:
@@ -36,23 +37,23 @@ export const ManifestStatusOverlay = (
         case "bungie-loading":
             return (
                 <Overlay>
-                    <div className="size-[40px] animate-spin rounded-full border-4 border-[rgba(100,100,100,0.3)] border-t-[rgb(255,100,57)]/90" />
+                    <div className="border-line-strong border-t-foreground size-[40px] animate-spin rounded-full border-4" />
                 </Overlay>
             )
         case "dexie-loading":
             return (
                 <Overlay>
-                    <div className="size-[40px] animate-spin rounded-full border-4 border-[rgba(100,100,100,0.3)] border-t-[#3498db]/90" />
+                    <div className="border-line-strong border-t-foreground size-[40px] animate-spin rounded-full border-4" />
                 </Overlay>
             )
         case "bungie-error":
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <div className="bg-status-error p-3">
+                        <Alert variant="alert" className="block">
                             <b>Error</b>: Fail to load Bungie.net manifest:{" "}
                             <i>{props.error.message}</i>
-                        </div>
+                        </Alert>
                     </Overlay>
                 )
             )
@@ -60,7 +61,7 @@ export const ManifestStatusOverlay = (
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <div className="bg-status-error p-3">
+                        <Alert variant="alert" className="block">
                             <div className="mb-4">
                                 <b>Error:</b> Failed to save manifest definitions:{" "}
                                 {props.error instanceof AggregateError ? (
@@ -88,12 +89,12 @@ export const ManifestStatusOverlay = (
                                     href="https://discord.raidhub.io"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[lightblue]">
+                                    className="text-hyperlink">
                                     discord.raidhub.io
                                 </Link>
                                 .
                             </div>
-                        </div>
+                        </Alert>
                     </Overlay>
                 )
             )

@@ -65,7 +65,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                                             showSpinner={false}
                                                             speed={700}
                                                             height={3}
-                                                            color={"orange"}
+                                                            color="var(--foreground)"
                                                         />
                                                         <HeaderContent />
                                                     </Header>

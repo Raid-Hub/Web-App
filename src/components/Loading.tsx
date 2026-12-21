@@ -5,7 +5,6 @@ export const Loading = ({
     $fill = true,
     $speed = 1,
     $alpha = 0.5,
-    $borderRadius,
     $flex: _flex,
     $minWidth: _minWidth,
     $minHeight: _minHeight,
@@ -18,19 +17,13 @@ export const Loading = ({
     $speed?: number
     $minWidth?: string
     $minHeight?: string
-    $borderRadius?: string
     $alpha?: number
 }) => (
     <div
-        className={cn(
-            "animate-loading-pulse rounded-[inherit]",
-            $fill && "h-full w-full",
-            className
-        )}
+        className={cn("animate-loading-pulse bg-panel", $fill && "h-full w-full", className)}
         style={{
             animationDuration: `${$speed * 1.5}s`,
-            backgroundColor: `rgba(20, 20, 20, ${$alpha})`,
-            ...($borderRadius ? { borderRadius: $borderRadius } : {}),
+            opacity: $alpha,
             ...style
         }}
         {...props}

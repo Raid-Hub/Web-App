@@ -4,7 +4,7 @@ export function Spinner({ stroke, className }: { stroke: number; className?: str
     return (
         <div
             className={cn(
-                "border-t-raidhub aspect-square animate-spin rounded-full border-t-1",
+                "border-t-foreground aspect-square animate-spin rounded-full border-t-1",
                 className
             )}
             style={{

@@ -16,9 +16,9 @@ export const Input = React.forwardRef<
     <input
         ref={ref}
         className={cn(
-            "border-line-dark/40 bg-surface-medium/20 w-full border shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease]",
+            "border-input bg-background w-full border transition-colors",
             "pr-(--input-pr) max-lg:pr-(--input-pr-narrow)",
-            "placeholder:text-fg-tertiary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            "placeholder:text-subtle focus-visible:border-foreground/60 focus-visible:ring-ring outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50",
             className
         )}
         style={
@@ -27,7 +27,6 @@ export const Input = React.forwardRef<
                 padding: `${$size / 4}em`,
                 paddingLeft: `${$size / 4 + ($pl ?? 0)}em`,
                 fontSize: `${$size / 6}rem`,
-                borderRadius: `${$size * 1.5}px`,
                 "--input-pr": `${$size / 4 + ($insetRight ?? 0)}em`,
                 "--input-pr-narrow": `${$size / 4}em`,
                 ...style
