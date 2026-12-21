@@ -33,7 +33,8 @@ export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
             }),
         ["profile-by-destinymembershipid"],
         {
-            revalidate: 600
+            revalidate: 600,
+            tags: ["vanity"]
         }
     )
 )
