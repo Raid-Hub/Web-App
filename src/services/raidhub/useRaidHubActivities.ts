@@ -6,7 +6,7 @@ import {
     type Query,
     type UseQueryOptions
 } from "@tanstack/react-query"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSession } from "~/hooks/app/useSession"
 import { getRaidHubApi } from "./common"
 import { type RaidHubInstanceForPlayer, type RaidHubPlayerHistoryResponse } from "./types"
@@ -94,7 +94,6 @@ export const useRaidHubActivities = (
 
     const handleSuccessfulFirstPage = useCallback((data: RaidHubPlayerHistoryResponse) => {
         setCursors(oldCursors => {
-            // TODO: clear query cache for all cursors
             // Clear the old cursors
             oldCursors.get(data.membershipId)?.clear()
             return oldCursors
@@ -158,6 +157,35 @@ export const useRaidHubActivities = (
         })
     }, [queries, updateCursors])
 
+    const isLoading =
+        queries.length === 0 || queries.slice(0, membershipIds.length).some(q => q.isLoading)
+
+    // Cursor pages that are still loading must not hide the pages already fetched, so only
+    // first-page loading empties the list. Page arrays keep their identity until the query data
+    // changes, which lets the merged collection be reused across unrelated renders.
+    const pages = isLoading ? [] : queries.map(q => q.data?.activities)
+    const mergedRef = useRef<{
+        pages: typeof pages
+        activities: Collection<string, RaidHubInstanceForPlayer>
+    } | null>(null)
+    if (
+        !mergedRef.current ||
+        mergedRef.current.pages.length !== pages.length ||
+        pages.some((page, i) => page !== mergedRef.current?.pages[i])
+    ) {
+        mergedRef.current = {
+            pages,
+            activities: new Collection(
+                pages
+                    .flatMap(page => page ?? [])
+                    .map(a => ({ a, completedAt: Date.parse(a.dateCompleted) }))
+                    .sort((x, y) => y.completedAt - x.completedAt)
+                    .map(({ a }) => [a.instanceId, a])
+            )
+        }
+    }
+    const activities = mergedRef.current.activities
+
     return useMemo(
         () => ({
             refresh: () => {
@@ -181,20 +209,9 @@ export const useRaidHubActivities = (
                     })
                 ])
             },
-            activities: queries.some(q => q.isLoading)
-                ? new Collection()
-                : new Collection(
-                      queries
-                          .flatMap(q => q.data?.activities ?? [])
-                          .sort(
-                              (a, b) =>
-                                  new Date(b.dateCompleted).getTime() -
-                                  new Date(a.dateCompleted).getTime()
-                          )
-                          .map(a => [a.instanceId, a])
-                  ),
-            isLoading: queries.length === 0 || queries.some(q => q.isLoading)
+            activities,
+            isLoading
         }),
-        [membershipIds, queries, queryClient]
+        [membershipIds, activities, isLoading, queryClient]
     )
 }
