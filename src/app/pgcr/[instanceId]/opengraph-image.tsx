@@ -16,9 +16,12 @@ const size = {
 }
 
 export const runtime = "edge"
+// Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.
+export const fetchCache = "default-cache"
 
 // Image generation
-export default async function Image({ params: { instanceId } }: PGCRPageProps) {
+export default async function Image(props: PGCRPageProps) {
+    const { instanceId } = await props.params
     const interSemiBold = saferFetch(baseUrl + "/Inter-SemiBold.ttf").then(res => res.arrayBuffer())
 
     const [activity, manifest] = await Promise.all([

@@ -61,7 +61,8 @@ export async function generateMetadata(): Promise<Metadata> {
     }
 }
 
-export default async function Page({ searchParams }: { searchParams: Record<string, string> }) {
+export default async function Page(props: { searchParams: Promise<Record<string, string>> }) {
+    const searchParams = await props.searchParams
     const manifest = await prefetchManifest()
     const definitions = tryGetCommunityRaceDefinitions(manifest)
 

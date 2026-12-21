@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react"
 
 // Scroll to anchor links smoothly
-export const useSmoothAnchorScroll = <E extends HTMLElement>(ref: RefObject<E>) => {
+export const useSmoothAnchorScroll = <E extends HTMLElement>(ref: RefObject<E | null>) => {
     useEffect(() => {
         const parent = ref.current
 
