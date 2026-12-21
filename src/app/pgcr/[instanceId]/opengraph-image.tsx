@@ -1,28 +1,33 @@
 /* eslint-disable @next/next/no-img-element */
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { FallbackSplash } from "~/components/CloudflareImage"
+import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
-import { saferFetch } from "~/lib/server/saferFetch"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { baseUrl } from "~/lib/server/utils"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
-import { bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToHMS } from "~/util/presentation/formatting"
 
 const size = {
     width: 800,
     height: 450
 }
 
-export const runtime = "edge"
 // Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.
 export const fetchCache = "default-cache"
 
 // Image generation
 export default async function Image(props: PGCRPageProps) {
     const { instanceId } = await props.params
-    const interSemiBold = saferFetch(baseUrl + "/Inter-SemiBold.ttf").then(res => res.arrayBuffer())
+    const interSemiBold = readFile(
+        join(process.cwd(), "src/app/pgcr/[instanceId]/Inter-SemiBold.ttf")
+    )
+    const logo = readFile(join(process.cwd(), "public/logo.png")).then(
+        buf => `data:image/png;base64,${buf.toString("base64")}`
+    )
 
     const [activity, manifest] = await Promise.all([
         prefetchActivity(instanceId),
@@ -178,7 +183,7 @@ export default async function Image(props: PGCRPageProps) {
                             width: 36,
                             height: 36
                         }}>
-                        <img src={baseUrl + "/logo.png"} alt="" />
+                        <img src={await logo} alt="" />
                     </div>
                     <div
                         style={{

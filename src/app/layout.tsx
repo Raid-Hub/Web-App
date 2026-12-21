@@ -1,5 +1,4 @@
 import type { Viewport } from "next"
-import dynamic from "next/dynamic"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
@@ -22,16 +21,9 @@ import "./global.css"
 import { Header } from "./header/Header"
 import { HeaderContent } from "./header/HeaderContent"
 
-// Dynamic import for the dexie DB
-const DestinyManifestManager = dynamic(
-    () => import("~/components/providers/DestinyManifestManager")
-)
-
-export const preferredRegion = ["iad1"] // us-east-1
 export const runtime = "nodejs"
 export const fetchCache = "default-no-store"
 export const revalidate = false
-export const maxDuration = 10 // max lambda duration in seconds
 
 export default async function RootLayout(params: { children: ReactNode }) {
     const manifest = await prefetchManifest()
@@ -56,30 +48,28 @@ export default async function RootLayout(params: { children: ReactNode }) {
                             <ClientSessionManager>
                                 <LocaleManager>
                                     <ClientComponentManager>
-                                        <DestinyManifestManager>
-                                            <RaidHubManifestManager serverManifest={manifest}>
-                                                <SearchProvider>
-                                                    <Header>
-                                                        <NextTopLoader
-                                                            showSpinner={false}
-                                                            speed={700}
-                                                            height={3}
-                                                            color={"orange"}
-                                                        />
-                                                        <HeaderContent />
-                                                    </Header>
-                                                    <DonationBanner />
-                                                    {/* <BungieFoundationBanner /> */}
-                                                    <DestinyServiceStatusBanner />
-                                                    <RaidHubStatusBanner />
-                                                    {params.children}
-                                                    <Footer />
-                                                    <SearchCommand />
-                                                    <GlobalHotkeys />
-                                                    <Toaster />
-                                                </SearchProvider>
-                                            </RaidHubManifestManager>
-                                        </DestinyManifestManager>
+                                        <RaidHubManifestManager serverManifest={manifest}>
+                                            <SearchProvider>
+                                                <Header>
+                                                    <NextTopLoader
+                                                        showSpinner={false}
+                                                        speed={700}
+                                                        height={3}
+                                                        color={"orange"}
+                                                    />
+                                                    <HeaderContent />
+                                                </Header>
+                                                <DonationBanner />
+                                                {/* <BungieFoundationBanner /> */}
+                                                <DestinyServiceStatusBanner />
+                                                <RaidHubStatusBanner />
+                                                {params.children}
+                                                <Footer />
+                                                <SearchCommand />
+                                                <GlobalHotkeys />
+                                                <Toaster />
+                                            </SearchProvider>
+                                        </RaidHubManifestManager>
                                     </ClientComponentManager>
                                 </LocaleManager>
                             </ClientSessionManager>

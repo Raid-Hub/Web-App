@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
+import { toCustomDateString } from "~/lib/presentation/dates"
 
 export const LegalPage = (props: { title: string; effectiveDate: Date; children: ReactNode }) => {
     return (
@@ -11,12 +12,7 @@ export const LegalPage = (props: { title: string; effectiveDate: Date; children:
                 <h4 className="mt-2 text-base font-medium">
                     <span>Effective date: </span>
                     <span>
-                        {props.effectiveDate.toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            timeZone: "America/New_York"
-                        })}
+                        {toCustomDateString(props.effectiveDate, "en-US", "America/New_York")}
                     </span>
                 </h4>
             </div>

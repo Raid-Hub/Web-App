@@ -15,12 +15,10 @@ export default function SearchBar() {
             onClick={() => setOpen(true)}>
             <Search className="size-4" />
 
-            {userAgent && (
-                <div className="space-x-1 text-base font-light select-none max-md:hidden">
-                    <kbd className="rounded bg-zinc-800 px-1">{OSKey}</kbd>
-                    <kbd className="rounded bg-zinc-800 px-1">K</kbd>
-                </div>
-            )}
+            <div className="space-x-1 text-base font-light select-none max-md:hidden">
+                <kbd className="rounded bg-zinc-800 px-1">{OSKey}</kbd>
+                <kbd className="rounded bg-zinc-800 px-1">K</kbd>
+            </div>
         </div>
     )
 }

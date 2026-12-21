@@ -5,9 +5,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { type LeaderboardEntryPlayer } from "~/app/leaderboards/LeaderboardEntries"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { bungieProfileIconUrl } from "~/util/destiny"
+import { bungieProfileIconUrl } from "~/lib/destiny"
 
 export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) => {
     const [icon, setIcon] = useState<string>(player.iconUrl ?? bungieProfileIconUrl(null))
@@ -16,20 +14,14 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
             condition={player.url}
             wrapper={({ children, value }) => (
                 <Link
-                    className="pointer-events-auto"
-                    style={{ color: "unset" }}
+                    className="pointer-events-auto [color:unset]"
                     href={value}
                     target={value.startsWith("/") ? "" : "_blank"}>
                     {children}
                 </Link>
             )}>
-            <Flex $align="flex-start" $padding={0.25} style={{ flex: 1 }}>
-                <Container
-                    $minHeight={25}
-                    $aspectRatio={{
-                        width: 1,
-                        height: 1
-                    }}>
+            <div className="flex flex-1 items-center justify-start gap-4 p-1">
+                <div className="relative aspect-square min-h-[25px]">
                     <Image
                         unoptimized
                         onError={() => setIcon(bungieProfileIconUrl(null))}
@@ -37,9 +29,9 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
                         alt={`icon for ${player.displayName}`}
                         fill
                     />
-                </Container>
+                </div>
                 <span>{player.displayName}</span>
-            </Flex>
+            </div>
         </OptionalWrapper>
     )
 }

@@ -1,41 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import styled from "styled-components"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import RightChevron from "~/components/icons/RightChevron"
 
+const DropdownItem = (props: { title: string; onClick?: () => void }) => (
+    <div
+        className="hover:bg-fg-orange/40 flex min-w-full cursor-pointer items-center justify-between gap-4 p-[0.2rem]"
+        onClick={props.onClick}>
+        <div className="my-[0.3em]">{props.title}</div>
+        <RightChevron color="orange" sx={24} />
+    </div>
+)
+
 export const DropdownLink = (props: { href: string; title: string }) => (
-    <Link href={props.href} style={{ width: "100%" }}>
-        <DropdownItemContainer>
-            <DropDownTitle>{props.title}</DropDownTitle>
-            <RightChevron color="orange" sx={24} />
-        </DropdownItemContainer>
+    <Link href={props.href} className="w-full">
+        <DropdownItem title={props.title} />
     </Link>
 )
 
 export const DropdownButton = (props: { onClick: () => void; title: string }) => (
-    <DropdownItemContainer onClick={props.onClick}>
-        <DropDownTitle>{props.title}</DropDownTitle>
-        <RightChevron color="orange" sx={24} />
-    </DropdownItemContainer>
+    <DropdownItem title={props.title} onClick={props.onClick} />
 )
-
-const DropDownTitle = styled.div`
-    margin: 0.3em 0;
-`
-
-const DropdownItemContainer = styled(Flex).attrs({
-    $padding: 0.2,
-    $align: "space-between",
-    $fullWidth: true
-})`
-    cursor: pointer;
-    &:hover {
-        background-color: color-mix(
-            in srgb,
-            ${({ theme }) => theme.colors.highlight.orange},
-            #0000 60%
-        );
-    }
-`

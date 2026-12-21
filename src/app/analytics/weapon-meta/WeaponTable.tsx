@@ -1,5 +1,4 @@
 import { Table } from "~/components/Table"
-import { Container } from "~/components/__deprecated__/layout/Container"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
 import { WeaponTableRow } from "./WeaponTableRow"
 
@@ -12,9 +11,9 @@ export const WeaponTable = ({
 }) => {
     const id = title.toLowerCase()
     return (
-        <Container as="section" id={id}>
+        <section id={id} className="relative">
             <h2>{title} Weapons</h2>
-            <Table $padding={0.5}>
+            <Table padding={0.5}>
                 <thead>
                     <tr>
                         <th>#</th>
@@ -29,6 +28,6 @@ export const WeaponTable = ({
                     ))}
                 </tbody>
             </Table>
-        </Container>
+        </section>
     )
 }

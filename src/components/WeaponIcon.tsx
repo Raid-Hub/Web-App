@@ -1,10 +1,6 @@
-"use client"
-
 import Image from "next/image"
-import styled from "styled-components"
-import { $media } from "~/lib/media"
-import { bungieIconUrl, bungieItemWatermarkUrl } from "~/util/destiny"
-import { Container } from "./__deprecated__/layout/Container"
+import { type CSSProperties } from "react"
+import { bungieIconUrl, bungieItemWatermarkUrl } from "~/lib/destiny"
 
 export const WeaponIcon = (props: {
     size: number
@@ -13,22 +9,15 @@ export const WeaponIcon = (props: {
     icon?: string
     iconWatermark?: string
 }) => (
-    <WeaponIconContainer $size={props.size} $sizeMobile={props.sizeMobile}>
+    <div
+        className="relative h-(--weapon-icon-size) w-(--weapon-icon-size) max-md:h-(--weapon-icon-size-mobile) max-md:w-(--weapon-icon-size-mobile)"
+        style={
+            {
+                "--weapon-icon-size": `${props.size}px`,
+                "--weapon-icon-size-mobile": `${props.sizeMobile ?? props.size}px`
+            } as CSSProperties
+        }>
         <Image src={bungieIconUrl(props.icon)} alt={props.alt} fill unoptimized />
         <Image src={bungieItemWatermarkUrl(props.iconWatermark)} alt="" fill unoptimized />
-    </WeaponIconContainer>
+    </div>
 )
-
-const WeaponIconContainer = styled(Container)<{
-    $size: number
-    $sizeMobile?: number
-}>`
-    width: ${({ $size }) => $size}px;
-    height: ${({ $size }) => $size}px;
-    ${props =>
-        props.$sizeMobile &&
-        $media.max.mobile`
-        width: ${props.$sizeMobile}px;
-        height: ${props.$sizeMobile}px;
-    `}
-`

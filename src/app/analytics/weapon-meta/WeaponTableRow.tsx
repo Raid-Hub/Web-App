@@ -1,10 +1,8 @@
-import styled from "styled-components"
 import { WeaponIcon } from "~/components/WeaponIcon"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useItemDefinition } from "~/hooks/dexie"
+import { formattedNumber } from "~/lib/presentation/formatting"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
-import { formattedNumber } from "~/util/presentation/formatting"
 
 export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; rank: number }) => {
     const { locale } = useLocale()
@@ -12,9 +10,9 @@ export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; 
     const displayName = definition?.displayProperties.name ?? "Unknown"
     return (
         <tr>
-            <Td>{rank}</Td>
-            <Td>
-                <WeaponIdentifiers>
+            <td className="h-16">{rank}</td>
+            <td className="h-16">
+                <div className="flex min-w-[20ch] items-center justify-start gap-4">
                     <WeaponIcon
                         size={40}
                         alt={displayName}
@@ -22,21 +20,10 @@ export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; 
                         iconWatermark={definition?.iconWatermark}
                     />
                     <span>{displayName}</span>
-                </WeaponIdentifiers>
-            </Td>
-            <Td>{formattedNumber(weapon.totalKills, locale)}</Td>
-            <Td>{formattedNumber(weapon.totalUsage, locale)}</Td>
+                </div>
+            </td>
+            <td className="h-16">{formattedNumber(weapon.totalKills, locale)}</td>
+            <td className="h-16">{formattedNumber(weapon.totalUsage, locale)}</td>
         </tr>
     )
 }
-
-const Td = styled.td`
-    height: 4rem;
-`
-
-const WeaponIdentifiers = styled(Flex).attrs({
-    $align: "flex-start",
-    $padding: 0
-})`
-    min-width: 20ch;
-`

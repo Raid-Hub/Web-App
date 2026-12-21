@@ -3,7 +3,7 @@
 import { Collection } from "@discordjs/collection"
 import Link from "next/link"
 import { ForceClientSideBungieSignIn } from "~/components/ForceClientSideBungieSignIn"
-import Account from "~/components/__deprecated__/account/Account"
+import Account from "~/components/account/Account"
 
 export const Client = ({
     providers

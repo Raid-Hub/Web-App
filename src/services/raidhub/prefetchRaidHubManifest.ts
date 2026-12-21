@@ -1,7 +1,7 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants"
 import { DynamicServerError } from "next/dist/client/components/hooks-server-context"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { saferFetch } from "~/lib/server/saferFetch"
-import { reactRequestDedupe } from "~/util/react-cache"
 import { getRaidHubApi } from "./common"
 import { type RaidHubManifestResponse } from "./types"
 

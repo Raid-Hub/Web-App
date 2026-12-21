@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import type z from "zod"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { getBungieDisplayName } from "~/lib/destiny"
 import { pgcrReportHeuristics, pgcrReportReasons, zPgcrReport } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import { Button } from "~/shad/button"
@@ -26,7 +27,6 @@ import {
 } from "~/shad/form"
 import { MultiSelect } from "~/shad/multi-select"
 import { Textarea } from "~/shad/textarea"
-import { getBungieDisplayName } from "~/util/destiny"
 
 type ReportFormValues = z.infer<typeof zPgcrReport>
 
