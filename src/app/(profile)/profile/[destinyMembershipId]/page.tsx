@@ -6,9 +6,12 @@ import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByDestinyMembershipId,
     prefetchDestinyLinkedProfiles,
-    prefetchRaidHubPlayerBasic
+    prefetchRaidHubPlayerBasic,
+    prefetchRaidHubPlayerProfile,
+    prefetchRaidHubPlayerProfileAuthenticated
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
+import { getServerSession } from "~/lib/server/auth"
 import { bungieProfileIconUrl } from "~/util/destiny"
 import { isValidDestinyMembershipId } from "~/util/destiny/routeParams"
 
@@ -42,9 +45,11 @@ export default async function Page({ params }: PageProps) {
     }
 
     // Find the app profile by id if it exists
-    const [appProfile, basicProfile] = await Promise.all([
+    const [appProfile, basicProfile, session, publicRaidHubProfile] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
-        prefetchRaidHubPlayerBasic(params.destinyMembershipId)
+        prefetchRaidHubPlayerBasic(params.destinyMembershipId),
+        getServerSession(),
+        prefetchRaidHubPlayerProfile(params.destinyMembershipId)
     ])
 
     if (!basicProfile?.membershipType) {
@@ -94,16 +99,22 @@ export default async function Page({ params }: PageProps) {
         }
     }
 
+    const raidHubProfile = session?.raidHubAccessToken
+        ? await prefetchRaidHubPlayerProfileAuthenticated(
+              params.destinyMembershipId,
+              session.raidHubAccessToken.value
+          )
+        : publicRaidHubProfile
+
     const pageProps: ProfileProps = {
         ...params,
         destinyMembershipType: basicProfile?.membershipType ?? 0,
         ssrRaidHubBasic: basicProfile,
+        ssrRaidHubProfile: raidHubProfile,
         ssrAppProfile: appProfile,
         ready: true
     }
 
-    // Right now, I've chosen to not prefetch the Destiny profile for non
-    // vanity pages, but we could do that here if we wanted to
     return (
         <ProfileClientWrapper pageProps={pageProps}>
             <ProfilePage destinyMembershipId={pageProps.destinyMembershipId} />
