@@ -3,13 +3,17 @@
 import { Collection } from "@discordjs/collection"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { getDestinyManifest } from "bungie-net-core/endpoints/Destiny2"
-import Dexie from "dexie"
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 import { useInterval } from "~/hooks/util/useInterval"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
 import { type BungiePlatformError } from "~/models/BungieAPIError"
 import {
     DB_VERSION,
+    isDexieConnectionLostError,
+    isDexieManifestStorageError,
+    isIndexedDBAvailable,
+    recoverDexieDatabase,
     useDexie,
     type CustomDexieTable,
     type CustomDexieTableDefinition
@@ -56,30 +60,60 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
         []
     )
 
-    const { mutateAsync: storeManifest, ...mutationState } = useMutation({
+    const { mutateAsync: storeManifest, ...mutationState } = useMutation<
+        string,
+        Error,
+        Parameters<typeof dexieDB.updateDefinitions>[1]
+    >({
         mutationFn: (args: Parameters<typeof dexieDB.updateDefinitions>[1]) =>
             dexieDB.updateDefinitions(seedCache, args),
+        meta: sentryOptionalQueryMeta,
         onSuccess: setManifestVersion,
-        onError: async (err: Error | Error[]) => {
+        onError: async (err: Error) => {
+            if (isDexieConnectionLostError(err) || isDexieManifestStorageError(err)) {
+                if (isDexieConnectionLostError(err)) {
+                    try {
+                        await recoverDexieDatabase(dexieDB)
+                    } catch (recoveryError) {
+                        console.error(
+                            "Failed to recover Dexie database after connection loss",
+                            recoveryError
+                        )
+                    }
+                }
+                return
+            }
+
+            const errors =
+                err instanceof AggregateError
+                    ? err.errors.filter((e): e is Error => e instanceof Error)
+                    : err instanceof Error
+                      ? [err]
+                      : []
+
+            if (
+                errors.some(
+                    e => e.name === "InvalidStateError" && e.message.includes("IDBTransaction")
+                )
+            ) {
+                return
+            }
+
             setManifestVersion(null)
             console.warn(
                 `Failed to store the Destiny 2 manifest definitions with error(s): ${
-                    Array.isArray(err)
-                        ? "\n" + err.map((e, idx) => `${idx + 1}. ${e.message}`).join(",\n")
-                        : err.message
+                    errors.length
+                        ? "\n" + errors.map((e, idx) => `${idx + 1}. ${e.message}`).join(",\n")
+                        : String(err)
                 }.`
             )
 
-            if (
-                (Array.isArray(err) ? err : [err]).some(
-                    e => e instanceof Dexie.DexieError || e.message.includes("Dexie")
-                )
-            ) {
-                // Force a reset if there was a dexie related error
+            if (errors.some(e => e.name.startsWith("Dexie") || e.message.includes("Dexie"))) {
                 try {
                     await dexieDB.delete()
-                } catch (err) {
-                    console.error("Failed to reset the Dexie database", err)
+                    await dexieDB.open()
+                } catch (resetError) {
+                    console.error("Failed to reset the Dexie database", resetError)
                 }
             }
         }
@@ -101,16 +135,20 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
 
             if (
                 manifestVersion !== newManifestVersion ||
-                // Check if any of the tables are empty
-                (
-                    await Promise.all(
-                        dexieDB.allTables.map(tableName => dexieDB[tableName].limit(1).first())
-                    ).catch(err => {
-                        console.error("Failed to check if tables are empty", err)
-                        return []
-                    })
-                ).reduce((acc, val) => (acc += +(val !== undefined)), 0) !==
-                    dexieDB.allTables.length
+                // Check if any of the tables are empty (skip Dexie probe when IDB unavailable)
+                (isIndexedDBAvailable()
+                    ? (
+                          await Promise.all(
+                              dexieDB.allTables.map(tableName =>
+                                  dexieDB[tableName].limit(1).first()
+                              )
+                          ).catch(err => {
+                              console.error("Failed to check if tables are empty", err)
+                              return []
+                          })
+                      ).reduce((acc, val) => (acc += +(val !== undefined)), 0) !==
+                      dexieDB.allTables.length
+                    : cache.items.size === 0)
             ) {
                 await storeManifest({
                     newManifestVersion,
@@ -139,7 +177,21 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
     })
 
     useEffect(() => {
-        dexieDB.on("close", () => setManifestVersion(null))
+        if (!isIndexedDBAvailable()) {
+            return
+        }
+
+        const onClose = () => {
+            setManifestVersion(null)
+            void recoverDexieDatabase(dexieDB).catch(error => {
+                console.error("Failed to recover Dexie database after close", error)
+            })
+        }
+
+        dexieDB.on("close", onClose)
+        return () => {
+            dexieDB.on("close").unsubscribe(onClose)
+        }
     }, [dexieDB, setManifestVersion])
 
     return (

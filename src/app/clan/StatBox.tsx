@@ -1,3 +1,5 @@
+"use client"
+
 import styled from "styled-components"
 
 export const StatBox = ({
@@ -20,6 +22,7 @@ export const StatBox = ({
                 <div className="stat-box-value">
                     <span>{primaryValue}</span>
                 </div>
+                {rank != null && <div className="stat-box-rank">Rank #{rank.toLocaleString()}</div>}
                 <div className="stat-box-agg-value">
                     {secondaryValue ? (
                         <>
@@ -29,7 +32,6 @@ export const StatBox = ({
                         <span>{aggLabel}</span>
                     )}
                 </div>
-                {rank != null && <div className="stat-box-rank">Rank #{rank.toLocaleString()}</div>}
             </div>
         </StyledStatBox>
     )
@@ -59,15 +61,14 @@ const StyledStatBox = styled.div`
         color: ${({ theme }) => theme.colors.text.primary};
     }
 
+    .stat-box-rank {
+        font-size: 0.9em;
+        color: ${({ theme }) => theme.colors.text.primary};
+    }
+
     .stat-box-agg-value {
         font-size: 0.8em;
         font-style: italic;
         color: ${({ theme }) => theme.colors.text.secondary};
-    }
-
-    .stat-box-rank {
-        font-size: 0.8em;
-        color: ${({ theme }) => theme.colors.text.secondary};
-        margin-top: 0.25rem;
     }
 `

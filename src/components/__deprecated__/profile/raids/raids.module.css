@@ -223,6 +223,12 @@
     cursor: pointer;
 }
 
+.dot > circle,
+.dot > polygon,
+.dot > svg {
+    pointer-events: none;
+}
+
 .dot:hover circle {
     r: 8;
 }
@@ -244,7 +250,6 @@
 
     font-size: 0.7rem;
     text-align: center;
-    white-space: nowrap;
 
     display: flex;
     flex-direction: column;
@@ -274,6 +279,10 @@
 .dot-tooltip-tags {
     display: flex;
     flex-direction: column;
+}
+
+.dot-tooltip-wrap {
+    white-space: pre-line;
 }
 
 .timings {

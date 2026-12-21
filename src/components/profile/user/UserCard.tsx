@@ -14,7 +14,6 @@ import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/ho
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/shad/tooltip"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/util/destiny"
 import { fixClanName } from "~/util/destiny/fixClanName"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
@@ -37,14 +36,21 @@ export function UserCard() {
         }
     )
 
-    const bungieProfileQuery = useLinkedProfiles(
-        {
-            membershipId: props.destinyMembershipId
-        },
-        {
-            select: res => res.bnetMembership
-        }
-    )
+    const linkedProfilesQuery = useLinkedProfiles({
+        membershipId: props.destinyMembershipId
+    })
+
+    const bungieProfileQuery = {
+        data: linkedProfilesQuery.data?.bnetMembership
+    }
+
+    const clanMembershipType = useMemo(() => {
+        const match = linkedProfilesQuery.data?.profiles.find(
+            profile => profile.membershipId === props.destinyMembershipId
+        )
+
+        return match?.membershipType ?? props.destinyMembershipType
+    }, [linkedProfilesQuery.data, props.destinyMembershipId, props.destinyMembershipType])
 
     const { data: raidHubUser } = trpc.profile.getUnique.useQuery(
         {
@@ -95,7 +101,7 @@ export function UserCard() {
         )
 
     const { data: clan } = useClansForMember(
-        { membershipId: props.destinyMembershipId, membershipType: props.destinyMembershipType },
+        { membershipId: props.destinyMembershipId, membershipType: clanMembershipType },
         {
             staleTime: 10 * 60000,
             select: res => (res.results.length > 0 ? res.results[0].group : null)
@@ -147,15 +153,12 @@ export function UserCard() {
                     <div className="flex flex-col items-start gap-1 p-1">
                         <h1 className="flex items-center gap-2 text-2xl">
                             {isPrivate && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <PrivacyLockIcon className="text-raidhub" />
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        The owner of this profile has chosen to keep their activity
-                                        history private.
-                                    </TooltipContent>
-                                </Tooltip>
+                                <span
+                                    title="The owner of this profile has chosen to keep their activity history private."
+                                    aria-label="Private profile"
+                                    className="inline-flex">
+                                    <PrivacyLockIcon className="text-raidhub" />
+                                </span>
                             )}
                             <span>
                                 {displayName}

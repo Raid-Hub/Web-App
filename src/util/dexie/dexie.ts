@@ -143,6 +143,15 @@ class CustomDexie extends Dexie implements Tables {
             language: DestinyManifestLanguage
         }
     ) => {
+        if (!isIndexedDBAvailable()) {
+            return this.updateDefinitionsInMemoryOnly(dispatch, {
+                newManifestVersion,
+                client,
+                manifest,
+                language
+            })
+        }
+
         const allSettled = await Promise.allSettled([
             getDestinyManifestComponent(client, {
                 destinyManifest: manifest,
@@ -276,11 +285,209 @@ class CustomDexie extends Dexie implements Tables {
             return newManifestVersion
         }
 
-        throw errors.map(e => (e instanceof Error ? e : new Error(String(e.reason))))
+        const rejected = errors.map(result =>
+            result.reason instanceof Error ? result.reason : new Error(String(result.reason))
+        )
+
+        if (rejected.length === 1) {
+            throw rejected[0]
+        }
+
+        throw new AggregateError(rejected, "Destiny manifest update failed")
+    }
+
+    /** Populate in-memory manifest cache when IndexedDB is unavailable (PS5, strict privacy). */
+    private updateDefinitionsInMemoryOnly = async (
+        dispatch: <K extends CustomDexieTable>([table, values]: [
+            table: K,
+            values: CustomDexieTableDefinition<K>[]
+        ]) => void,
+        {
+            newManifestVersion,
+            client,
+            manifest,
+            language
+        }: {
+            newManifestVersion: string
+            client: ClientBungieClient
+            manifest: DestinyManifest
+            language: DestinyManifestLanguage
+        }
+    ) => {
+        await Promise.all([
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyInventoryItemLiteDefinition",
+                language
+            }).then(items => {
+                const itemsWithHashes = Object.entries(items)
+                    .filter(([, item]) => item.itemType === 3 || item.itemType === 14)
+                    .map(([hash, item]) => ({
+                        ...item,
+                        hash: Number(hash)
+                    }))
+                dispatch(["items", itemsWithHashes])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyActivityDefinition",
+                language
+            }).then(activities => {
+                dispatch(["activities", Object.values(activities)])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyActivityModeDefinition",
+                language
+            }).then(modes => {
+                dispatch(["activityModes", Object.values(modes)])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinySeasonDefinition",
+                language
+            }).then(seasons => {
+                dispatch(["seasons", Object.values(seasons)])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyActivityModifierDefinition",
+                language
+            }).then(modifiers => {
+                dispatch(["activityModifiers", Object.values(modifiers)])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyClassDefinition",
+                language
+            }).then(classes => {
+                dispatch(["characterClasses", Object.values(classes)])
+            }),
+
+            getDestinyManifestComponent(client, {
+                destinyManifest: manifest,
+                tableName: "DestinyMilestoneDefinition",
+                language
+            }).then(milestones => {
+                dispatch(["milestones", Object.values(milestones)])
+            }),
+
+            getClanBannerSource(client).then(response => {
+                const banners = response.Response
+                const hash = <K extends keyof ClanBannerSource>(key: K) =>
+                    o.entries(banners[key]).map(([hash, def]) =>
+                        typeof def === "string"
+                            ? { hash: Number(hash), value: def }
+                            : {
+                                  hash: Number(hash),
+                                  ...(def as Prettify<
+                                      ClanBannerSource[K][keyof ClanBannerSource[K]]
+                                  >)
+                              }
+                    )
+
+                for (const key of Object.keys(banners) as (keyof ClanBannerSource)[]) {
+                    dispatch([key as CustomDexieTable, hash(key)] as [
+                        CustomDexieTable,
+                        CustomDexieTableDefinition<CustomDexieTable>[]
+                    ])
+                }
+            })
+        ])
+
+        return newManifestVersion
+    }
+}
+
+export function isIndexedDBAvailable(): boolean {
+    try {
+        return typeof indexedDB !== "undefined" && indexedDB !== null
+    } catch {
+        return false
+    }
+}
+
+export function isDexieManifestStorageError(err: unknown): boolean {
+    const message = err instanceof Error ? err.message : String(err)
+    const name = err instanceof Error ? err.name : ""
+
+    return (
+        name === "BulkError" ||
+        name === "MissingAPIError" ||
+        name === "TypeError" ||
+        message.includes("Destiny manifest update failed") ||
+        message.includes("bulkPut()") ||
+        message === "e is undefined" ||
+        message === "r is undefined"
+    )
+}
+
+export function isDexieConnectionLostError(err: unknown): boolean {
+    const errors: unknown[] =
+        err instanceof AggregateError
+            ? Array.from(err.errors)
+            : Array.isArray(err)
+              ? err
+              : err
+                ? [err]
+                : []
+
+    return errors.some(error => {
+        if (!(error instanceof Error)) return false
+
+        return (
+            error.name === "DatabaseClosedError" ||
+            error.name === "InvalidStateError" ||
+            error.message.includes("DatabaseClosedError") ||
+            error.message.includes("Connection to Indexed Database server lost")
+        )
+    })
+}
+
+export async function recoverDexieDatabase(db: CustomDexie): Promise<void> {
+    if (!isIndexedDBAvailable()) {
+        return
+    }
+
+    try {
+        if (!db.isOpen()) {
+            await db.open()
+        }
+    } catch (error) {
+        if (error instanceof DOMException && error.name === "SecurityError") {
+            return
+        }
+
+        try {
+            await db.delete()
+            await db.open()
+        } catch {
+            // IndexedDB blocked (private mode, cross-origin iframe, etc.) — manifest stays in-memory.
+        }
     }
 }
 
 const dexieDB = new CustomDexie()
+
+if (typeof window !== "undefined") {
+    window.addEventListener("unhandledrejection", event => {
+        if (
+            !isDexieManifestStorageError(event.reason) &&
+            !isDexieConnectionLostError(event.reason)
+        ) {
+            return
+        }
+
+        event.preventDefault()
+        console.warn("Dexie unhandled rejection — recovering in-memory", event.reason)
+        void recoverDexieDatabase(dexieDB)
+    })
+}
 
 export const useDexie = () => {
     return dexieDB

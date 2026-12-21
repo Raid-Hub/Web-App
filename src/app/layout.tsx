@@ -3,6 +3,7 @@ import dynamic from "next/dynamic"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
 // import { BungieFoundationBanner } from "~/components/overlays/BungieFoundationBanner"
+import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
 import { DestinyServiceStatusBanner } from "~/components/overlays/DestinyServiceStatusBanner"
 import { DonationBanner } from "~/components/overlays/DonationBanner"
 import { RaidHubStatusBanner } from "~/components/overlays/RaidHubStatusBanner"
@@ -41,7 +42,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
             className="dark min-w-75 overflow-y-auto [overscroll-behavior-y:contain]"
             suppressHydrationWarning>
             <head>
-                <meta name="discord:site" content="https://discord.gg/raidhub" />
+                <meta name="discord:site" content="https://discord.raidhub.io" />
 
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link
@@ -52,7 +53,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
             <body className="relative m-0 flex min-h-[100svh] flex-col font-[Manrope,sans-serif]">
                 <QueryManager>
                     <BungieClientProvider>
-                        <TooltipProvider>
+                        <TooltipProvider delayDuration={400} disableHoverableContent>
                             <SessionManager>
                                 <LocaleManager>
                                     <ClientComponentManager>
@@ -75,6 +76,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                                     {params.children}
                                                     <Footer />
                                                     <SearchCommand />
+                                                    <GlobalHotkeys />
                                                     <Toaster />
                                                 </SearchProvider>
                                             </RaidHubManifestManager>

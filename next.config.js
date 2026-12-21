@@ -1,11 +1,17 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
+const reservedVanitySlugs = require("./routing/reserved-vanity-slugs.json")
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { withSentryConfig } = require("@sentry/nextjs")
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
     enabled: process.env.ANALYZE === "true"
 })
 
-module.exports = withBundleAnalyzer({
+/** @type {import('next').NextConfig} */
+const nextConfig = {
     experimental: {
-        ppr: true
+        // Disabled: experimental React + PPR causes client DOM reconciliation errors on profile/vanity/PGCR routes.
+        serverComponentsExternalPackages: ["supports-color"]
     },
     reactStrictMode: false,
     compiler: {
@@ -16,7 +22,11 @@ module.exports = withBundleAnalyzer({
         APP_VERSION: process.env.APP_VERSION,
         BUNGIE_API_KEY: process.env.BUNGIE_API_KEY,
         RAIDHUB_API_URL: process.env.RAIDHUB_API_URL ?? "https://api.raidhub.io",
-        RAIDHUB_API_KEY: process.env.RAIDHUB_API_KEY
+        RAIDHUB_API_KEY: process.env.RAIDHUB_API_KEY,
+        SENTRY_DSN: process.env.SENTRY_DSN,
+        NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+        SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
+        SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
     images: {
         remotePatterns: [
@@ -43,10 +53,23 @@ module.exports = withBundleAnalyzer({
             }
         ]
     },
-    rewrites: () => [
-        {
-            destination: "/user/:vanity",
-            source: "/:vanity([a-zA-Z0-9]+)"
-        }
-    ]
+    rewrites: () => {
+        const vanityExclusion = reservedVanitySlugs.map(slug => `${slug}$`).join("|")
+
+        return [
+            {
+                destination: "/user/:vanity",
+                // Keep in sync with routing/reserved-vanity-slugs.json (see scripts/check-vanity-slugs.mjs).
+                source: `/:vanity((?!${vanityExclusion})[a-zA-Z0-9]+)`
+            }
+        ]
+    }
+}
+
+module.exports = withSentryConfig(withBundleAnalyzer(nextConfig), {
+    silent: !process.env.CI,
+    widenClientFileUpload: true,
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken: process.env.SENTRY_AUTH_TOKEN
 })

@@ -4,7 +4,7 @@ import { Leaderboard } from "~/app/leaderboards/Leaderboard"
 import { baseMetadata } from "~/lib/metadata"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
-import { getRaidDefinition } from "../../../../util"
+import { tryGetRaidDefinition } from "../../../../util"
 import { SpeedrunComBanner } from "./SpeedrunComBanner"
 import { SpeedrunComControls } from "./SpeedrunComControls"
 import { SpeedrunEntries } from "./SpeedrunEntries"
@@ -47,10 +47,15 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
     const manifest = await prefetchManifest()
-    const definition = getRaidDefinition(params.raid, manifest)
-    const categoryId = SpeedrunVariables[definition.path]?.categoryId
+    const definition = tryGetRaidDefinition(params.raid, manifest)
+    if (!definition) {
+        return {}
+    }
 
-    if (!categoryId) return notFound()
+    const categoryId = SpeedrunVariables[definition.path]?.categoryId
+    if (!categoryId) {
+        return {}
+    }
 
     const displayName =
         params.category !== "all"
@@ -85,11 +90,16 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
 export default async function Page({ params }: DynamicParams) {
     const manifest = await prefetchManifest()
 
-    const raid = getRaidDefinition(params.raid, manifest)
+    const raid = tryGetRaidDefinition(params.raid, manifest)
+    if (!raid) {
+        notFound()
+    }
     const category = params.category === "all" ? undefined : params.category
 
     const categoryId = SpeedrunVariables[raid.path]?.categoryId
-    if (!categoryId) return notFound()
+    if (!categoryId) {
+        notFound()
+    }
 
     return (
         <Leaderboard

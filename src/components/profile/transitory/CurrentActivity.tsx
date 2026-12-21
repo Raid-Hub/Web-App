@@ -1,6 +1,8 @@
 "use client"
 
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
+    BungieMembershipType,
     DestinyCharacterActivitiesComponent,
     DestinyProfileTransitoryPartyMember
 } from "bungie-net-core/models"
@@ -12,13 +14,18 @@ import { Container } from "~/components/__deprecated__/layout/Container"
 import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { Grid } from "~/components/__deprecated__/layout/Grid"
 import { H4 } from "~/components/__deprecated__/typography/H4"
-import { useActivityDefinition, useActivityModeDefinition } from "~/hooks/dexie"
+import { useActivityDefinition, useActivityModeDefinition, useItemDefinition } from "~/hooks/dexie"
 import { useTimer } from "~/hooks/util/useTimer"
 import type { ProfileProps } from "~/lib/profile/types"
+import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
 import { useProfileLiveData, useProfileTransitory } from "~/services/bungie/hooks"
-import { useRaidHubResolvePlayer } from "~/services/raidhub/hooks"
+import {
+    fetchRaidHubPlayersBasic,
+    playersBasicByMembershipId
+} from "~/services/raidhub/fetchPlayersBasic"
+import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Card } from "~/shad/card"
-import { bungiePgcrImageUrl, bungieProfileIconUrl } from "~/util/destiny"
+import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/util/destiny"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
 import { Latest } from "./Latest"
 
@@ -41,7 +48,7 @@ const defaultCharacterActivity: DestinyCharacterActivitiesComponent = {
 export const CurrentActivity = () => {
     const { destinyMembershipId, destinyMembershipType } = usePageProps<ProfileProps>()
 
-    const { data: profileTransitoryData, isInitialLoading } = useProfileTransitory(
+    const { data: profileTransitoryData } = useProfileTransitory(
         { destinyMembershipId, membershipType: destinyMembershipType },
         {
             select: data => data?.profileTransitoryData.data,
@@ -50,13 +57,32 @@ export const CurrentActivity = () => {
         }
     )
 
+    if (!profileTransitoryData?.currentActivity?.startTime) {
+        return null
+    }
+
+    return (
+        <CurrentActivityLive
+            destinyMembershipId={destinyMembershipId}
+            destinyMembershipType={destinyMembershipType}
+            startTime={new Date(profileTransitoryData.currentActivity.startTime)}
+            partyMembers={profileTransitoryData.partyMembers}
+        />
+    )
+}
+
+const CurrentActivityLive = (props: {
+    destinyMembershipId: string
+    destinyMembershipType: BungieMembershipType
+    startTime: Date
+    partyMembers: DestinyProfileTransitoryPartyMember[]
+}) => {
     const { data: characterActivity } = useProfileLiveData(
         {
-            destinyMembershipId,
-            membershipType: destinyMembershipType
+            destinyMembershipId: props.destinyMembershipId,
+            membershipType: props.destinyMembershipType
         },
         {
-            enabled: isInitialLoading || !!profileTransitoryData?.currentActivity?.startTime,
             suspense: true,
             select: data =>
                 Object.values(data.characterActivities.data ?? {}).sort((a, b) =>
@@ -66,13 +92,17 @@ export const CurrentActivity = () => {
         }
     )
 
-    return profileTransitoryData?.currentActivity?.startTime && characterActivity ? (
+    if (!characterActivity) {
+        return null
+    }
+
+    return (
         <CurrentActivityCard
             characterActivity={characterActivity}
-            startTime={new Date(profileTransitoryData.currentActivity.startTime)}
-            partyMembers={profileTransitoryData.partyMembers}
+            startTime={props.startTime}
+            partyMembers={props.partyMembers}
         />
-    ) : null
+    )
 }
 
 const CurrentActivityCard = (props: {
@@ -99,6 +129,35 @@ const CurrentActivityCard = (props: {
             return null
         }
     }, [activity, activityMode])
+
+    const partyMemberIds = useMemo(
+        () => props.partyMembers.map(pm => pm.membershipId),
+        [props.partyMembers]
+    )
+    const sortedPartyMemberIds = useMemo(
+        () => [...partyMemberIds].sort((a, b) => a.localeCompare(b)),
+        [partyMemberIds]
+    )
+
+    const queryClient = useQueryClient()
+    const { data: resolvedById = new Map<string, RaidHubPlayerInfo>() } = useQuery({
+        queryKey: ["raidhub", "player", "basic", "fireteam", sortedPartyMemberIds] as const,
+        queryFn: async () => {
+            const players = await fetchRaidHubPlayersBasic(sortedPartyMemberIds)
+
+            players.forEach(player => {
+                queryClient.setQueryData(
+                    ["raidhub", "player", "basic", player.membershipId],
+                    player
+                )
+            })
+
+            return playersBasicByMembershipId(players)
+        },
+        enabled: sortedPartyMemberIds.length > 0,
+        staleTime: 1000 * 60 * 60,
+        meta: sentryOptionalQueryMeta
+    })
 
     return (
         <Latest $playerCount={props.partyMembers.length}>
@@ -134,7 +193,11 @@ const CurrentActivityCard = (props: {
                     {activityName}
                     <Grid style={{ marginTop: "1.5em", minWidth: "100%" }}>
                         {props.partyMembers.map(pm => (
-                            <PartyMember key={pm.membershipId} {...pm} />
+                            <PartyMember
+                                key={pm.membershipId}
+                                partyMember={pm}
+                                resolvedPlayer={resolvedById.get(pm.membershipId)}
+                            />
                         ))}
                     </Grid>
                 </Flex>
@@ -143,27 +206,29 @@ const CurrentActivityCard = (props: {
     )
 }
 
-const PartyMember = ({ membershipId }: DestinyProfileTransitoryPartyMember) => {
-    const playerQuery = useRaidHubResolvePlayer(membershipId)
+const PartyMember = ({
+    partyMember,
+    resolvedPlayer
+}: {
+    partyMember: DestinyProfileTransitoryPartyMember
+    resolvedPlayer?: RaidHubPlayerInfo
+}) => {
+    const emblem = useItemDefinition(partyMember.emblemHash)
+    const displayName = resolvedPlayer
+        ? getBungieDisplayName(resolvedPlayer)
+        : partyMember.displayName?.trim() || partyMember.membershipId
+    const iconSrc = resolvedPlayer
+        ? bungieProfileIconUrl(resolvedPlayer.iconPath)
+        : bungieEmblemUrl(emblem)
 
     return (
         <Container>
-            {playerQuery.data ? (
-                <Link href={`/profile/${playerQuery.data.membershipId}`} style={{ color: "unset" }}>
-                    <Flex $padding={0} $align="flex-start">
-                        <Image
-                            src={bungieProfileIconUrl(playerQuery.data.iconPath)}
-                            unoptimized
-                            width={32}
-                            height={32}
-                            alt="player icon"
-                        />
-                        <span>{getBungieDisplayName(playerQuery.data)}</span>
-                    </Flex>
-                </Link>
-            ) : (
-                membershipId
-            )}
+            <Link href={`/profile/${partyMember.membershipId}`} style={{ color: "unset" }}>
+                <Flex $padding={0} $align="flex-start">
+                    <Image src={iconSrc} unoptimized width={32} height={32} alt={displayName} />
+                    <span>{displayName}</span>
+                </Flex>
+            </Link>
         </Container>
     )
 }

@@ -15,24 +15,17 @@ export const fetchCache = "default-no-store"
 type CategoryParam =
     PathParamsForLeaderboardURL<"/leaderboard/individual/global/{category}">["category"]
 
-const getCategoryTitle = (category: CategoryParam) => {
-    switch (category) {
-        case "clears":
-            return "Clears"
-        case "full-clears":
-            return "Full Clears"
-        case "sherpas":
-            return "Sherpas"
-        case "speedrun":
-            return "Speedrun"
-        case "world-first-rankings":
-            return "World First Rating"
-        case "in-raid-time":
-            return "In Raid Time"
-        default:
-            notFound()
-    }
-}
+const GLOBAL_CATEGORY_TITLES = {
+    clears: "Clears",
+    "full-clears": "Full Clears",
+    sherpas: "Sherpas",
+    speedrun: "Speedrun",
+    "world-first-rankings": "World First Rating",
+    "in-raid-time": "In Raid Time"
+} as const satisfies Record<CategoryParam, string>
+
+const tryGetCategoryTitle = (category: string) =>
+    GLOBAL_CATEGORY_TITLES[category as CategoryParam] ?? null
 
 type DynamicParams = {
     params: {
@@ -42,7 +35,10 @@ type DynamicParams = {
 }
 
 export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
-    const categoryName = getCategoryTitle(params.category)
+    const categoryName = tryGetCategoryTitle(params.category)
+    if (!categoryName) {
+        return {}
+    }
     const title = `${categoryName} Leaderboards`
     const description = `View the Destiny 2 raid ${categoryName.toLowerCase()} leaderboard`
 
@@ -61,7 +57,10 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
 const ENTRIES_PER_PAGE = 50
 
 export default async function Page({ params, searchParams }: DynamicParams) {
-    const categoryName = getCategoryTitle(params.category)
+    const categoryName = tryGetCategoryTitle(params.category)
+    if (!categoryName) {
+        notFound()
+    }
 
     const apiParams = {
         category: params.category
