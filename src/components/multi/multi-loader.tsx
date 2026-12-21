@@ -12,13 +12,13 @@ export const MultiLoader = ({ multiId, instances }: { multiId: string; instances
     if (isLoading) {
         const progress = 1 - queries.filter(q => q.isLoading).length / queries.length
         return (
-            <div className="mt-2 flex w-full flex-col justify-center gap-1">
-                <span className="text-primary mb-2 text-lg">
+            <div className="flex w-full flex-col justify-center gap-1">
+                <span className="text-foreground mb-2 text-lg font-semibold">
                     Loading data: {Math.round(progress * 100)}%
                 </span>
-                <div className="relative h-2 w-full rounded bg-gray-200">
+                <div className="bg-raise relative h-2 w-full">
                     <div
-                        className="bg-raidhub absolute top-0 left-0 h-2 rounded"
+                        className="bg-raidhub absolute top-0 left-0 h-2"
                         style={{ width: `${progress * 100}%` }}
                     />
                 </div>
@@ -28,7 +28,7 @@ export const MultiLoader = ({ multiId, instances }: { multiId: string; instances
 
     const loaded = queries.map(q => q.data).filter((d): d is NonNullable<typeof d> => !!d)
     if (loaded.length === 0) {
-        return <p className="text-muted-foreground mt-4">Could not load instance data.</p>
+        return <p className="text-muted-foreground text-sm">Could not load instance data.</p>
     }
 
     const mergedMulti = loaded.length > 1

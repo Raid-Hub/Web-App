@@ -5,6 +5,7 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { MultiLoader } from "~/components/multi/multi-loader"
 import { baseMetadata } from "~/lib/metadata"
 import { trpcServer } from "~/lib/server/trpc/rpc"
+import { PageHeader } from "~/shad/page-header"
 import { reactRequestDedupe } from "~/util/react-cache"
 
 export const revalidate = 0
@@ -24,10 +25,7 @@ export default async function Page({ params }: PageProps) {
 
     return (
         <PageWrapper>
-            <div className="bg-background/50 border-border/50 space-y-2 border p-2">
-                <h2 className="text-lg">PGCR Multi-View</h2>
-                <h1 className="text-2xl font-bold">{multi.name}</h1>
-            </div>
+            <PageHeader label="PGCR Multi-View" title={multi.name} />
             <Suspense>
                 <MultiLoader
                     multiId={params.multiId}

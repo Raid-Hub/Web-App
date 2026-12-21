@@ -257,7 +257,6 @@ Two older components should not be used by new pages:
 
 - `src/components/overlays/DonationBanner.tsx` uses hard-coded light-gray and pink hex colors and rounded corners, and it floats over the bottom-right of the page on first paint, which hides content in screenshots.
 - `src/components/overlays/DestinyServiceStatusBanner.tsx` still uses solid `status-info` and `status-warning` fills instead of `Alert`.
-- Bare `rounded` is hard-coded by Tailwind to 4px, and the radius tokens do not zero it. Three uses remain, in two files: `src/components/multi/multi-loader.tsx` (two) and `src/components/navigation/ShortcutsDialog.tsx`.
 - On weapon meta, the ledger header text sits 12px right of the section headings because of cell padding (`px-3`).
 
 ## Verifying a UI change
