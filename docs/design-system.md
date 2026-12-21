@@ -38,7 +38,7 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 - Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
 - No pills, badges or stat tiles.
-- Orange (`raidhub`) appears in two places only: as text and as the active-tab underline. Row hover is the neutral `hover:bg-raise`. It is never a background behind a label. The only filled orange controls are the `default` `Button` variant and a checked `Checkbox`.
+- The brand accent (`raidhub`, peach `#ffc7b4`) is the one accent color. It is used for text (links, stat values, the wordmark, active and highlighted labels) and for the active-tab underline, the focus ring and filled controls (`default` `Button`, checked `Checkbox`), and it may appear elsewhere where it marks something interactive or important. `hyperlink` is an alias of it, not a second color. Row hover is the neutral `hover:bg-raise`. Do not use raw hex or arbitrary values for it; use the token.
 - Numbers use tabular figures (`tabular-nums`).
 - Colors come from tokens. Never write a hex or rgb value, never use the raw gray palette (`gray-*`, `zinc-*`, `neutral-*`), and never use arbitrary pixel text sizes such as `text-[13px]`.
 
@@ -46,24 +46,24 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 All values are copied from `:root` in `src/app/global.css`. Each is registered in `@theme inline`, so it is available as a Tailwind color (`bg-panel`, `text-subtle`, `border-line`).
 
-| Token              | Value                     | Use                                                                        |
-| ------------------ | ------------------------- | -------------------------------------------------------------------------- |
-| `background`       | `#0b0b0b`                 | Page background, input background                                          |
-| `panel`            | `#141414`                 | Panels and cards (`card` and `popover` use the same value)                 |
-| `raise`            | `#1b1b1b`                 | Raised surfaces: secondary button, info alert                              |
-| `line`             | `rgb(255 255 255 / 0.09)` | Hairlines under rows, card borders, tab-list rule                          |
-| `line-strong`      | `rgb(255 255 255 / 0.16)` | Rule under table headers, outline button border                            |
-| `foreground`       | `#fafafa`                 | Primary text                                                               |
-| `muted-foreground` | `#b9b9b9`                 | Secondary text, descriptions                                               |
-| `subtle`           | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs                       |
-| `raidhub`          | `#f0802f`                 | Brand orange, see Rules for where it may appear                            |
-| `hyperlink`        | `#ffc7b4`                 | Link accent: stat links, text links in prose and the `link` Button variant |
-| `destructive`      | `#f3453f`                 | Destructive actions and invalid-field borders                              |
-| `ring`             | `rgb(240 128 47 / 0.55)`  | Focus ring                                                                 |
-| `border`           | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer            |
-| `input`            | `rgb(255 255 255 / 0.16)` | Form control borders                                                       |
-| `accent`           | `#242424`                 | Hover and focus background for menu and select items                       |
-| `muted`            | `#1b1b1b`                 | Selected table row background                                              |
+| Token              | Value                     | Use                                                             |
+| ------------------ | ------------------------- | --------------------------------------------------------------- |
+| `background`       | `#0b0b0b`                 | Page background, input background                               |
+| `panel`            | `#141414`                 | Panels and cards (`card` and `popover` use the same value)      |
+| `raise`            | `#1b1b1b`                 | Raised surfaces: secondary button, info alert                   |
+| `line`             | `rgb(255 255 255 / 0.09)` | Hairlines under rows, card borders, tab-list rule               |
+| `line-strong`      | `rgb(255 255 255 / 0.16)` | Rule under table headers, outline button border                 |
+| `foreground`       | `#fafafa`                 | Primary text                                                    |
+| `muted-foreground` | `#b9b9b9`                 | Secondary text, descriptions                                    |
+| `subtle`           | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs            |
+| `raidhub`          | `#ffc7b4`                 | Brand accent (peach), the only accent color                     |
+| `hyperlink`        | `var(--raidhub)`          | Alias of `raidhub` for link text                                |
+| `destructive`      | `#f3453f`                 | Destructive actions and invalid-field borders                   |
+| `ring`             | `rgb(255 199 180 / 0.55)` | Focus ring                                                      |
+| `border`           | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer |
+| `input`            | `rgb(255 255 255 / 0.16)` | Form control borders                                            |
+| `accent`           | `#242424`                 | Hover and focus background for menu and select items            |
+| `muted`            | `#1b1b1b`                 | Selected table row background                                   |
 
 The type scale has four sizes:
 
@@ -76,7 +76,7 @@ The type scale has four sizes:
 
 ### Button
 
-Use `Button` for every clickable action. Variants: `default` (filled orange, black text), `destructive` (red outline), `constructive` (filled green), `outline`, `secondary`, `ghost` and `link`. Sizes: `default`, `sm`, `lg` and `icon`. Pass `asChild` to render a link with button styling.
+Use `Button` for every clickable action. Variants: `default` (filled accent, black text), `destructive` (red outline), `constructive` (filled green), `outline`, `secondary`, `ghost` and `link`. Sizes: `default`, `sm`, `lg` and `icon`. Pass `asChild` to render a link with button styling.
 
 ```tsx
 import Link from "next/link"
@@ -90,7 +90,7 @@ Do not hand-style a `<button>` or add `rounded-*` or a fill color through `class
 
 ### Input, Textarea, Select, Checkbox
 
-These share one square style: `input` token border, `background` fill, and a 1px orange-tinted ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
+These share one square style: `input` token border, `background` fill, and a 1px accent ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
 
 ```tsx
 import { Checkbox } from "~/shad/checkbox"
@@ -116,7 +116,7 @@ Do not restyle a control with its own border or fill; the shared style is what k
 
 ### Tabs
 
-Use `Tabs` for in-page switching of content that is already on the page. The active trigger gets a 2px orange underline and `foreground` text; inactive triggers are `subtle`. The list is a hairline rule with 24px gaps.
+Use `Tabs` for in-page switching of content that is already on the page. The active trigger gets a 2px accent underline and `foreground` text; inactive triggers are `subtle`. The list is a hairline rule with 24px gaps.
 
 ```tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
@@ -165,7 +165,7 @@ Do not override row borders or header color with `border-white/10` or `text-whit
 - `CardArt` is a 112px (`h-28`) header with a dark gradient scrim over its children, which is where the image goes.
 - `CardArtCaption` sits at the bottom of the art. It takes `title` (required) and an optional `label`, rendered as a small uppercase line above the title.
 - `CardRows` wraps a list of `CardRow` links separated by hairlines.
-- `CardRow` is an anchor with a trailing chevron. `accent` makes its text orange; `asChild` lets it wrap a Next.js `Link`.
+- `CardRow` is an anchor with a trailing chevron. `accent` makes its text the brand accent; `asChild` lets it wrap a Next.js `Link`.
 
 ```tsx
 import Image from "next/image"
