@@ -4,6 +4,7 @@ import { createHeaders, fetchRaidHub } from "./common"
 
 export type DeveloperKey = {
     id: string
+    name: string | null
     prefix: string
     createdAt: string
     lastUsedAt: string | null
