@@ -1,0 +1,33 @@
+name: Verified Test Plan
+on:
+    pull_request:
+        branches:
+            - main
+        types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
+
+jobs:
+    verified-test-plan:
+        name: Verified test plan
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require a completed verified test plan on ready PRs
+              env:
+                  PR_BODY: ${{ github.event.pull_request.body }}
+                  PR_DRAFT: ${{ github.event.pull_request.draft }}
+              run: |
+                  if [ "$PR_DRAFT" = "true" ]; then
+                      echo "Draft PR: verification is not required until it is marked ready."
+                      exit 0
+                  fi
+                  if ! printf '%s' "$PR_BODY" | grep -q "## Verified test plan"; then
+                      echo "::error::Add a '## Verified test plan' section (see .github/pull_request_template.md)."
+                      exit 1
+                  fi
+                  if printf '%s' "$PR_BODY" | grep -qi "not verified"; then
+                      echo "::error::The test plan lists a gate as 'not verified'. Run it, or keep the PR in draft."
+                      exit 1
+                  fi
+                  if printf '%s' "$PR_BODY" | grep -qE '^- (Static|Build|Visual|Runtime) gate[^:]*:[[:space:]]*$'; then
+                      echo "::error::A gate in the test plan is empty. Fill in what you ran and the result, or write 'not applicable: <reason>'."
+                      exit 1
+                  fi
