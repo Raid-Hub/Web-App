@@ -3,9 +3,9 @@
 import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
-import { formattedTimeSince } from "~/util/presentation/dates"
 
 const commonQueryOptions = {
     staleTime: 1000 * 60 * 15,

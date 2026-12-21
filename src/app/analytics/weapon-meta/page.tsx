@@ -7,7 +7,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
-import { toMediumDateString } from "~/util/presentation/dates"
+import { toMediumDateString } from "~/lib/presentation/dates"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"

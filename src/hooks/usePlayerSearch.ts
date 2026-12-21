@@ -3,11 +3,11 @@
 import { Collection } from "@discordjs/collection"
 import { type UserInfoCard } from "bungie-net-core/models"
 import { useCallback, useMemo, useState } from "react"
+import { isPrimaryCrossSave } from "~/lib/destiny/crossSave"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { useDestinyPlayerByBungieName, useSearchByGlobalName } from "~/services/bungie/hooks"
 import { useRaidHubPlayerSearch } from "~/services/raidhub/hooks"
 import { type RaidHubDestinyMembershipType, type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { isPrimaryCrossSave } from "~/util/destiny/crossSave"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
 import { useDebounce } from "./util/useDebounce"
 
 export function usePlayerSearch() {

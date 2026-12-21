@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { type LeaderboardEntryPlayer } from "~/app/leaderboards/LeaderboardEntries"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
-import { bungieProfileIconUrl } from "~/util/destiny"
+import { bungieProfileIconUrl } from "~/lib/destiny"
 
 export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) => {
     const [icon, setIcon] = useState<string>(player.iconUrl ?? bungieProfileIconUrl(null))

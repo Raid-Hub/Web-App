@@ -1,8 +1,8 @@
 "use client"
 
 import { useLocale } from "~/components/providers/LocaleManager"
+import { toMediumDateString } from "~/lib/presentation/dates"
 import { useRaidHubPlayerPopulation } from "~/services/raidhub/useRaidHubPlayerPopulation"
-import { toMediumDateString } from "~/util/presentation/dates"
 import { PopulationGraph } from "./PopulationGraph"
 
 export default function Page() {

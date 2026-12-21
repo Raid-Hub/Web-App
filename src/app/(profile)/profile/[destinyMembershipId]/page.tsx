@@ -2,6 +2,8 @@ import { type Metadata } from "next"
 import { RedirectType, notFound, permanentRedirect } from "next/navigation"
 import { ProfileClientWrapper } from "~/components/profile/ProfileClientWrapper"
 import { ProfilePage } from "~/components/profile/ProfilePage"
+import { bungieProfileIconUrl } from "~/lib/destiny"
+import { isValidDestinyMembershipId } from "~/lib/destiny/routeParams"
 import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByDestinyMembershipId,
@@ -12,8 +14,6 @@ import {
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
 import { getServerSession } from "~/lib/server/auth"
-import { bungieProfileIconUrl } from "~/util/destiny"
-import { isValidDestinyMembershipId } from "~/util/destiny/routeParams"
 
 export const revalidate = 0
 

@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { type ClusterGuardian } from "~/lib/activity/guardians"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
 export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
     const getCharacterIcon = useGetCharacterClass()

@@ -1,8 +1,8 @@
 import { WeaponIcon } from "~/components/WeaponIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useItemDefinition } from "~/hooks/dexie"
+import { formattedNumber } from "~/lib/presentation/formatting"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
-import { formattedNumber } from "~/util/presentation/formatting"
 
 export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; rank: number }) => {
     const { locale } = useLocale()

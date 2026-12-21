@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { type CSSProperties } from "react"
-import { bungieIconUrl, bungieItemWatermarkUrl } from "~/util/destiny"
+import { bungieIconUrl, bungieItemWatermarkUrl } from "~/lib/destiny"
 
 export const WeaponIcon = (props: {
     size: number

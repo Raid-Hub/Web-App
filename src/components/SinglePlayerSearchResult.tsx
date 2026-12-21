@@ -3,10 +3,10 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { bungieProfileIconUrl } from "~/lib/destiny"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { bungieProfileIconUrl } from "~/util/destiny"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { formattedTimeSince } from "~/util/presentation/dates"
 
 export const SinglePlayerSearchResult = (props: {
     size: number

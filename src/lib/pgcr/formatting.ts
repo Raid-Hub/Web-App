@@ -1,4 +1,4 @@
-import { round } from "~/util/math"
+import { round } from "~/lib/math"
 
 /** Max value stored for `time_played_seconds` (Postgres smallint). ~9h 6m 7s. */
 export const TIME_PLAYED_SECONDS_MAX = 32767

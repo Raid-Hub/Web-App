@@ -5,14 +5,14 @@ import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePageProps } from "~/components/PageWrapper"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 import { Card } from "~/shad/card"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToYDHMS } from "~/util/presentation/formatting"
 
 export const Teammates = () => {
     const session = useSession()

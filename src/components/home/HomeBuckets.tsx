@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { getActivePantheonIds, PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
+import { toCustomDateString } from "~/lib/presentation/dates"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import type { RaidHubActivityDefinition, RaidHubManifestResponse } from "~/services/raidhub/types"
 import { CardTitle } from "~/shad/card"
-import { toCustomDateString } from "~/util/presentation/dates"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 import { HomeCard } from "./HomeCard"
 
@@ -38,7 +38,7 @@ export const Buckets = async () => {
     return (
         <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-stretch gap-3 sm:gap-4">
             {raidsBeforeEpic.map(raid => (
-                <RaidCard key={raid.id} raid={raid} manifest={manifest} />
+                <HomeRaidCard key={raid.id} raid={raid} manifest={manifest} />
             ))}
             {activePantheonVersions.length > 0 && (
                 <PantheonCard
@@ -49,7 +49,7 @@ export const Buckets = async () => {
                 />
             )}
             {raidsFromEpic.map(raid => (
-                <RaidCard key={raid.id} raid={raid} manifest={manifest} />
+                <HomeRaidCard key={raid.id} raid={raid} manifest={manifest} />
             ))}
             {pantheonSunsetVersions.length > 0 && (
                 <PantheonCard
@@ -151,7 +151,7 @@ function SplitLinkSection({ title, links }: LinkSection) {
     )
 }
 
-function RaidCard({
+function HomeRaidCard({
     raid,
     manifest
 }: {
