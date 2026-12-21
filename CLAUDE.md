@@ -30,14 +30,18 @@ Next.js 14 canary App Router, React 18, TypeScript, Tailwind v4 + shadcn (`src/c
 
 ## Verifying a change
 
-There is no automated test suite yet (#401), so verification is layered and every PR states which layers it ran.
+There is no automated test suite yet (#401), so verification is layered, and a PR is only marked ready once the layers it needs have actually been run by the author (human or agent) and the results are written in the PR body. Typecheck and lint are not verification of behavior.
 
 1. Static gate, always: `npx tsc --noEmit`, `npx next lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps).
-2. Build gate, for anything touching dependencies, config, layout or routes: `bun run build` with `.env.local` (see Building locally). Paste the route table and "First Load JS" for the changed routes next to the same numbers from main.
-3. Visual gate, for any UI or styling change: run the production build (`bun run start`) on main and on the branch, then with the chrome-devtools MCP screenshot the same routes at 1440px and 390px wide and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots to the PR.
-4. Runtime gate, for hosting or caching changes: deploy a preview and hit the routes above; confirm ISR revalidation, auth sign-in, and the OG image routes.
+2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table and "First Load JS" for the changed routes next to the same numbers from main.
+3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots.
+4. Runtime gate, for hosting or caching changes: on a preview deployment, confirm ISR revalidation, auth sign-in, and the OG image routes.
 
-A PR that skips a layer says so and why.
+Rules:
+- Never substitute mocks or stubs for the real API to claim a gate passed.
+- Check the PR's deployment status before declaring anything verified. Vercel previews have failed on every commit since at least 2026-10-29 (#414), so until that is fixed no PR has a preview to verify against.
+- If a gate cannot run (missing secret, broken preview), stop and tell the owner what is needed. Leave the PR in draft with that gate marked "not verified: <blocker>". Do not open it as ready, and do not fill the gap with a weaker check.
+- When a blocker costs time, fix its root cause or file an issue with the evidence in the same session.
 
 ## Performance work
 
