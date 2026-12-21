@@ -12,15 +12,13 @@ const getPantheonSectionTitle = (activityName: string) => {
 }
 
 const PantheonSectionHeader = ({ title }: { title: string }) => (
-    <header className="border-border/40 border-b pb-3">
+    <header className="border-line border-b pb-2">
         {title !== "Pantheon" && (
-            <span className="text-muted-foreground block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+            <span className="text-subtle block text-xs font-semibold tracking-wider uppercase">
                 Pantheon
             </span>
         )}
-        <h3 className="text-foreground/95 truncate text-base font-semibold tracking-tight sm:text-lg">
-            {title}
-        </h3>
+        <h3 className="truncate text-lg font-semibold">{title}</h3>
     </header>
 )
 
@@ -37,7 +35,7 @@ const PantheonModeGrid = ({
     isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
 }) => (
-    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {modes
             .toSorted((a, b) => b - a)
             .map(mode => (
@@ -110,7 +108,7 @@ export const PantheonLayout = ({
     return (
         <div className="flex w-full flex-col gap-8">
             {pantheonSections.map(section => (
-                <section key={section.activityId} className="flex flex-col gap-4">
+                <section key={section.activityId} className="flex flex-col gap-3">
                     <PantheonSectionHeader title={section.title} />
                     <PantheonModeGrid
                         modes={section.modes}

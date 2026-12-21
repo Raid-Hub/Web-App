@@ -14,6 +14,7 @@ import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/ho
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
+import { PageHeader } from "~/shad/page-header"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/util/destiny"
 import { fixClanName } from "~/util/destiny/fixClanName"
 import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
@@ -127,14 +128,14 @@ export function UserCard() {
             : Lock
 
     return (
-        <Card className="w-full">
+        <Card className="w-full gap-0">
             <CardHeader
                 className="relative h-16 overflow-hidden bg-center object-cover p-0 md:h-24"
                 style={{
                     backgroundImage: `url(${emblemBannerUrl})`
                 }}>
                 {!!raidHubUser?.badges.length && (
-                    <div className="top-1/2 left-40 z-20 flex gap-4 border-1 bg-zinc-700/30 p-2 max-sm:h-16 md:absolute md:-translate-y-1/2 md:bg-zinc-700/50">
+                    <div className="border-line bg-background/60 top-1/2 left-40 z-20 flex gap-4 border p-2 max-sm:h-16 md:absolute md:-translate-y-1/2">
                         {raidHubUser?.badges
                             ?.slice(0, 5)
                             .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
@@ -142,48 +143,52 @@ export function UserCard() {
                 )}
             </CardHeader>
 
-            <div className="flex w-full flex-col flex-wrap gap-x-6 gap-y-4 p-3 md:flex-row md:items-center">
-                {/* Profile Picture */}
+            <div className="flex w-full flex-col gap-4 p-4">
                 <div className="flex gap-4">
-                    <Avatar className="size-20 border-1 md:-mt-16 md:size-28">
+                    <Avatar className="border-line size-20 border md:-mt-12 md:size-28">
                         <AvatarImage src={icon} alt="profile picture" className="object-cover" />
                     </Avatar>
-
-                    {/* Name and clan */}
-                    <div className="flex flex-col items-start gap-1 p-1">
-                        <h1 className="flex items-center gap-2 text-2xl">
-                            {isPrivate && (
-                                <span
-                                    title="The owner of this profile has chosen to keep their activity history private."
-                                    aria-label="Private profile"
-                                    className="inline-flex">
-                                    <PrivacyLockIcon className="text-raidhub" />
-                                </span>
-                            )}
-                            <span>
-                                {displayName}
-                                {displayNameCode && (
-                                    <span className="text-secondary font-normal">
-                                        #{displayNameCode}
-                                    </span>
-                                )}
-                            </span>
-                        </h1>
-                        {clan && (
-                            <div className="m-0.5 text-lg">
-                                <Link href={`/clan/${clan.groupId}`} className="text-secondary">
+                    <PageHeader
+                        className="mb-0 min-w-0 flex-1 items-start"
+                        label={
+                            clan && (
+                                <Link
+                                    href={`/clan/${clan.groupId}`}
+                                    className="hover:text-foreground">
                                     {clanTitle}
                                 </Link>
+                            )
+                        }
+                        title={
+                            <span className="flex items-center gap-2">
+                                {isPrivate && (
+                                    <span
+                                        title="The owner of this profile has chosen to keep their activity history private."
+                                        aria-label="Private profile"
+                                        className="inline-flex">
+                                        <PrivacyLockIcon className="text-raidhub size-5" />
+                                    </span>
+                                )}
+                                <span className="min-w-0 break-words">
+                                    {displayName}
+                                    {displayNameCode && (
+                                        <span className="text-subtle font-normal">
+                                            #{displayNameCode}
+                                        </span>
+                                    )}
+                                </span>
+                            </span>
+                        }
+                        actions={
+                            <div className="flex flex-col gap-2 md:items-end">
+                                <CommunityProfiles />
+                                <UserCardSocials />
                             </div>
-                        )}
-                    </div>
+                        }
+                    />
                 </div>
 
                 <UserRanks />
-                <div className="space-y-4">
-                    <CommunityProfiles />
-                    <UserCardSocials />
-                </div>
             </div>
         </Card>
     )

@@ -3,7 +3,6 @@ import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { type ProfileProps } from "~/lib/profile/types"
-import { cn } from "~/lib/tw"
 import { useRaidHubPlayer } from "~/services/raidhub/useRaidHubPlayers"
 import { secondsToHMS, secondsToYDHMS } from "~/util/presentation/formatting"
 
@@ -13,7 +12,7 @@ export const UserRanks = () => {
 
     return (
         playerQuery.data && (
-            <div className="grid grid-cols-5 gap-3 max-sm:grid-cols-2">
+            <div className="border-line grid grid-cols-5 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
                 <StatCard
                     title="WFR Score"
                     leaderboardPath="world-first-rankings"
@@ -82,12 +81,9 @@ const StatCard = ({
 }) => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const { rankingTiers } = useRaidHubManifest()
-    const { tierName, tierColor } = useMemo(() => {
+    const { tierName } = useMemo(() => {
         if (rank == -1) {
-            return {
-                tierName: "Unranked",
-                tierColor: "bg-gray-500/80"
-            }
+            return { tierName: "Unranked" }
         }
 
         if (rank <= 500)
@@ -96,8 +92,7 @@ const StatCard = ({
                     <span>
                         Rank <b>#{rank}</b>
                     </span>
-                ),
-                tierColor: "bg-pink-500/80"
+                )
             }
 
         for (const split of rankingTiers) {
@@ -112,11 +107,13 @@ const StatCard = ({
     const Comp = leaderboardPath ? Link : "div"
     return (
         <Comp
-            className={cn("border-1 bg-black/20 px-3 py-2 text-gray-200 shadow-md", tierColor)}
+            className="border-line hover:bg-raidhub/5 flex flex-col gap-0.5 border-l px-3 first:border-l-0 first:pl-0 max-md:odd:border-l-0 max-md:odd:pl-0"
             href={`/leaderboards/individual/global/${leaderboardPath}?player=${destinyMembershipId}`}>
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <p className="text-lg font-light">{tierName}</p>
-            <p className="text-sm font-semibold">{value}</p>
+            <span className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                {title}
+            </span>
+            <span className="text-sm tabular-nums">{tierName}</span>
+            <span className="text-muted-foreground text-sm tabular-nums">{value}</span>
         </Comp>
     )
 }

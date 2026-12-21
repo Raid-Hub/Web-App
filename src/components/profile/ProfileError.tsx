@@ -1,17 +1,17 @@
 "use client"
 
-import { ErrorCard } from "~/components/ErrorCard"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { type RaidHubErrorCode } from "~/services/raidhub/types"
+import { Alert } from "~/shad/alert"
 
 export const ProfileError = ({ error }: { error: unknown }) =>
     error instanceof RaidHubError ? (
-        <ErrorCard>
+        <Alert variant="alert" className="flex-col gap-0">
             <p>
                 <code>{error.errorCode}</code>
             </p>
             <p>{getMessage(error.errorCode)}</p>
-        </ErrorCard>
+        </Alert>
     ) : null
 
 const getMessage = (errorCode: RaidHubErrorCode) => {
