@@ -38,7 +38,7 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 - Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
 - No pills, badges or stat tiles.
-- Orange (`raidhub`) appears in three places only: as text, as the active-tab underline, and as the 5% row-hover tint (`hover:bg-raidhub/5`). It is never a background behind a label. The only filled orange controls are the `default` `Button` variant and a checked `Checkbox`.
+- Orange (`raidhub`) appears in two places only: as text and as the active-tab underline. Row hover is the neutral `hover:bg-raise`. It is never a background behind a label. The only filled orange controls are the `default` `Button` variant and a checked `Checkbox`.
 - Numbers use tabular figures (`tabular-nums`).
 - Colors come from tokens. Never write a hex or rgb value, never use the raw gray palette (`gray-*`, `zinc-*`, `neutral-*`), and never use arbitrary pixel text sizes such as `text-[13px]`.
 
@@ -135,7 +135,7 @@ Do not give `TabsTrigger` a background, border or radius to make it look like a 
 
 ### Table
 
-Use `Table` for any tabular data. It renders an open ledger: a `line-strong` rule under the header, a `line` hairline under each row, no row background, and an orange 5% tint on hover. Header cells are 12px uppercase `subtle`; body cells are 14px.
+Use `Table` for any tabular data. It renders an open ledger: a `line-strong` rule under the header, a `line` hairline under each row, no row background, and a neutral `raise` fill on hover. Header cells are 12px uppercase `subtle`; body cells are 14px.
 
 Pass `numeric` to `TableHead` and `TableCell` on number columns. It right-aligns the cell and applies `tabular-nums`. Set it on the header and the cells of the same column so they stay aligned.
 

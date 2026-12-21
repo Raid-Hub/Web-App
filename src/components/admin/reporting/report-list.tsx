@@ -69,7 +69,7 @@ export function ReportList({
                     key={report.reportId}
                     className={cn(
                         "cursor-pointer px-3 py-2 transition-colors",
-                        selectedReportId === report.reportId ? "bg-muted" : "hover:bg-raidhub/5"
+                        selectedReportId === report.reportId ? "bg-accent" : "hover:bg-raise"
                     )}
                     onClick={() => onSelectReport(report.reportId, report.instanceId)}>
                     <div className="mb-1 flex items-start justify-between">
