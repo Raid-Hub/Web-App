@@ -25,7 +25,11 @@ const DropDownTitle = styled.div`
     margin: 0.3em 0;
 `
 
-const DropdownItemContainer = styled(Flex)`
+const DropdownItemContainer = styled(Flex).attrs({
+    $padding: 0.2,
+    $align: "space-between",
+    $fullWidth: true
+})`
     cursor: pointer;
     &:hover {
         background-color: color-mix(
@@ -35,8 +39,3 @@ const DropdownItemContainer = styled(Flex)`
         );
     }
 `
-DropdownItemContainer.defaultProps = {
-    $padding: 0.2,
-    $align: "space-between",
-    $fullWidth: true
-}

@@ -277,10 +277,6 @@ export const RaidsWrapper = () => {
     )
 }
 
-const Tab = styled(H4)`
+const Tab = styled(H4).attrs({ $mBlock: 0.2 })`
     padding: 0.5rem;
 `
-
-Tab.defaultProps = {
-    $mBlock: 0.2
-}

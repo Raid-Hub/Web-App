@@ -15,6 +15,7 @@ export const Grid = styled.div.attrs<{
     $relative?: boolean
 }>(attrs => ({
     ...attrs,
+    $gap: attrs.$gap ?? 1.5,
     $minCardWidth: attrs.$minCardWidth ?? 250,
     $minCardWidthMobile: attrs.$minCardWidthMobile ?? (attrs.$minCardWidth ?? 250) * 0.8
 }))`
@@ -37,7 +38,3 @@ export const Grid = styled.div.attrs<{
     gap: ${props => props.$gap}rem;
     width: ${props => (props.$fullWidth ? "100%" : "auto")};
 `
-
-Grid.defaultProps = {
-    $gap: 1.5
-}
