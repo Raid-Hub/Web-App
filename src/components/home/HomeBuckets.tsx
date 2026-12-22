@@ -83,8 +83,10 @@ function SplashHeader({
     versionId,
     releaseDate,
     expanded,
-    onToggle
+    onToggle,
+    className
 }: {
+    className?: string
     title: string
     activityId?: number | null
     versionId?: number | null
@@ -95,7 +97,7 @@ function SplashHeader({
     const formattedReleaseDate = formatReleaseDate(releaseDate)
 
     return (
-        <CardArt className="cursor-pointer md:cursor-default" onClick={onToggle}>
+        <CardArt className={cn("cursor-pointer md:cursor-default", className)} onClick={onToggle}>
             {activityId ? (
                 <CloudflareActivitySplash
                     activityId={activityId}
@@ -256,8 +258,9 @@ function PantheonCard({
     }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
 
     return (
-        <Card className="gap-0 md:col-span-full">
+        <Card className="gap-0 md:col-span-full md:flex-row">
             <SplashHeader
+                className="md:h-auto md:min-h-32 md:w-80 md:shrink-0"
                 title={title}
                 activityId={activityId}
                 releaseDate={releaseDate}
@@ -266,7 +269,7 @@ function PantheonCard({
             />
             <div
                 className={cn(
-                    "border-line divide-line flex flex-col divide-y border-t md:grid md:grid-cols-2 md:divide-x md:divide-y-0",
+                    "border-line divide-line flex flex-col divide-y border-t md:flex-1 md:border-t-0 md:border-l",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
