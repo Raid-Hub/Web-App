@@ -115,7 +115,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                 <span className="hidden shrink-0 items-center gap-2 md:flex">
                     {mvp === player.playerInfo.membershipId && <PlayerBadge variant="mvp" />}
                     {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                    {!player.completed && <PlayerBadge variant="dnf" />}
+                    {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
                 </span>
 
                 <Link

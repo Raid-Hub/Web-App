@@ -364,7 +364,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                 />
                             )}
                             {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                            {!player.completed && <PlayerBadge variant="dnf" />}
+                            {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
                             {player.characters.length === 1 && (
                                 <span className="text-subtle text-xs">
                                     {getCharacterIcon(player.characters[0].classHash)[1]}
