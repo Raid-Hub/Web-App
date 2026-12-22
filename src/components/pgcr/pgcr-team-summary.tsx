@@ -129,7 +129,7 @@ const ColumnLeader = ({
             <span className="text-subtle text-xs tabular-nums">
                 <span className="text-foreground/85 font-semibold">{value}</span>
                 {caption && ` ${caption}`}
-                {shareLabel && ` · ${shareLabel}`}
+                {shareLabel && ` / ${shareLabel}`}
             </span>
         </button>
     )
