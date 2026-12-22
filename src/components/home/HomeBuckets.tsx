@@ -243,7 +243,7 @@ function PantheonCard({
     }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
 
     return (
-        <Card className="gap-0">
+        <Card className="gap-0 md:col-span-full">
             <SplashHeader
                 title={title}
                 activityId={activityId}
@@ -253,7 +253,7 @@ function PantheonCard({
             />
             <div
                 className={cn(
-                    "border-line divide-line flex flex-col divide-y border-t",
+                    "border-line divide-line flex flex-col divide-y border-t md:grid md:grid-cols-2 md:divide-x md:divide-y-0",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
