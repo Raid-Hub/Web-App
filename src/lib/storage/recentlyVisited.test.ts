@@ -36,7 +36,22 @@ describe("RecentlyVisited.displayTitle", () => {
                 path: "/leaderboards/individual/global/full-clears",
                 title: "Full Clears Leaderboards"
             })
-        ).toBe("Full Clears")
+        ).toBe("Global Full Clears")
+    })
+
+    test("names the leaderboard scope and drops the repeated Pantheon prefix", () => {
+        expect(
+            RecentlyVisited.displayTitle({
+                path: "/leaderboards/individual/global/clears",
+                title: "Clears Leaderboards"
+            })
+        ).toBe("Global Clears")
+        expect(
+            RecentlyVisited.displayTitle({
+                path: "/leaderboards/team/custom/pantheon-community-race",
+                title: "Pantheon: Monument of Triumph: Insurrection Prime Revolutionary Community Race"
+            })
+        ).toBe("Insurrection Prime Revolutionary Community Race")
     })
 
     test("keeps the clan leaderboard title whole", () => {
@@ -54,10 +69,10 @@ describe("RecentlyVisited.merge", () => {
     })
 
     test("drops the oldest page once the list is full", () => {
-        const full = Array.from({ length: 10 }, (_, i) => visit(`/p${i}`))
+        const full = Array.from({ length: 5 }, (_, i) => visit(`/p${i}`))
         const merged = RecentlyVisited.merge(full, visit("/new"))
-        expect(merged).toHaveLength(10)
+        expect(merged).toHaveLength(5)
         expect(merged[0].path).toBe("/new")
-        expect(merged.map(page => page.path)).not.toContain("/p9")
+        expect(merged.map(page => page.path)).not.toContain("/p4")
     })
 })

@@ -6,6 +6,7 @@ import { useMemo } from "react"
 import { ClanMember, type ClanMemberProps } from "~/app/clan/ClanMember"
 import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
+import { ClanVisitedRecorder } from "~/components/clan/ClanVisitedRecorder"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { fixClanName } from "~/lib/destiny/fixClanName"
@@ -124,6 +125,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
 
     return (
         <div>
+            <ClanVisitedRecorder banner={clan.detail.clanInfo.clanBannerData} />
             <PageHeader
                 label="Clan"
                 title={

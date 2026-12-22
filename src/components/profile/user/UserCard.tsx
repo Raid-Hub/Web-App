@@ -5,6 +5,7 @@ import { Lock, LockOpen } from "lucide-react"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
@@ -129,6 +130,7 @@ export function UserCard() {
 
     return (
         <Card className="w-full gap-0">
+            <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
                 className="relative h-16 overflow-hidden bg-center object-cover p-0 md:h-24"
                 style={{

@@ -5,17 +5,21 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { formattedTimeSince } from "~/lib/presentation/dates"
-import { RecentlyVisited, type VisitedPage } from "~/lib/storage/recentlyVisited"
-import { VisitedKindIcon } from "./VisitedKindIcon"
-
-const HOME_ENTRIES = 5
+import {
+    RecentlyVisited,
+    type VisitedPage,
+    type VisitedVisual
+} from "~/lib/storage/recentlyVisited"
+import { VisitedEntryIcon } from "./VisitedEntryIcon"
 
 export const HomeRecentlyVisited = () => {
     const { locale } = useLocale()
     const [pages, setPages] = useState<VisitedPage[]>([])
+    const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
 
     useEffect(() => {
         setPages(RecentlyVisited.read())
+        setVisuals(RecentlyVisited.readVisuals())
     }, [])
 
     if (!pages.length) return null
@@ -40,16 +44,18 @@ export const HomeRecentlyVisited = () => {
                 </button>
             </div>
             <ul>
-                {pages.slice(0, HOME_ENTRIES).map(page => (
+                {pages.map(page => (
                     <li key={page.path}>
                         <Link
                             href={page.path}
-                            className="hover:bg-raise flex items-center gap-3 px-1 py-1.5 text-sm transition-colors">
-                            <VisitedKindIcon kind={page.kind} />
-                            <span className="min-w-0 flex-1">
-                                {RecentlyVisited.displayTitle(page)}
-                            </span>
-                            <span className="text-subtle shrink-0 text-xs tabular-nums">
+                            className="hover:bg-raise grid grid-cols-[1.5rem_minmax(0,1fr)_8rem] items-center gap-3 px-1 py-1.5 text-sm transition-colors">
+                            <VisitedEntryIcon
+                                kind={page.kind}
+                                path={page.path}
+                                visual={visuals[page.path]}
+                            />
+                            <span className="min-w-0">{RecentlyVisited.displayTitle(page)}</span>
+                            <span className="text-subtle text-right text-xs tabular-nums">
                                 {formattedTimeSince(new Date(page.visitedAt), locale)}
                             </span>
                         </Link>

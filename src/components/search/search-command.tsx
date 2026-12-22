@@ -4,13 +4,17 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
-import { VisitedKindIcon } from "~/components/home/VisitedKindIcon"
+import { VisitedEntryIcon } from "~/components/home/VisitedEntryIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
-import { RecentlyVisited, type VisitedPage } from "~/lib/storage/recentlyVisited"
+import {
+    RecentlyVisited,
+    type VisitedPage,
+    type VisitedVisual
+} from "~/lib/storage/recentlyVisited"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -38,9 +42,13 @@ export function SearchCommand() {
     )
     const router = useRouter()
     const [visitedPages, setVisitedPages] = useState<VisitedPage[]>([])
+    const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
 
     useEffect(() => {
-        if (open) setVisitedPages(RecentlyVisited.read().slice(0, 6))
+        if (open) {
+            setVisitedPages(RecentlyVisited.read())
+            setVisuals(RecentlyVisited.readVisuals())
+        }
     }, [open])
 
     useEffect(() => {
@@ -113,7 +121,11 @@ export function SearchCommand() {
                                     router.push(page.path)
                                     setOpen(false)
                                 }}>
-                                <VisitedKindIcon kind={page.kind} className="size-5" />
+                                <VisitedEntryIcon
+                                    kind={page.kind}
+                                    path={page.path}
+                                    visual={visuals[page.path]}
+                                />
                                 <span>{RecentlyVisited.displayTitle(page)}</span>
                             </CommandItem>
                         ))}
