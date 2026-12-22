@@ -98,7 +98,6 @@ const PantheonModeGrid = ({
     modes,
     instancesByMode,
     isLoading,
-    isExpanded,
     getActivityIdForVersion,
     gauntletRaceEntry,
     pantheonVersionFirstEntries,
@@ -107,7 +106,6 @@ const PantheonModeGrid = ({
     modes: readonly number[]
     instancesByMode: Collection<number, Collection<string, RaidHubInstanceForPlayer>> | null
     isLoading: boolean
-    isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
     gauntletRaceEntry: RaidHubGauntletRaceEntry | null
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
@@ -131,7 +129,6 @@ const PantheonModeGrid = ({
                             pantheonVersionFirstEntries,
                             getVersionString
                         )}
-                        isExpanded={isExpanded}
                     />
                 </RaidCardContext>
             ))}
@@ -141,12 +138,10 @@ const PantheonModeGrid = ({
 export const PantheonLayout = ({
     instances,
     isLoading,
-    isExpanded,
     gauntletRaceEntry,
     pantheonVersionFirstEntries
 }: {
     instances: Collection<string, RaidHubInstanceForPlayer>[]
-    isExpanded: boolean
     isLoading: boolean
     gauntletRaceEntry: RaidHubGauntletRaceEntry | null
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
@@ -207,7 +202,6 @@ export const PantheonLayout = ({
                         modes={section.modes}
                         instancesByMode={instancesByMode}
                         isLoading={isLoading}
-                        isExpanded={isExpanded}
                         getActivityIdForVersion={getActivityIdForVersion}
                         gauntletRaceEntry={gauntletRaceEntry}
                         pantheonVersionFirstEntries={pantheonVersionFirstEntries}

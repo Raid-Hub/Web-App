@@ -19,7 +19,6 @@ import {
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
-import { Checkbox } from "~/shad/checkbox"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
@@ -141,7 +140,6 @@ export const RaidsWrapper = () => {
         tab: TabTitle
     }>()
 
-    const [isExpanded, setIsExpanded] = useLocalStorage<boolean>("raid-cards-expanded", false)
     const [tabLocal, setTabLocal] = useLocalStorage<TabTitle>("player-profile-tab", "classic")
 
     const setTab = useCallback(
@@ -167,7 +165,6 @@ export const RaidsWrapper = () => {
                                 raidId={raidId}>
                                 <RaidCard
                                     leaderboardEntry={leaderboardEntriesByRaid?.get(raidId) ?? null}
-                                    isExpanded={isExpanded}
                                 />
                             </RaidCardContext>
                         ))}
@@ -180,7 +177,6 @@ export const RaidsWrapper = () => {
                             id => activitiesByRaid?.get(id) ?? new Collection()
                         )}
                         isLoading={isLoadingActivities || !areMembershipsFetched}
-                        isExpanded={isExpanded}
                         gauntletRaceEntry={gauntletRaceEntry}
                         pantheonVersionFirstEntries={pantheonVersionFirstEntries}
                     />
@@ -211,7 +207,6 @@ export const RaidsWrapper = () => {
         leaderboardEntriesByRaid,
         gauntletRaceEntry,
         pantheonVersionFirstEntries,
-        isExpanded,
         membershipIds
     ])
 
@@ -243,18 +238,6 @@ export const RaidsWrapper = () => {
                                 <ToolbarItem label="Filter">
                                     <FilterSelect />
                                 </ToolbarItem>
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="expand-cards"
-                                        checked={isExpanded}
-                                        onCheckedChange={checked => setIsExpanded(checked === true)}
-                                    />
-                                    <label
-                                        htmlFor="expand-cards"
-                                        className="text-subtle cursor-pointer text-xs font-semibold tracking-wider uppercase">
-                                        Expanded
-                                    </label>
-                                </div>
                             </>
                         )}
                         {tab !== "teammates" && (
