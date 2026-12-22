@@ -101,7 +101,7 @@ export async function postRaidHubApi<
     )
 }
 
-function createHeaders(init?: HeadersInit) {
+export function createHeaders(init?: HeadersInit) {
     const headers = new Headers(init)
     const apiKey = process.env.RAIDHUB_API_KEY
     if (apiKey) {
@@ -111,17 +111,14 @@ function createHeaders(init?: HeadersInit) {
     if (typeof window === "undefined") {
         headers.set(
             "Origin",
-            process.env.DEPLOY_URL ??
-                (process.env.VERCEL_URL
-                    ? `https://${process.env.VERCEL_URL}`
-                    : `https://localhost:${process.env.PORT ?? 3000}`)
+            process.env.DEPLOY_URL ?? `https://localhost:${process.env.PORT ?? 3000}`
         )
     }
 
     return headers
 }
 
-async function fetchRaidHub<R>(
+export async function fetchRaidHub<R>(
     url: URL,
     init: RequestInit,
     fetchFn = fetch

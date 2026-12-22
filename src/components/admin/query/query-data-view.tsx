@@ -2,14 +2,14 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
+import { o } from "~/lib/o"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import {
     type RaidHubAdminQueryBody,
     type RaidHubAdminQueryResponse,
     type RaidHubErrorSchema
 } from "~/services/raidhub/types"
-import { o } from "~/util/o"
-import { secondsToHMS } from "~/util/presentation/formatting"
 import { SQLTable } from "./table/SQLTable"
 
 export const DataView = ({
@@ -85,13 +85,13 @@ export const DataView = ({
         }
         if (mutation.data.type === "EXPLAIN") {
             return (
-                <div className="border-line-dark/60 bg-surface-dark/60 relative w-max max-w-full overflow-auto border p-2">
+                <div className="border-line bg-card relative w-max max-w-full overflow-auto border p-2">
                     <pre>{mutation.data.data.join("\n")}</pre>
                 </div>
             )
         } else if (!mutation.data.data.length) {
             return (
-                <div className="border-line-dark/60 bg-surface-dark/60 relative w-max max-w-full overflow-auto border p-2">
+                <div className="border-line bg-card relative w-max max-w-full overflow-auto border p-2">
                     {"No rows :("}
                 </div>
             )

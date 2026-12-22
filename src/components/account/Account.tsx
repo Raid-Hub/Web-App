@@ -61,10 +61,10 @@ const Account = ({ session, providers }: AccountProps) => {
 
     const { discordProvider, twitchProvider, twitterProvider, youtubeProvider } = useMemo(
         () => ({
-            discordProvider: providers?.get("discord"),
-            twitchProvider: providers?.get("twitch"),
-            twitterProvider: providers?.get("twitter"),
-            youtubeProvider: providers?.get("youtube")
+            discordProvider: providers.get("discord"),
+            twitchProvider: providers.get("twitch"),
+            twitterProvider: providers.get("twitter"),
+            youtubeProvider: providers.get("youtube")
         }),
         [providers]
     )
@@ -73,8 +73,8 @@ const Account = ({ session, providers }: AccountProps) => {
         <>
             <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
             <section className="mb-[1em] flex flex-col flex-wrap content-start">
-                <div className="flex flex-wrap gap-[1em] rounded-[10px] bg-[#1a191941] p-[2em]">
-                    {session?.user.profiles.map(profile => (
+                <div className="bg-card flex flex-wrap gap-[1em] p-[2em]">
+                    {session.user.profiles.map(profile => (
                         <Link
                             key={profile.destinyMembershipId}
                             href={`/profile/${profile.destinyMembershipId}`}>

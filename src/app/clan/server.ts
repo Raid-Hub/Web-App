@@ -1,13 +1,13 @@
 import { getClanBannerSource } from "bungie-net-core/endpoints/Destiny2"
 import { getGroup } from "bungie-net-core/endpoints/GroupV2"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export type PageProps = {
-    params: {
+    params: Promise<{
         groupId: string
-    }
+    }>
 }
 
 const clanClient = new ServerBungieClient({

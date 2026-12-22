@@ -5,10 +5,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { formattedTimeSince } from "~/lib/presentation/dates"
+import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { formattedNumber, formattedTimeSince, secondsToYDHMS } from "~/util/presentation/formatting"
 
 export interface ClanMemberProps {
     bungie: GroupMember
@@ -61,7 +62,7 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
             </div>
             <div>
                 <div>{displayName}</div>
-                <div className="text-fg-secondary text-[0.8em]">{statValue}</div>
+                <div className="text-muted-foreground text-[0.8em]">{statValue}</div>
             </div>
             {bungie.memberType > 2 && (
                 <div className="absolute top-[10px] right-[10px]">

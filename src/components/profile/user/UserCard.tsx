@@ -7,6 +7,10 @@ import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
+import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
+import { decodeHtmlEntities } from "~/lib/presentation/formatting"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
 import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bungie/hooks"
@@ -14,11 +18,7 @@ import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/ho
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/util/destiny"
-import { fixClanName } from "~/util/destiny/fixClanName"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { decodeHtmlEntities } from "~/util/presentation/formatting"
-import { CommunityProfiles } from "./CommunityProfiles."
+import { CommunityProfiles } from "./CommunityProfiles"
 import { ProfileBadge } from "./ProfileBadge"
 import { UserCardSocials } from "./UserCardSocials"
 import { UserRanks } from "./UserRanks"
@@ -135,9 +135,9 @@ export function UserCard() {
                 }}>
                 {!!raidHubUser?.badges.length && (
                     <div className="top-1/2 left-40 z-20 flex gap-4 border-1 bg-zinc-700/30 p-2 max-sm:h-16 md:absolute md:-translate-y-1/2 md:bg-zinc-700/50">
-                        {raidHubUser?.badges
-                            ?.slice(0, 5)
-                            .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
+                        {raidHubUser.badges.slice(0, 5).map(badge => (
+                            <ProfileBadge key={badge.id} {...badge} size={24} />
+                        ))}
                     </div>
                 )}
             </CardHeader>

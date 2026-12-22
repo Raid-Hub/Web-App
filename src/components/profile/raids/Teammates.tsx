@@ -4,15 +4,15 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
-import { ErrorCard } from "~/components/ErrorCard"
 import { usePageProps } from "~/components/PageWrapper"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
+import { Alert } from "~/shad/alert"
 import { Card } from "~/shad/card"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToYDHMS } from "~/util/presentation/formatting"
 
 export const Teammates = () => {
     const session = useSession()
@@ -30,7 +30,7 @@ export const Teammates = () => {
                 {
                     headers: session.data?.raidHubAccessToken?.value
                         ? {
-                              Authorization: `Bearer ${session.data?.raidHubAccessToken?.value}`
+                              Authorization: `Bearer ${session.data.raidHubAccessToken.value}`
                           }
                         : {}
                 }
@@ -47,12 +47,12 @@ export const Teammates = () => {
     if (teammates.isError) {
         return (
             <div className="relative w-full">
-                <ErrorCard>
+                <Alert variant="error" className="p-4">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
-                </ErrorCard>
+                </Alert>
             </div>
         )
     }
@@ -62,9 +62,7 @@ export const Teammates = () => {
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                 {teammates.data.map((teammate, idx) => (
                     <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <div className="text-fg-secondary absolute top-[5px] left-[5px]">
-                            {idx + 1}
-                        </div>
+                        <div className="text-subtle absolute top-[5px] left-[5px]">{idx + 1}</div>
                         <div className="flex flex-col items-center justify-center gap-1">
                             <Link
                                 href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}

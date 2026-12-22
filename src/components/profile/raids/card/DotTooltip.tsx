@@ -1,10 +1,10 @@
 import { useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { compactTimeSince } from "~/lib/presentation/dates"
+import { secondsToHMS, wrapText } from "~/lib/presentation/formatting"
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
 import { Tag } from "~/models/tag"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
-import { secondsToHMS, wrapText } from "~/util/presentation/formatting"
-import { getRelativeTime } from "~/util/presentation/pastDates"
 import { FULL_HEIGHT } from "./DotGraph"
 
 export type DotTooltipProps = {
@@ -19,7 +19,7 @@ export type DotTooltipProps = {
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     const { getVersionString } = useRaidHubManifest()
     const dateString = useMemo(
-        () => getRelativeTime(new Date(activity.dateCompleted)),
+        () => compactTimeSince(new Date(activity.dateCompleted)),
         [activity.dateCompleted]
     )
 

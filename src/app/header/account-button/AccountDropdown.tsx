@@ -28,26 +28,26 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     const animate: keyof typeof variants = props.isDropdownOpen ? "open" : "closed"
 
-    const primaryProfile = sessionData?.user?.profiles?.find(
+    const primaryProfile = sessionData?.user.profiles.find(
         p => p.destinyMembershipId === sessionData.primaryDestinyMembershipId
     )
 
     return (
         <m.div
-            className="bg-surface-medium/45 [&_a]:text-fg-primary fixed top-[4em] right-[0.5em] z-[101] w-[250px] origin-top rounded-[6px] shadow-[0px_8px_16px_0px_rgba(0,0,0,0.2)]"
+            className="bg-card/45 [&_a]:text-foreground fixed top-[4em] right-[0.5em] z-[101] w-[250px] origin-top shadow-[0px_8px_16px_0px_rgba(0,0,0,0.2)]"
             initial={"closed"}
             animate={animate}
             variants={variants}>
-            <div className="border-line-dark/40 [&_hr]:border-line-dark/40 flex w-full flex-col items-start justify-center gap-1 overflow-hidden rounded-[inherit] border p-[0.85rem] [&_hr]:w-full [&_hr]:border-2">
+            <div className="border-line [&_hr]:border-line flex w-full flex-col items-start justify-center gap-1 overflow-hidden border p-[0.85rem] [&_hr]:w-full [&_hr]:border-2">
                 {status === "authenticated" ? (
                     <>
                         <div>
-                            {sessionData?.user.name && (
+                            {sessionData.user.name && (
                                 <div className="text-[1.2rem] font-semibold">
                                     {sessionData.user.name}
                                 </div>
                             )}
-                            <div className="text-fg-secondary text-[0.875rem]">
+                            <div className="text-muted-foreground text-[0.875rem]">
                                 {primaryProfile?.destinyMembershipId ??
                                     "No linked Destiny Accounts"}
                             </div>

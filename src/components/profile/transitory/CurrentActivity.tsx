@@ -12,6 +12,8 @@ import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useActivityDefinition, useActivityModeDefinition, useItemDefinition } from "~/hooks/dexie"
 import { useTimer } from "~/hooks/util/useTimer"
+import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import type { ProfileProps } from "~/lib/profile/types"
 import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
 import { useProfileLiveData, useProfileTransitory } from "~/services/bungie/hooks"
@@ -21,8 +23,6 @@ import {
 } from "~/services/raidhub/fetchPlayersBasic"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Card } from "~/shad/card"
-import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/util/destiny"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
 import { Latest } from "./Latest"
 
 const commonTransitoryQuerySettings = {

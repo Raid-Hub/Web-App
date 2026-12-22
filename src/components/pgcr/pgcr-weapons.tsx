@@ -5,9 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
-import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
 
 interface WeaponData {
     kills: number
@@ -134,7 +134,7 @@ const WeaponRow = ({
     compact = false
 }: WeaponRowProps & { compact?: boolean }) => {
     const { data } = usePGCRContext()
-    const imageUrl = bungieItemUrl(icon ?? "")
+    const imageUrl = bungieItemUrl(icon)
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
 

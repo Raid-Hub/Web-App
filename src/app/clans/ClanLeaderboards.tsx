@@ -9,10 +9,10 @@ import PreviousArrow from "~/components/icons/PreviousArrow"
 import PreviousArrowSkip from "~/components/icons/PreviousArrowSkip"
 import ReloadArrow from "~/components/icons/ReloadArrow"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
-import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 type THParams = { title: string; setSortColumn: () => void; isActive: boolean }
 
@@ -55,7 +55,7 @@ export const ClanLeaderboards = () => {
 
     return (
         <>
-            <div className="relative w-max max-w-full overflow-auto border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+            <div className="border-line bg-card relative w-max max-w-full overflow-auto border p-2 transition-transform duration-100 ease-in-out">
                 <div className="flex items-center justify-center gap-4">
                     <ReloadArrow
                         sx={25}

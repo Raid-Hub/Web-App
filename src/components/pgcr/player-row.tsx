@@ -6,13 +6,13 @@ import { useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
+import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getActivityParticipationPercentage } from "~/lib/pgcr/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { Button } from "~/shad/button"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToHMS } from "~/util/presentation/formatting"
 import { PlayerBadge } from "./player-badge"
 
 interface PlayerRowProps {
@@ -40,7 +40,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
 
     const getCharacterIcon = useGetCharacterClass()
 
-    // player.completed ? "opacity-25 md:opacity-10" : "opacity-15 md:opacity-5"
     return (
         <Button
             variant="ghost"

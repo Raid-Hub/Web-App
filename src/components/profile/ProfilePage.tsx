@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react"
-import { Loading } from "~/components/Loading"
+import { Skeleton } from "~/shad/skeleton"
 import { RaidsWrapper } from "./raids/RaidsWrapper"
 import { CurrentActivity } from "./transitory/CurrentActivity"
 import { LatestRaid } from "./transitory/LatestRaid"
@@ -15,11 +15,8 @@ const TransitorySuspense = ({
     <Suspense
         key={destinyMembershipId}
         fallback={
-            <Loading
-                $fill
-                $minHeight="250px"
-                $alpha={0.75}
-                $minWidth="200px"
+            <Skeleton
+                className="h-full min-h-[250px] w-full min-w-[200px] rounded-[inherit] bg-[rgb(20_20_20/0.75)]"
                 style={{ width: "min(100%, 800px)", minHeight: "250px" }}
             />
         }>
@@ -32,9 +29,9 @@ export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: stri
         <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-x-16 gap-y-4">
             <UserCard />
             <div className="flex grow basis-full flex-row flex-wrap items-stretch justify-start gap-4">
-                <TransitorySuspense destinyMembershipId={destinyMembershipId}>
+                <Suspense key={destinyMembershipId} fallback={null}>
                     <CurrentActivity />
-                </TransitorySuspense>
+                </Suspense>
                 <TransitorySuspense destinyMembershipId={destinyMembershipId}>
                     <LatestRaid />
                 </TransitorySuspense>

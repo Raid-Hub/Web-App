@@ -15,14 +15,17 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: {
+    params: Promise<{
         raid: string
         version: string
-    }
-    searchParams: Record<string, string>
+    }>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const tryGetDefinitions = (params: DynamicParams["params"], manifest: RaidHubManifestResponse) => {
+const tryGetDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
     if (params.raid === "pantheon") {
         const version = findPantheonVersionByPath(manifest, params.version)
         if (!version?.associatedActivityId) {
@@ -55,11 +58,15 @@ const tryGetDefinitions = (params: DynamicParams["params"], manifest: RaidHubMan
     }
 }
 
-const getDefinitions = (params: DynamicParams["params"], manifest: RaidHubManifestResponse) => {
+const getDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
     return tryGetDefinitions(params, manifest)
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = tryGetDefinitions(params, manifest)
     if (!definitions) {
@@ -93,7 +100,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = getDefinitions(params, manifest)
     if (!definitions) {

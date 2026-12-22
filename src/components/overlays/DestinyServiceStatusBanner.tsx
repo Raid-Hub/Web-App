@@ -3,9 +3,9 @@
 import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
-import { cn } from "~/lib/tw"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
-import { formattedTimeSince } from "~/util/presentation/formatting"
+import { Alert } from "~/shad/alert"
 
 const commonQueryOptions = {
     staleTime: 1000 * 60 * 15,
@@ -14,7 +14,7 @@ const commonQueryOptions = {
 }
 
 const panelClassName =
-    "relative w-full max-w-full overflow-auto border border-line-dark/60 p-2 transition-transform duration-100 ease-in-out"
+    "relative w-full max-w-full overflow-auto border-line border p-2 transition-transform duration-100 ease-in-out"
 
 const offlineSoonTodayAlertKeys = [
     "D2-OfflineSoonToday",
@@ -77,29 +77,27 @@ export const DestinyServiceStatusBanner = () => {
 }
 
 const Destiny2OfflineBanner = () => (
-    <div className={cn(panelClassName, "bg-status-info")}>
+    <Alert variant="info" className={panelClassName}>
         Destiny 2 game servers are currently offline.
-    </div>
+    </Alert>
 )
 
 const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
-        <div
-            className={cn(
-                panelClassName,
-                props.alert.AlertLevel === 1 && "bg-status-info text-fg-white",
-                (props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3) &&
-                    "bg-status-warning text-black",
-                props.alert.AlertLevel !== 1 &&
-                    props.alert.AlertLevel !== 2 &&
-                    props.alert.AlertLevel !== 3 &&
-                    "bg-surface-medium text-fg-white"
-            )}>
+        <Alert
+            variant={
+                props.alert.AlertLevel === 1
+                    ? "info"
+                    : props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3
+                      ? "warning"
+                      : "neutral"
+            }
+            className={panelClassName}>
             <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />
                 <div className="mt-1 text-[0.875rem]">Posted {formattedTimeSince(timestamp)}</div>
             </Link>
-        </div>
+        </Alert>
     )
 }
