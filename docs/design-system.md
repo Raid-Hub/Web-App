@@ -68,7 +68,7 @@ All values are copied from `:root` in `src/app/global.css`. Each is registered i
 | `rule`              | `#27272a`                 | Solid divider lines inside a `ledger` card                      |
 | `tag-orange`        | `#bf530a`                 | Solid tag fill, text `#ffffff`                                  |
 | `tag-yellow`        | `#f0b100`                 | Solid tag fill, text `#111111`                                  |
-| `tag-green`         | `#3ddc84`                 | Solid tag fill, text `#0b0b0b`                                  |
+| `tag-green`         | `#15803d`                 | Solid tag fill, text `#ffffff`                                  |
 | `tag-grey`          | `#3f3f46`                 | Solid tag fill, text `#fafafa`                                  |
 | `status-checkpoint` | `#f472b6`                 | Checkpoint marker on the PGCR header                            |
 | `status-uncertain`  | `#c084fc`                 | Possible-checkpoint marker on the PGCR header                   |
@@ -174,7 +174,7 @@ Do not override row borders or header color with `border-white/10` or `text-whit
 | -------- | --------- | --------- | -------- |
 | `orange` | `#bf530a` | `#ffffff` | 4.71:1   |
 | `yellow` | `#f0b100` | `#111111` | 9.89:1   |
-| `green`  | `#3ddc84` | `#0b0b0b` | 11.03:1  |
+| `green`  | `#15803d` | `#ffffff` | 5.02:1   |
 | `grey`   | `#3f3f46` | `#fafafa` | 10.01:1  |
 
 White text does not work on the yellow (1.91:1) or green (1.78:1) fills, and the brighter orange `#f0802f` gives white only 2.68:1, which is why the orange fill is the darker `#bf530a`. The older `default`, `secondary`, `destructive` and `outline` variants are unchanged and unused by the PGCR page.
