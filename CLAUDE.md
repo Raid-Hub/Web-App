@@ -57,7 +57,12 @@ Unit tests cover pure logic only (`bun run test`), so verification is layered, a
 
 Rules:
 - Never substitute mocks or stubs for the real API to claim a gate passed.
-- Check the PR's deployment status before declaring anything verified. Vercel previews have failed on every commit since at least 2026-10-29 (#414), so until that is fixed no PR has a preview to verify against.
+- Check the PR's deployment status before declaring anything verified. Previews work again (#414); reach a protected preview with `npx vercel curl <path> --deployment <url> --scope raidhub -- -s -o <file> -w '%{http_code} %{content_type} %{size_download}'` (the CLI is logged in as raidhub-admin).
+- A local `next start` does not prove a Vercel function works: file tracing, the function filesystem and env differ. Anything that reads files at runtime, adds a runtime dependency, or changes the database client needs its Vercel preview exercised (a Prisma change shipped without this and every database read failed in production, because the engine's wasm was not traced into the functions).
+- Production errors: `npx vercel logs --project raid-hub --scope raidhub --environment production --since 3h --json --query 'level:error'`.
+- Never cache a failure. Inside `unstable_cache` a caught error that returns `null` is stored like a real answer; let it reject inside the cache and degrade outside it.
+- Compare two builds of the site in separate hostnames (`127.0.0.1` and `[::1]`) as well as separate browser contexts, because the browser HTTP cache is shared across localhost ports and fakes CORS and hydration errors.
+- Kill servers by port (`lsof -ti :PORT -sTCP:LISTEN | xargs kill`), never `pkill` by name: other sessions run servers too.
 - If a gate cannot run (missing secret, broken preview), stop and tell the owner what is needed. Leave the PR in draft with that gate marked "not verified: <blocker>". Do not open it as ready, and do not fill the gap with a weaker check.
 - When a blocker costs time, fix its root cause or file an issue with the evidence in the same session.
 
