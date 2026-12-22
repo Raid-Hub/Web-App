@@ -1,8 +1,7 @@
 import "server-only"
 
 import { type Adapter } from "@auth/core/adapters"
-import type { Prisma } from "@prisma/client"
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
+import { Prisma } from "@prisma/client"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 import { getDiscordProfile } from "./providers/discord"
 import { getTwitchProfile } from "./providers/twitch"
@@ -39,7 +38,9 @@ export const PrismaAdapter = (prisma: PrismaClientWithExtensions): Adapter => ({
             }
         })
 
-        await updateDestinyProfiles(input.userMembershipData)
+        await updateDestinyProfiles(input.userMembershipData).catch(error => {
+            console.warn("Failed to sync Destiny profiles during signup", error)
+        })
 
         return {
             ...user,
@@ -348,7 +349,7 @@ export const PrismaAdapter = (prisma: PrismaClientWithExtensions): Adapter => ({
             await prisma.session.deleteMany({ where: { sessionToken } })
         } catch (e) {
             // sometimes the session is already deleted, so we don't care
-            if (e instanceof PrismaClientKnownRequestError && e.code === "P2025") return
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") return
             else throw e
         }
     }

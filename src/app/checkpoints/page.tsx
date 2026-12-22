@@ -1,17 +1,6 @@
-import { Suspense } from "react"
-import { PageWrapper } from "~/components/PageWrapper"
-import { Checkpoints } from "~/components/checkpoints/checkpoints"
-import { CheckpointLogo } from "~/components/checkpoints/logo"
+import { notFound } from "next/navigation"
 
-export const revalidate = false
-
-export default function Page() {
-    return (
-        <PageWrapper>
-            <CheckpointLogo />
-            <Suspense fallback={<div>Loading...</div>}>
-                <Checkpoints />
-            </Suspense>
-        </PageWrapper>
-    )
+/** Reserved path — without this page, /checkpoints is rewritten to /user/checkpoints and 404s via vanity lookup. */
+export default function CheckpointsPage() {
+    notFound()
 }

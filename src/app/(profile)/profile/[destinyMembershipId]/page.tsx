@@ -2,28 +2,55 @@ import { type Metadata } from "next"
 import { RedirectType, notFound, permanentRedirect } from "next/navigation"
 import { ProfileClientWrapper } from "~/components/profile/ProfileClientWrapper"
 import { ProfilePage } from "~/components/profile/ProfilePage"
+import { bungieProfileIconUrl } from "~/lib/destiny"
+import { isValidDestinyMembershipId } from "~/lib/destiny/routeParams"
 import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByDestinyMembershipId,
     prefetchDestinyLinkedProfiles,
-    prefetchRaidHubPlayerBasic
+    prefetchRaidHubPlayerBasic,
+    prefetchRaidHubPlayerProfile,
+    prefetchRaidHubPlayerProfileAuthenticated
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
-import { bungieProfileIconUrl } from "~/util/destiny"
+import { getServerSession } from "~/lib/server/auth"
 
 export const revalidate = 0
 
 type PageProps = {
-    params: {
+    params: Promise<{
         destinyMembershipId: string
-    }
+    }>
 }
 
-export default async function Page({ params }: PageProps) {
+function isBenignLinkedProfilesError(err: unknown): boolean {
+    if (err instanceof DOMException && err.name === "AbortError") {
+        return true
+    }
+
+    if (err instanceof Error) {
+        return (
+            err.name === "AbortError" ||
+            err.message.includes("aborted") ||
+            err.message.includes("Operation failed after")
+        )
+    }
+
+    return false
+}
+
+export default async function Page(props: PageProps) {
+    const params = await props.params
+    if (!isValidDestinyMembershipId(params.destinyMembershipId)) {
+        notFound()
+    }
+
     // Find the app profile by id if it exists
-    const [appProfile, basicProfile] = await Promise.all([
+    const [appProfile, basicProfile, session, publicRaidHubProfile] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
-        prefetchRaidHubPlayerBasic(params.destinyMembershipId)
+        prefetchRaidHubPlayerBasic(params.destinyMembershipId),
+        getServerSession(),
+        prefetchRaidHubPlayerProfile(params.destinyMembershipId)
     ])
 
     if (!basicProfile?.membershipType) {
@@ -32,7 +59,13 @@ export default async function Page({ params }: PageProps) {
 
         const linkedProfilesResponse = await prefetchDestinyLinkedProfiles(
             params.destinyMembershipId
-        )
+        ).catch(err => {
+            if (isBenignLinkedProfilesError(err)) {
+                return null
+            }
+
+            throw err
+        })
         const applicableMemberships = linkedProfilesResponse?.profiles.filter(
             m => m.applicableMembershipTypes.length > 0
         )
@@ -67,16 +100,22 @@ export default async function Page({ params }: PageProps) {
         }
     }
 
+    const raidHubProfile = session?.raidHubAccessToken
+        ? await prefetchRaidHubPlayerProfileAuthenticated(
+              params.destinyMembershipId,
+              session.raidHubAccessToken.value
+          )
+        : publicRaidHubProfile
+
     const pageProps: ProfileProps = {
         ...params,
-        destinyMembershipType: basicProfile?.membershipType ?? 0,
+        destinyMembershipType: basicProfile.membershipType,
         ssrRaidHubBasic: basicProfile,
+        ssrRaidHubProfile: raidHubProfile,
         ssrAppProfile: appProfile,
         ready: true
     }
 
-    // Right now, I've chosen to not prefetch the Destiny profile for non
-    // vanity pages, but we could do that here if we wanted to
     return (
         <ProfileClientWrapper pageProps={pageProps}>
             <ProfilePage destinyMembershipId={pageProps.destinyMembershipId} />
@@ -84,7 +123,12 @@ export default async function Page({ params }: PageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
+    if (!isValidDestinyMembershipId(params.destinyMembershipId)) {
+        notFound()
+    }
+
     const [profile, basic] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
         prefetchRaidHubPlayerBasic(params.destinyMembershipId)

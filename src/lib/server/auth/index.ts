@@ -1,12 +1,16 @@
 import "server-only"
 
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
+import { Prisma } from "@prisma/client"
 import NextAuth from "next-auth"
 import DiscordProvider from "next-auth/providers/discord"
 import TwitchProvider from "next-auth/providers/twitch"
 import TwitterProvider from "next-auth/providers/twitter"
+import { reactRequestDedupe } from "~/lib/react-cache"
+import { captureServerException } from "~/lib/sentry/capture"
+import { classifyAuthError } from "~/lib/sentry/context"
+import { getSentryDsnForServer } from "~/lib/sentry/env"
+import { shouldSkipAuthServerCapture } from "~/lib/sentry/policy"
 import { prisma } from "~/lib/server/prisma"
-import { reactRequestDedupe } from "~/util/react-cache"
 import { PrismaAdapter } from "./adapter"
 import BungieProvider from "./providers/bungie"
 import { YouTubeProvider } from "./providers/youtube"
@@ -38,8 +42,32 @@ const {
     logger: {
         error(err) {
             console.error(err)
-            if (err.cause instanceof PrismaClientKnownRequestError) {
+            if (err.cause instanceof Prisma.PrismaClientKnownRequestError) {
                 console.error("Error Metadata", JSON.stringify(err.cause.meta, null, 2))
+            }
+            if (getSentryDsnForServer()) {
+                const authContext = classifyAuthError({
+                    name: err.name,
+                    message: err.message,
+                    cause: err.cause
+                })
+
+                if (shouldSkipAuthServerCapture(err)) {
+                    return
+                }
+
+                captureServerException(err, {
+                    tags: {
+                        area: "nextauth",
+                        ...authContext.tags
+                    },
+                    extra: {
+                        ...authContext.extra,
+                        ...(err.cause instanceof Prisma.PrismaClientKnownRequestError
+                            ? { prisma_code: err.cause.code, prisma_meta: err.cause.meta }
+                            : {})
+                    }
+                })
             }
         },
         warn(code) {

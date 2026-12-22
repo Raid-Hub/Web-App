@@ -1,32 +1,25 @@
 "use client"
 
-import { type Session } from "next-auth"
 import { SessionProvider, signOut } from "next-auth/react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { SentryUserSync } from "~/components/providers/SentryUserSync"
 import { useSession } from "~/hooks/app/useSession"
 import { useBungieClient } from "./BungieClientProvider"
 
 /**
- * When we force-static on a page, the session will be null every time.
- * In order to prevent the user from appearing to be logged out,
- * we need force the session to be fetched client-side by setting this value to undefined
- *
- * For some reason, NextAuth;s broadcast channel causes the session to be fetched twice client-side
- * This useEffect is a workaround to prevent that from happening
- * */
-
-export const ClientSessionManager = (props: {
-    children: ReactNode
-    serverSession: Session | null | undefined
-}) => {
+ * The session is never read in the root layout, because reading cookies or headers there makes
+ * every route dynamic. The provider is left without a session so it fetches one client-side,
+ * and routes that need the session on the server call getServerSession() themselves.
+ */
+export const ClientSessionManager = (props: { children: ReactNode }) => {
     const [sessionRefetchInterval, setSessionRefetchInterval] = useState(0)
 
     return (
         <SessionProvider
             refetchInterval={sessionRefetchInterval / 1000}
             refetchOnWindowFocus={false}
-            refetchWhenOffline={false}
-            session={props.serverSession}>
+            refetchWhenOffline={false}>
+            <SentryUserSync />
             <TokenManager setNextRefetch={setSessionRefetchInterval} />
             {props.children}
         </SessionProvider>
@@ -93,12 +86,7 @@ const TokenManager = ({ setNextRefetch }: { setNextRefetch: (milliseconds: numbe
                     }
 
                     return bungieClient.onUnauthorized(() => {
-                        const now = Date.now()
-                        if (now - lastRefetch.current < 60_000) {
-                            // If the last refetch was less than 60 seconds ago, don't attempt to refetch again
-                            return
-                        }
-                        lastRefetch.current = now
+                        lastRefetch.current = Date.now()
                         void session.update()
                     })
                 }

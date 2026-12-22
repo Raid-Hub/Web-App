@@ -1,12 +1,12 @@
 import { type Metadata } from "next"
+import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
-import { Splash } from "../../../LeaderboardSplashComponents"
-import { getRaidDefinition } from "../../../util"
+import { tryGetRaidDefinition } from "../../../util"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -14,13 +14,17 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/team/contest/{raid}">
-    searchParams: Record<string, string>
+    params: Promise<PathParamsForLeaderboardURL<"/leaderboard/team/contest/{raid}">>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const definition = getRaidDefinition(params.raid, manifest)
+    const definition = tryGetRaidDefinition(params.raid, manifest)
+    if (!definition) {
+        return {}
+    }
 
     const title = `${definition.name} World First Leaderboard`
     const description = `View the World First completions for ${definition.name}`
@@ -43,26 +47,31 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const definition = getRaidDefinition(params.raid, manifest)
+    const definition = tryGetRaidDefinition(params.raid, manifest)
+    if (!definition) {
+        notFound()
+    }
 
     return (
         <Leaderboard
-            heading={
-                <Splash
+            heading={actions => (
+                <PageHeader
+                    label="World First Leaderboards"
                     title={definition.name}
-                    subtitle={
+                    description={
                         manifest.resprisedRaidIds.includes(definition.id)
                             ? "Challenge"
                             : manifest.contestRaidIds.includes(definition.id)
                               ? "Contest"
                               : "Normal"
                     }
-                    tertiaryTitle="World First Leaderboards">
-                    <CloudflareActivitySplash activityId={definition.id} fill className="z-[-1]" />
-                </Splash>
-            }
+                    actions={actions}
+                />
+            )}
             hasPages
             hasSearch
             external={false}

@@ -3,11 +3,11 @@
 import { Collection } from "@discordjs/collection"
 import { type UserInfoCard } from "bungie-net-core/models"
 import { useCallback, useMemo, useState } from "react"
+import { isPrimaryCrossSave } from "~/lib/destiny/crossSave"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { useDestinyPlayerByBungieName, useSearchByGlobalName } from "~/services/bungie/hooks"
 import { useRaidHubPlayerSearch } from "~/services/raidhub/hooks"
 import { type RaidHubDestinyMembershipType, type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { isPrimaryCrossSave } from "~/util/destiny/crossSave"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
 import { useDebounce } from "./util/useDebounce"
 
 export function usePlayerSearch() {
@@ -83,28 +83,11 @@ export function usePlayerSearch() {
         forceUpdateQuery("")
     }, [forceUpdateQuery])
 
-    // /**
-    //  * Redirect if only one result is found and the user has pressed enter
-    //  */
-    // if (
-    //     enterPressed &&
-    //     props?.navigateOnEnter &&
-    //     !raidHubSearchQuery.isStale &&
-    //     raidHubSearchQuery.isSuccess &&
-    //     raidHubSearchQuery.data.length === 1
-    // ) {
-    //     const result = raidHubSearchQuery.data[0]
-    //     setEnterPressed(false)
-    //     props.onRedirect?.(result)
-    //     router.push(`/profile/${result.membershipId}`)
-    // }
-
     return {
         value: enteredText,
         setValue: setEnteredText,
         debouncedQuery,
         results: filteredResults,
-        // handleFormSubmit,
         clearQuery,
         isLoading:
             raidHubSearchQuery.isFetching ||

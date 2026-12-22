@@ -4,8 +4,9 @@ import { Suspense } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
 import { MultiLoader } from "~/components/multi/multi-loader"
 import { baseMetadata } from "~/lib/metadata"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { trpcServer } from "~/lib/server/trpc/rpc"
-import { reactRequestDedupe } from "~/util/react-cache"
+import { PageHeader } from "~/shad/page-header"
 
 export const revalidate = 0
 
@@ -14,28 +15,30 @@ const prefetchMultiPGCR = reactRequestDedupe(async (multiId: string) => {
 })
 
 interface PageProps {
-    params: {
+    params: Promise<{
         multiId: string
-    }
+    }>
 }
 
-export default async function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+    const params = await props.params
     const multi = await prefetchMultiPGCR(params.multiId)
 
     return (
         <PageWrapper>
-            <div className="bg-background/50 border-border/50 space-y-2 border p-2">
-                <h2 className="text-lg">PGCR Multi-View</h2>
-                <h1 className="text-2xl font-bold">{multi.name}</h1>
-            </div>
+            <PageHeader label="PGCR Multi-View" title={multi.name} />
             <Suspense>
-                <MultiLoader instances={multi.instances.map(instance => instance.instanceId)} />
+                <MultiLoader
+                    multiId={params.multiId}
+                    instances={multi.instances.map(instance => instance.instanceId)}
+                />
             </Suspense>
         </PageWrapper>
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
     const multi = await prefetchMultiPGCR(params.multiId)
 
     return {

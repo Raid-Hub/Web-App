@@ -2,15 +2,11 @@
 
 import { type QueryKey } from "@tanstack/react-query"
 import { useRef, useState } from "react"
-import styled from "styled-components"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import { SearchInput } from "~/components/form/SearchInput"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { type RaidHubLeaderboardData } from "~/services/raidhub/types"
+import { Input } from "~/shad/input"
 import { useLeaderboardPlayerSearch } from "./useLeaderboardPlayerSearch"
 
 export const LeaderboardSearch = (args: {
@@ -29,23 +25,23 @@ export const LeaderboardSearch = (args: {
     })
 
     return (
-        <Flex
-            as="form"
+        <form
             ref={ref}
-            $padding={0}
+            className="relative w-64"
             onSubmit={e => e.preventDefault()}
-            onClick={() => setIsShowingResults(true)}
-            style={{ flex: 1 }}>
-            <SearchInput
+            onClick={() => setIsShowingResults(true)}>
+            <Input
+                type="text"
+                name="search"
+                autoComplete="off"
                 value={enteredText}
                 onChange={e => setValue(e.target.value)}
                 placeholder="Search the Leaderboard"
-                $size={5}
             />
             {isShowingResults && !!results.size && (
-                <Results>
-                    <Panel $fullWidth>
-                        <Grid $gap={0} $minCardWidth={180}>
+                <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
+                    <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto border p-2">
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] max-md:grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))]">
                             {results.map((result, idx) => (
                                 <SinglePlayerSearchResult
                                     key={idx}
@@ -59,20 +55,10 @@ export const LeaderboardSearch = (args: {
                                     size={1.5}
                                 />
                             ))}
-                        </Grid>
-                    </Panel>
-                </Results>
+                        </div>
+                    </div>
+                </div>
             )}
-        </Flex>
+        </form>
     )
 }
-
-const Results = styled.div`
-    position: absolute;
-    top: 115%;
-    left: 0;
-    right: 0;
-    z-index: 1;
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5x);
-`

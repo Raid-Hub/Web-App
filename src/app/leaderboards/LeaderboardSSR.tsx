@@ -28,13 +28,17 @@ export const LeaderboardSSR = async <T extends RaidHubLeaderboardURL>(props: {
               ) as Promise<ResponseForLeaderboardURL<T>>
           ).catch(e => {
               if (e instanceof RaidHubError && e.errorCode === "PathValidationError") {
-                  notFound()
+                  return "not-found" as const
               } else {
                   console.error(e)
               }
               return null
           })
         : null
+
+    if (ssrData === "not-found") {
+        notFound()
+    }
 
     return (
         <LeaderboardProvider

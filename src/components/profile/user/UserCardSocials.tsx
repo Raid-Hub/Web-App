@@ -9,7 +9,7 @@ export const UserCardSocials = () => {
 
     return (
         !!socials?.length && (
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
                 {socials.map(({ Icon, id, displayName, url }) => (
                     <OptionalWrapper
                         key={id}
@@ -19,7 +19,7 @@ export const UserCardSocials = () => {
                                 {children}
                             </Link>
                         )}>
-                        <div className="text-secondary flex items-center gap-2">
+                        <div className="text-muted-foreground flex items-center gap-2">
                             <Icon className="size-6" />
                             {displayName}
                         </div>

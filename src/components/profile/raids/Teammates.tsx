@@ -4,19 +4,15 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
-import styled from "styled-components"
-import { ErrorCard } from "~/components/ErrorCard"
 import { usePageProps } from "~/components/PageWrapper"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
-import { Card } from "~/shad/card"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToYDHMS } from "~/util/presentation/formatting"
+import { Alert } from "~/shad/alert"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
 export const Teammates = () => {
     const session = useSession()
@@ -34,7 +30,7 @@ export const Teammates = () => {
                 {
                     headers: session.data?.raidHubAccessToken?.value
                         ? {
-                              Authorization: `Bearer ${session.data?.raidHubAccessToken?.value}`
+                              Authorization: `Bearer ${session.data.raidHubAccessToken.value}`
                           }
                         : {}
                 }
@@ -43,86 +39,75 @@ export const Teammates = () => {
     })
 
     if (teammates.isLoading) {
-        return <Container>Loading Teammates... This might take a couple of seconds</Container>
+        return (
+            <div className="relative">Loading Teammates... This might take a couple of seconds</div>
+        )
     }
 
     if (teammates.isError) {
         return (
-            <Container $fullWidth>
-                <ErrorCard>
+            <div className="relative w-full">
+                <Alert variant="error" className="flex-col gap-0">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
-                </ErrorCard>
-            </Container>
+                </Alert>
+            </div>
         )
     }
 
     return (
-        <Container $fullWidth>
-            <Grid>
-                {teammates.data.map((teammate, idx) => (
-                    <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <Rank>{idx + 1}</Rank>
-                        <Flex $direction="column" $gap={0.25} $padding={0}>
-                            <Link
-                                href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
-                                style={{ color: "unset" }}>
-                                <Flex $direction="row" $align="flex-start" $gap={1}>
+        <div className="relative w-full">
+            <Table className="max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead numeric>#</TableHead>
+                        <TableHead>Player</TableHead>
+                        <TableHead numeric>Clears</TableHead>
+                        <TableHead numeric>Instances</TableHead>
+                        <TableHead numeric>Duration</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {teammates.data.map((teammate, idx) => (
+                        <TableRow key={teammate.playerInfo.membershipId}>
+                            <TableCell numeric className="text-subtle w-10 text-sm sm:text-base">
+                                {idx + 1}
+                            </TableCell>
+                            <TableCell className="w-full">
+                                <Link
+                                    href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
+                                    className="flex items-center gap-3 text-inherit sm:gap-4">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
                                         unoptimized
+                                        className="size-8 sm:size-12"
                                         width={48}
                                         height={48}
                                     />
-                                    <div>{getBungieDisplayName(teammate.playerInfo)}</div>
-                                </Flex>
-                            </Link>
-                            <Flex
-                                $direction="row"
-                                $gap={0.5}
-                                $paddingY={0.5}
-                                $paddingX={1.5}
-                                style={{ fontSize: "0.75rem" }}
-                                $align="space-around"
-                                $fullWidth>
-                                <div>
-                                    <div>
-                                        <b>Clears</b>
-                                    </div>
-                                    <div>{teammate.clears}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Instances</b>
-                                    </div>
-                                    <div>{teammate.instanceCount}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Duration</b>
-                                    </div>
-                                    <div>
-                                        {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
-                                    </div>
-                                </div>
-                            </Flex>
-                        </Flex>
-                    </Card>
-                ))}
-            </Grid>
-        </Container>
+                                    <span className="text-sm sm:text-base">
+                                        {getBungieDisplayName(teammate.playerInfo)}
+                                    </span>
+                                </Link>
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {teammate.clears}
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {teammate.instanceCount}
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
     )
 }
-
-const Rank = styled.div`
-    position: absolute;
-    color: ${props => props.theme.colors.text.secondary};
-    top: 5px;
-    left: 5px;
-`
 
 const getErrorMessage = (errorCode: RaidHubErrorCode) => {
     switch (errorCode) {

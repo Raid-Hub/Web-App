@@ -7,7 +7,9 @@ import { OptionalWrapper } from "~/components/OptionalWrapper"
 import { usePageProps } from "~/components/PageWrapper"
 import { useSession } from "~/hooks/app/useSession"
 import { type ProfileProps } from "~/lib/profile/types"
-import { useInstances } from "~/services/raidhub/useRaidHubInstances"
+import { RaidHubError } from "~/services/raidhub/RaidHubError"
+import { RETRIABLE_RAIDHUB_ERROR_CODES, useInstances } from "~/services/raidhub/useRaidHubInstances"
+import { Button } from "~/shad/button"
 import { InstanceFinderForm } from "./InstanceFinderForm"
 import { InstanceTable } from "./InstanceTable"
 
@@ -45,12 +47,15 @@ export const InstanceFinder = () => {
                 return (
                     <div>
                         <p>You must be logged in to view this page.</p>
-                        <button
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-2"
                             onClick={() => {
                                 void signIn("bungie")
                             }}>
                             Log In
-                        </button>
+                        </Button>
                     </div>
                 )
         }
@@ -58,8 +63,8 @@ export const InstanceFinder = () => {
 
     return (
         <div className="w-full max-w-full space-y-4">
-            <h1 className="text-2xl">Instance Finder</h1>
-            <p>
+            <h2 className="text-lg font-semibold">Instance Finder</h2>
+            <p className="text-muted-foreground text-sm">
                 This tool allows you to search for specific raids which you have participated in.
                 Use the filters below to narrow down your search.
             </p>
@@ -84,11 +89,19 @@ const InstanceFinderInternal = memo(() => {
                 />
             </div>
             <div>
-                <h2 className="mt-8 mb-2 text-xl font-semibold">Results</h2>
+                <h3 className="mt-6 mb-2 text-lg font-semibold">Results</h3>
                 <div className="overflow-x-auto">
                     {state.isIdle && <p>Enter your search criteria above to find instances.</p>}
                     {state.isLoading && <p>Loading...</p>}
-                    {state.isError && <p>Error: {(state.error as Error).message}</p>}
+                    {state.isError && (
+                        <p>
+                            Error:{" "}
+                            {state.error instanceof RaidHubError &&
+                            RETRIABLE_RAIDHUB_ERROR_CODES.has(state.error.errorCode)
+                                ? "RaidHub is temporarily unavailable. Please try again in a moment."
+                                : (state.error as Error).message}
+                        </p>
+                    )}
                     {state.isSuccess && state.data.length === 0 && <p>No instances found.</p>}
                     {state.isSuccess && state.data.length > 0 && (
                         <InstanceTable instances={state.data} />
