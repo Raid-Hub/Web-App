@@ -187,7 +187,10 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         {
             label: "K/D",
             value: kdRatio.toLocaleString(),
-            detail: formatKdRelativeToAveragePercentage(kdRatio, teamTotals.kd) ?? undefined
+            detail:
+                selectedStats.kills + selectedStats.deaths > 0
+                    ? (formatKdRelativeToAveragePercentage(kdRatio, teamTotals.kd) ?? undefined)
+                    : undefined
         },
         {
             label: "Kills",
