@@ -39,32 +39,7 @@ export default function Page() {
                 label="Analytics"
                 title="Weekly Weapon Meta"
                 description={`${toMediumDateString(lastWeek, locale)} - ${toMediumDateString(now, locale)}`}
-            />
-            <div className="relative">
-                <div className="border-line mb-6 flex flex-wrap items-center justify-between gap-4 border-y py-2">
-                    <nav
-                        className="flex items-center gap-1"
-                        id="slot-nav"
-                        aria-label="Jump to slot">
-                        <span className="text-subtle mr-2 text-xs font-semibold tracking-wider uppercase">
-                            Jump to
-                        </span>
-                        <Link
-                            href="#kinetic"
-                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
-                            Kinetic
-                        </Link>
-                        <Link
-                            href="#energy"
-                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
-                            Energy
-                        </Link>
-                        <Link
-                            href="#power"
-                            className="text-muted-foreground hover:text-foreground px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/5">
-                            Power
-                        </Link>
-                    </nav>
+                actions={
                     <div className="flex items-center gap-3">
                         <label
                             htmlFor="sort-selector"
@@ -87,9 +62,29 @@ export default function Page() {
                             </SelectContent>
                         </Select>
                     </div>
-                </div>
-                <WeaponTables sort={sort} count={count} />
-            </div>
+                }
+            />
+            <nav
+                className="mb-4 flex items-center gap-4 md:hidden"
+                id="slot-nav"
+                aria-label="Jump to slot">
+                <Link
+                    href="#kinetic"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Kinetic
+                </Link>
+                <Link
+                    href="#energy"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Energy
+                </Link>
+                <Link
+                    href="#power"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Power
+                </Link>
+            </nav>
+            <WeaponTables sort={sort} count={count} />
         </div>
     )
 }

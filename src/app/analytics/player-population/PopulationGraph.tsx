@@ -4,6 +4,7 @@ import {
     Legend,
     Line,
     LineChart,
+    ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
@@ -36,8 +37,7 @@ export const PopulationGraph = memo(function PopulationGraph({
     const { activeRaids, getActivityDefinition } = useRaidHubManifest()
 
     const isMobile = device.isMobile
-    const width = isMobile ? 350 : 1150
-    const height = isMobile ? 350 : 500
+    const height = isMobile ? 400 : 500
 
     const values = useMemo(
         () =>
@@ -65,90 +65,99 @@ export const PopulationGraph = memo(function PopulationGraph({
     )
 
     return (
-        <div className="relative overflow-x-auto overflow-y-hidden">
-            <LineChart
-                width={width}
-                height={height}
-                data={values}
-                margin={
-                    isMobile
-                        ? { top: 20, right: 0, left: 0, bottom: 20 }
-                        : { top: 20, right: 20, left: 20, bottom: 20 }
-                }
-                style={{
-                    width: width,
-                    height: height,
-                    marginBottom: isMobile ? "100px" : "40px"
-                }}>
-                <CartesianGrid stroke="#d4d4d474" strokeDasharray="2 2" />
-                <XAxis
-                    allowDecimals
-                    hide={false}
-                    orientation="bottom"
-                    height={50}
-                    mirror={false}
-                    xAxisId={0}
-                    type="category"
-                    padding={{ left: 0, right: 0 }}
-                    allowDataOverflow={false}
-                    scale="auto"
-                    reversed={false}
-                    allowDuplicatedCategory
-                    dataKey="timestamp"
-                    tickFormatter={(value: number) =>
-                        new Date(value).toLocaleTimeString(locale, {
-                            hour: "2-digit",
-                            minute: "2-digit"
-                        })
-                    }
-                    label={isMobile ? undefined : { value: "Hour", position: "insideBottom" }}
-                />
-                <YAxis
-                    allowDuplicatedCategory
-                    allowDecimals
-                    hide={false}
-                    orientation="left"
-                    width={80}
-                    mirror={false}
-                    yAxisId={0}
-                    type="number"
-                    padding={{ top: 0, bottom: 0 }}
-                    allowDataOverflow={false}
-                    scale="auto"
-                    reversed={false}
-                    label={
-                        isMobile
-                            ? undefined
-                            : {
-                                  value: "Players per Hour",
-                                  angle: -90,
-                                  position: "insideLeft"
-                              }
-                    }
-                />
-                <Tooltip content={<CustomTooltip />} offset={80} />
-                <Legend
-                    wrapperStyle={{ width: "100%", bottom: -10 }}
-                    height={60}
-                    onClick={data => {
-                        const raidId = Number((data.dataKey as string).split(".")[1])
-                        setSelectedLine(old => (old === raidId ? null : raidId))
-                    }}
-                />
-                {activeRaids.map(raidId => (
-                    <Line
-                        key={raidId}
-                        dataKey={`population.${raidId}`}
-                        name={getActivityDefinition(raidId)?.name ?? "Unknown"}
-                        type="natural"
-                        stroke={colors[raidId] ?? "white"}
-                        strokeWidth={raidId === selectedLine ? 5 : 1}
-                        dot={false}
-                        activeDot={{ r: 6, strokeWidth: 0 }}
-                    />
-                ))}
-            </LineChart>
-            <p>
+        <div className="flex flex-col gap-3">
+            <div style={{ height }} className="w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                        data={values}
+                        margin={
+                            isMobile
+                                ? { top: 8, right: 8, left: 0, bottom: 8 }
+                                : { top: 8, right: 16, left: 8, bottom: 8 }
+                        }>
+                        <CartesianGrid stroke="var(--line)" strokeDasharray="2 2" />
+                        <XAxis
+                            allowDecimals
+                            hide={false}
+                            orientation="bottom"
+                            height={50}
+                            mirror={false}
+                            xAxisId={0}
+                            type="category"
+                            padding={{ left: 0, right: 0 }}
+                            allowDataOverflow={false}
+                            scale="auto"
+                            reversed={false}
+                            allowDuplicatedCategory
+                            dataKey="timestamp"
+                            stroke="var(--line-strong)"
+                            tick={{ fill: "var(--subtle)", fontSize: 12 }}
+                            tickFormatter={(value: number) =>
+                                new Date(value).toLocaleTimeString(locale, {
+                                    hour: "2-digit",
+                                    minute: "2-digit"
+                                })
+                            }
+                            label={
+                                isMobile
+                                    ? undefined
+                                    : {
+                                          value: "Hour",
+                                          position: "insideBottom",
+                                          fill: "var(--subtle)"
+                                      }
+                            }
+                        />
+                        <YAxis
+                            allowDuplicatedCategory
+                            allowDecimals
+                            hide={false}
+                            orientation="left"
+                            width={80}
+                            mirror={false}
+                            yAxisId={0}
+                            type="number"
+                            padding={{ top: 0, bottom: 0 }}
+                            allowDataOverflow={false}
+                            scale="auto"
+                            reversed={false}
+                            stroke="var(--line-strong)"
+                            tick={{ fill: "var(--subtle)", fontSize: 12 }}
+                            label={
+                                isMobile
+                                    ? undefined
+                                    : {
+                                          value: "Players per Hour",
+                                          angle: -90,
+                                          position: "insideLeft",
+                                          fill: "var(--subtle)"
+                                      }
+                            }
+                        />
+                        <Tooltip content={<CustomTooltip />} offset={80} />
+                        <Legend
+                            wrapperStyle={{ width: "100%", fontSize: 12 }}
+                            onClick={data => {
+                                const raidId = Number((data.dataKey as string).split(".")[1])
+                                setSelectedLine(old => (old === raidId ? null : raidId))
+                            }}
+                        />
+                        {activeRaids.map(raidId => (
+                            <Line
+                                key={raidId}
+                                dataKey={`population.${raidId}`}
+                                name={getActivityDefinition(raidId)?.name ?? "Unknown"}
+                                type="natural"
+                                stroke={colors[raidId] ?? "var(--foreground)"}
+                                strokeWidth={raidId === selectedLine ? 5 : 1}
+                                dot={false}
+                                activeDot={{ r: 6, strokeWidth: 0 }}
+                            />
+                        ))}
+                    </LineChart>
+                </ResponsiveContainer>
+            </div>
+            <p className="text-subtle text-sm">
                 Note: Values for recent hours are adjusted in order to compensate for incomplete
                 data. Expect some skew at the beginning of the hour.
             </p>
@@ -160,7 +169,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
     const { locale } = useLocale()
     if (active && payload?.length) {
         return (
-            <div className="border border-white bg-black px-[15px] py-2 text-[0.875rem] [&_p]:text-white">
+            <div className="border-line-strong bg-panel border px-3 py-2 text-sm tabular-nums">
                 <p>{new Date(label as number).toLocaleString(locale)}</p>
                 {payload
                     .toSorted((a, b) => b.value! - a.value!)
@@ -169,7 +178,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
                             {p.name}: {formattedNumber(p.value ?? 0, locale)}
                         </p>
                     ))}
-                <hr />
+                <hr className="border-line my-1" />
                 <p>
                     <strong>
                         Total:{" "}

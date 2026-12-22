@@ -52,6 +52,7 @@ body {
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-raidhub: var(--raidhub);
+    --color-logo: var(--logo);
     --color-hyperlink: var(--hyperlink);
     --color-panel: var(--panel);
     --color-raise: var(--raise);
@@ -59,22 +60,8 @@ body {
     --color-line-strong: var(--line-strong);
     --color-subtle: var(--subtle);
 
-    --color-fg-white: rgb(255, 255, 255);
-    --color-fg-primary: #fafafa;
-    --color-fg-secondary: #b9b9b9;
-    --color-fg-tertiary: #8c8c8c;
-    --color-fg-orange: rgb(255, 140, 57);
     --color-icon-gray: rgb(103, 103, 103);
     --color-icon-light-gray: rgb(164, 164, 164);
-    --color-line-light: rgb(255, 255, 255);
-    --color-line-medium: rgb(170, 170, 170);
-    --color-line-dark: rgb(64, 64, 64);
-    --color-surface-light: rgb(107, 107, 107);
-    --color-surface-medium: #1b1b1b;
-    --color-surface-dark: #0b0b0b;
-    --color-brand: rgb(240, 128, 47);
-    --color-brand-light: rgb(255, 140, 57, 0.8);
-    --color-brand-dim: #ff832940;
     --color-status-success: rgb(57, 195, 131);
     --color-status-error: #f3453f;
     --color-status-info: rgb(37, 150, 190);
@@ -160,10 +147,11 @@ html body[data-scroll-locked] {
     --destructive: #f3453f;
     --border: rgb(255 255 255 / 0.09);
     --input: rgb(255 255 255 / 0.16);
-    --ring: rgb(240 128 47 / 0.55);
-    --hyperlink: oklch(0.74 0.1485 57.89);
+    --ring: rgb(255 255 255 / 0.45);
+    --hyperlink: var(--raidhub);
     /* custom colors */
-    --raidhub: #f0802f;
+    --raidhub: #ffc7b4;
+    --logo: #f0802f;
     --panel: #141414;
     --raise: #1b1b1b;
     --line: rgb(255 255 255 / 0.09);

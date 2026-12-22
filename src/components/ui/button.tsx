@@ -9,7 +9,7 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                default: "bg-raidhub text-black hover:bg-raidhub/90",
+                default: "bg-foreground text-background hover:bg-foreground/90",
                 destructive:
                     "border border-destructive/50 text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/40",
                 constructive: "bg-status-success text-black hover:bg-status-success/90",

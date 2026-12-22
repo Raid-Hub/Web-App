@@ -19,7 +19,10 @@ import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { Button } from "~/shad/button"
-import { WeaponTable } from "./pgcr-weapons"
+import { Card } from "~/shad/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
+import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
 
 interface PlayerDetailsPanelProps {
@@ -34,38 +37,31 @@ type StatCell = {
     tooltip?: string
 }
 
-const StatStrip = ({ stats }: { stats: StatCell[] }) => (
-    <div
-        className="grid divide-x divide-zinc-800 border-b border-zinc-800"
-        style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
-        {stats.map(stat => {
-            const cell = (
-                <div className="px-2.5 py-3 text-center md:px-3">
-                    <div className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
-                        {stat.label}
-                    </div>
-                    <div className="text-primary/90 mt-1 text-sm font-semibold tabular-nums md:text-base">
+const StatTable = ({ stats }: { stats: StatCell[] }) => (
+    <Table>
+        <TableHeader>
+            <TableRow>
+                <TableHead>Stat</TableHead>
+                <TableHead numeric>Value</TableHead>
+                <TableHead numeric>
+                    <span className="sr-only">Detail</span>
+                </TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {stats.map(stat => (
+                <TableRow key={stat.label} title={stat.tooltip}>
+                    <TableCell className="text-muted-foreground py-2">{stat.label}</TableCell>
+                    <TableCell numeric className="py-2">
                         {stat.value}
-                    </div>
-                    {stat.detail && (
-                        <div className="mt-0.5 text-[10px] text-zinc-500 tabular-nums">
-                            {stat.detail}
-                        </div>
-                    )}
-                </div>
-            )
-
-            if (!stat.tooltip) {
-                return <div key={stat.label}>{cell}</div>
-            }
-
-            return (
-                <div key={stat.label} title={stat.tooltip}>
-                    {cell}
-                </div>
-            )
-        })}
-    </div>
+                    </TableCell>
+                    <TableCell numeric className="text-subtle py-2">
+                        {stat.detail}
+                    </TableCell>
+                </TableRow>
+            ))}
+        </TableBody>
+    </Table>
 )
 
 export const PlayerDetailsPanelWrapper = () => {
@@ -88,12 +84,12 @@ export const PlayerDetailsPanelWrapper = () => {
     return (
         <div
             className={cn(
-                "fixed inset-0 top-auto bottom-0 z-50 bg-black/80 transition-opacity duration-200 lg:top-0 lg:flex lg:items-center lg:justify-center",
+                "bg-background/80 fixed inset-0 top-auto bottom-0 z-50 transition-opacity duration-200 lg:top-0 lg:flex lg:items-center lg:justify-center",
                 selectedPlayer ? "opacity-100" : "pointer-events-none opacity-0"
             )}>
-            <div className="relative mx-auto max-h-[88vh] w-full overflow-hidden rounded-t-xl border border-zinc-800 bg-zinc-950 lg:max-h-[80vh] lg:max-w-2xl lg:rounded-xl">
+            <Card className="relative mx-auto max-h-[88vh] w-full gap-0 overflow-hidden lg:max-h-[80vh] lg:max-w-3xl">
                 <PlayerDetailsPanel player={selectedPlayerData} onClose={() => exitPlayerPanel()} />
-            </div>
+            </Card>
         </div>
     )
 }
@@ -191,7 +187,10 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         {
             label: "K/D",
             value: kdRatio.toLocaleString(),
-            detail: formatKdRelativeToAveragePercentage(kdRatio, teamTotals.kd) ?? undefined
+            detail:
+                selectedStats.kills + selectedStats.deaths > 0
+                    ? (formatKdRelativeToAveragePercentage(kdRatio, teamTotals.kd) ?? undefined)
+                    : undefined
         },
         {
             label: "Kills",
@@ -254,6 +253,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         }
     ]
 
+    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<
             number,
@@ -267,8 +267,9 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         const characters = activeCharacter ? [activeCharacter] : player.characters
         characters.forEach(character => {
             character.weapons.forEach(weapon => {
-                const prev = weaponStats.get(weapon.weaponHash)
-                weaponStats.set(weapon.weaponHash, {
+                const hash = canonicalWeaponHash(weapon.weaponHash)
+                const prev = weaponStats.get(hash)
+                weaponStats.set(hash, {
                     kills: (prev?.kills ?? 0) + weapon.kills,
                     precisionKills: (prev?.precisionKills ?? 0) + weapon.precisionKills,
                     users: new Set([player.playerInfo.membershipId])
@@ -288,11 +289,26 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             energyWeapons: byBucket(2465295065),
             powerWeapons: byBucket(953998645)
         }
-    }, [activeCharacter, player, weaponsMap])
+    }, [activeCharacter, player, weaponsMap, canonicalWeaponHash])
+
+    const sortedCharacters = player.characters.toSorted((c1, c2) => {
+        if (!c1.completed !== c2.completed) {
+            return c1.completed ? -1 : 1
+        }
+        if (c1.timePlayedSeconds !== c2.timePlayedSeconds) {
+            return c2.timePlayedSeconds - c1.timePlayedSeconds
+        }
+        return c2.kills - c1.kills
+    })
 
     return (
-        <div className="flex max-h-[88vh] flex-col lg:max-h-[80vh]">
-            <div className="relative shrink-0 overflow-hidden border-b border-zinc-800">
+        <Tabs
+            value={selectedCharacter ?? "all"}
+            onValueChange={value =>
+                value === "all" ? remove("character") : set("character", value)
+            }
+            className="max-h-[88vh] min-h-0 gap-0 lg:max-h-[80vh]">
+            <div className="border-line relative shrink-0 overflow-hidden border-b">
                 {emblemDefinition && (
                     <div
                         className="absolute inset-0 bg-[left_10%_center] opacity-15"
@@ -301,23 +317,23 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                         }}
                     />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/95 to-zinc-950/80" />
-                <div className="relative z-10 flex items-start gap-3 p-4 md:gap-4">
-                    <Avatar className="size-10 shrink-0 rounded-sm border border-zinc-800">
+                <div className="from-card via-card/95 to-card/80 absolute inset-0 bg-gradient-to-r" />
+                <div className="relative z-10 flex items-start gap-3 p-4">
+                    <Avatar className="size-10">
                         <AvatarImage
                             src={bungieIconUrl(emblemDefinition?.displayProperties.icon)}
                             alt={displayName}
                         />
-                        <AvatarFallback className="rounded-sm bg-zinc-800 text-xs">
+                        <AvatarFallback className="bg-raise text-xs">
                             {displayName.charAt(0)}
                         </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                            <h2 className="truncate text-base font-bold text-white md:text-lg">
+                            <h2 className="truncate text-lg font-semibold">
                                 {displayName}
                                 {bungieNumbers && (
-                                    <span className="text-sm font-normal text-zinc-400">
+                                    <span className="text-muted-foreground text-sm font-normal">
                                         {` #${bungieNumbers}`}
                                     </span>
                                 )}
@@ -326,14 +342,15 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                 variant="ghost"
                                 size="icon"
                                 title="View Profile"
-                                className="size-6 shrink-0 rounded-full hover:bg-zinc-800"
+                                aria-label="View Profile"
+                                className="size-6 shrink-0"
                                 asChild>
                                 <Link href={`/profile/${player.playerInfo.membershipId}`}>
                                     <LinkIcon className="size-3.5" />
                                 </Link>
                             </Button>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                             {mvp === player.playerInfo.membershipId && (
                                 <PlayerBadge variant="mvp" />
                             )}
@@ -346,71 +363,47 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                             {player.isFirstClear && <PlayerBadge variant="firstClear" />}
                             {!player.completed && <PlayerBadge variant="dnf" />}
                             {player.characters.length === 1 && (
-                                <span className="text-[10px] text-zinc-500">
+                                <span className="text-subtle text-xs">
                                     {getCharacterIcon(player.characters[0].classHash)[1]}
                                 </span>
                             )}
                         </div>
-                        {player.characters.length > 1 && (
-                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                                <Button
-                                    variant={selectedCharacter === null ? "default" : "outline"}
-                                    size="sm"
-                                    className="h-8 rounded-full px-2.5 text-[10px]"
-                                    onClick={() => remove("character")}>
-                                    All
-                                </Button>
-                                {player.characters
-                                    .toSorted((c1, c2) => {
-                                        if (!c1.completed !== c2.completed) {
-                                            return c1.completed ? -1 : 1
-                                        }
-                                        if (c1.timePlayedSeconds !== c2.timePlayedSeconds) {
-                                            return c2.timePlayedSeconds - c1.timePlayedSeconds
-                                        }
-                                        return c2.kills - c1.kills
-                                    })
-                                    .map(({ characterId, classHash, completed }) => {
-                                        const [CharacterIcon, characterName] =
-                                            getCharacterIcon(classHash)
-                                        return (
-                                            <Button
-                                                key={characterId}
-                                                variant={
-                                                    selectedCharacter === characterId
-                                                        ? "default"
-                                                        : "outline"
-                                                }
-                                                size="sm"
-                                                className="h-8 gap-1 rounded-full px-2.5 text-[10px]"
-                                                onClick={() => set("character", characterId)}>
-                                                <CharacterIcon className="size-3.5" />
-                                                <span className="hidden sm:inline">
-                                                    {characterName}
-                                                </span>
-                                                {completed && (
-                                                    <CheckCircle className="size-3 text-green-500" />
-                                                )}
-                                            </Button>
-                                        )
-                                    })}
-                            </div>
-                        )}
                     </div>
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="size-7 shrink-0 rounded-full hover:bg-zinc-800"
+                        aria-label="Close"
+                        className="size-7 shrink-0"
                         onClick={onClose}>
                         <X className="size-5" />
                     </Button>
                 </div>
             </div>
 
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 md:p-4">
-                <div className="overflow-hidden rounded-lg border border-zinc-800">
-                    <StatStrip stats={primaryStats} />
-                    <StatStrip stats={secondaryStats} />
+            {player.characters.length > 1 && (
+                <TabsList className="shrink-0 overflow-x-auto px-4 pt-3">
+                    <TabsTrigger value="all">All</TabsTrigger>
+                    {sortedCharacters.map(({ characterId, classHash, completed }) => {
+                        const [CharacterIcon, characterName] = getCharacterIcon(classHash)
+                        return (
+                            <TabsTrigger key={characterId} value={characterId}>
+                                <CharacterIcon className="size-4" />
+                                <span className="hidden sm:inline">{characterName}</span>
+                                {completed && (
+                                    <CheckCircle className="text-status-success size-3" />
+                                )}
+                            </TabsTrigger>
+                        )
+                    })}
+                </TabsList>
+            )}
+
+            <TabsContent
+                value={selectedCharacter ?? "all"}
+                className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
+                <div className="grid items-start gap-6 md:grid-cols-2">
+                    <StatTable stats={primaryStats} />
+                    <StatTable stats={secondaryStats} />
                 </div>
 
                 <WeaponTable
@@ -421,7 +414,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                     stats={selectedStats}
                     showUsers={false}
                 />
-            </div>
-        </div>
+            </TabsContent>
+        </Tabs>
     )
 }

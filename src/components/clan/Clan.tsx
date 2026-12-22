@@ -6,6 +6,7 @@ import { useMemo } from "react"
 import { ClanMember, type ClanMemberProps } from "~/app/clan/ClanMember"
 import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
+import { ClanVisitedRecorder } from "~/components/clan/ClanVisitedRecorder"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { fixClanName } from "~/lib/destiny/fixClanName"
@@ -15,6 +16,8 @@ import { useClan, useMembersOfGroup } from "~/services/bungie/hooks"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanStats } from "~/services/raidhub/useClanStats"
 import { Alert } from "~/shad/alert"
+import { PageHeader } from "~/shad/page-header"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 
 /**
  * @deprecated
@@ -113,11 +116,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
     if (isLoading) return null
 
     if (isError) {
-        return (
-            <Alert variant="error" className="p-4">
-                {String(error)}
-            </Alert>
-        )
+        return <Alert variant="error">{String(error)}</Alert>
     }
 
     const aggStats = clanStatsQuery.data?.aggregateStats.stats
@@ -126,25 +125,27 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
 
     return (
         <div>
-            <div className="flex flex-row items-center gap-[1em]">
-                <h1 className="flex items-center gap-[0.2em] text-[2rem]">
-                    {clanName}{" "}
-                    <span className="text-[1.5rem] font-normal">{`[${clanCallsign}]`}</span>
-                </h1>
-                <h3 className="text-muted-foreground text-[1.375rem] font-normal">
-                    <i>{clanMotto}</i>
-                </h3>
-            </div>
-            <section className="flex flex-row flex-wrap gap-[2em]">
-                <div className="relative flex [flex-basis:min(max(20%,200px),300px)] items-start justify-center max-sm:hidden">
+            <ClanVisitedRecorder banner={clan.detail.clanInfo.clanBannerData} />
+            <PageHeader
+                label="Clan"
+                title={
+                    <>
+                        {clanName}{" "}
+                        <span className="text-muted-foreground font-normal">{`[${clanCallsign}]`}</span>
+                    </>
+                }
+                description={clanMotto}
+            />
+            <section className="flex flex-row flex-wrap gap-6">
+                <div className="relative flex [flex-basis:150px] items-start justify-center max-sm:hidden">
                     <ClanBannerComponent
                         id={"lg" + clan.detail.groupId}
                         data={clan.detail.clanInfo.clanBannerData}
-                        sx={20}
+                        sx={14}
                     />
                 </div>
                 <div className="[&_a]:text-hyperlink min-w-[min(100%,350px)] flex-[2] whitespace-pre-line">
-                    <div className="flex flex-wrap items-stretch justify-start gap-4">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:grid-cols-4">
                         {aggStats && (
                             <>
                                 <StatBox
@@ -244,44 +245,56 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                             />
                         )}
                     </div>
-                    <p>{urlHighlight(clan.detail.about)}</p>
+                    <p className="text-muted-foreground mt-4 text-sm">
+                        {urlHighlight(clan.detail.about)}
+                    </p>
                 </div>
             </section>
 
             {!isLoadingClanMembers && (
-                <section>
-                    <div className="my-4 flex flex-row flex-wrap items-center justify-between gap-4">
-                        <h2 key={"title"} className="m-0">
+                <section className="mt-6">
+                    <div className="border-line mb-4 flex flex-wrap items-center justify-between gap-4 border-y py-2">
+                        <h2 key={"title"} className="text-lg font-semibold">
                             Members (
                             {isLoadingClanMembers || clanBannerMembersError
                                 ? "?"
                                 : allClanMembers.length}{" "}
                             / 100)
                         </h2>
-                        <div className="flex items-center justify-center gap-3">
-                            {"Sort by"}
-                            <select
-                                className="bg-black"
+                        <div className="flex items-center gap-3">
+                            <label
+                                htmlFor="clan-member-sort"
+                                className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                                Sort by
+                            </label>
+                            <Select
                                 value={sortKey}
-                                onChange={e => {
-                                    setSortKey(e.target.value as ClanMemberProps["statKey"])
+                                onValueChange={value => {
+                                    setSortKey(value as ClanMemberProps["statKey"])
                                 }}>
-                                <option value="lastSeen">Last Seen</option>
-                                <option value="joinDate">Join Date</option>
-                                <option value="contestScore">WFR Score</option>
-                                <option value="freshClears">Full Clears</option>
-                                <option value="clears">Clears</option>
-                                <option value="sherpas">Sherpas</option>
-                                <option value="totalTimePlayedSeconds">In Raid Time</option>
-                            </select>
+                                <SelectTrigger id="clan-member-sort" size="sm" className="w-40">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="lastSeen">Last Seen</SelectItem>
+                                    <SelectItem value="joinDate">Join Date</SelectItem>
+                                    <SelectItem value="contestScore">WFR Score</SelectItem>
+                                    <SelectItem value="freshClears">Full Clears</SelectItem>
+                                    <SelectItem value="clears">Clears</SelectItem>
+                                    <SelectItem value="sherpas">Sherpas</SelectItem>
+                                    <SelectItem value="totalTimePlayedSeconds">
+                                        In Raid Time
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
                     {clanBannerMembersError && (
-                        <Alert variant="error" className="p-4">
+                        <Alert variant="error" className="mb-4">
                             {clanBannerMembersError.message}
                         </Alert>
                     )}
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-[2em] [--min:250px]">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(var(--min),1fr))] gap-x-6 [--min:250px]">
                         {clanMembersWithStats.map(member => (
                             <ClanMember
                                 key={member.bungie.destinyUserInfo.membershipId}
