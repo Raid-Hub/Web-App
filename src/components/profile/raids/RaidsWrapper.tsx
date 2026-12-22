@@ -1,9 +1,9 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
-import { useCallback, useMemo, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { RefreshCw } from "lucide-react"
+import { useCallback, useMemo, type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
-import ReloadArrow from "~/components/icons/ReloadArrow"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
@@ -16,7 +16,9 @@ import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
-import { Switch } from "~/shad/switch"
+import { Button } from "~/shad/button"
+import { Checkbox } from "~/shad/checkbox"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
@@ -59,6 +61,7 @@ export const RaidsWrapper = () => {
 
     const {
         players,
+        notFound: playersNotFound,
         refetch: refetchPlayers,
         isLoading: isLoadingPlayers,
         errors: playerErrors
@@ -123,7 +126,7 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
                         {listedRaidIds.map(raidId => (
                             <RaidCardContext
                                 key={raidId}
@@ -180,81 +183,69 @@ export const RaidsWrapper = () => {
 
     return (
         <FilterContextProvider>
-            <ProfileError error={playerErrors.find(e => e instanceof RaidHubError)} />
-            <div className="flex max-w-full min-w-full flex-row flex-wrap items-center justify-between gap-4">
-                <div role="tablist" className="flex flex-wrap items-end justify-start p-2">
-                    <Tab selected={tab === "classic"} onClick={() => setTab("classic")}>
-                        Classic
-                    </Tab>
-                    <Tab selected={tab === "pantheon"} onClick={() => setTab("pantheon")}>
-                        Pantheon
-                    </Tab>
-                    <Tab selected={tab === "history"} onClick={() => setTab("history")}>
-                        History
-                    </Tab>
-                    <Tab selected={tab === "teammates"} onClick={() => setTab("teammates")}>
-                        Teammates
-                    </Tab>
-                    <Tab selected={tab === "finder"} onClick={() => setTab("finder")}>
-                        Finder
-                    </Tab>
-                </div>
-                <div className="flex items-center justify-center gap-4">
-                    {(tab === "classic" || tab === "pantheon") && (
-                        <>
-                            <ToolbarItem label="Filter">
-                                <FilterSelect />
-                            </ToolbarItem>
-                            <ToolbarItem label="Expanded">
-                                <Switch
-                                    id="expand-cards"
-                                    checked={isExpanded}
-                                    onCheckedChange={setIsExpanded}
-                                />
-                            </ToolbarItem>
-                        </>
-                    )}
-                    {tab !== "teammates" && (
-                        <ToolbarItem label="Refresh">
-                            <ReloadArrow
+            <ProfileError
+                code={
+                    players.length === 0
+                        ? (playerErrors.find((e): e is RaidHubError => e instanceof RaidHubError)
+                              ?.errorCode ??
+                          (playersNotFound.length > 0 ? "PlayerNotFoundError" : undefined))
+                        : undefined
+                }
+            />
+            <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
+                <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
+                    <TabsList className="w-auto border-b-0">
+                        <TabsTrigger value="classic">Classic</TabsTrigger>
+                        <TabsTrigger value="pantheon">Pantheon</TabsTrigger>
+                        <TabsTrigger value="history">History</TabsTrigger>
+                        <TabsTrigger value="teammates">Teammates</TabsTrigger>
+                        <TabsTrigger value="finder">Finder</TabsTrigger>
+                    </TabsList>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                        {(tab === "classic" || tab === "pantheon") && (
+                            <>
+                                <ToolbarItem label="Filter">
+                                    <FilterSelect />
+                                </ToolbarItem>
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="expand-cards"
+                                        checked={isExpanded}
+                                        onCheckedChange={checked => setIsExpanded(checked === true)}
+                                    />
+                                    <label
+                                        htmlFor="expand-cards"
+                                        className="text-subtle cursor-pointer text-xs font-semibold tracking-wider uppercase">
+                                        Expanded
+                                    </label>
+                                </div>
+                            </>
+                        )}
+                        {tab !== "teammates" && (
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Refresh"
+                                title="Refresh"
+                                disabled={isLoadingMainData}
                                 onClick={() => {
-                                    if (!isLoadingMainData) {
-                                        refetchPlayers()
-                                        refreshActivities()
-                                    }
-                                }}
-                                sx={20}
-                                color={isLoadingMainData ? "lightGray" : "white"}
-                                hoverColor={isLoadingMainData ? undefined : "orange"}
-                                cursor={isLoadingMainData ? "not-allowed" : "pointer"}
-                            />
-                        </ToolbarItem>
-                    )}
+                                    refetchPlayers()
+                                    refreshActivities()
+                                }}>
+                                <RefreshCw />
+                            </Button>
+                        )}
+                    </div>
                 </div>
-            </div>
-            {TabView}
+                <TabsContent value={tab}>{TabView}</TabsContent>
+            </Tabs>
         </FilterContextProvider>
     )
 }
 
-const Tab = ({
-    selected,
-    ...props
-}: Omit<ComponentPropsWithoutRef<"button">, "role" | "type"> & { selected: boolean }) => (
-    <button
-        type="button"
-        role="tab"
-        aria-selected={selected}
-        className="text-fg-secondary border-line-dark aria-selected:border-brand my-[0.2em] cursor-pointer border-b-[1.5px] bg-transparent p-2 text-base font-light tracking-[0.25cap] uppercase transition-[border] duration-150 ease-in max-md:text-[0.75rem]"
-        {...props}
-    />
-)
-
 const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
-    <div className="flex flex-col items-center justify-center gap-[0.4rem] p-[0.2rem]">
-        <h4 className="text-fg-secondary m-0 text-[0.75rem] font-light tracking-[0.25cap] uppercase">
-            {label}
-        </h4>
+    <div className="flex items-center gap-2">
+        <span className="text-subtle text-xs font-semibold tracking-wider uppercase">{label}</span>
         {children}
     </div>
 )

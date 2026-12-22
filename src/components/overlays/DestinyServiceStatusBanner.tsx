@@ -13,9 +13,6 @@ const commonQueryOptions = {
     refetchOnWindowFocus: true
 }
 
-const panelClassName =
-    "relative w-full max-w-full overflow-auto border border-line-dark/60 p-2 transition-transform duration-100 ease-in-out"
-
 const offlineSoonTodayAlertKeys = [
     "D2-OfflineSoonToday",
     "All-OfflineSoonToday",
@@ -77,7 +74,7 @@ export const DestinyServiceStatusBanner = () => {
 }
 
 const Destiny2OfflineBanner = () => (
-    <Alert variant="info" className={panelClassName}>
+    <Alert variant="info" className="w-full max-w-full overflow-auto">
         Destiny 2 game servers are currently offline.
     </Alert>
 )
@@ -87,16 +84,12 @@ const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
     return (
         <Alert
             variant={
-                props.alert.AlertLevel === 1
-                    ? "info"
-                    : props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3
-                      ? "warning"
-                      : "neutral"
+                props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3 ? "warning" : "info"
             }
-            className={panelClassName}>
+            className="w-full max-w-full overflow-auto">
             <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />
-                <div className="mt-1 text-[0.875rem]">Posted {formattedTimeSince(timestamp)}</div>
+                <div className="mt-1 text-sm">Posted {formattedTimeSince(timestamp)}</div>
             </Link>
         </Alert>
     )

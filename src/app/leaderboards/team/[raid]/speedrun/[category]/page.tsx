@@ -122,9 +122,14 @@ export default async function Page(props: DynamicParams) {
             external
             hasPages={false}
             hasSearch={false}
-            heading={
-                <SpeedrunComBanner raidPath={raid.path} raidId={raid.id} category={category} />
-            }
+            heading={actions => (
+                <SpeedrunComBanner
+                    raidPath={raid.path}
+                    raidId={raid.id}
+                    category={category}
+                    actions={actions}
+                />
+            )}
             extraControls={
                 <SpeedrunComControls raidPath={raid.path} raidId={raid.id} category={category} />
             }
