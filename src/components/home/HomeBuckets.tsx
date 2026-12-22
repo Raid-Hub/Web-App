@@ -1,16 +1,20 @@
 "use client"
 
+import { ChevronRight } from "lucide-react"
 import Link from "next/link"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
+import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
 type LinkSection = { title: string; links: LinkItem[] }
+
+const collapseClass = "overflow-hidden transition-all duration-200"
 
 export const Buckets = () => {
     const {
@@ -19,11 +23,7 @@ export const Buckets = () => {
         activePantheonIds,
         activePantheonVersions,
         pantheonSunsetVersions,
-        getActivityDefinition,
-        getVersionString,
-        getUrlPathForVersion,
-        resprisedRaidIds,
-        getVersionsForActivity
+        getActivityDefinition
     } = useRaidHubManifest()
 
     const raids = useMemo(
@@ -45,183 +45,135 @@ export const Buckets = () => {
         [pantheonIds, getActivityDefinition]
     )
 
-    const pantheonRows = (
-        versions: readonly number[],
-        activityId: number | null,
-        includeCommunityRace: boolean
-    ): BoardRow[] =>
-        versions
-            .toSorted((a, b) => b - a)
-            .flatMap(version => {
-                const path = getUrlPathForVersion(version)
-                if (!path) return []
-
-                return [
-                    {
-                        key: `pantheon-${version}`,
-                        title: getVersionString(version),
-                        subtitle:
-                            (activityId != null ? getActivityDefinition(activityId)?.name : null) ??
-                            "The Pantheon",
-                        activityId,
-                        versionId: version,
-                        team: [
-                            ...(includeCommunityRace &&
-                            version === PANTHEON_COMMUNITY_RACE_VERSION_ID
-                                ? [PANTHEON_COMMUNITY_RACE_LINK]
-                                : []),
-                            {
-                                href: `/leaderboards/team/pantheon/first/${path}`,
-                                label: "First Completions"
-                            }
-                        ],
-                        speedrun: [],
-                        fullClears: {
-                            href: `/leaderboards/individual/pantheon/${path}/freshClears`,
-                            label: "Full Clears"
-                        },
-                        clears: null,
-                        sherpas: null
-                    }
-                ]
-            })
-
-    const raidRow = (raid: RaidHubActivityDefinition): BoardRow => {
-        const sections = buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity)
-        const [team, speedrun, individual] = sections.map(section => section.links)
-
-        return {
-            key: `raid-${raid.id}`,
-            title: raid.name,
-            subtitle: formatReleaseDate(raid.releaseDate),
-            activityId: raid.id,
-            versionId: null,
-            team,
-            speedrun,
-            fullClears: individual[0],
-            clears: individual[1],
-            sherpas: individual[2]
-        }
-    }
-
-    const rows: BoardRow[] = [
-        ...raidsBeforeEpic.map(raidRow),
-        ...(activePantheonVersions.length > 0
-            ? pantheonRows(activePantheonVersions, activePantheonIds[0] ?? null, true)
-            : []),
-        ...raidsFromEpic.map(raidRow),
-        ...(pantheonSunsetVersions.length > 0
-            ? pantheonRows(pantheonSunsetVersions, sunsetPantheonId, false)
-            : [])
-    ]
-
     return (
-        <section className="border-line bg-card border" aria-label="Leaderboards">
-            <div
-                className={cn(
-                    rowGrid,
-                    "border-line text-subtle border-b py-2 text-xs font-semibold tracking-wider uppercase max-md:hidden"
-                )}>
-                <span>Raid</span>
-                <span>Team</span>
-                <span>Speedrun</span>
-                <span>Full Clears</span>
-                <span>Clears</span>
-                <span>Sherpas</span>
-            </div>
-            <ul className="divide-line divide-y">
-                {rows.map(row => (
-                    <BoardRowItem key={row.key} row={row} />
-                ))}
-            </ul>
-        </section>
-    )
-}
-
-type BoardRow = {
-    key: string
-    title: string
-    subtitle: string | null
-    activityId: number | null
-    versionId: number | null
-    team: LinkItem[]
-    speedrun: LinkItem[]
-    fullClears: LinkItem | null
-    clears: LinkItem | null
-    sherpas: LinkItem | null
-}
-
-const rowGrid =
-    "md:grid md:grid-cols-[minmax(13rem,1.2fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_repeat(3,minmax(5.5rem,0.5fr))] md:items-center md:gap-x-4 px-4"
-
-function formatReleaseDate(iso: string | null | undefined): string | null {
-    if (!iso) return null
-
-    return new Date(iso).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-    })
-}
-
-function BoardLink({ href, label, accent }: LinkItem) {
-    return (
-        <Link
-            href={href}
-            className={cn(
-                "hover:text-foreground text-hyperlink whitespace-nowrap hover:underline",
-                accent === "gold" && "font-semibold"
-            )}>
-            {label}
-        </Link>
-    )
-}
-
-function LinkCell({ label, links }: { label: string; links: (LinkItem | null)[] }) {
-    const present = links.filter((link): link is LinkItem => link != null)
-
-    return (
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm max-md:py-0.5">
-            <span className="text-subtle w-20 shrink-0 text-xs font-semibold tracking-wider uppercase md:hidden">
-                {label}
-            </span>
-            {present.length > 0 ? (
-                present.map(link => <BoardLink key={link.href} {...link} />)
-            ) : (
-                <span className="text-subtle max-md:hidden">–</span>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:h-full">
+            {raidsBeforeEpic.map(raid => (
+                <RaidCard key={raid.id} raid={raid} />
+            ))}
+            {activePantheonVersions.length > 0 && (
+                <PantheonCard
+                    activityId={activePantheonIds[0] ?? null}
+                    versions={activePantheonVersions}
+                    includeCommunityRace
+                />
+            )}
+            {raidsFromEpic.map(raid => (
+                <RaidCard key={raid.id} raid={raid} />
+            ))}
+            {pantheonSunsetVersions.length > 0 && (
+                <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
             )}
         </div>
     )
 }
 
-function BoardRowItem({ row }: { row: BoardRow }) {
+function formatReleaseDate(iso: string | null | undefined): string | null {
+    if (!iso) return null
+
+    return new Date(iso).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    })
+}
+
+function SplashHeader({
+    title,
+    activityId,
+    versionId,
+    releaseDate,
+    expanded,
+    onToggle
+}: {
+    title: string
+    activityId?: number | null
+    versionId?: number | null
+    releaseDate?: string | null
+    expanded: boolean
+    onToggle: () => void
+}) {
+    const formattedReleaseDate = formatReleaseDate(releaseDate)
+
     return (
-        <li className={cn(rowGrid, "hover:bg-raise py-2.5 max-md:space-y-1")}>
-            <div className="flex min-w-0 items-center gap-3 max-md:mb-1">
-                <div className="bg-muted relative h-10 w-16 shrink-0 overflow-hidden">
-                    {row.activityId != null && (
-                        <CloudflareActivitySplash
-                            activityId={row.activityId}
-                            versionId={row.versionId ?? undefined}
-                            alt=""
-                            fill
-                            className="object-cover"
-                        />
-                    )}
-                </div>
-                <div className="min-w-0">
-                    <div className="truncate text-sm leading-5 font-semibold">{row.title}</div>
-                    {row.subtitle && (
-                        <div className="text-subtle truncate text-xs leading-4">{row.subtitle}</div>
-                    )}
-                </div>
+        <CardArt className="cursor-pointer md:cursor-default" onClick={onToggle}>
+            {activityId ? (
+                <CloudflareActivitySplash
+                    activityId={activityId}
+                    versionId={versionId ?? undefined}
+                    alt=""
+                    fill
+                    className="object-cover object-[center_30%]"
+                />
+            ) : (
+                <div className="bg-muted h-full w-full" />
+            )}
+            <CardArtCaption
+                className="max-md:right-10"
+                label={formattedReleaseDate}
+                title={title}
+            />
+            <ChevronRight
+                className={cn(
+                    "absolute right-4 bottom-3.5 z-1 size-4 text-white/70 transition-transform md:hidden",
+                    expanded && "rotate-90"
+                )}
+            />
+        </CardArt>
+    )
+}
+
+function LinkRow({ href, label, accent }: LinkItem) {
+    return (
+        <CardRow asChild accent={accent === "gold"}>
+            <Link href={href}>{label}</Link>
+        </CardRow>
+    )
+}
+
+function SplitLinkSection({ title, links }: LinkSection) {
+    return (
+        <div className="flex">
+            <div className="text-subtle w-[38%] shrink-0 px-4 py-2 text-xs leading-5 font-semibold tracking-wider uppercase">
+                {title}
             </div>
-            <LinkCell label="Team" links={row.team} />
-            <LinkCell label="Speedrun" links={row.speedrun} />
-            <LinkCell label="Full Clears" links={[row.fullClears]} />
-            <LinkCell label="Clears" links={[row.clears]} />
-            <LinkCell label="Sherpas" links={[row.sherpas]} />
-        </li>
+            <CardRows className="border-line min-w-0 flex-1 border-t-0 border-l">
+                {links.map(link => (
+                    <LinkRow key={link.href} {...link} />
+                ))}
+            </CardRows>
+        </div>
+    )
+}
+
+function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
+    const { resprisedRaidIds, getVersionsForActivity } = useRaidHubManifest()
+    const [expanded, setExpanded] = useState(false)
+    const sections = useMemo(
+        () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity),
+        [raid, resprisedRaidIds, getVersionsForActivity]
+    )
+
+    return (
+        <Card className="gap-0">
+            <SplashHeader
+                title={raid.name}
+                activityId={raid.id}
+                releaseDate={raid.releaseDate}
+                expanded={expanded}
+                onToggle={() => setExpanded(e => !e)}
+            />
+            <CardRows
+                className={cn(
+                    collapseClass,
+                    expanded
+                        ? "max-md:max-h-[2000px] max-md:opacity-100"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
+                )}>
+                {sections.map(section => (
+                    <SplitLinkSection key={section.title} {...section} />
+                ))}
+            </CardRows>
+        </Card>
     )
 }
 
@@ -229,6 +181,75 @@ const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
     href: "/leaderboards/team/custom/pantheon-community-race",
     label: "Community Race",
     accent: "gold"
+}
+
+function PantheonCard({
+    activityId,
+    versions,
+    includeCommunityRace = false
+}: {
+    activityId: number | null
+    versions: readonly number[]
+    includeCommunityRace?: boolean
+}) {
+    const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
+    const [expanded, setExpanded] = useState(false)
+    const title =
+        (activityId != null ? getActivityDefinition(activityId)?.name : null) ?? "The Pantheon"
+    const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
+
+    const versionGroups = useMemo(
+        () =>
+            versions
+                .toSorted((a, b) => b - a)
+                .map(version => {
+                    const path = getUrlPathForVersion(version)
+                    if (!path) return null
+
+                    return {
+                        title: getVersionString(version),
+                        links: [
+                            ...(includeCommunityRace &&
+                            version === PANTHEON_COMMUNITY_RACE_VERSION_ID
+                                ? [PANTHEON_COMMUNITY_RACE_LINK]
+                                : []),
+                            {
+                                href: `/leaderboards/team/pantheon/first/${path}`,
+                                label: "First Completions"
+                            },
+                            {
+                                href: `/leaderboards/individual/pantheon/${path}/freshClears`,
+                                label: "Full Clears"
+                            }
+                        ]
+                    }
+                })
+                .filter((group): group is LinkSection => group != null),
+        [versions, getVersionString, getUrlPathForVersion, includeCommunityRace]
+    )
+
+    return (
+        <Card className="gap-0">
+            <SplashHeader
+                title={title}
+                activityId={activityId}
+                releaseDate={releaseDate}
+                expanded={expanded}
+                onToggle={() => setExpanded(e => !e)}
+            />
+            <CardRows
+                className={cn(
+                    collapseClass,
+                    expanded
+                        ? "max-md:max-h-[2000px] max-md:opacity-100"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
+                )}>
+                {versionGroups.map(group => (
+                    <SplitLinkSection key={group.title} {...group} />
+                ))}
+            </CardRows>
+        </Card>
+    )
 }
 
 function buildRaidSections(
