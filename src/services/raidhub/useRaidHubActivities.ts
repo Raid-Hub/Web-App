@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSession } from "~/hooks/app/useSession"
+import { RaidHubError } from "./RaidHubError"
 import { getRaidHubApi } from "./common"
 import { type RaidHubInstanceForPlayer, type RaidHubPlayerHistoryResponse } from "./types"
 
@@ -26,15 +27,22 @@ async function getActivities({
           }
         : {}
 
-    const response = await getRaidHubApi(
-        "/player/{membershipId}/history",
-        { membershipId },
-        { cursor, count: cursor ? 2000 : 250 },
-        {
-            headers: authHeaders
+    try {
+        const response = await getRaidHubApi(
+            "/player/{membershipId}/history",
+            { membershipId },
+            { cursor, count: cursor ? 2000 : 250 },
+            {
+                headers: authHeaders
+            }
+        )
+        return response.response
+    } catch (error) {
+        if (error instanceof RaidHubError && error.errorCode === "PlayerNotFoundError") {
+            return { membershipId, nextCursor: null, activities: [] }
         }
-    )
-    return response.response
+        throw error
+    }
 }
 
 const useCreateQuery = <T = RaidHubPlayerHistoryResponse>(

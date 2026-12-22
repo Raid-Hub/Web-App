@@ -13,7 +13,7 @@ export const UserRanks = () => {
 
     return (
         playerQuery.data && (
-            <div className="grid grid-cols-5 gap-3 max-sm:grid-cols-2">
+            <div className="border-line grid grid-cols-5 gap-x-6 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
                 <StatCard
                     title="WFR Score"
                     leaderboardPath="world-first-rankings"
@@ -64,6 +64,17 @@ export const UserRanks = () => {
     )
 }
 
+const TIER_TEXT_COLORS: Record<string, string> = {
+    "bg-pink-400/80": "text-pink-300",
+    "bg-violet-500/80": "text-violet-300",
+    "bg-sky-500/80": "text-sky-300",
+    "bg-teal-500/80": "text-teal-300",
+    "bg-yellow-500/80": "text-yellow-300",
+    "bg-gray-500/80": "text-gray-300",
+    "bg-orange-500/80": "text-orange-300",
+    "bg-stone-500/80": "text-stone-300"
+}
+
 const StatCard = ({
     title,
     rank,
@@ -81,10 +92,7 @@ const StatCard = ({
     const { rankingTiers } = useRaidHubManifest()
     const { tierName, tierColor } = useMemo(() => {
         if (rank == -1) {
-            return {
-                tierName: "Unranked",
-                tierColor: "bg-gray-500/80"
-            }
+            return { tierName: "Unranked", tierColor: "bg-gray-500/80" }
         }
 
         if (rank <= 500)
@@ -94,7 +102,7 @@ const StatCard = ({
                         Rank <b>#{rank}</b>
                     </span>
                 ),
-                tierColor: "bg-pink-500/80"
+                tierColor: "bg-pink-400/80"
             }
 
         for (const split of rankingTiers) {
@@ -109,11 +117,21 @@ const StatCard = ({
     const Comp = leaderboardPath ? Link : "div"
     return (
         <Comp
-            className={cn("border-1 bg-black/20 px-3 py-2 text-gray-200 shadow-md", tierColor)}
+            className="group flex min-w-0 flex-col gap-0.5"
             href={`/leaderboards/individual/global/${leaderboardPath}?player=${destinyMembershipId}`}>
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <p className="text-lg font-light">{tierName}</p>
-            <p className="text-sm font-semibold">{value}</p>
+            <span className="text-subtle group-hover:text-foreground text-xs font-semibold tracking-wider uppercase transition-colors">
+                {title}
+            </span>
+            <span className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
+                <span
+                    className={cn(
+                        "font-semibold",
+                        TIER_TEXT_COLORS[tierColor] ?? "text-foreground"
+                    )}>
+                    {tierName}
+                </span>
+                <span className="text-muted-foreground">{value}</span>
+            </span>
         </Comp>
     )
 }
