@@ -1,32 +1,34 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { Loader2, Search, TriangleAlert } from "lucide-react"
+import { Search } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
-import { cn } from "~/lib/tw"
-import type { InstancePlayerFlag, RaidHubPlayerStandingResponse } from "~/services/raidhub/types"
-import { usePlayerStanding } from "~/services/raidhub/usePlayerStanding"
-import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
-import { Button } from "~/shad/button"
-import { Input } from "~/shad/input"
+import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
+import { useLocale } from "~/components/providers/LocaleManager"
+import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger
-} from "~/shad/select"
+    compactTimeSince,
+    toCustomDateTimeString,
+    toMediumDateString
+} from "~/lib/presentation/dates"
+import { cn } from "~/lib/tw"
+import { RaidHubError } from "~/services/raidhub/RaidHubError"
+import type { CheatLevel, RaidHubPlayerStandingResponse } from "~/services/raidhub/types"
+import { playerStandingQueryKey, usePlayerStanding } from "~/services/raidhub/usePlayerStanding"
+import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
+import { Alert } from "~/shad/alert"
+import { Button } from "~/shad/button"
+import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
+import { Input } from "~/shad/input"
+import { PageHeader } from "~/shad/page-header"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
+import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { getRelativeTime } from "~/util/presentation/pastDates"
-import { AdminPageHeader } from "../admin-page-header"
-import { ReportPanelItemBox } from "../reporting/report-panel-item-box"
 
-const cheatLevelStrings = {
+const cheatLevelStrings: Record<CheatLevel, string> = {
     0: "None",
     1: "Suspicious",
     2: "Moderate",
@@ -34,305 +36,228 @@ const cheatLevelStrings = {
     4: "Blacklisted"
 }
 
-const CheatFlags: Record<number, string> = {
-    33: "Bit 33",
-    34: "Bit 34",
-    35: "Bit 35",
-    36: "Bit 36",
-    37: "Bit 37",
-    38: "Bit 38",
-    39: "Bit 39",
-    40: "Bit 40",
-    41: "Bit 41",
-    42: "Bit 42",
-    43: "Bit 43",
-    44: "Bit 44",
-    45: "Bit 45",
-    46: "Bit 46",
-    47: "Bit 47",
-    48: "Bit 48",
-    49: "Bit 49",
-    50: "Bit 50",
-    51: "Bit 51",
-    52: "Bit 52",
-    53: "Solo",
-    54: "Total Instance Kills",
-    55: "Two Plus Cheaters",
-    56: "Player Total Kills",
-    57: "Player Weapon Diversity",
-    58: "Player Super Kills",
-    59: "Player Grenade Kills",
-    60: "Too Fast",
-    61: "Too Few Players Fresh",
-    62: "Too Few Players Checkpoint"
+const cheatLevelColor: Record<CheatLevel, string> = {
+    0: "text-status-success",
+    1: "text-status-warning",
+    2: "text-status-warning",
+    3: "text-status-error",
+    4: "text-status-error"
 }
 
-function getCheatCheckReasonsFromBitmask(bitmask: string): string[] {
-    const reasons: string[] = []
-    const bitmaskNumber = BigInt(bitmask)
-    for (let i = 0; i < 64; i++) {
-        const flag = BigInt(1) << BigInt(i)
-        if ((bitmaskNumber & flag) === flag) {
-            const reason = CheatFlags[i]
-            if (reason) {
-                reasons.push(reason)
-            }
-        }
-    }
+const membershipIdPattern = /^\d{1,19}$/
 
-    if (reasons.length === 0) {
-        return ["Unspecified"]
-    }
-
-    return reasons
-}
+const probabilityColor = (probability: number) =>
+    probability > 0.7
+        ? "text-status-error"
+        : probability > 0.4
+          ? "text-status-warning"
+          : "text-muted-foreground"
 
 export function PlayerStandingDashboard() {
     const [searchInput, setSearchInput] = useState("")
     const [membershipId, setMembershipId] = useState<string | null>(null)
+    const [inputError, setInputError] = useState<string | null>(null)
 
-    const handleSearch = (e: React.FormEvent) => {
+    const query = usePlayerStanding(membershipId)
+
+    const handleSearch = (e: FormEvent) => {
         e.preventDefault()
-        if (searchInput.trim()) {
-            setMembershipId(searchInput.trim())
+        const trimmed = searchInput.trim()
+        if (!membershipIdPattern.test(trimmed)) {
+            setInputError("A membership ID is 1 to 19 digits.")
+            return
         }
+        setInputError(null)
+        setMembershipId(trimmed)
     }
 
-    const { data, isLoading, error } = usePlayerStanding(membershipId)
-
     return (
-        <div className="flex h-full flex-col">
-            <AdminPageHeader
+        <>
+            <PageHeader
+                label="Admin"
                 title="Player Standing"
-                description="Look up a player by membership ID to view their standing, recent flags, and blacklisted instances"
+                description="Look up a player by membership ID to see their cheat level, recent flags and blacklisted instances."
             />
 
-            <div className="flex-1 space-y-6 p-4">
-                {/* Search Section */}
-                <form onSubmit={handleSearch} className="flex gap-2">
-                    <Input
-                        type="text"
-                        placeholder="Enter player membership ID (e.g., 4611686018488107374)"
-                        value={searchInput}
-                        onChange={e => setSearchInput(e.target.value)}
-                        className="flex-1"
-                    />
-                    <Button type="submit" disabled={isLoading}>
-                        {isLoading ? (
-                            <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                            <Search className="size-4" />
-                        )}
-                        Search
-                    </Button>
-                </form>
+            <form onSubmit={handleSearch} className="mb-6 flex max-w-xl gap-2">
+                <Input
+                    inputMode="numeric"
+                    aria-label="Membership ID"
+                    aria-invalid={inputError !== null}
+                    placeholder="Destiny membership ID"
+                    value={searchInput}
+                    onChange={e => setSearchInput(e.target.value)}
+                />
+                <Button type="submit" disabled={query.isFetching}>
+                    <Search className="size-4" />
+                    Search
+                </Button>
+            </form>
 
-                {/* Loading State */}
-                {isLoading && (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="size-8 animate-spin text-white/60" />
-                    </div>
-                )}
+            {inputError && (
+                <Alert variant="warning" className="mb-6">
+                    {inputError}
+                </Alert>
+            )}
 
-                {/* Error State */}
-                {error && (
-                    <div className="rounded-sm border border-red-400/30 bg-red-900/20 p-4 text-red-400">
-                        <p className="font-medium">Error loading player data</p>
-                        <p className="text-sm">{error.message}</p>
-                    </div>
-                )}
+            {membershipId === null ? (
+                <Alert>Enter a membership ID to see a player&apos;s standing.</Alert>
+            ) : query.isError ? (
+                <LookupError error={query.error} membershipId={membershipId} />
+            ) : query.data ? (
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6">
+                    <PlayerInfoCard key={membershipId} data={query.data} />
+                    <RecentFlagsTable flags={query.data.recentFlags} />
+                    <BlacklistedInstancesTable instances={query.data.blacklistedInstances} />
+                </div>
+            ) : (
+                <StandingSkeleton />
+            )}
+        </>
+    )
+}
 
-                {/* Empty State */}
-                {!membershipId && !isLoading && (
-                    <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <Search className="mb-4 size-12 text-white/40" />
-                        <p className="text-lg font-medium text-white/80">
-                            Enter a membership ID to get started
-                        </p>
-                        <p className="text-sm text-white/60">
-                            Search for a player to view their standing and history
-                        </p>
-                    </div>
-                )}
+function LookupError({ error, membershipId }: { error: unknown; membershipId: string }) {
+    if (error instanceof RaidHubError && error.errorCode === "PlayerNotFoundError") {
+        return <Alert>No player with membership ID {membershipId} exists in RaidHub.</Alert>
+    }
+    return (
+        <Alert variant="error">
+            Could not load player {membershipId}:{" "}
+            {error instanceof Error ? error.message : "unknown error"}
+        </Alert>
+    )
+}
 
-                {/* Player Standing Display */}
-                {data && !isLoading && (
-                    <div className="space-y-6">
-                        <PlayerInfoCard data={data} membershipId={membershipId!} />
-                        <RecentFlagsTable flags={data.recentFlags} />
-                        <BlacklistedInstancesTable instances={data.blacklistedInstances} />
-                    </div>
-                )}
-            </div>
+function StandingSkeleton() {
+    return (
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6" aria-busy>
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-24 w-full" />
         </div>
     )
 }
 
-function PlayerInfoCard({
-    data,
-    membershipId
-}: {
-    data: RaidHubPlayerStandingResponse
-    membershipId: string
-}) {
-    const [selectedCheatLevel, setSelectedCheatLevel] = useState(data.playerInfo.cheatLevel)
+function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
+    const { locale } = useLocale()
+    const { playerInfo } = data
+    const [selected, setSelected] = useState<CheatLevel>(playerInfo.cheatLevel)
     const queryClient = useQueryClient()
 
-    const updatePlayer = useRaidHubUpdatePlayer(membershipId, {
-        onSuccess: () => {
+    const updatePlayer = useRaidHubUpdatePlayer(playerInfo.membershipId, {
+        onSuccess: (_message, { cheatLevel }) => {
             toast.success("Player updated successfully", {
-                description: `Player ${getBungieDisplayName(data.playerInfo)} updated`
+                description: `${getBungieDisplayName(playerInfo)} is now ${cheatLevelStrings[cheatLevel]}`
             })
             queryClient.setQueryData<RaidHubPlayerStandingResponse>(
-                ["raidhub", "player-standing", membershipId],
-                old => {
-                    if (!old) return old
-                    return {
+                playerStandingQueryKey(playerInfo.membershipId),
+                old =>
+                    old && {
                         ...old,
-                        playerInfo: {
-                            ...old.playerInfo,
-                            cheatLevel: selectedCheatLevel
-                        }
+                        playerInfo: { ...old.playerInfo, cheatLevel }
                     }
-                }
             )
         },
         onError: error => {
-            toast.error("Failed to update player", {
-                description: error.message
-            })
+            toast.error("Failed to update player", { description: error.message })
         }
     })
 
-    const handleSave = () => {
-        updatePlayer.mutate({
-            cheatLevel: selectedCheatLevel
-        })
-    }
-
     return (
-        <ReportPanelItemBox title="Player Information">
-            <div className="space-y-4">
-                {/* Player Header */}
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center gap-3">
-                        {data.playerInfo.iconPath && (
-                            <Image
-                                unoptimized
-                                src={bungieIconUrl(data.playerInfo.iconPath)}
-                                alt="Player icon"
-                                width={48}
-                                height={48}
-                                className="h-12 w-12 rounded-sm"
-                            />
-                        )}
-                        <div>
-                            <h3 className="text-lg font-medium">
-                                {getBungieDisplayName(data.playerInfo)}
-                            </h3>
-                            <Link
-                                href={`/profile/${data.playerInfo.membershipId}`}
-                                target="_blank"
-                                className="text-sm text-hyperlink">
-                                {data.playerInfo.membershipId}
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* Cheat Level Selector */}
-                    <div className="flex items-center gap-2">
-                        <Select
-                            onValueChange={value =>
-                                setSelectedCheatLevel(
-                                    parseInt(value, 10) as keyof typeof cheatLevelStrings
-                                )
-                            }
-                            defaultValue={data.playerInfo.cheatLevel.toString()}>
-                            <SelectTrigger
-                                size="sm"
-                                className={cn("rounded-sm px-2 py-1 text-xs", {
-                                    "border-red-400/30 bg-red-900/20 text-red-400":
-                                        selectedCheatLevel >= 3,
-                                    "border-orange-400/30 bg-orange-800/20 text-orange-500":
-                                        selectedCheatLevel === 2,
-                                    "border-yellow-400/30 bg-yellow-900/20 text-yellow-400":
-                                        selectedCheatLevel === 1,
-                                    "border-green-400/30 bg-green-900/20 text-green-400":
-                                        selectedCheatLevel === 0
-                                })}
-                                chevronClassName={cn({
-                                    "text-red-400": selectedCheatLevel >= 3,
-                                    "text-orange-400": selectedCheatLevel === 2,
-                                    "text-yellow-400": selectedCheatLevel === 1,
-                                    "text-green-400": selectedCheatLevel === 0
-                                })}>
-                                Cheat Level: {cheatLevelStrings[selectedCheatLevel]}
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Cheat Level</SelectLabel>
-                                    {Object.entries(cheatLevelStrings).map(([key, label]) => (
-                                        <SelectItem key={key} value={key}>
-                                            {label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-
-                        {selectedCheatLevel !== data.playerInfo.cheatLevel && (
-                            <Button
-                                size="sm"
-                                onClick={handleSave}
-                                className="h-8 text-sm"
-                                disabled={updatePlayer.isLoading}>
-                                <TriangleAlert className="size-4" />
-                                Save Cheat Level
-                            </Button>
-                        )}
+        <Card>
+            <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-4 p-4 md:p-4">
+                <div className="flex min-w-0 items-center gap-3">
+                    {playerInfo.iconPath && (
+                        <Image
+                            unoptimized
+                            src={bungieIconUrl(playerInfo.iconPath)}
+                            alt=""
+                            width={48}
+                            height={48}
+                            className="size-12 rounded-full"
+                        />
+                    )}
+                    <div className="min-w-0">
+                        <h2 className="truncate text-lg font-semibold">
+                            {getBungieDisplayName(playerInfo)}
+                        </h2>
+                        <Link
+                            href={`/profile/${playerInfo.membershipId}`}
+                            target="_blank"
+                            className="text-hyperlink text-sm tabular-nums">
+                            {playerInfo.membershipId}
+                        </Link>
                     </div>
                 </div>
 
-                {/* Player Details */}
-                <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
-                    <div className="flex justify-start gap-2">
-                        <span className="text-white/60">Last Seen:</span>
-                        <span>{new Date(data.playerInfo.lastSeen).toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-start gap-2">
-                        <span className="text-white/60">Private Profile:</span>
-                        <span>{data.playerInfo.isPrivate ? "Yes" : "No"}</span>
-                    </div>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                    <dt className="text-subtle">Last seen</dt>
+                    <dd className="tabular-nums">
+                        {toCustomDateTimeString(new Date(playerInfo.lastSeen), locale)}
+                    </dd>
+                    <dt className="text-subtle">Private profile</dt>
+                    <dd>{playerInfo.isPrivate ? "Yes" : "No"}</dd>
+                </dl>
+
+                <div className="flex items-center gap-2 md:ml-auto">
+                    <Select
+                        value={String(selected)}
+                        onValueChange={value => setSelected(Number(value) as CheatLevel)}
+                        disabled={updatePlayer.isLoading}>
+                        <SelectTrigger size="sm" aria-label="Cheat level" className="w-52">
+                            <span className="text-subtle">Cheat level</span>
+                            <SelectValue className={cheatLevelColor[selected]} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(cheatLevelStrings).map(([level, label]) => (
+                                <SelectItem key={level} value={level}>
+                                    {label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <Button
+                        size="sm"
+                        disabled={selected === playerInfo.cheatLevel || updatePlayer.isLoading}
+                        onClick={() => updatePlayer.mutate({ cheatLevel: selected })}>
+                        {updatePlayer.isLoading ? "Saving..." : "Save"}
+                    </Button>
                 </div>
-            </div>
-        </ReportPanelItemBox>
+            </CardContent>
+        </Card>
     )
 }
 
-function RecentFlagsTable({
-    flags
-}: {
-    flags: readonly (InstancePlayerFlag & { readonly instanceDate: string })[]
-}) {
+function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["recentFlags"] }) {
+    const { locale } = useLocale()
     return (
-        <ReportPanelItemBox title="Recent Flags">
-            {flags.length > 0 ? (
-                <div className="overflow-hidden rounded-sm bg-black/20">
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-lg">Recent flags</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {flags.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">
+                        No recent flags for this player.
+                    </p>
+                ) : (
                     <Table>
                         <TableHeader>
-                            <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Instance Date</TableHead>
-                                <TableHead className="text-white/60">Flagged At</TableHead>
-                                <TableHead className="text-white/60">Probability</TableHead>
-                                <TableHead className="text-white/60">Detection</TableHead>
-                                <TableHead className="text-white/60">Check Version</TableHead>
+                            <TableRow>
+                                <TableHead>Instance</TableHead>
+                                <TableHead>Instance date</TableHead>
+                                <TableHead>Flagged</TableHead>
+                                <TableHead numeric>Probability</TableHead>
+                                <TableHead>Detection</TableHead>
+                                <TableHead>Check version</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {flags.map((flag, idx) => (
-                                <TableRow key={idx} className="border-white/10">
-                                    <TableCell className="text-sm">
+                            {flags.map(flag => (
+                                <TableRow
+                                    key={`${flag.instanceId}-${flag.cheatCheckVersion}-${flag.flaggedAt}`}>
+                                    <TableCell className="tabular-nums">
                                         <Link
                                             className="text-hyperlink"
                                             href={`/pgcr/${flag.instanceId}`}
@@ -340,73 +265,64 @@ function RecentFlagsTable({
                                             {flag.instanceId}
                                         </Link>
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {new Date(flag.instanceDate).toLocaleDateString()}
+                                    <TableCell className="tabular-nums">
+                                        {toMediumDateString(new Date(flag.instanceDate), locale)}
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {getRelativeTime(new Date(flag.flaggedAt))}
+                                    <TableCell className="tabular-nums">
+                                        {compactTimeSince(new Date(flag.flaggedAt))}
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        <span
-                                            className={cn(
-                                                flag.cheatProbability > 0.7
-                                                    ? "text-red-600"
-                                                    : flag.cheatProbability > 0.4
-                                                      ? "text-red-400"
-                                                      : flag.cheatProbability > 0.15
-                                                        ? "text-yellow-400"
-                                                        : "text-green-400"
-                                            )}>
-                                            {(flag.cheatProbability * 100).toFixed(2)}%
-                                        </span>
+                                    <TableCell
+                                        numeric
+                                        className={probabilityColor(flag.cheatProbability)}>
+                                        {(flag.cheatProbability * 100).toFixed(2)}%
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {getCheatCheckReasonsFromBitmask(flag.cheatCheckBitmask).join(
-                                            ", "
-                                        )}
+                                    <TableCell className="whitespace-normal">
+                                        {getCheatCheckReasonsFromBitmask(
+                                            flag.cheatCheckBitmask
+                                        ).join(", ")}
                                     </TableCell>
-                                    <TableCell className="text-sm">{flag.cheatCheckVersion}</TableCell>
+                                    <TableCell>{flag.cheatCheckVersion}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
-                </div>
-            ) : (
-                <p className="text-sm text-white/60">No recent flags for this player</p>
-            )}
-        </ReportPanelItemBox>
+                )}
+            </CardContent>
+        </Card>
     )
 }
 
 function BlacklistedInstancesTable({
     instances
 }: {
-    instances: readonly {
-        readonly instanceId: string
-        readonly instanceDate: string
-        readonly reason: string
-        readonly individualReason: string | null
-        readonly createdAt: string
-    }[]
+    instances: RaidHubPlayerStandingResponse["blacklistedInstances"]
 }) {
+    const { locale } = useLocale()
     return (
-        <ReportPanelItemBox title="Blacklisted Instances">
-            {instances.length > 0 ? (
-                <div className="overflow-hidden rounded-sm bg-black/20">
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-lg">Blacklisted instances</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {instances.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">
+                        No blacklisted instances for this player.
+                    </p>
+                ) : (
                     <Table>
                         <TableHeader>
-                            <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Instance Date</TableHead>
-                                <TableHead className="text-white/60">Reason</TableHead>
-                                <TableHead className="text-white/60">Individual Reason</TableHead>
-                                <TableHead className="text-white/60">Blacklisted At</TableHead>
+                            <TableRow>
+                                <TableHead>Instance</TableHead>
+                                <TableHead>Instance date</TableHead>
+                                <TableHead>Reason</TableHead>
+                                <TableHead>Player reason</TableHead>
+                                <TableHead>Blacklisted</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {instances.map((instance, idx) => (
-                                <TableRow key={idx} className="border-white/10">
-                                    <TableCell className="text-sm">
+                            {instances.map(instance => (
+                                <TableRow key={instance.instanceId}>
+                                    <TableCell className="tabular-nums">
                                         <Link
                                             className="text-hyperlink"
                                             href={`/pgcr/${instance.instanceId}`}
@@ -414,24 +330,31 @@ function BlacklistedInstancesTable({
                                             {instance.instanceId}
                                         </Link>
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {new Date(instance.instanceDate).toLocaleDateString()}
+                                    <TableCell className="tabular-nums">
+                                        {toMediumDateString(
+                                            new Date(instance.instanceDate),
+                                            locale
+                                        )}
                                     </TableCell>
-                                    <TableCell className="text-sm">{instance.reason}</TableCell>
-                                    <TableCell className="text-sm">
-                                        {instance.individualReason ?? "-"}
+                                    <TableCell className="whitespace-normal">
+                                        {instance.reason}
                                     </TableCell>
-                                    <TableCell className="text-sm">
-                                        {new Date(instance.createdAt).toLocaleDateString()}
+                                    <TableCell
+                                        className={cn(
+                                            "whitespace-normal",
+                                            !instance.individualReason && "text-subtle"
+                                        )}>
+                                        {instance.individualReason ?? "None"}
+                                    </TableCell>
+                                    <TableCell className="tabular-nums">
+                                        {toMediumDateString(new Date(instance.createdAt), locale)}
                                     </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
-                </div>
-            ) : (
-                <p className="text-sm text-white/60">No blacklisted instances for this player</p>
-            )}
-        </ReportPanelItemBox>
+                )}
+            </CardContent>
+        </Card>
     )
 }
