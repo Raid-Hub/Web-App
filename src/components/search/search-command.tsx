@@ -114,9 +114,7 @@ export function SearchCommand() {
                                     setOpen(false)
                                 }}>
                                 <VisitedKindIcon kind={page.kind} className="size-5" />
-                                <span className="truncate">
-                                    {RecentlyVisited.displayTitle(page)}
-                                </span>
+                                <span>{RecentlyVisited.displayTitle(page)}</span>
                             </CommandItem>
                         ))}
                     </CommandGroup>

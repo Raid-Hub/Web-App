@@ -27,9 +27,9 @@ export const HomeRecentlyVisited = () => {
                 <Link
                     key={page.path}
                     href={page.path}
-                    className="hover:text-foreground flex max-w-44 items-baseline gap-1.5 transition-colors">
+                    className="hover:text-foreground flex items-center gap-1.5 whitespace-nowrap transition-colors">
                     <VisitedKindIcon kind={page.kind} className="self-center" />
-                    <span className="text-foreground truncate underline-offset-4 hover:underline">
+                    <span className="text-foreground underline-offset-4 hover:underline">
                         {RecentlyVisited.displayTitle(page)}
                     </span>
                 </Link>
