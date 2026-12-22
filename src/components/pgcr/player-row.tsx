@@ -46,7 +46,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
             faded={!player.completed}
             role="button"
             tabIndex={0}
-            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_2.5rem_2.5rem_4.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
+            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             onKeyDown={e => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -136,7 +136,10 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                 {killSharePct.toFixed(1)}%
             </span>
             <span
-                className={cn("text-right tabular-nums", !player.completed && "text-subtle")}
+                className={cn(
+                    "hidden text-right tabular-nums md:block",
+                    !player.completed && "text-subtle"
+                )}
                 title={
                     activityPercentage != null
                         ? `Present for ${activityPercentage}% of the activity`
