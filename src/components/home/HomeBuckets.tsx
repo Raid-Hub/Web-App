@@ -8,7 +8,7 @@ import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
-import { Card, CardArt, CardArtCaption, CardRows } from "~/shad/card"
+import { Card, CardArt, CardArtCaption } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
@@ -127,7 +127,7 @@ function LinkRow({ href, label, accent }: LinkItem) {
         <Link
             href={href}
             className={cn(
-                "hover:text-foreground truncate hover:underline",
+                "hover:text-foreground hover:underline",
                 accent === "gold" ? "text-raidhub" : "text-foreground"
             )}>
             {label}
@@ -137,11 +137,11 @@ function LinkRow({ href, label, accent }: LinkItem) {
 
 function SplitLinkSection({ title, links }: LinkSection) {
     return (
-        <div className="flex gap-3 px-4 py-2">
-            <div className="text-muted-foreground w-24 shrink-0 text-xs leading-6 font-semibold tracking-wider uppercase">
+        <div className="min-w-0 px-3 py-2.5">
+            <div className="text-muted-foreground mb-1 text-xs leading-5 font-semibold tracking-wider uppercase">
                 {title}
             </div>
-            <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-0.5 text-base leading-6">
+            <div className="flex flex-col text-sm leading-6">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
@@ -167,8 +167,9 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardRows
+            <div
                 className={cn(
+                    "border-line divide-line grid auto-cols-fr grid-flow-col divide-x border-t",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
@@ -177,7 +178,7 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
                 {sections.map(section => (
                     <SplitLinkSection key={section.title} {...section} />
                 ))}
-            </CardRows>
+            </div>
         </Card>
     )
 }
@@ -242,8 +243,9 @@ function PantheonCard({
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardRows
+            <div
                 className={cn(
+                    "border-line divide-line grid auto-cols-fr grid-flow-col divide-x border-t",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
@@ -252,7 +254,7 @@ function PantheonCard({
                 {versionGroups.map(group => (
                     <SplitLinkSection key={group.title} {...group} />
                 ))}
-            </CardRows>
+            </div>
         </Card>
     )
 }
