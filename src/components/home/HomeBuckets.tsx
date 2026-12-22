@@ -260,7 +260,7 @@ function PantheonCard({
     return (
         <Card className="gap-0 md:col-span-full md:flex-row">
             <SplashHeader
-                className="md:h-auto md:min-h-32 md:w-80 md:shrink-0"
+                className="md:h-auto md:min-h-32 md:w-[calc((100%-1rem)/2)] md:shrink-0 xl:w-[calc((100%-2rem)/3)]"
                 title={title}
                 activityId={activityId}
                 releaseDate={releaseDate}
