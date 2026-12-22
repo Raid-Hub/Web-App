@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { bungieBannerEmblemUrl, bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
 import { round } from "~/util/math"
 import { secondsToHMS } from "~/util/presentation/formatting"
-import { WeaponTable } from "./pgcr-weapons"
+import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
 
 interface PlayerDetailsPanelProps {
@@ -250,6 +250,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         }
     ]
 
+    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<
             number,
@@ -263,8 +264,9 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         const characters = activeCharacter ? [activeCharacter] : player.characters
         characters.forEach(character => {
             character.weapons.forEach(weapon => {
-                const prev = weaponStats.get(weapon.weaponHash)
-                weaponStats.set(weapon.weaponHash, {
+                const hash = canonicalWeaponHash(weapon.weaponHash)
+                const prev = weaponStats.get(hash)
+                weaponStats.set(hash, {
                     kills: (prev?.kills ?? 0) + weapon.kills,
                     precisionKills: (prev?.precisionKills ?? 0) + weapon.precisionKills,
                     users: new Set([player.playerInfo.membershipId])
@@ -284,7 +286,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             energyWeapons: byBucket(2465295065),
             powerWeapons: byBucket(953998645)
         }
-    }, [activeCharacter, player, weaponsMap])
+    }, [activeCharacter, player, weaponsMap, canonicalWeaponHash])
 
     const sortedCharacters = player.characters.toSorted((c1, c2) => {
         if (!c1.completed !== c2.completed) {

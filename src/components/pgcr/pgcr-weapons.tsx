@@ -20,6 +20,27 @@ const KINETIC_BUCKET = 1498876634
 const ENERGY_BUCKET = 2465295065
 const POWER_BUCKET = 953998645
 
+export const useCanonicalWeaponHash = () => {
+    const { weaponsMap } = usePGCRContext()
+
+    return useMemo(() => {
+        const firstHashByAppearance = new Map<string, number>()
+        const canonicalByHash = new Map<number, number>()
+        weaponsMap.forEach((definition, hash) => {
+            const appearance = `${definition.displayProperties.name}|${definition.displayProperties.icon}`
+            const first = firstHashByAppearance.get(appearance)
+            if (first === undefined) {
+                firstHashByAppearance.set(appearance, hash)
+                canonicalByHash.set(hash, hash)
+            } else {
+                canonicalByHash.set(hash, first)
+            }
+        })
+
+        return (hash: number) => canonicalByHash.get(hash) ?? hash
+    }, [weaponsMap])
+}
+
 export const WeaponTable = ({
     kineticWeapons,
     energyWeapons,
@@ -183,13 +204,15 @@ const WeaponRow = ({
 
 export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
     const { data, weaponsMap } = usePGCRContext()
+    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<number, WeaponData>()
         data.players.forEach(player => {
             player.characters.forEach(character => {
                 character.weapons.forEach(weapon => {
-                    const prev = weaponStats.get(weapon.weaponHash)
-                    weaponStats.set(weapon.weaponHash, {
+                    const hash = canonicalWeaponHash(weapon.weaponHash)
+                    const prev = weaponStats.get(hash)
+                    weaponStats.set(hash, {
                         kills: (prev?.kills ?? 0) + weapon.kills,
                         precisionKills: (prev?.precisionKills ?? 0) + weapon.precisionKills,
                         users: (prev?.users ?? new Set<string>()).add(
@@ -212,7 +235,7 @@ export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
             energyWeapons: byBucket(ENERGY_BUCKET),
             powerWeapons: byBucket(POWER_BUCKET)
         }
-    }, [data, weaponsMap])
+    }, [data, weaponsMap, canonicalWeaponHash])
 
     if (!kineticWeapons.size && !energyWeapons.size && !powerWeapons.size) {
         return null
