@@ -22,7 +22,7 @@ export type TokenResult =
     | { ok: true; tokens: AuthServiceTokens }
     | { ok: false; reason: "rejected" | "unavailable" }
 
-const SCOPE = "raidhub:read raidhub:player"
+const SCOPE = "raidhub:read raidhub:player raidhub:admin"
 
 export class AuthServiceClient {
     constructor(

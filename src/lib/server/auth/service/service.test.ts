@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { z } from "zod"
 import { AccessTokenClaimsReader } from "./AccessTokenClaims"
+import { AuthServiceClient } from "./AuthServiceClient"
+import { AuthServiceConfig } from "./AuthServiceConfig"
 import { Base64Url } from "./Base64Url"
 import { CookieSealer } from "./CookieSealer"
 import { Pkce } from "./Pkce"
@@ -76,5 +78,29 @@ describe("ReturnTarget", () => {
         expect(ReturnTarget.resolve("https://evil.example/steal", origin)).toBe("/")
         expect(ReturnTarget.resolve("//evil.example/steal", origin)).toBe("/")
         expect(ReturnTarget.resolve(null, origin)).toBe("/")
+    })
+})
+
+describe("AuthServiceClient", () => {
+    // Without raidhub:admin in the request an admin's token is read-only and every /admin call returns 403.
+    test("the authorization URL asks for the admin scope along with read and player", async () => {
+        const config = AuthServiceConfig.fromEnv({
+            NODE_ENV: "test",
+            AUTH_ISSUER: "https://auth.raidhub.io",
+            AUTH_CLIENT_ID: "rhc_site",
+            AUTH_REDIRECT_URI: "https://raidhub.io/api/auth/new/callback",
+            AUTH_SECRET: "secret"
+        })
+        const metadata = Response.json({
+            authorization_endpoint: "https://auth.raidhub.io/authorize",
+            token_endpoint: "https://auth.raidhub.io/token"
+        })
+        const client = new AuthServiceClient(config, async () => metadata)
+
+        const url = await client.authorizationUrl({ state: "s", codeChallenge: "c" })
+
+        expect(new URL(url).searchParams.get("scope")).toBe(
+            "raidhub:read raidhub:player raidhub:admin"
+        )
     })
 })
