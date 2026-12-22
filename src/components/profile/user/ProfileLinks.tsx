@@ -83,10 +83,13 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
     return (
         <nav
             aria-label="Profile links"
-            className={cn("flex flex-wrap items-center gap-1 md:justify-end", className)}>
+            className={cn(
+                "flex flex-wrap items-center gap-0.5 md:justify-end md:gap-1",
+                className
+            )}>
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
-                    "h-10 min-w-10 md:h-11 md:min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
+                    "h-10 min-w-9 md:h-11 md:min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
                     item.color && iconColor[item.color]
                 )
 
