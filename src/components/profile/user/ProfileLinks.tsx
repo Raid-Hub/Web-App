@@ -32,10 +32,10 @@ type LinkItem = {
     color?: keyof typeof iconColor
 }
 
-const iconClass = "size-5"
+const iconClass = "size-7"
 
 const Logo = ({ src }: { src: string }) => (
-    <Image src={src} alt="" width={20} height={20} unoptimized className="size-5" />
+    <Image src={src} alt="" width={28} height={28} unoptimized className="size-7" />
 )
 
 export const ProfileLinks = ({ className }: { className?: string }) => {
@@ -86,7 +86,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             className={cn("flex flex-wrap items-center gap-1 md:justify-end", className)}>
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
-                    "h-9 min-w-9 px-0 has-[>svg]:px-0 hover:opacity-80",
+                    "h-11 min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
                     item.color && iconColor[item.color]
                 )
 
@@ -108,7 +108,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         title={item.title}
                         aria-label={item.title}
                         className={cn(
-                            "inline-flex h-9 min-w-9 items-center justify-center",
+                            "inline-flex h-11 min-w-11 items-center justify-center",
                             item.color && iconColor[item.color]
                         )}>
                         {item.icon}
