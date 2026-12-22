@@ -8,15 +8,15 @@ import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
+import { urlHighlight } from "~/lib/presentation/urlHighlight"
 import { useClan, useMembersOfGroup } from "~/services/bungie/hooks"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanStats } from "~/services/raidhub/useClanStats"
 import { Alert } from "~/shad/alert"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
-import { fixClanName } from "~/util/destiny/fixClanName"
-import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
-import { urlHighlight } from "~/util/presentation/urlHighlight"
 
 /**
  * @deprecated
@@ -115,7 +115,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
     if (isLoading) return null
 
     if (isError) {
-        return <Alert variant="alert">{String(error)}</Alert>
+        return <Alert variant="error">{String(error)}</Alert>
     }
 
     const aggStats = clanStatsQuery.data?.aggregateStats.stats
@@ -288,7 +288,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         </div>
                     </div>
                     {clanBannerMembersError && (
-                        <Alert variant="alert" className="mb-4">
+                        <Alert variant="error" className="mb-4">
                             {clanBannerMembersError.message}
                         </Alert>
                     )}

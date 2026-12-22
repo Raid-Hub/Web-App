@@ -10,13 +10,14 @@ import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
+import { formattedTimeSince } from "~/lib/presentation/dates"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import type { ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
 import { useRaidHubActivtiesFirstPage, useRaidHubInstance } from "~/services/raidhub/hooks"
 import { Badge } from "~/shad/badge"
 import { Card, CardContent } from "~/shad/card"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { formattedTimeSince, secondsToHMS } from "~/util/presentation/formatting"
 import { Latest } from "./Latest"
 
 export const LatestRaid = () => {
@@ -92,7 +93,7 @@ const LatestRaidCard = ({
     const profileCompleted = profilePlayer?.completed ?? false
 
     return (
-        <Latest playerCount={latestActivity.playerCount ?? 6}>
+        <Latest playerCount={latestActivity.playerCount}>
             <Link href={`/pgcr/${latestActivity.instanceId}`} className="block h-full text-inherit">
                 <Card className="hover:border-line-strong bg-card/65 h-full flex-col gap-0 overflow-hidden py-0 transition-colors">
                     <div className="relative h-24 shrink-0 overflow-hidden sm:h-28">
@@ -101,6 +102,7 @@ const LatestRaidCard = ({
                             versionId={latestActivity.versionId}
                             fill
                             priority
+                            sizes="(min-width: 1024px) 800px, 100vw"
                             alt="raid background image"
                             className="object-cover object-[center_30%] brightness-[0.8]"
                         />

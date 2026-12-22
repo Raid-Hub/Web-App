@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { PageWrapper } from "~/components/PageWrapper"
 import PGCR from "~/components/pgcr/pgcr-view"
+import { isValidInstanceId } from "~/lib/destiny/routeParams"
 import { baseMetadata } from "~/lib/metadata"
 import {
     assertValidPath,
@@ -11,11 +12,11 @@ import {
     tryPrefetchActivity
 } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
-import { isValidInstanceId } from "~/util/destiny/routeParams"
 
 export const revalidate = 0
 
-export default async function Page({ params }: PGCRPageProps) {
+export default async function Page(props: PGCRPageProps) {
+    const params = await props.params
     assertValidPath(params.instanceId)
     const activity = await prefetchActivity(params.instanceId)
     return (
@@ -25,7 +26,8 @@ export default async function Page({ params }: PGCRPageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PGCRPageProps): Promise<Metadata> {
+export async function generateMetadata(props: PGCRPageProps): Promise<Metadata> {
+    const params = await props.params
     if (!isValidInstanceId(params.instanceId)) {
         notFound()
     }

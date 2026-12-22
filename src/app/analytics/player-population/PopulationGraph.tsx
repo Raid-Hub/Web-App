@@ -12,8 +12,8 @@ import {
 } from "recharts"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { formattedNumber } from "~/lib/presentation/formatting"
 import { type RaidHubMetricsPopulationRollingDayResponse } from "~/services/raidhub/types"
-import { formattedNumber } from "~/util/presentation/formatting"
 
 const colors: Record<number, string> = {
     4: "#fffcd1",
@@ -33,10 +33,10 @@ export const PopulationGraph = memo(function PopulationGraph({
     data: RaidHubMetricsPopulationRollingDayResponse
 }) {
     const [selectedLine, setSelectedLine] = useState<number | null>(null)
-    const { locale, userAgent } = useLocale()
+    const { locale, device } = useLocale()
     const { activeRaids, getActivityDefinition } = useRaidHubManifest()
 
-    const isMobile = userAgent.device.type === "mobile"
+    const isMobile = device.isMobile
     const height = isMobile ? 400 : 500
 
     const values = useMemo(
@@ -164,10 +164,6 @@ export const PopulationGraph = memo(function PopulationGraph({
         </div>
     )
 })
-
-// This is a workaround for a limitation in the recharts library
-XAxis.defaultProps = undefined
-YAxis.defaultProps = undefined
 
 const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     const { locale } = useLocale()

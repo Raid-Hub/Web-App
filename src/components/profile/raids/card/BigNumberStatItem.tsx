@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { Loading } from "~/components/Loading"
 import { cn } from "~/lib/tw"
+import { Skeleton } from "~/shad/skeleton"
 
 type BigNumberStatProps = {
     isLoading: boolean
@@ -20,14 +20,7 @@ const BigNumberStatItem = ({
     return (
         <div className="flex flex-col text-center">
             {isLoading ? (
-                <Loading
-                    $alpha={0.75}
-                    style={{
-                        minHeight: "2rem",
-                        minWidth: "100%",
-                        display: "flex"
-                    }}
-                />
+                <Skeleton className="flex min-h-8 w-full min-w-full bg-[rgb(20_20_20/0.75)]" />
             ) : (
                 <p
                     className={cn(

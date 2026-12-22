@@ -7,6 +7,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
+import { toMediumDateString } from "~/lib/presentation/dates"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { WeaponTables } from "./WeaponTables"
@@ -14,8 +15,8 @@ import { WeaponTables } from "./WeaponTables"
 type SortKey = "kills" | "usage"
 
 export default function Page() {
-    const { locale, userAgent } = useLocale()
-    const count = userAgent.device.type === "mobile" ? 10 : 25
+    const { locale, device } = useLocale()
+    const count = device.isMobile ? 10 : 25
 
     const { set: setParam, get: getParam } = useQueryParams(
         z.object({
@@ -37,9 +38,7 @@ export default function Page() {
             <PageHeader
                 label="Analytics"
                 title="Weekly Weapon Meta"
-                description={`${lastWeek.toLocaleDateString(locale, {
-                    dateStyle: "medium"
-                })} - ${now.toLocaleDateString(locale, { dateStyle: "medium" })}`}
+                description={`${toMediumDateString(lastWeek, locale)} - ${toMediumDateString(now, locale)}`}
                 actions={
                     <div className="flex items-center gap-3">
                         <label

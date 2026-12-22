@@ -1,8 +1,8 @@
 import { type Collection } from "@discordjs/collection"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFilterContext } from "~/components/profile/raids/FilterContext"
+import { median } from "~/lib/math"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
-import { median } from "~/util/math"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
 
@@ -11,7 +11,7 @@ export const DOTS_CONTAINER_CLASS =
 
 // constants used to manage the height of the graph
 const CANVAS_HEIGHT = 60
-export const BORDER = 7
+const BORDER = 7
 export const SPACING = 20
 export const RADIUS = 6.5
 // calculated constants
@@ -77,7 +77,7 @@ export default memo(function DotGraphWrapper({
             max += 1
         }
 
-        const orderedByDuration = activities.map(a => a.duration).sort((a, b) => a - b) ?? []
+        const orderedByDuration = activities.map(a => a.duration).sort((a, b) => a - b)
         const avg = median(orderedByDuration)
         return findCurve([min, MIN_Y], [avg, LINE_Y], [max, MAX_Y])
     }, [activities])
@@ -145,7 +145,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
             <svg
                 ref={svgRef}
                 style={{
-                    width: SPACING * (dots?.size ?? 200) + "px",
+                    width: SPACING * dots.size + "px",
                     height: FULL_HEIGHT,
                     minWidth: "100%"
                 }}>
@@ -164,7 +164,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={a}
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={a.instanceId === targetDot}
                     />
                 ))}
@@ -179,7 +178,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         activity={targetted}
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
-                        tooltipData={dotTooltipData}
                         isTargeted={true}
                     />
                 )}

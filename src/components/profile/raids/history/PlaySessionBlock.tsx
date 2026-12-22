@@ -10,7 +10,7 @@ import {
 import { Card } from "~/shad/card"
 import { Separator } from "~/shad/separator"
 
-import { secondsToHMS } from "~/util/presentation/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 
 import { ActivityClusterBlock } from "./ActivityClusterBlock"
 

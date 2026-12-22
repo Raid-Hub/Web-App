@@ -28,7 +28,7 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     const animate: keyof typeof variants = props.isDropdownOpen ? "open" : "closed"
 
-    const primaryProfile = sessionData?.user?.profiles?.find(
+    const primaryProfile = sessionData?.user.profiles.find(
         p => p.destinyMembershipId === sessionData.primaryDestinyMembershipId
     )
 
@@ -42,7 +42,7 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                 {status === "authenticated" ? (
                     <>
                         <div>
-                            {sessionData?.user.name && (
+                            {sessionData.user.name && (
                                 <div className="text-lg font-semibold">{sessionData.user.name}</div>
                             )}
                             <div className="text-muted-foreground text-sm">

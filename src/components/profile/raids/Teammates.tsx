@@ -5,14 +5,14 @@ import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePageProps } from "~/components/PageWrapper"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { secondsToYDHMS } from "~/util/presentation/formatting"
 
 export const Teammates = () => {
     const session = useSession()
@@ -30,7 +30,7 @@ export const Teammates = () => {
                 {
                     headers: session.data?.raidHubAccessToken?.value
                         ? {
-                              Authorization: `Bearer ${session.data?.raidHubAccessToken?.value}`
+                              Authorization: `Bearer ${session.data.raidHubAccessToken.value}`
                           }
                         : {}
                 }
@@ -47,7 +47,7 @@ export const Teammates = () => {
     if (teammates.isError) {
         return (
             <div className="relative w-full">
-                <Alert variant="alert" className="flex-col gap-0">
+                <Alert variant="error" className="flex-col gap-0">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>

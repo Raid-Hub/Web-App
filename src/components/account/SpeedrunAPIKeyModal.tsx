@@ -125,7 +125,7 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
                         Submit
                     </Button>
                     {err && (
-                        <Alert variant="alert" className="w-full">
+                        <Alert variant="error" className="w-full">
                             {err.message}
                         </Alert>
                     )}

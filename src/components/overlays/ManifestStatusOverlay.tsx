@@ -50,7 +50,7 @@ export const ManifestStatusOverlay = (
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <Alert variant="alert" className="block">
+                        <Alert variant="error" className="block">
                             <b>Error</b>: Fail to load Bungie.net manifest:{" "}
                             <i>{props.error.message}</i>
                         </Alert>
@@ -61,7 +61,7 @@ export const ManifestStatusOverlay = (
             return (
                 !isErrorHidden && (
                     <Overlay>
-                        <Alert variant="alert" className="block">
+                        <Alert variant="error" className="block">
                             <div className="mb-4">
                                 <b>Error:</b> Failed to save manifest definitions:{" "}
                                 {props.error instanceof AggregateError ? (

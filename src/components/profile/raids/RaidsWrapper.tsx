@@ -55,7 +55,7 @@ export const RaidsWrapper = () => {
     // Memoize the membership IDs for the players queries, otherwise the queries will re-render
     // every time the component re-renders
     const membershipIds = useMemo(
-        () => destinyMemberships?.map(dm => dm.destinyMembershipId) ?? [],
+        () => destinyMemberships.map(dm => dm.destinyMembershipId),
         [destinyMemberships]
     )
 

@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
-import { bungieIconUrl } from "~/util/destiny"
+import { bungieIconUrl } from "~/lib/destiny"
 
 export const PGCRFeats = () => {
     const { selectedFeats } = usePGCRContext()

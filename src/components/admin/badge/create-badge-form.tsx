@@ -114,7 +114,7 @@ export function CreateBadgeForm() {
                         </Button>
 
                         {isError && (
-                            <Alert variant="alert" className="mt-4">
+                            <Alert variant="error" className="mt-4">
                                 <pre className="min-w-0 overflow-auto">
                                     {JSON.stringify(error.data, null, 2)}
                                 </pre>

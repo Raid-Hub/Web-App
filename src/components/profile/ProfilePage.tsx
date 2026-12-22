@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react"
-import { Loading } from "~/components/Loading"
+import { Skeleton } from "~/shad/skeleton"
 import { RaidsWrapper } from "./raids/RaidsWrapper"
 import { CurrentActivity } from "./transitory/CurrentActivity"
 import { LatestRaid } from "./transitory/LatestRaid"
@@ -17,11 +17,8 @@ const TransitorySuspense = ({
     <Suspense
         key={`${slot}-${destinyMembershipId}`}
         fallback={
-            <Loading
-                $fill
-                $minHeight="250px"
-                $alpha={0.75}
-                $minWidth="200px"
+            <Skeleton
+                className="h-full min-h-[250px] w-full min-w-[200px] rounded-[inherit] bg-[rgb(20_20_20/0.75)]"
                 style={{ width: "min(100%, 800px)", minHeight: "250px" }}
             />
         }>

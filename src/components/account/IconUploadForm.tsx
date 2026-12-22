@@ -95,8 +95,8 @@ const IconUploadForm = () => {
             <Button type="submit" size="sm" disabled={isLoading}>
                 Save
             </Button>
-            {err && <Alert variant="alert">{err.message}</Alert>}
-            {error && <Alert variant="alert">{error.message}</Alert>}
+            {err && <Alert variant="error">{err.message}</Alert>}
+            {error && <Alert variant="error">{error.message}</Alert>}
         </form>
     )
 }

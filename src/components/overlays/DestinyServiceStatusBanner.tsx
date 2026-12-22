@@ -3,9 +3,9 @@
 import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
-import { formattedTimeSince } from "~/util/presentation/formatting"
 
 const commonQueryOptions = {
     staleTime: 1000 * 60 * 15,
@@ -83,7 +83,9 @@ const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
         <Alert
-            variant={props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3 ? "warn" : "info"}
+            variant={
+                props.alert.AlertLevel === 2 || props.alert.AlertLevel === 3 ? "warning" : "info"
+            }
             className="w-full max-w-full overflow-auto">
             <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />

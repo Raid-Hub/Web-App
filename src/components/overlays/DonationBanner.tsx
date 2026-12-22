@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 
 import { AnimatePresence, m } from "framer-motion"
@@ -44,12 +43,7 @@ export const DonationBanner = () => {
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 50 }}
-                    transition={{
-                        duration: 0.5,
-                        initial: {
-                            delay: 1
-                        }
-                    }}>
+                    transition={{ duration: 0.5, delay: 1 }}>
                     <h3 className="mb-2 text-lg font-semibold">Support RaidHub</h3>
                     <p className="text-muted-foreground mb-4">
                         RaidHub is committed to operating <u>ad-free</u> and remaining free to use.

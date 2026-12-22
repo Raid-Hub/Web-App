@@ -4,9 +4,9 @@ import { type QueryKey } from "@tanstack/react-query"
 import Image from "next/image"
 import { LeaderboardEntriesLoadingWrapper } from "~/app/leaderboards/LeaderboardEntriesLoadingWrapper"
 import { useLeaderboard } from "~/app/leaderboards/useLeaderboard"
+import { o } from "~/lib/o"
 import { SpeedrunPlacementIcons, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { getSpeedrunComLeaderboard } from "~/services/speedrun-com/getSpeedrunComLeaderboard"
-import { o } from "~/util/o"
 import { type LeaderboardEntry } from "../../../../LeaderboardEntries"
 
 export const SpeedrunEntries = (props: {

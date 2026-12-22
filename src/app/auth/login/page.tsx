@@ -29,7 +29,7 @@ export default function Page() {
                     description="Sign in with your Bungie account."
                 />
                 {error ? (
-                    <Alert variant="alert">{`Error: ${error}`}</Alert>
+                    <Alert variant="error">{`Error: ${error}`}</Alert>
                 ) : (
                     <Button
                         onClick={() =>

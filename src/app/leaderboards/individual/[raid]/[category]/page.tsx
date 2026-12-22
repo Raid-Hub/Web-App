@@ -14,11 +14,11 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/individual/raid/{raid}/{category}">
-    searchParams: Record<string, string>
+    params: Promise<PathParamsForLeaderboardURL<"/leaderboard/individual/raid/{raid}/{category}">>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const getCategoryName = (category: DynamicParams["params"]["category"]) => {
+const getCategoryName = (category: Awaited<DynamicParams["params"]>["category"]) => {
     switch (category) {
         case "clears":
             return "Clears"
@@ -31,7 +31,8 @@ const getCategoryName = (category: DynamicParams["params"]["category"]) => {
     }
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definition = tryGetRaidDefinition(params.raid, manifest)
     if (!definition) {
@@ -54,7 +55,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definition = tryGetRaidDefinition(params.raid, manifest)
     if (!definition) {

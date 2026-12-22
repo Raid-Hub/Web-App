@@ -72,6 +72,32 @@ body {
     --color-social-bungie: rgb(154, 213, 236);
     --color-social-discord: rgb(104, 118, 167);
 
+    --color-fg-white: rgb(255, 255, 255);
+    --color-fg-primary: rgb(253, 253, 253);
+    --color-fg-secondary: rgb(183, 183, 183);
+    --color-fg-tertiary: rgb(105, 105, 105);
+    --color-fg-orange: rgb(255, 140, 57);
+    --color-icon-gray: rgb(103, 103, 103);
+    --color-icon-light-gray: rgb(164, 164, 164);
+    --color-line-light: rgb(255, 255, 255);
+    --color-line-medium: rgb(170, 170, 170);
+    --color-line-dark: rgb(64, 64, 64);
+    --color-surface-light: rgb(107, 107, 107);
+    --color-surface-medium: rgb(51, 51, 51);
+    --color-surface-dark: rgb(8, 8, 8);
+    --color-brand: rgb(240, 128, 47);
+    --color-brand-light: rgb(255, 140, 57, 0.8);
+    --color-brand-dim: #ff832940;
+    --color-status-success: rgb(57, 195, 131);
+    --color-status-error: #f3453f;
+    --color-status-info: rgb(37, 150, 190);
+    --color-status-warning: rgb(253, 211, 52);
+    --color-social-twitch: rgb(100, 65, 165);
+    --color-social-twitter: rgb(29, 161, 242);
+    --color-social-youtube: rgb(241, 45, 45);
+    --color-social-bungie: rgb(154, 213, 236);
+    --color-social-discord: rgb(104, 118, 167);
+
     --spacing-header: var(--header-height);
     --spacing-footer: var(--footer-height);
     --spacing-body: var(--min-body-height);

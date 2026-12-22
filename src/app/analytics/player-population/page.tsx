@@ -1,6 +1,7 @@
 "use client"
 
 import { useLocale } from "~/components/providers/LocaleManager"
+import { toMediumDateString } from "~/lib/presentation/dates"
 import { useRaidHubPlayerPopulation } from "~/services/raidhub/useRaidHubPlayerPopulation"
 import { Card } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
@@ -19,11 +20,7 @@ export default function Page() {
             <PageHeader
                 label="Analytics"
                 title="Hourly Player Population"
-                description={`${yesterday.toLocaleDateString(locale, {
-                    dateStyle: "medium"
-                })} - ${now.toLocaleDateString(locale, {
-                    dateStyle: "medium"
-                })}`}
+                description={`${toMediumDateString(yesterday, locale)} - ${toMediumDateString(now, locale)}`}
             />
             {query.isSuccess && (
                 <Card className="p-4">

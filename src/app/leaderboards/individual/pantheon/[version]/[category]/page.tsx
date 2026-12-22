@@ -17,12 +17,14 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type PantheonVersionLeaderboardDynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
-    searchParams: Record<string, string>
+    params: Promise<
+        PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
+    >
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
 const getCategoryName = (
-    category: PantheonVersionLeaderboardDynamicParams["params"]["category"]
+    category: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>["category"]
 ) => {
     switch (category) {
         case "clears":
@@ -37,7 +39,7 @@ const getCategoryName = (
 }
 
 const tryGetDefinitions = (
-    params: PantheonVersionLeaderboardDynamicParams["params"],
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
     manifest: RaidHubManifestResponse
 ) => {
     const definition = findPantheonVersionByPath(manifest, params.version)
@@ -56,15 +58,16 @@ const tryGetDefinitions = (
 }
 
 const getDefinitions = (
-    params: PantheonVersionLeaderboardDynamicParams["params"],
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
     manifest: RaidHubManifestResponse
 ) => {
     return tryGetDefinitions(params, manifest)
 }
 
-export async function generateMetadata({
-    params
-}: PantheonVersionLeaderboardDynamicParams): Promise<Metadata> {
+export async function generateMetadata(
+    props: PantheonVersionLeaderboardDynamicParams
+): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = tryGetDefinitions(params, manifest)
     if (!definitions) {
@@ -98,10 +101,9 @@ export async function generateMetadata({
     }
 }
 
-export default async function Page({
-    params,
-    searchParams
-}: PantheonVersionLeaderboardDynamicParams) {
+export default async function Page(props: PantheonVersionLeaderboardDynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = getDefinitions(params, manifest)
     if (!definitions) {

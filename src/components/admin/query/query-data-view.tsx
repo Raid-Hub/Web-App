@@ -2,6 +2,8 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
+import { o } from "~/lib/o"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import {
     type RaidHubAdminQueryBody,
@@ -9,8 +11,6 @@ import {
     type RaidHubErrorSchema
 } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
-import { o } from "~/util/o"
-import { secondsToHMS } from "~/util/presentation/formatting"
 import { SQLTable } from "./table/SQLTable"
 
 export const DataView = ({
@@ -28,7 +28,7 @@ export const DataView = ({
             if (mutation.error.errorCode === "AdminQuerySyntaxError") {
                 const cause = mutation.error.cause as RaidHubErrorSchema<"AdminQuerySyntaxError">
                 return (
-                    <Alert variant="alert" className="flex-col gap-1">
+                    <Alert variant="error" className="flex-col gap-1">
                         <h3 className="text-lg font-semibold">SQL Error</h3>
                         <p>
                             <strong>Name:</strong> {cause.name}
@@ -56,11 +56,11 @@ export const DataView = ({
                     </Alert>
                 )
             } else {
-                return <Alert variant="alert">{mutation.error.errorCode}</Alert>
+                return <Alert variant="error">{mutation.error.errorCode}</Alert>
             }
         }
         return (
-            <Alert variant="alert">
+            <Alert variant="error">
                 {"An error occurred"} {(mutation.error as Error).message}
             </Alert>
         )
@@ -68,7 +68,7 @@ export const DataView = ({
     if (mutation.isSuccess) {
         if (mutation.data.type === "HIGH COST") {
             return (
-                <Alert variant="warn" className="flex-col gap-0">
+                <Alert variant="warning" className="flex-col gap-0">
                     <div>Warning: High Query Cost</div>
                     <div>
                         Estimated Query duration:{" "}

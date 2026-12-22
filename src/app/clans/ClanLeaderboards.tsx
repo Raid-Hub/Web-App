@@ -13,6 +13,7 @@ import Link from "next/link"
 import { useCallback, useState } from "react"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
@@ -21,7 +22,6 @@ import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 type THParams = {
     title: string
@@ -72,7 +72,7 @@ export const ClanLeaderboards = () => {
         return (
             <>
                 <PageHeader {...headerProps} />
-                <Alert variant="alert">Something went wrong. {error.message}</Alert>
+                <Alert variant="error">Something went wrong. {error.message}</Alert>
             </>
         )
     }

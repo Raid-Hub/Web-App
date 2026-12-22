@@ -1,11 +1,11 @@
 import { FileWarning, Flag, Pencil, User } from "lucide-react"
 import { ReportStatus } from "~/components/admin/reporting/report-status"
 import { useDebounce } from "~/hooks/util/useDebounce"
+import { compactTimeSince } from "~/lib/presentation/dates"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
 import { Alert } from "~/shad/alert"
-import { getRelativeTime } from "~/util/presentation/pastDates"
 
 interface ReportListProps {
     sort: "createdAt" | "closedAt"
@@ -46,7 +46,7 @@ export function ReportList({
     } else if (isError) {
         return (
             <div className="p-4">
-                <Alert variant="alert" className="items-center">
+                <Alert variant="error" className="items-center">
                     <FileWarning className="size-4 shrink-0" />
                     <p>Failed to load reports. Please try again.</p>
                 </Alert>
@@ -103,7 +103,7 @@ export function ReportList({
                     </div>
                     <div className="text-subtle flex justify-between text-xs tabular-nums">
                         <span>Instance: #{report.instanceId}</span>
-                        <span>{getRelativeTime(report.createdAt)}</span>
+                        <span>{compactTimeSince(report.createdAt)}</span>
                     </div>
                 </div>
             ))}

@@ -6,7 +6,7 @@ import { Alert } from "~/shad/alert"
 
 export const ProfileError = ({ error }: { error: unknown }) =>
     error instanceof RaidHubError ? (
-        <Alert variant="alert" className="flex-col gap-0">
+        <Alert variant="error" className="flex-col gap-0">
             <p>
                 <code>{error.errorCode}</code>
             </p>

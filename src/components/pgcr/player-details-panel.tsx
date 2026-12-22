@@ -7,11 +7,14 @@ import { useEffect, useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
+import { bungieBannerEmblemUrl, bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { round } from "~/lib/math"
 import {
     formatKdRelativeToAveragePercentage,
     formatTeamSharePercentage,
     getActivityParticipationPercentage
 } from "~/lib/pgcr/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
@@ -19,9 +22,6 @@ import { Button } from "~/shad/button"
 import { Card } from "~/shad/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
-import { bungieBannerEmblemUrl, bungieIconUrl, getBungieDisplayName } from "~/util/destiny"
-import { round } from "~/util/math"
-import { secondsToHMS } from "~/util/presentation/formatting"
 import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
 

@@ -7,7 +7,6 @@ import {
 } from "~/lib/pgcr/formatting"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { ScrollArea } from "~/shad/scroll-area"
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
@@ -202,9 +201,9 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
                 <section className="min-w-0">
                     <h2 className="mb-3 text-lg font-semibold">Players</h2>
                     {sortScores.size > 12 ? (
-                        <ScrollArea className="max-h-[calc(12*2.75rem+2.5rem)]">
+                        <div className="max-h-[calc(12*2.75rem+2.5rem)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
                             {playerList}
-                        </ScrollArea>
+                        </div>
                     ) : (
                         playerList
                     )}

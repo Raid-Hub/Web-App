@@ -1,19 +1,19 @@
 "use client"
 
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
-export interface ColumnLeaderEntry {
+interface ColumnLeaderEntry {
     player: RaidHubInstancePlayerExtended
     value: string
     shareLabel?: string
     caption?: string
 }
 
-export interface TeamSummaryColumn {
+interface TeamSummaryColumn {
     label: string
     teamValue: string
     leaders: ColumnLeaderEntry[]

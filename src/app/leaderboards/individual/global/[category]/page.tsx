@@ -27,13 +27,14 @@ const tryGetCategoryTitle = (category: string) =>
     GLOBAL_CATEGORY_TITLES[category as CategoryParam] ?? null
 
 type DynamicParams = {
-    params: {
+    params: Promise<{
         category: CategoryParam
-    }
-    searchParams: Record<string, string>
+    }>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const categoryName = tryGetCategoryTitle(params.category)
     if (!categoryName) {
         return {}
@@ -55,7 +56,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
 
 const ENTRIES_PER_PAGE = 50
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const categoryName = tryGetCategoryTitle(params.category)
     if (!categoryName) {
         notFound()

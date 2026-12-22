@@ -74,8 +74,3 @@ export const isPantheonVersionSunset = (
 
 export const getActivePantheonIds = (manifest: RaidHubManifestResponse) =>
     manifest.pantheonIds.filter(id => !manifest.activityDefinitions[id]?.isSunset)
-
-export const getPantheonVersionsForActivities = (
-    manifest: RaidHubManifestResponse,
-    activityIds: readonly number[]
-) => Array.from(new Set(activityIds.flatMap(id => manifest.versionsForActivity[id] ?? [])))

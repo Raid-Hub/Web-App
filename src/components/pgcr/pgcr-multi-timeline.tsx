@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
-import { secondsToHMS } from "~/util/presentation/formatting"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
     const { overallStart, overallEnd } = useMemo(() => {

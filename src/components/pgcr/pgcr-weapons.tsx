@@ -5,10 +5,10 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
 import { HoverNote } from "./hover-note"
 
 interface WeaponData {
@@ -146,7 +146,7 @@ const WeaponRow = ({
     weaponHash
 }: WeaponRowProps) => {
     const { data } = usePGCRContext()
-    const imageUrl = bungieItemUrl(icon ?? "")
+    const imageUrl = bungieItemUrl(icon)
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
     const userNames = Array.from(users)
