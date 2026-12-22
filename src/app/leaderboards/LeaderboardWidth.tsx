@@ -38,7 +38,7 @@ const useLeaderboardWidth = () => {
 export const LeaderboardWidthFrame = (props: { children: ReactNode }) => {
     const { narrow } = useLeaderboardWidth()
 
-    return <div className={cn(narrow && "max-w-3xl")}>{props.children}</div>
+    return <div className={cn(narrow && "max-w-xl")}>{props.children}</div>
 }
 
 export const LeaderboardWidthToggle = () => {
