@@ -16,16 +16,16 @@ const memTypeToString: Record<number, string> = {
     6: "epic"
 }
 
-const hoverColor = {
-    Twitter: "hover:text-social-twitter",
-    Discord: "hover:text-social-discord",
-    YouTube: "hover:text-social-youtube",
-    Twitch: "hover:text-social-twitch",
-    Speedrun: "hover:text-status-success",
-    "Dungeon Report": "hover:text-social-dungeon",
-    "Trials Report": "hover:text-social-trials",
-    "Emblem Report": "hover:text-social-emblem",
-    "Bungie.net": "hover:text-social-bungie"
+const iconColor = {
+    Twitter: "text-social-twitter",
+    Discord: "text-social-discord",
+    YouTube: "text-social-youtube",
+    Twitch: "text-social-twitch",
+    Speedrun: "text-status-success",
+    "Dungeon Report": "text-social-dungeon",
+    "Trials Report": "text-social-trials",
+    "Emblem Report": "text-social-emblem",
+    "Bungie.net": "text-social-bungie"
 } as const
 
 type LinkItem = {
@@ -33,8 +33,7 @@ type LinkItem = {
     title: string
     href: string | null
     icon: ReactNode
-    handle?: string
-    color: keyof typeof hoverColor
+    color: keyof typeof iconColor
 }
 
 const iconClass = "size-5"
@@ -51,7 +50,6 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
         title: `${label}: ${displayName}`,
         href: url,
         icon: <Icon className={iconClass} aria-hidden />,
-        handle: displayName,
         color: label
     }))
 
@@ -92,19 +90,8 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             className={cn("flex flex-wrap items-center gap-1 md:justify-end", className)}>
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
-                    "h-9 min-w-9 px-0 has-[>svg]:px-0 md:px-2 md:has-[>svg]:px-2",
-                    item.handle && "md:gap-2",
-                    hoverColor[item.color]
-                )
-                const content = (
-                    <>
-                        {item.icon}
-                        {item.handle && (
-                            <span className="hidden max-w-40 truncate md:inline">
-                                {item.handle}
-                            </span>
-                        )}
-                    </>
+                    "h-9 min-w-9 px-0 has-[>svg]:px-0 hover:opacity-80",
+                    iconColor[item.color]
                 )
 
                 return item.href ? (
@@ -115,7 +102,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                             rel="noopener noreferrer"
                             title={item.title}
                             aria-label={item.title}>
-                            {content}
+                            {item.icon}
                         </a>
                     </Button>
                 ) : (
@@ -125,9 +112,10 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         title={item.title}
                         aria-label={item.title}
                         className={cn(
-                            "text-muted-foreground inline-flex h-9 min-w-9 items-center justify-center gap-2 px-0 text-sm font-semibold md:px-2"
+                            "inline-flex h-9 min-w-9 items-center justify-center",
+                            iconColor[item.color]
                         )}>
-                        {content}
+                        {item.icon}
                     </span>
                 )
             })}
