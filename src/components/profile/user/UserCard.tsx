@@ -20,9 +20,8 @@ import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
-import { CommunityProfiles } from "./CommunityProfiles"
 import { ProfileBadge } from "./ProfileBadge"
-import { UserCardSocials } from "./UserCardSocials"
+import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
 
 export function UserCard() {
@@ -181,14 +180,11 @@ export function UserCard() {
                                 </span>
                             </span>
                         }
-                        actions={
-                            <div className="flex flex-col gap-2 md:items-end">
-                                <CommunityProfiles />
-                                <UserCardSocials />
-                            </div>
-                        }
+                        actions={<ProfileLinks className="max-md:hidden" />}
                     />
                 </div>
+
+                <ProfileLinks className="md:hidden" />
 
                 <UserRanks />
             </div>
