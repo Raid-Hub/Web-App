@@ -1,4 +1,5 @@
-import { round } from "~/util/math"
+import { round } from "~/lib/math"
+import { TIME_PLAYED_SECONDS_MAX } from "~/lib/pgcr/formatting"
 
 export function generateSortScore(
     d: {
@@ -39,7 +40,7 @@ export function generateSortScore(
 
     const adjustedTimePlayedSeconds = Math.min(
         d.timePlayedSeconds || 1,
-        options.capTPS ? 32767 : Infinity
+        options.capTPS ? TIME_PLAYED_SECONDS_MAX : Infinity
     )
     // kills weighted 2x assists, slight diminishing returns
     const killScore =

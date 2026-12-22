@@ -14,9 +14,11 @@ import { reportPGCR } from "./procedures/reporting/report-pgcr"
 import { createPresignedProfilePicURL } from "./procedures/user/account/createPresignedProfilePicURL"
 import { removeProvider } from "./procedures/user/account/removeProvider"
 import { addByAPIKey } from "./procedures/user/account/speedrun-com/addByAPIKey"
+import { createApiKey, listApiKeys, revokeApiKey } from "./procedures/user/apiKeys"
 import { deleteUser } from "./procedures/user/delete"
 import { getConnections } from "./procedures/user/getConnections"
 import { getPrimaryAuthenticatedProfile } from "./procedures/user/getPrimaryAuthenticatedProfile"
+import { updateDestinyProfiles } from "./procedures/user/updateDestinyProfiles"
 import { updateProfile } from "./procedures/user/updateProfile"
 import { updateUser } from "./procedures/user/updateUser"
 
@@ -30,7 +32,14 @@ export const appRouter = createTRPCRouter({
 
         update: updateUser,
         updateProfile: updateProfile,
+        updateDestinyProfiles: updateDestinyProfiles,
         generatePresignedIconURL: createPresignedProfilePicURL,
+
+        apiKeys: createTRPCRouter({
+            list: listApiKeys,
+            create: createApiKey,
+            revoke: revokeApiKey
+        }),
 
         delete: deleteUser,
         removeByAccount: removeProvider

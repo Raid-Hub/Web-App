@@ -1,5 +1,3 @@
-"use client"
-
 import {
     ChartBarBig,
     ChartBarDecreasing,
@@ -8,71 +6,82 @@ import {
     ChartSpline,
     HeartHandshake,
     Hourglass,
-    Users
+    Users,
+    type LucideIcon
 } from "lucide-react"
 import Link from "next/link"
-import D2CheckpointFlag from "~/components/icons/D2CP"
+import { cn } from "~/lib/tw"
+import { Button } from "~/shad/button"
 
-const navLinks = [
+type QuickLink = { title: string; href: string; icon: LucideIcon }
+
+const navGroups: { label: string; links: QuickLink[] }[] = [
     {
-        title: "Clan Leaderboards",
-        href: "/clans",
-        icon: Users
+        label: "Global leaderboards",
+        links: [
+            {
+                title: "World First Rankings",
+                href: "/leaderboards/individual/global/world-first-rankings",
+                icon: ChartNoAxesColumnDecreasing
+            },
+            {
+                title: "Full Clears",
+                href: "/leaderboards/individual/global/full-clears",
+                icon: ChartBarBig
+            },
+            {
+                title: "Clears",
+                href: "/leaderboards/individual/global/clears",
+                icon: ChartBarDecreasing
+            },
+            {
+                title: "Sherpas",
+                href: "/leaderboards/individual/global/sherpas",
+                icon: HeartHandshake
+            },
+            {
+                title: "In Raid Time",
+                href: "/leaderboards/individual/global/in-raid-time",
+                icon: Hourglass
+            }
+        ]
     },
     {
-        title: "World First Rating Rankings",
-        href: "/leaderboards/individual/global/world-first-rankings",
-        icon: ChartNoAxesColumnDecreasing
-    },
-    {
-        title: "Weapon Meta",
-        href: "/analytics/weapon-meta",
-        icon: ChartNoAxesCombined
-    },
-    {
-        title: "Player Population",
-        href: "/analytics/player-population",
-        icon: ChartSpline
-    },
-    {
-        title: "Checkpoints",
-        href: "/checkpoints",
-        icon: D2CheckpointFlag
-    },
-    {
-        title: "Full Clears Leaderboard",
-        href: "/leaderboards/individual/global/full-clears",
-        icon: ChartBarBig
-    },
-    {
-        title: "Clears Leaderboard",
-        href: "/leaderboards/individual/global/clears",
-        icon: ChartBarDecreasing
-    },
-    {
-        title: "Sherpa Leaderboard",
-        href: "/leaderboards/individual/global/sherpas",
-        icon: HeartHandshake
-    },
-    {
-        title: "In Raid Time Leaderboard",
-        href: "/leaderboards/individual/global/in-raid-time",
-        icon: Hourglass
+        label: "Community and stats",
+        links: [
+            { title: "Clans", href: "/clans", icon: Users },
+            { title: "Weapon Meta", href: "/analytics/weapon-meta", icon: ChartNoAxesCombined },
+            { title: "Player Population", href: "/analytics/player-population", icon: ChartSpline }
+        ]
     }
 ]
 
-export const HomeQuickLinks = () => {
+export const HomeQuickLinks = ({ className }: { className?: string }) => {
     return (
-        <div className="6xl:max-w-520 mx-auto grid max-w-240 grid-cols-1 justify-center md:grid-cols-[repeat(auto-fit,minmax(10rem,12rem))] md:gap-3 xl:max-w-300">
-            {navLinks.map((link, idx) => (
-                <Link
-                    key={idx}
-                    href={link.href}
-                    className="border-muted bg-background/60 text-muted-foreground hover:bg-raidhub/50 flex items-center gap-2 border p-2 text-center transition-colors duration-150 md:flex-col md:justify-center">
-                    <link.icon className="text-primary size-8" />
-                    <div className="text-sm">{link.title}</div>
-                </Link>
+        <nav
+            aria-label="Quick access"
+            className={cn("border-line divide-line flex flex-col divide-y border-t", className)}>
+            {navGroups.map(group => (
+                <div
+                    key={group.label}
+                    className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
+                        {group.label}
+                    </span>
+                    <ul className="flex flex-wrap gap-2">
+                        {group.links.map(link => (
+                            <li key={link.href}>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={link.href}>
+                                        <link.icon />
+                                        {link.title}
+                                    </Link>
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             ))}
-        </div>
+        </nav>
     )
 }

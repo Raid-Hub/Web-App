@@ -4,38 +4,43 @@ import "server-only"
 import { trpcServer } from "~/lib/server/trpc/rpc"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { saferFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
-import { reactRequestDedupe } from "~/util/react-cache"
 
-export const getUniqueProfileByVanity = reactRequestDedupe(
-    unstable_cache(
-        (vanity: string) =>
-            trpcServer.profile.getUnique.query({ vanity }).catch(err => {
-                console.error(err)
-                return null
-            }),
-        ["profile-by-vanity"],
-        {
-            revalidate: 600,
-            tags: ["vanity"]
-        }
-    )
+const cachedProfileByVanity = unstable_cache(
+    (vanity: string) => trpcServer.profile.getUnique.query({ vanity }),
+    ["profile-by-vanity"],
+    {
+        revalidate: 600,
+        tags: ["vanity"]
+    }
+)
+
+const cachedProfileByDestinyMembershipId = unstable_cache(
+    (destinyMembershipId: string) => trpcServer.profile.getUnique.query({ destinyMembershipId }),
+    ["profile-by-destinymembershipid"],
+    {
+        revalidate: 600,
+        tags: ["vanity"]
+    }
+)
+
+// A failed lookup must reject inside unstable_cache so it is not cached; it degrades to null outside.
+export const getUniqueProfileByVanity = reactRequestDedupe((vanity: string) =>
+    cachedProfileByVanity(vanity).catch(err => {
+        console.error(err)
+        return null
+    })
 )
 
 export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
-    unstable_cache(
-        (destinyMembershipId: string) =>
-            trpcServer.profile.getUnique.query({ destinyMembershipId }).catch(err => {
-                console.error(err)
-                return null
-            }),
-        ["profile-by-destinymembershipid"],
-        {
-            revalidate: 600
-        }
-    )
+    (destinyMembershipId: string) =>
+        cachedProfileByDestinyMembershipId(destinyMembershipId).catch(err => {
+            console.error(err)
+            return null
+        })
 )
 
 // Get a player's profile from the RaidHub API
@@ -109,8 +114,16 @@ export const prefetchDestinyLinkedProfiles = reactRequestDedupe((membershipId: s
         .catch(e => {
             if (e instanceof BungiePlatformError) {
                 return null
-            } else {
-                throw e
             }
+
+            if (e instanceof DOMException && e.name === "AbortError") {
+                return null
+            }
+
+            if (e instanceof Error && (e.name === "AbortError" || e.message.includes("aborted"))) {
+                return null
+            }
+
+            throw e
         })
 )

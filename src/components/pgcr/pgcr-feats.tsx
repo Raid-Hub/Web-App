@@ -2,38 +2,30 @@
 
 import Image from "next/image"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/shad/tooltip"
-import { bungieIconUrl } from "~/util/destiny"
+import { bungieIconUrl } from "~/lib/destiny"
 
 export const PGCRFeats = () => {
     const { selectedFeats } = usePGCRContext()
 
     return (
         !!selectedFeats.length && (
-            <div className="flex gap-1 md:gap-2">
+            <span className="flex gap-1">
                 {selectedFeats.map(feat => (
-                    <Tooltip key={feat.hash}>
-                        <TooltipTrigger>
-                            <Image
-                                src={bungieIconUrl(feat.iconPath)}
-                                alt={feat.name}
-                                width={60}
-                                height={60}
-                                className="size-10"
-                                unoptimized
-                            />
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom" align="start">
-                            <div className="text-xs">
-                                <p>
-                                    <strong>{feat.name}</strong>
-                                </p>
-                                <p>{feat.shortDescription}</p>
-                            </div>
-                        </TooltipContent>
-                    </Tooltip>
+                    <span
+                        key={feat.hash}
+                        title={`${feat.name} — ${feat.shortDescription}`}
+                        className="inline-flex">
+                        <Image
+                            src={bungieIconUrl(feat.iconPath)}
+                            alt={feat.name}
+                            width={60}
+                            height={60}
+                            className="size-6"
+                            unoptimized
+                        />
+                    </span>
                 ))}
-            </div>
+            </span>
         )
     )
 }

@@ -14,10 +14,10 @@ const DotColors = [
     { title: "Red", className: "text-red-600", description: "Incomplete" },
     { title: "Teal", className: "text-teal-500", description: "Flawless completion" },
     { title: "Orange", className: "text-orange-600", description: "Completed without this player" },
-    { title: "Gray", className: "text-gray-500", description: "Blacklisted" },
+    { title: "Gray", className: "text-subtle", description: "Blacklisted" },
     {
         title: "White Outline",
-        className: "text-white border border-gray-400 rounded-full",
+        className: "text-foreground border-line-strong rounded-full border",
         description: "Master, Prestige, or 3+ feats"
     },
     { title: "Star ⭐", className: "text-white-500", description: "Lowman" },
@@ -29,7 +29,7 @@ export const faqs: FAQ[] = [
     {
         question: "What do the various dot colors and symbols mean?",
         answer: (
-            <ul className="list-disc pl-5">
+            <ul className="list-disc space-y-1 pl-5">
                 {DotColors.map(({ title, className, description }) => (
                     <li key={title}>
                         <span className={`font-semibold ${className}`}>{title}</span> -{" "}
@@ -50,7 +50,7 @@ export const faqs: FAQ[] = [
                 Navigate to your{" "}
                 <Link
                     href="https://www.bungie.net/7/en/User/Account/Privacy"
-                    className="text-blue-300 hover:underline">
+                    className="text-hyperlink hover:underline">
                     Bungie.net Account Settings
                 </Link>{" "}
                 and toggle the{" "}
@@ -66,13 +66,13 @@ export const faqs: FAQ[] = [
     {
         question: "What do the different rank tiers represent?",
         answer: (
-            <div className="space-y-4">
+            <div className="space-y-3">
                 <p>
                     The leaderboard tiers are based on your position in relation to all players in
                     RaidHub's database. Each tier is broken into 5 even sized segments, I through V.
                     I is the best, while V is the lowest. The tiers are as follows:
                 </p>
-                <ul className="list-disc pl-5">
+                <ul className="list-disc space-y-1 pl-5">
                     <li>
                         <strong>Top 500</strong>: The 500 highest ranked players.
                     </li>
@@ -143,14 +143,14 @@ export const faqs: FAQ[] = [
         answer: (
             <p>
                 You can submit bug reports and feature requests in our{" "}
-                <Link href="https://discord.gg/raidhub" className="text-blue-300 hover:underline">
+                <Link href="https://discord.raidhub.io" className="text-hyperlink hover:underline">
                     Discord server
                 </Link>
                 . We have channels set up for both bug reports and feature requests. Alternatively,
                 you can submit an issue directly on our{" "}
                 <Link
                     href="https://github.com/Raid-Hub/Web-App/issues"
-                    className="text-blue-300 hover:underline">
+                    className="text-hyperlink hover:underline">
                     GitHub issues page
                 </Link>
                 . If you are a developer yourself, you can also contribute to the project on GitHub,

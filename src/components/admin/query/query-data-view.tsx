@@ -2,16 +2,18 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
+import { o } from "~/lib/o"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import {
     type RaidHubAdminQueryBody,
     type RaidHubAdminQueryResponse,
     type RaidHubErrorSchema
 } from "~/services/raidhub/types"
-import { o } from "~/util/o"
-import { secondsToHMS } from "~/util/presentation/formatting"
+import { Alert } from "~/shad/alert"
 import { SQLTable } from "./table/SQLTable"
+
+const API_ROW_LIMIT = 50
 
 export const DataView = ({
     title,
@@ -21,122 +23,89 @@ export const DataView = ({
     mutation: UseMutationResult<RaidHubAdminQueryResponse, unknown, RaidHubAdminQueryBody>
 }) => {
     if (mutation.isLoading) {
-        return (
-            <Card>
-                <CardContent className="py-12 text-center">
-                    <div className="text-sm text-white/60">Loading...</div>
-                </CardContent>
-            </Card>
-        )
+        return <div>Loading...</div>
     }
     if (mutation.isError) {
+        if (mutation.error instanceof Error && mutation.error.name === "AbortError") {
+            return <Alert variant="neutral">Query cancelled.</Alert>
+        }
         if (mutation.error instanceof RaidHubError) {
             if (mutation.error.errorCode === "AdminQuerySyntaxError") {
                 const cause = mutation.error.cause as RaidHubErrorSchema<"AdminQuerySyntaxError">
                 return (
-                    <Card className="border-red-500/50 bg-red-500/10">
-                        <CardHeader>
-                            <CardTitle className="text-red-400">SQL Error</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2 text-sm">
-                            <div>
-                                <strong className="text-white/80">Name:</strong>{" "}
-                                <span className="text-white/60">{cause.name}</span>
-                            </div>
-                            {cause.code && (
-                                <div>
-                                    <strong className="text-white/80">Code: </strong>
-                                    <Link
-                                        href={`https://www.postgresql.org/docs/current/errcodes-appendix.html#:~:text=${cause.code}`}
-                                        target="_blank"
-                                        className="text-hyperlink underline">
-                                        {cause.code}
-                                    </Link>
-                                </div>
-                            )}
-                            {cause.line && cause.position && (
-                                <div>
-                                    <strong className="text-white/80">Line:</strong>{" "}
-                                    <span className="text-white/60">
-                                        {cause.line.slice(0, cause.position - 1)}
-                                    </span>
-                                    <span className="bg-yellow-500 font-bold text-black">
-                                        {cause.line[cause.position - 1]}
-                                    </span>
-                                    <span className="text-white/60">
-                                        {cause.line.slice(cause.position)}
-                                    </span>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                    <Alert variant="error" className="flex-col gap-1">
+                        <h3 className="text-lg font-semibold">SQL Error</h3>
+                        <p>
+                            <strong>Name:</strong> {cause.name}
+                        </p>
+                        {cause.code && (
+                            <p>
+                                <strong>Code: </strong>
+                                <Link
+                                    href={`https://www.postgresql.org/docs/current/errcodes-appendix.html#:~:text=${cause.code}`}
+                                    target="_blank"
+                                    className="underline">
+                                    {cause.code}
+                                </Link>
+                            </p>
+                        )}
+                        {cause.position && (
+                            <p>
+                                <strong>Position:</strong> character {cause.position} of the
+                                statement the API ran
+                            </p>
+                        )}
+                    </Alert>
                 )
             } else {
-                return (
-                    <Card className="border-red-500/50 bg-red-500/10">
-                        <CardContent className="py-4">
-                            <div className="text-red-400">{mutation.error.errorCode}</div>
-                        </CardContent>
-                    </Card>
-                )
+                return <Alert variant="error">{mutation.error.errorCode}</Alert>
             }
         }
         return (
-            <Card className="border-red-500/50 bg-red-500/10">
-                <CardContent className="py-4">
-                    <div className="text-red-400">
-                        An error occurred: {(mutation.error as Error).message}
-                    </div>
-                </CardContent>
-            </Card>
+            <Alert variant="error">
+                {"An error occurred"} {(mutation.error as Error).message}
+            </Alert>
         )
     }
     if (mutation.isSuccess) {
         if (mutation.data.type === "HIGH COST") {
             return (
-                <Card className="border-yellow-500/50 bg-yellow-500/10">
-                    <CardHeader>
-                        <CardTitle className="text-yellow-500">Warning: High Query Cost</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-sm">
-                            Estimated Query duration:{" "}
-                            <strong className="text-yellow-400">
-                                {secondsToHMS(mutation.data.estimatedDuration, false)}
-                            </strong>
-                        </div>
-                    </CardContent>
-                </Card>
+                <Alert variant="warning" className="flex-col gap-0">
+                    <div>Warning: High Query Cost</div>
+                    <div>
+                        Estimated Query duration:{" "}
+                        <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
+                    </div>
+                </Alert>
             )
         }
         if (mutation.data.type === "EXPLAIN") {
             return (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Explain Plan</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <pre className="overflow-auto rounded-md bg-black/40 p-4 text-sm">
-                            {mutation.data.data.join("\n")}
-                        </pre>
-                    </CardContent>
-                </Card>
+                <div className="border-line bg-panel relative w-full max-w-full overflow-auto border p-3 text-sm">
+                    <pre>{mutation.data.data.join("\n")}</pre>
+                </div>
             )
         } else if (!mutation.data.data.length) {
             return (
-                <Card>
-                    <CardContent className="py-12 text-center">
-                        <div className="text-sm text-white/60">No rows :(</div>
-                    </CardContent>
-                </Card>
+                <div className="border-line bg-panel relative w-full max-w-full overflow-auto border p-3 text-sm">
+                    {"No rows :("}
+                </div>
             )
         } else {
             return (
-                <SQLTable
-                    title={title}
-                    columnLabels={o.keys(mutation.data.data[0])}
-                    rows={mutation.data.data}
-                />
+                <>
+                    <p className="text-subtle mb-2 text-xs tabular-nums">
+                        {mutation.data.data.length}{" "}
+                        {mutation.data.data.length === 1 ? "row" : "rows"}
+                        {mutation.data.data.length >= API_ROW_LIMIT &&
+                            `, the API returns at most ${API_ROW_LIMIT}`}
+                    </p>
+                    <SQLTable
+                        title={title}
+                        columnLabels={o.keys(mutation.data.data[0])}
+                        rows={mutation.data.data}
+                    />
+                </>
             )
         }
     }

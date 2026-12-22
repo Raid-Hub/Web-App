@@ -1,0 +1,52 @@
+"use client"
+
+import Link from "next/link"
+import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
+import { type ClusterGuardian } from "~/lib/activity/guardians"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
+
+export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
+    const getCharacterIcon = useGetCharacterClass()
+    const displayName = getBungieDisplayName(guardian.playerInfo, { excludeCode: true })
+    const classEntries = guardian.classHashes.map(classHash => {
+        const [Icon, className] = getCharacterIcon(classHash)
+        return { classHash, Icon, className }
+    })
+    const classNamesText = classEntries.map(entry => entry.className).join(", ")
+    const title = classNamesText ? `${displayName} · ${classNamesText}` : displayName
+
+    return (
+        <Link
+            href={`/profile/${guardian.playerInfo.membershipId}?tab=history`}
+            title={title}
+            className="focus-visible:ring-ring outline-none focus-visible:ring-2"
+            onClick={event => event.stopPropagation()}>
+            <span className="border-line bg-muted/20 hover:bg-raise inline-flex max-w-full items-center gap-1 border py-0.5 pr-1.5 pl-0.5 text-xs transition-colors">
+                <Avatar className="size-6 shrink-0 rounded-none">
+                    <AvatarImage
+                        src={bungieProfileIconUrl(guardian.playerInfo.iconPath)}
+                        alt={displayName}
+                    />
+                    <AvatarFallback className="rounded-none text-xs">
+                        {displayName.charAt(0).toLocaleUpperCase()}
+                    </AvatarFallback>
+                </Avatar>
+                {classEntries.length > 0 ? (
+                    <span className="inline-flex shrink-0 items-center gap-0.5">
+                        {classEntries.map(({ classHash, Icon, className }) => (
+                            <Icon
+                                key={classHash}
+                                className="text-primary size-3.5"
+                                aria-label={className}
+                            />
+                        ))}
+                    </span>
+                ) : null}
+                <span className="max-w-[5.5rem] truncate font-medium sm:max-w-[7rem]">
+                    {displayName}
+                </span>
+            </span>
+        </Link>
+    )
+}

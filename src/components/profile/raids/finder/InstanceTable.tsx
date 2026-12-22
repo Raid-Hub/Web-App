@@ -2,16 +2,16 @@
 
 import Link from "next/link"
 import { memo, useState } from "react"
-import { Table } from "~/components/Table"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useSeasons } from "~/hooks/dexie"
+import { toCustomDateTimeString } from "~/lib/presentation/dates"
 import { type RaidHubInstanceWithPlayers } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { Checkbox } from "~/shad/checkbox"
-import { toCustomTimeString } from "~/util/presentation/formatting"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { MultiConfirmationModal } from "./MultiConfirmationModal"
 
 export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPlayers[] }) => {
@@ -23,7 +23,7 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
         <>
             <Button
                 disabled={!selectedInstances.length}
-                className="mb-2 rounded-sm"
+                className="mb-2"
                 onClick={() => setIsModalOpen(true)}>
                 Create multi-view for {selectedInstances.length} instances
             </Button>
@@ -32,10 +32,10 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
                 onClose={() => setIsModalOpen(false)}
                 instances={selectedInstances}
             />
-            <Table style={{ width: "100%" }}>
-                <thead>
-                    <tr>
-                        <th>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>
                             <Checkbox
                                 checked={isSelectAll}
                                 onCheckedChange={() => {
@@ -52,17 +52,17 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
                                     })
                                 }}
                             />
-                        </th>
-                        <th>Instance ID</th>
-                        <th>Complete</th>
-                        <th>Activity</th>
-                        <th>Date Completed</th>
-                        <th>Season</th>
-                        <th>Attributes</th>
-                        <th>Players</th>
-                    </tr>
-                </thead>
-                <tbody>
+                        </TableHead>
+                        <TableHead>Instance ID</TableHead>
+                        <TableHead>Complete</TableHead>
+                        <TableHead>Activity</TableHead>
+                        <TableHead>Date Completed</TableHead>
+                        <TableHead>Season</TableHead>
+                        <TableHead>Attributes</TableHead>
+                        <TableHead>Players</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
                     {props.instances.map(instance => (
                         <InstanceTableRow
                             key={instance.instanceId}
@@ -79,7 +79,7 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
                             }}
                         />
                     ))}
-                </tbody>
+                </TableBody>
             </Table>
         </>
     )
@@ -119,42 +119,46 @@ const InstanceTableRow = memo(
         const { getActivityString, getVersionString } = useRaidHubManifest()
         const { locale } = useLocale()
         const seasons = useSeasons()
-        const seasonName = seasons?.[instance.season - 1].displayProperties.name
+        const seasonName = seasons?.[instance.season - 1]?.displayProperties.name
 
         const attrs = useAtttributes(instance)
 
         return (
-            <tr>
-                <td>
+            <TableRow>
+                <TableCell>
                     <Checkbox
                         onCheckedChange={() => setIsSelected(instance.instanceId)}
                         checked={isSelected}
                     />
-                </td>
+                </TableCell>
 
-                <td>
+                <TableCell>
                     <Link href={`/pgcr/${instance.instanceId}`}>{instance.instanceId}</Link>
-                </td>
-                <td>{instance.completed ? <Checkmark sx={20} /> : <Xmark sx={20} />}</td>
-                <td>
+                </TableCell>
+                <TableCell>
+                    {instance.completed ? <Checkmark sx={20} /> : <Xmark sx={20} />}
+                </TableCell>
+                <TableCell>
                     {`${getActivityString(instance.activityId)}: ${getVersionString(
                         instance.versionId
                     )}`}{" "}
-                </td>
-                <td>{toCustomTimeString(new Date(instance.dateCompleted), locale)}</td>
-                <td>{seasonName ?? "Loading..."}</td>
-                <td>
+                </TableCell>
+                <TableCell>
+                    {toCustomDateTimeString(new Date(instance.dateCompleted), locale)}
+                </TableCell>
+                <TableCell>{seasonName ?? "Loading..."}</TableCell>
+                <TableCell>
                     {attrs.map(attribute => (
                         <div key={attribute}>{attribute}</div>
                     ))}
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                     {instance.players
                         .slice(0, 10)
                         .map(player => player.bungieGlobalDisplayName ?? player.displayName)
                         .join(", ")}
-                </td>
-            </tr>
+                </TableCell>
+            </TableRow>
         )
     }
 )

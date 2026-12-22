@@ -1,22 +1,19 @@
 import { getClanBannerSource } from "bungie-net-core/endpoints/Destiny2"
 import { getGroup } from "bungie-net-core/endpoints/GroupV2"
-import { notFound } from "next/navigation"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export type PageProps = {
-    params: {
+    params: Promise<{
         groupId: string
-    }
+    }>
 }
 
 const clanClient = new ServerBungieClient({
     next: { revalidate: 3600 }, // 1 hour
     timeout: 6000
 })
-
-const expectedErrorCodes = [1, 621, 622, 686]
 
 export const getClan = reactRequestDedupe(async (groupId: string) =>
     getGroup(clanClient, { groupId })
@@ -26,13 +23,7 @@ export const getClan = reactRequestDedupe(async (groupId: string) =>
             }
             return res.Response
         })
-        .catch(err => {
-            if (err instanceof BungiePlatformError && expectedErrorCodes.includes(err.ErrorCode)) {
-                notFound()
-            } else {
-                return null
-            }
-        })
+        .catch(() => null)
 )
 
 const bannerClient = new ServerBungieClient({

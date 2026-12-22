@@ -1,97 +1,90 @@
 "use client"
 
-import { sql } from "@codemirror/lang-sql"
-import { EditorState } from "@codemirror/state"
-import { EditorView } from "@codemirror/view"
-import { basicSetup } from "codemirror"
+import { PostgreSQL, sql } from "@codemirror/lang-sql"
+import { EditorView, basicSetup } from "codemirror"
 import { useEffect, useRef } from "react"
 
-interface SqlEditorProps {
+const editorTheme = EditorView.theme(
+    {
+        "&": {
+            backgroundColor: "var(--background)",
+            color: "var(--foreground)",
+            fontSize: "14px",
+            minHeight: "16rem",
+            maxHeight: "32rem"
+        },
+        "&.cm-focused": { outline: "none" },
+        ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)" },
+        ".cm-gutters": {
+            backgroundColor: "var(--panel)",
+            color: "var(--subtle)",
+            border: "none"
+        },
+        ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--raise)" },
+        ".cm-tooltip": {
+            backgroundColor: "var(--panel)",
+            border: "1px solid var(--line-strong)",
+            color: "var(--foreground)"
+        },
+        ".cm-tooltip-autocomplete ul li[aria-selected]": {
+            backgroundColor: "var(--accent)",
+            color: "var(--foreground)"
+        },
+        ".cm-cursor": { borderLeftColor: "var(--foreground)" },
+        ".cm-selectionBackground": { backgroundColor: "var(--accent) !important" },
+        "&.cm-focused .cm-selectionBackground": {
+            backgroundColor: "var(--ring) !important"
+        }
+    },
+    { dark: true }
+)
+
+export default function SqlEditor({
+    value,
+    onChange,
+    label
+}: {
     value: string
     onChange: (value: string) => void
-}
-
-export function SqlEditor({ value, onChange }: SqlEditorProps) {
-    const editorRef = useRef<HTMLDivElement>(null)
+    label: string
+}) {
+    const hostRef = useRef<HTMLDivElement>(null)
     const viewRef = useRef<EditorView | null>(null)
+    const onChangeRef = useRef(onChange)
+    onChangeRef.current = onChange
 
     useEffect(() => {
-        if (!editorRef.current) return
+        if (!hostRef.current) return
 
-        const startState = EditorState.create({
+        const view = new EditorView({
+            parent: hostRef.current,
             doc: value,
             extensions: [
                 basicSetup,
-                sql(),
+                sql({ dialect: PostgreSQL }),
+                editorTheme,
+                EditorView.lineWrapping,
+                EditorView.contentAttributes.of({ "aria-label": label }),
                 EditorView.updateListener.of(update => {
-                    if (update.docChanged) {
-                        onChange(update.state.doc.toString())
-                    }
-                }),
-                EditorView.theme({
-                    "&": {
-                        backgroundColor: "rgb(26, 26, 26)",
-                        color: "#d4d4d4",
-                        fontSize: "14px"
-                    },
-                    ".cm-content": {
-                        fontFamily: '"Courier New", monospace',
-                        padding: "10px"
-                    },
-                    ".cm-gutters": {
-                        backgroundColor: "rgb(20, 20, 20)",
-                        color: "#858585",
-                        border: "none"
-                    },
-                    ".cm-activeLineGutter": {
-                        backgroundColor: "rgb(30, 30, 30)"
-                    },
-                    ".cm-activeLine": {
-                        backgroundColor: "rgb(30, 30, 30)"
-                    },
-                    ".cm-cursor": {
-                        borderLeftColor: "#d4d4d4"
-                    },
-                    ".cm-selectionBackground": {
-                        backgroundColor: "rgba(100, 100, 100, 0.4) !important"
-                    },
-                    "&.cm-focused .cm-selectionBackground": {
-                        backgroundColor: "rgba(100, 100, 100, 0.4) !important"
-                    }
-                }),
-                EditorView.lineWrapping
+                    if (update.docChanged) onChangeRef.current(update.state.doc.toString())
+                })
             ]
         })
-
-        const view = new EditorView({
-            state: startState,
-            parent: editorRef.current
-        })
-
         viewRef.current = view
 
         return () => {
             view.destroy()
+            viewRef.current = null
         }
+        // The document is seeded once; later external changes go through the effect below.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     useEffect(() => {
-        if (viewRef.current && value !== viewRef.current.state.doc.toString()) {
-            viewRef.current.dispatch({
-                changes: {
-                    from: 0,
-                    to: viewRef.current.state.doc.length,
-                    insert: value
-                }
-            })
-        }
+        const view = viewRef.current
+        if (!view || view.state.doc.toString() === value) return
+        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
     }, [value])
 
-    return (
-        <div
-            ref={editorRef}
-            className="w-full overflow-hidden rounded-md border border-white/10"
-        />
-    )
+    return <div ref={hostRef} className="border-input w-full overflow-hidden border" />
 }

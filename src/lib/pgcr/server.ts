@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation"
+import { getPgcrShortActivityName } from "~/lib/pgcr/formatting"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { Tag } from "~/models/tag"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { reactRequestDedupe } from "~/util/react-cache"
 
 export const assertValidPath = (instanceId: string) => {
     if (!/^\d+$/.test(instanceId)) {
@@ -11,17 +12,26 @@ export const assertValidPath = (instanceId: string) => {
     }
 }
 
-export const prefetchActivity = reactRequestDedupe((instanceId: string) =>
+export const tryPrefetchActivity = reactRequestDedupe((instanceId: string) =>
     getRaidHubApi("/instance/{instanceId}", { instanceId }, null)
         .then(res => res.response)
         .catch(err => {
             if (err instanceof RaidHubError && err.errorCode === "InstanceNotFoundError") {
-                notFound()
+                return null
             } else {
                 throw err
             }
         })
 )
+
+export const prefetchActivity = reactRequestDedupe(async (instanceId: string) => {
+    const activity = await tryPrefetchActivity(instanceId)
+    if (!activity) {
+        notFound()
+    }
+
+    return activity
+})
 
 export const getMetaData = (activity: RaidHubInstanceExtended) => {
     const lowmanPrefix = activity.completed
@@ -37,7 +47,9 @@ export const getMetaData = (activity: RaidHubInstanceExtended) => {
 
     const versionPrefix = activity.versionId === 1 ? null : activity.metadata.versionName
 
-    const activityName = activity.metadata.activityName
+    const activityName = activity.metadata.isRaid
+        ? activity.metadata.activityName
+        : getPgcrShortActivityName(activity.metadata.activityName)
 
     const resultSuffix = activity.completed
         ? activity.fresh === false
@@ -59,7 +71,7 @@ export const getMetaData = (activity: RaidHubInstanceExtended) => {
         timeZoneName: "short"
     })
 
-    const idTitle = [activity.metadata.activityName, activity.instanceId].filter(Boolean).join(" ")
+    const idTitle = [activityName, activity.instanceId].filter(Boolean).join(" ")
 
     const ogTitle = [
         lowmanPrefix,

@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react"
 import { useLocalStorageObject } from "~/hooks/util/useLocalStorage"
 import { Input } from "~/shad/input"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue
-} from "~/shad/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { TableHead } from "~/shad/table"
 import { ColumnFormats } from "./formats"
 
@@ -61,29 +55,25 @@ export const ColumnLabel = ({
     return (
         <TableHead>
             {isEditing ? (
-                <div className="space-y-2">
-                    <div>
-                        <label className="text-xs font-normal text-white/60">{label}</label>
-                    </div>
+                <div className="flex flex-col gap-1 font-normal tracking-normal normal-case">
+                    <label className="text-xs">{label}</label>
                     <Input
                         type="text"
                         value={editingLabel}
                         onChange={e => setEditingLabel(e.target.value)}
                         placeholder="Enter column name"
-                        className="h-8 border-zinc-700/50 bg-zinc-900/90 text-xs text-zinc-200"
                     />
                     <Select
                         value={editingDataType}
-                        onValueChange={value => setEditingDataType(value as keyof typeof ColumnFormats)}>
-                        <SelectTrigger className="h-8 border-zinc-700/50 bg-zinc-900/90 text-xs text-zinc-200">
+                        onValueChange={value =>
+                            setEditingDataType(value as keyof typeof ColumnFormats)
+                        }>
+                        <SelectTrigger id="selector" size="sm" className="w-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="border-zinc-700/50 bg-zinc-900 text-zinc-200">
+                        <SelectContent>
                             {Object.keys(ColumnFormats).map(key => (
-                                <SelectItem
-                                    key={key}
-                                    value={key}
-                                    className="text-xs focus:bg-zinc-800 focus:text-zinc-100">
+                                <SelectItem key={key} value={key}>
                                     {key}
                                 </SelectItem>
                             ))}

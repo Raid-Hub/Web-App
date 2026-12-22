@@ -1,15 +1,15 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import { findPantheonVersionByPath } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import {
     type PathParamsForLeaderboardURL,
     type RaidHubManifestResponse
 } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
-import { Splash } from "../../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -17,36 +17,68 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type PantheonVersionLeaderboardDynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
-    searchParams: Record<string, string>
+    params: Promise<
+        PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
+    >
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const getDefinitions = (
-    params: PantheonVersionLeaderboardDynamicParams["params"],
-    manifest: RaidHubManifestResponse
+const getCategoryName = (
+    category: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>["category"]
 ) => {
-    const definition = Object.values(manifest.versionDefinitions).find(
-        data => data.associatedActivityId === 101 && data.path === params.version
-    )
-
-    if (!definition) {
-        return notFound()
-    } else {
-        return {
-            definition,
-            categoryName: params.category[0].toUpperCase() + params.category.slice(1)
-        }
+    switch (category) {
+        case "clears":
+            return "Clears"
+        case "freshClears":
+            return "Full Clears"
+        case "score":
+            return "Score"
+        default:
+            return "Unknown Category"
     }
 }
 
-export async function generateMetadata({
-    params
-}: PantheonVersionLeaderboardDynamicParams): Promise<Metadata> {
-    const manifest = await prefetchManifest()
-    const { definition, categoryName } = getDefinitions(params, manifest)
+const tryGetDefinitions = (
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
+    const definition = findPantheonVersionByPath(manifest, params.version)
 
-    const title = `The Pantheon: ${definition.name} ${categoryName} Completion Leaderboard`
-    const description = `View the Pantheon: ${
+    if (!definition?.associatedActivityId) {
+        return null
+    }
+
+    const activity = manifest.activityDefinitions[definition.associatedActivityId] ?? null
+
+    return {
+        definition,
+        activity,
+        categoryName: getCategoryName(params.category)
+    }
+}
+
+const getDefinitions = (
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
+    return tryGetDefinitions(params, manifest)
+}
+
+export async function generateMetadata(
+    props: PantheonVersionLeaderboardDynamicParams
+): Promise<Metadata> {
+    const params = await props.params
+    const manifest = await prefetchManifest()
+    const definitions = tryGetDefinitions(params, manifest)
+    if (!definitions) {
+        return {}
+    }
+
+    const { definition, activity, categoryName } = definitions
+    const activityName = activity?.name ?? "The Pantheon"
+
+    const title = `${activityName}: ${definition.name} ${categoryName} Leaderboard`
+    const description = `View the ${activityName}: ${
         definition.name
     } ${categoryName.toLowerCase()} leaderboards`
 
@@ -69,23 +101,27 @@ export async function generateMetadata({
     }
 }
 
-export default async function Page({
-    params,
-    searchParams
-}: PantheonVersionLeaderboardDynamicParams) {
+export default async function Page(props: PantheonVersionLeaderboardDynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const { definition, categoryName } = getDefinitions(params, manifest)
+    const definitions = getDefinitions(params, manifest)
+    if (!definitions) {
+        notFound()
+    }
+
+    const { definition, activity, categoryName } = definitions
 
     return (
         <Leaderboard
-            heading={
-                <Splash
-                    tertiaryTitle="The Pantheon"
+            heading={actions => (
+                <PageHeader
+                    label={activity?.name ?? "The Pantheon"}
                     title={definition.name}
-                    subtitle={`${categoryName} Leaderboard`}>
-                    <CloudflareActivitySplash activityId={definition.id} fill className="z-[-1]" />
-                </Splash>
-            }
+                    description={`${categoryName} Leaderboard`}
+                    actions={actions}
+                />
+            )}
             hasPages
             hasSearch
             external={false}
