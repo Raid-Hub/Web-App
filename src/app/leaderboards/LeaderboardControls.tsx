@@ -11,6 +11,7 @@ import { type RaidHubLeaderboardURL } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { type PageProps } from "./Leaderboard"
 import { LeaderboardSearch } from "./LeaderboardSearch"
+import { LeaderboardWidthToggle } from "./LeaderboardWidth"
 
 export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boolean }) => {
     const { set, tx } = useQueryParams<{
@@ -80,6 +81,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                 <LeaderboardSearch queryKeyWithoutPage={queryKey} mutationFn={mutationFn} />
             )}
             <div className="flex items-center gap-1">
+                <LeaderboardWidthToggle />
                 <Button
                     variant="ghost"
                     size="icon"
