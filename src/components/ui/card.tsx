@@ -86,7 +86,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 const cardArtVariants = cva("relative overflow-hidden", {
     variants: {
-        size: { default: "h-28", tall: "h-49" }
+        size: { default: "h-28", tall: "h-40" }
     },
     defaultVariants: { size: "default" }
 })

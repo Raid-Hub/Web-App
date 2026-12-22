@@ -191,7 +191,7 @@ Do not add a fill or text color through `className`; add a variant and a token p
 `Card` is a bordered panel (`card` fill, `line` border). `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter` lay out a plain card. The raid card pattern adds an art header and linked rows:
 
 - `Card` takes `variant="ledger"` for the dense stats card: `deep` fill, `rule` borders, and `divide-y` so each direct child block is separated by a thin divider line. Blocks inside a ledger card carry no headings of their own and no spacing between them; only small column and slot labels are allowed. Use it for one continuous card, never one card per block.
-- `CardArt` is a 112px (`h-28`) header with a dark gradient scrim over its children, which is where the image goes. `size="tall"` makes it 196px for a page-level header, and `scrim="side"` darkens from the left so text on the left stays readable.
+- `CardArt` is a 112px (`h-28`) header with a dark gradient scrim over its children, which is where the image goes. `size="tall"` makes it 160px for a page-level header, and `scrim="side"` darkens from the left so text on the left stays readable.
 - `CardBanner` is a row that carries art behind its content: pass `image` (a URL) and the art shows at 22% opacity under a left-to-right dark gradient; `faded` drops it to 5% grayscale for a de-emphasized row. It sets no height or columns, so the caller supplies `h-16` and a grid. The PGCR player rows use it.
 - `CardArtCaption` sits at the bottom of the art. It takes `title` (required) and an optional `label`, rendered as a small uppercase line above the title.
 - `CardRows` wraps a list of `CardRow` links separated by hairlines.

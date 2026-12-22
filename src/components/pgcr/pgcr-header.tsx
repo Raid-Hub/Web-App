@@ -38,7 +38,7 @@ export const PGCRHeader = () => {
     const completedCount = data.players.reduce((acc, player) => +player.completed + acc, 0)
 
     return (
-        <CardArt size="tall" scrim="side" className="h-auto min-h-49">
+        <CardArt size="tall" scrim="side" className="h-auto min-h-40">
             <CloudflareActivitySplash
                 activityId={data.activityId}
                 versionId={data.versionId}
@@ -50,7 +50,7 @@ export const PGCRHeader = () => {
             <div className="absolute top-3 right-3 z-10">
                 <PGCRMenu />
             </div>
-            <div className="relative z-10 flex min-h-49 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
+            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
                 <PageHeader
                     size="hero"
                     className="mb-0"
