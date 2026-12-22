@@ -47,7 +47,7 @@ export const PGCRHeader = () => {
                 sizes="1096px"
                 className="object-cover object-[center_30%]"
             />
-            <div className="absolute top-3 right-3 z-10">
+            <div className="absolute top-3 right-3 z-20">
                 <PGCRMenu />
             </div>
             <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
