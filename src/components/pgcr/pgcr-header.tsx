@@ -32,7 +32,10 @@ export const PGCRHeader = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/20" />
             </div>
-            <div className="relative px-5 py-5">
+            <div className="absolute top-3 right-3 z-10">
+                <PGCRMenu />
+            </div>
+            <div className="relative py-5 pr-24 pl-5">
                 <PageHeader
                     className="mb-0"
                     label={<PGCRDate />}
@@ -102,7 +105,6 @@ export const PGCRHeader = () => {
                             )}
                         </span>
                     }
-                    actions={<PGCRMenu />}
                 />
             </div>
         </div>

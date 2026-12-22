@@ -40,10 +40,11 @@ export const PGCRMenu = () => {
     const hasMenuActions = session.status === "authenticated" && allowsReporting
 
     return (
-        <div className="flex items-center gap-2 self-start">
+        <div className="flex items-center gap-2">
             <Button
                 variant="outline"
                 size="icon"
+                className="bg-background hover:bg-raise"
                 aria-label="Share"
                 title="Share"
                 onClick={async () => {
@@ -55,7 +56,11 @@ export const PGCRMenu = () => {
             {hasMenuActions && (
                 <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon" aria-label="Activity options">
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="bg-background hover:bg-raise"
+                            aria-label="Activity options">
                             <MoreVertical className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
