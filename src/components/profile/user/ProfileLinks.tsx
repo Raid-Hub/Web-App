@@ -1,6 +1,6 @@
 "use client"
 
-import { Castle, Gem, Globe, Swords } from "lucide-react"
+import Image from "next/image"
 import { type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useSocialConnections } from "~/hooks/profile/useSocialConnections"
@@ -21,11 +21,7 @@ const iconColor = {
     Discord: "text-social-discord",
     YouTube: "text-social-youtube",
     Twitch: "text-social-twitch",
-    Speedrun: "text-status-success",
-    "Dungeon Report": "text-social-dungeon",
-    "Trials Report": "text-social-trials",
-    "Emblem Report": "text-social-emblem",
-    "Bungie.net": "text-social-bungie"
+    Speedrun: "text-status-success"
 } as const
 
 type LinkItem = {
@@ -33,10 +29,14 @@ type LinkItem = {
     title: string
     href: string | null
     icon: ReactNode
-    color: keyof typeof iconColor
+    color?: keyof typeof iconColor
 }
 
 const iconClass = "size-5"
+
+const Logo = ({ src }: { src: string }) => (
+    <Image src={src} alt="" width={20} height={20} unoptimized className="size-5" />
+)
 
 export const ProfileLinks = ({ className }: { className?: string }) => {
     const props = usePageProps<ProfileProps>()
@@ -58,29 +58,25 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             label: "Dungeon Report",
             title: "Dungeon Report",
             href: `https://dungeon.report/${membershipTypeS}/${props.destinyMembershipId}`,
-            icon: <Castle className={iconClass} aria-hidden />,
-            color: "Dungeon Report"
+            icon: <Logo src="/logos/dungeon-report.png" />
         },
         {
             label: "Trials Report",
             title: "Trials Report",
             href: `https://trials.report/report/${props.destinyMembershipType}/${props.destinyMembershipId}`,
-            icon: <Swords className={iconClass} aria-hidden />,
-            color: "Trials Report"
+            icon: <Logo src="/logos/trials-report.png" />
         },
         {
             label: "Emblem Report",
             title: "Emblem Report",
             href: `https://emblem.report/p/${props.destinyMembershipType}/${props.destinyMembershipId}`,
-            icon: <Gem className={iconClass} aria-hidden />,
-            color: "Emblem Report"
+            icon: <Logo src="/logos/emblem-report.png" />
         },
         {
             label: "Bungie.net",
             title: "Bungie.net",
             href: `https://www.bungie.net/7/en/User/Profile/${props.destinyMembershipType}/${props.destinyMembershipId}`,
-            icon: <Globe className={iconClass} aria-hidden />,
-            color: "Bungie.net"
+            icon: <Logo src="/logos/bungie.png" />
         }
     ]
 
@@ -91,7 +87,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
                     "h-9 min-w-9 px-0 has-[>svg]:px-0 hover:opacity-80",
-                    iconColor[item.color]
+                    item.color && iconColor[item.color]
                 )
 
                 return item.href ? (
@@ -113,7 +109,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         aria-label={item.title}
                         className={cn(
                             "inline-flex h-9 min-w-9 items-center justify-center",
-                            iconColor[item.color]
+                            item.color && iconColor[item.color]
                         )}>
                         {item.icon}
                     </span>
