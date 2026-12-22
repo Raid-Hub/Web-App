@@ -23,9 +23,6 @@ const serverEnvSchema = z
         mustSet("BUNGIE_API_KEY")
         mustSet("RAIDHUB_API_KEY")
         if (!env.AUTH_SECRET) mustSet("NEXTAUTH_SECRET", "or AUTH_SECRET is required")
-        mustSet("AUTH_ISSUER")
-        mustSet("AUTH_CLIENT_ID")
-        mustSet("AUTH_REDIRECT_URI")
         if (env.APP_ENV !== "local") {
             mustSet("TURSO_DATABASE_URL", "is required unless APP_ENV is local")
             mustSet("TURSO_AUTH_TOKEN", "is required unless APP_ENV is local")

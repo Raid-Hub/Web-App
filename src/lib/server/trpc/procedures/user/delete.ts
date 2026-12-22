@@ -20,7 +20,8 @@ export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
         })
     ])
 
-    AuthServiceSessions.fromEnv().clear(await cookies())
+    const cookieStore = await cookies()
+    AuthServiceSessions.fromEnv().clear(cookieStore)
 
     return deleted
 })
