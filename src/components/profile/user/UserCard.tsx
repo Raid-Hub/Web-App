@@ -2,6 +2,7 @@
 
 import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
@@ -78,7 +79,8 @@ export function UserCard() {
         return emblems?.emblemHash
     }, [destinyProfileQuery])
 
-    const emblemBannerUrl = bungieBannerEmblemUrl(useItemDefinition(emblemHash ?? -1))
+    const emblemDefinition = useItemDefinition(emblemHash ?? -1)
+    const emblemBannerUrl = bungieBannerEmblemUrl(emblemDefinition)
 
     const userInfo:
         | RaidHubPlayerInfo
@@ -132,10 +134,22 @@ export function UserCard() {
         <Card className="w-full gap-0">
             <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
-                className="relative h-16 overflow-hidden bg-center object-cover p-0 md:h-24"
+                className="relative h-24 overflow-hidden bg-center object-cover p-0 md:h-30"
                 style={{
                     backgroundImage: `url(${emblemBannerUrl})`
                 }}>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
+                {emblemDefinition?.secondaryOverlay && (
+                    <Image
+                        src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
+                        alt=""
+                        aria-hidden
+                        width={96}
+                        height={96}
+                        unoptimized
+                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain brightness-0 drop-shadow-lg invert max-md:hidden"
+                    />
+                )}
                 {!!badges.length && (
                     <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
                         {badges.map(badge => (
@@ -147,7 +161,7 @@ export function UserCard() {
 
             <div className="flex w-full flex-col gap-4 p-4">
                 <div className="flex gap-4">
-                    <Avatar className="border-line size-20 border md:-mt-12 md:size-28">
+                    <Avatar className="border-line relative z-10 size-20 border md:-mt-12 md:size-28">
                         <AvatarImage src={icon} alt="profile picture" className="object-cover" />
                     </Avatar>
                     <PageHeader
