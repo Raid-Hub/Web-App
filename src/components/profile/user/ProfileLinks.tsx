@@ -17,11 +17,11 @@ const memTypeToString: Record<number, string> = {
 }
 
 const iconColor = {
-    Twitter: "text-social-twitter",
-    Discord: "text-social-discord",
-    YouTube: "text-social-youtube",
-    Twitch: "text-social-twitch",
-    Speedrun: "text-status-success"
+    Twitter: "text-social-twitter hover:text-social-twitter",
+    Discord: "text-social-discord hover:text-social-discord",
+    YouTube: "text-social-youtube hover:text-social-youtube",
+    Twitch: "text-social-twitch hover:text-social-twitch",
+    Speedrun: "text-status-success hover:text-status-success"
 } as const
 
 type LinkItem = {
