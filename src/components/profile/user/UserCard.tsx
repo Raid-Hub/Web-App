@@ -116,6 +116,7 @@ export function UserCard() {
                 : null,
         [clan]
     )
+    const badges = raidHubUser?.badges.slice(0, 5) ?? []
     const isPrivate = "isPrivate" in userInfo && userInfo.isPrivate
 
     const [displayName, displayNameCode] = getBungieDisplayName(userInfo).split("#")
@@ -135,11 +136,11 @@ export function UserCard() {
                 style={{
                     backgroundImage: `url(${emblemBannerUrl})`
                 }}>
-                {!!raidHubUser?.badges.length && (
-                    <div className="border-line bg-background/60 top-1/2 left-40 z-20 flex gap-4 border p-2 max-sm:h-16 md:absolute md:-translate-y-1/2">
-                        {raidHubUser?.badges
-                            ?.slice(0, 5)
-                            .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
+                {!!badges.length && (
+                    <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
+                        {badges.map(badge => (
+                            <ProfileBadge key={badge.id} {...badge} size={32} />
+                        ))}
                     </div>
                 )}
             </CardHeader>
@@ -178,6 +179,13 @@ export function UserCard() {
                                         </span>
                                     )}
                                 </span>
+                                {!!badges.length && (
+                                    <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
+                                        {badges.map(badge => (
+                                            <ProfileBadge key={badge.id} {...badge} size={28} />
+                                        ))}
+                                    </span>
+                                )}
                             </span>
                         }
                         actions={<ProfileLinks className="max-md:hidden" />}
