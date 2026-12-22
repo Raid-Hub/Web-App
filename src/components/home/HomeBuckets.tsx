@@ -248,18 +248,18 @@ function buildRaidSections(
     ]
 
     const speedrun: LinkItem[] = []
-    const srcVar = SpeedrunVariables[path]?.variable
-    if (srcVar) {
-        for (const [type, data] of Object.entries(srcVar.values)) {
+    const mapping = SpeedrunVariables[path]
+    if (mapping?.variable) {
+        for (const [type, data] of Object.entries(mapping.variable.values)) {
             speedrun.push({
                 href: `/leaderboards/team/${path}/speedrun/${type}`,
                 label: data.displayName
             })
         }
-    } else {
+    } else if (mapping) {
         speedrun.push({
-            href: `/leaderboards/team/${path}/speedrun/any`,
-            label: "Any %"
+            href: `/leaderboards/team/${path}/speedrun/all`,
+            label: "Any%"
         })
     }
 
@@ -288,7 +288,7 @@ function buildRaidSections(
 
     return [
         { title: "Team", links: team },
-        { title: "Speedrun", links: speedrun },
+        ...(speedrun.length > 0 ? [{ title: "Speedrun", links: speedrun }] : []),
         { title: "Individual", links: individual }
     ]
 }

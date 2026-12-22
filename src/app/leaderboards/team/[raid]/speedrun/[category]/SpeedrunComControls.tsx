@@ -8,9 +8,12 @@ import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import UploadIcon from "~/components/icons/Upload"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { includedIn } from "~/lib/helpers"
+import { buildSpeedrunComPageUrl } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { useSpeedrunComRules } from "~/services/speedrun-com/useSpeedrunComRules"
 import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents"
+import { SpeedrunComFilters } from "./SpeedrunComFilters"
+import { useSpeedrunBoardSelection } from "./useSpeedrunBoardSelection"
 
 export const SpeedrunComControls = (props: {
     raidId: number
@@ -19,20 +22,9 @@ export const SpeedrunComControls = (props: {
 }) => {
     const { sunsetRaidIds, getActivityString } = useRaidHubManifest()
     const { Dialog: RulesDialog, open: openRules } = useDialog()
+    const { selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
 
-    const getURL = () => {
-        const url = new URL("https://www.speedrun.com/destiny2")
-
-        const categoryId = SpeedrunVariables[props.raidPath].categoryId
-        const variable = SpeedrunVariables[props.raidPath].variable
-        const id = props.category ? (variable?.values[props.category]?.id ?? null) : null
-        url.searchParams.set(
-            "x",
-            `${categoryId}${variable && id ? `-${variable.variableId}.${id}` : ""}`
-        )
-
-        return url
-    }
+    const getURL = () => buildSpeedrunComPageUrl(props.raidPath, props.category, selection)
 
     const getSubmitRunURL = () => {
         const url = getURL()
@@ -41,16 +33,20 @@ export const SpeedrunComControls = (props: {
         return url
     }
 
-    const { data: rules } = useSpeedrunComRules({
-        categoryId: SpeedrunVariables[props.raidPath]?.categoryId
+    const boardUrl = getURL().toString()
+    const categoryId = SpeedrunVariables[props.raidPath].categoryId
+    const { data: rules, error: rulesError } = useSpeedrunComRules({
+        categoryId,
+        boardUrl
     })
 
     return (
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-col items-center justify-center gap-4">
+            <SpeedrunComFilters raidPath={props.raidPath} category={props.category} />
             <div className="static w-max max-w-full overflow-visible border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
                 <nav className="flex items-center justify-center gap-3 self-end">
                     <TooltipWrapper id="src-page" title="Speedrun.com Page">
-                        <ExtLink href={getURL()}>
+                        <ExtLink href={boardUrl}>
                             <SpeedrunIcon className="size-7" />
                         </ExtLink>
                     </TooltipWrapper>
@@ -59,7 +55,7 @@ export const SpeedrunComControls = (props: {
                     </TooltipWrapper>
                     {!includedIn(sunsetRaidIds, props.raidId) && (
                         <TooltipWrapper id="src-submit" title="Submit Run">
-                            <ExtLink href={getSubmitRunURL()}>
+                            <ExtLink href={getSubmitRunURL().toString()}>
                                 <UploadIcon sx={25} />
                             </ExtLink>
                         </TooltipWrapper>
@@ -73,14 +69,21 @@ export const SpeedrunComControls = (props: {
             </div>
             <RulesDialog style={{ maxWidth: "800px" }}>
                 <h1> Submission Rules - {getActivityString(props.raidId)}</h1>
-                <Markdown
-                    components={{
-                        h1: "h2",
-                        h2: "h3",
-                        h3: "h4"
-                    }}>
-                    {rules}
-                </Markdown>
+                {rulesError ? (
+                    <p>
+                        Could not load category rules
+                        {rulesError instanceof Error ? `: ${rulesError.message}` : "."}
+                    </p>
+                ) : (
+                    <Markdown
+                        components={{
+                            h1: "h2",
+                            h2: "h3",
+                            h3: "h4"
+                        }}>
+                        {rules}
+                    </Markdown>
+                )}
             </RulesDialog>
         </div>
     )
