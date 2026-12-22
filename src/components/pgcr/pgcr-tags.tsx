@@ -8,10 +8,10 @@ export const PGCRTags = () => {
     return (
         !!tags.length && (
             <>
-                {tags.map(({ tag, placement }) => (
-                    <span key={tag} className="text-raidhub font-semibold">
+                {tags.map(({ tag, placement, key }) => (
+                    <span key={key} className="text-raidhub font-semibold">
                         {tag}
-                        {placement && (
+                        {placement != null && (
                             <span className="text-foreground tabular-nums">{` #${placement}`}</span>
                         )}
                     </span>

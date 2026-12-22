@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
+import { formatLeaderboardRaceLabel } from "~/lib/pgcr/leaderboard-tag"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -31,6 +32,18 @@ export default async function Image(props: PGCRPageProps) {
     }
 
     const { ogTitle, dateString } = getMetaData(activity)
+    const raceLabel = formatLeaderboardRaceLabel(
+        {
+            isGauntletRace: activity.isGauntletRace,
+            isDayOne: activity.isDayOne,
+            isContest: activity.isContest,
+            isPantheon: activity.isPantheon,
+            versionId: activity.versionId,
+            leaderboardRank: activity.leaderboardRank,
+            versionName: activity.metadata.versionName
+        },
+        versionId => manifest.versionDefinitions[versionId]?.isChallengeMode ?? false
+    )
     const imageVariants = manifest.splashUrls[activity.activityId]
     const backgroundImageUrl =
         imageVariants?.find(v => v.size === "medium")?.url ??
@@ -226,7 +239,7 @@ export default async function Image(props: PGCRPageProps) {
                         justifyContent: "center",
                         alignItems: "center"
                     }}>
-                    {activity.leaderboardRank && (
+                    {raceLabel && (
                         <div
                             style={{
                                 backgroundColor: "rgb(201, 125, 2)",
@@ -234,7 +247,7 @@ export default async function Image(props: PGCRPageProps) {
                                 padding: 4,
                                 borderRadius: 4
                             }}>
-                            {activity.metadata.versionName + " #" + activity.leaderboardRank}
+                            {raceLabel}
                         </div>
                     )}
                 </div>
