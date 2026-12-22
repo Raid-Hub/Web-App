@@ -21,6 +21,21 @@ type PantheonVersionLeaderboardDynamicParams = {
     searchParams: Record<string, string>
 }
 
+const getCategoryName = (
+    category: PantheonVersionLeaderboardDynamicParams["params"]["category"]
+) => {
+    switch (category) {
+        case "clears":
+            return "Clears"
+        case "freshClears":
+            return "Full Clears"
+        case "score":
+            return "Score"
+        default:
+            return "Unknown Category"
+    }
+}
+
 const tryGetDefinitions = (
     params: PantheonVersionLeaderboardDynamicParams["params"],
     manifest: RaidHubManifestResponse
@@ -36,7 +51,7 @@ const tryGetDefinitions = (
     return {
         definition,
         activity,
-        categoryName: params.category[0].toUpperCase() + params.category.slice(1)
+        categoryName: getCategoryName(params.category)
     }
 }
 
@@ -59,7 +74,7 @@ export async function generateMetadata({
     const { definition, activity, categoryName } = definitions
     const activityName = activity?.name ?? "The Pantheon"
 
-    const title = `${activityName}: ${definition.name} ${categoryName} Completion Leaderboard`
+    const title = `${activityName}: ${definition.name} ${categoryName} Leaderboard`
     const description = `View the ${activityName}: ${
         definition.name
     } ${categoryName.toLowerCase()} leaderboards`
