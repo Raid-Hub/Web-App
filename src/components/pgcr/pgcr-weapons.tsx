@@ -127,9 +127,16 @@ const WeaponRow = ({
     const imageUrl = bungieItemUrl(icon ?? "")
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
+    const userNames = Array.from(users)
+        .map(id => {
+            const player = data.players.find(p => p.playerInfo.membershipId === id)
+            return player ? getBungieDisplayName(player.playerInfo, { excludeCode: true }) : null
+        })
+        .filter((name): name is string => name != null)
+        .join(", ")
 
     return (
-        <TableRow>
+        <TableRow title={showUsers ? userNames : undefined}>
             <TableCell className="py-2">
                 <div className="flex items-center gap-3">
                     <div className="bg-raise flex size-8 shrink-0 items-center justify-center overflow-hidden">
@@ -153,18 +160,7 @@ const WeaponRow = ({
                             {weaponName}
                         </Link>
                         {showUsers ? (
-                            <span
-                                title={Array.from(users)
-                                    .map(id =>
-                                        getBungieDisplayName(
-                                            data.players.find(
-                                                player => player.playerInfo.membershipId === id
-                                            )!.playerInfo,
-                                            { excludeCode: true }
-                                        )
-                                    )
-                                    .join(", ")}
-                                className="text-subtle text-xs">
+                            <span className="text-subtle text-xs">
                                 {users.size} player{users.size !== 1 ? "s" : ""}
                             </span>
                         ) : (
