@@ -55,6 +55,7 @@ export const Buckets = () => {
                     activityId={activePantheonIds[0] ?? null}
                     versions={activePantheonVersions}
                     includeCommunityRace
+                    wide
                 />
             )}
             {raidsFromEpic.map(raid => (
@@ -209,11 +210,13 @@ const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
 function PantheonCard({
     activityId,
     versions,
-    includeCommunityRace = false
+    includeCommunityRace = false,
+    wide = false
 }: {
     activityId: number | null
     versions: readonly number[]
     includeCommunityRace?: boolean
+    wide?: boolean
 }) {
     const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
@@ -258,9 +261,12 @@ function PantheonCard({
     }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
 
     return (
-        <Card className="gap-0 md:col-span-full md:flex-row">
+        <Card className={cn("gap-0", wide && "md:col-span-full md:flex-row")}>
             <SplashHeader
-                className="md:h-auto md:min-h-32 md:w-[calc((100%-1rem)/2)] md:shrink-0 xl:w-[calc((100%-2rem)/3)]"
+                className={cn(
+                    wide &&
+                        "md:h-auto md:min-h-32 md:w-[calc((100%-1rem)/2)] md:shrink-0 xl:w-[calc((100%-2rem)/3)]"
+                )}
                 title={title}
                 activityId={activityId}
                 releaseDate={releaseDate}
@@ -269,7 +275,8 @@ function PantheonCard({
             />
             <div
                 className={cn(
-                    "border-line divide-line flex flex-col divide-y border-t md:flex-1 md:border-t-0 md:border-l",
+                    "border-line divide-line flex flex-col divide-y border-t",
+                    wide && "md:flex-1 md:border-t-0 md:border-l",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
