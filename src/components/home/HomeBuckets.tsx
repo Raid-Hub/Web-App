@@ -127,7 +127,7 @@ function LinkRow({ href, label, accent }: LinkItem) {
         <Link
             href={href}
             className={cn(
-                "hover:text-foreground hover:underline",
+                "hover:text-foreground whitespace-nowrap hover:underline",
                 accent === "gold" ? "text-raidhub" : "text-foreground"
             )}>
             {label}
@@ -141,7 +141,7 @@ function SplitLinkSection({ title, links, row = false }: LinkSection & { row?: b
             <div
                 className={cn(
                     "text-muted-foreground text-xs leading-5 font-semibold tracking-wider uppercase",
-                    row ? "w-32 shrink-0" : "mb-1"
+                    row ? "w-24 shrink-0" : "mb-1"
                 )}>
                 {title}
             </div>
@@ -173,14 +173,14 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
             />
             <div
                 className={cn(
-                    "border-line divide-line grid auto-cols-fr grid-flow-col divide-x border-t",
+                    "border-line divide-line flex flex-col divide-y border-t",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
                         : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {sections.map(section => (
-                    <SplitLinkSection key={section.title} {...section} />
+                    <SplitLinkSection key={section.title} row {...section} />
                 ))}
             </div>
         </Card>
