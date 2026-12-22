@@ -40,7 +40,7 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
         .join(" · ")
 
     return (
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-start gap-2">
             <div className="flex flex-wrap items-center justify-center gap-3">
                 {(board.mapping.filters ?? []).map(filter => (
                     <label key={filter.kind} className="flex items-center gap-2 text-sm">
