@@ -208,35 +208,39 @@ function PantheonCard({
         (activityId != null ? getActivityDefinition(activityId)?.name : null) ?? "The Pantheon"
     const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
 
-    const versionGroups = useMemo(
-        () =>
-            versions
-                .toSorted((a, b) => b - a)
-                .map(version => {
-                    const path = getUrlPathForVersion(version)
-                    if (!path) return null
+    const versionGroups = useMemo(() => {
+        const entries = versions
+            .toSorted((a, b) => b - a)
+            .flatMap(version => {
+                const path = getUrlPathForVersion(version)
+                return path ? [{ version, path, name: getVersionString(version) }] : []
+            })
 
-                    return {
-                        title: getVersionString(version),
-                        links: [
-                            ...(includeCommunityRace &&
-                            version === PANTHEON_COMMUNITY_RACE_VERSION_ID
-                                ? [PANTHEON_COMMUNITY_RACE_LINK]
-                                : []),
-                            {
-                                href: `/leaderboards/team/pantheon/first/${path}`,
-                                label: "First Completions"
-                            },
-                            {
-                                href: `/leaderboards/individual/pantheon/${path}/freshClears`,
-                                label: "Full Clears"
-                            }
-                        ]
-                    }
-                })
-                .filter((group): group is LinkSection => group != null),
-        [versions, getVersionString, getUrlPathForVersion, includeCommunityRace]
-    )
+        const groups: LinkSection[] = [
+            {
+                title: "First Completions",
+                links: [
+                    ...(includeCommunityRace &&
+                    entries.some(e => e.version === PANTHEON_COMMUNITY_RACE_VERSION_ID)
+                        ? [PANTHEON_COMMUNITY_RACE_LINK]
+                        : []),
+                    ...entries.map(e => ({
+                        href: `/leaderboards/team/pantheon/first/${e.path}`,
+                        label: e.name
+                    }))
+                ]
+            },
+            {
+                title: "Full Clears",
+                links: entries.map(e => ({
+                    href: `/leaderboards/individual/pantheon/${e.path}/freshClears`,
+                    label: e.name
+                }))
+            }
+        ]
+
+        return groups.filter(group => group.links.length > 0)
+    }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
 
     return (
         <Card className="gap-0">
