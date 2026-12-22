@@ -9,34 +9,38 @@ import { saferFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
 
-export const getUniqueProfileByVanity = reactRequestDedupe(
-    unstable_cache(
-        (vanity: string) =>
-            trpcServer.profile.getUnique.query({ vanity }).catch(err => {
-                console.error(err)
-                return null
-            }),
-        ["profile-by-vanity"],
-        {
-            revalidate: 600,
-            tags: ["vanity"]
-        }
-    )
+const cachedProfileByVanity = unstable_cache(
+    (vanity: string) => trpcServer.profile.getUnique.query({ vanity }),
+    ["profile-by-vanity"],
+    {
+        revalidate: 600,
+        tags: ["vanity"]
+    }
+)
+
+const cachedProfileByDestinyMembershipId = unstable_cache(
+    (destinyMembershipId: string) => trpcServer.profile.getUnique.query({ destinyMembershipId }),
+    ["profile-by-destinymembershipid"],
+    {
+        revalidate: 600,
+        tags: ["vanity"]
+    }
+)
+
+// A failed lookup must reject inside unstable_cache so it is not cached; it degrades to null outside.
+export const getUniqueProfileByVanity = reactRequestDedupe((vanity: string) =>
+    cachedProfileByVanity(vanity).catch(err => {
+        console.error(err)
+        return null
+    })
 )
 
 export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
-    unstable_cache(
-        (destinyMembershipId: string) =>
-            trpcServer.profile.getUnique.query({ destinyMembershipId }).catch(err => {
-                console.error(err)
-                return null
-            }),
-        ["profile-by-destinymembershipid"],
-        {
-            revalidate: 600,
-            tags: ["vanity"]
-        }
-    )
+    (destinyMembershipId: string) =>
+        cachedProfileByDestinyMembershipId(destinyMembershipId).catch(err => {
+            console.error(err)
+            return null
+        })
 )
 
 // Get a player's profile from the RaidHub API
