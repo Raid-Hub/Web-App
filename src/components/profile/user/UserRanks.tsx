@@ -4,6 +4,7 @@ import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { secondsToHMS, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
+import { cn } from "~/lib/tw"
 import { useRaidHubPlayer } from "~/services/raidhub/useRaidHubPlayers"
 
 export const UserRanks = () => {
@@ -63,6 +64,17 @@ export const UserRanks = () => {
     )
 }
 
+const TIER_TEXT_COLORS: Record<string, string> = {
+    "bg-pink-400/80": "text-pink-400",
+    "bg-violet-500/80": "text-violet-400",
+    "bg-sky-500/80": "text-sky-400",
+    "bg-teal-500/80": "text-teal-400",
+    "bg-yellow-500/80": "text-yellow-400",
+    "bg-gray-500/80": "text-gray-400",
+    "bg-orange-500/80": "text-orange-400",
+    "bg-stone-500/80": "text-stone-400"
+}
+
 const StatCard = ({
     title,
     rank,
@@ -78,9 +90,9 @@ const StatCard = ({
 }) => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const { rankingTiers } = useRaidHubManifest()
-    const { tierName } = useMemo(() => {
+    const { tierName, tierColor } = useMemo(() => {
         if (rank == -1) {
-            return { tierName: "Unranked" }
+            return { tierName: "Unranked", tierColor: "bg-gray-500/80" }
         }
 
         if (rank <= 500)
@@ -89,7 +101,8 @@ const StatCard = ({
                     <span>
                         Rank <b>#{rank}</b>
                     </span>
-                )
+                ),
+                tierColor: "bg-pink-400/80"
             }
 
         for (const split of rankingTiers) {
@@ -110,7 +123,13 @@ const StatCard = ({
                 {title}
             </span>
             <span className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
-                <span>{tierName}</span>
+                <span
+                    className={cn(
+                        "font-semibold",
+                        TIER_TEXT_COLORS[tierColor] ?? "text-foreground"
+                    )}>
+                    {tierName}
+                </span>
                 <span className="text-muted-foreground">{value}</span>
             </span>
         </Comp>
