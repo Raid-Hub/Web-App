@@ -182,7 +182,13 @@ export const RaidsWrapper = () => {
 
     return (
         <FilterContextProvider>
-            <ProfileError error={playerErrors.find(e => e instanceof RaidHubError)} />
+            <ProfileError
+                error={
+                    players.length === 0
+                        ? playerErrors.find(e => e instanceof RaidHubError)
+                        : undefined
+                }
+            />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto border-b-0">
