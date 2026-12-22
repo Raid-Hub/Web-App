@@ -108,7 +108,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         title={item.title}
                         aria-label={item.title}
                         className={cn(
-                            "inline-flex h-10 min-w-10 md:h-11 md:min-w-11 items-center justify-center",
+                            "inline-flex h-10 min-w-10 items-center justify-center md:h-11 md:min-w-11",
                             item.color && iconColor[item.color]
                         )}>
                         {item.icon}
