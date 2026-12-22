@@ -1,33 +1,27 @@
 import {
-    SpeedrunVariables,
-    destiny2GameId,
-    type RTABoardCategory
-} from "~/lib/speedrun/speedrun-com-mappings"
+    buildSpeedrunComPageUrl,
+    buildSpeedrunLeaderboardUrl,
+    type SpeedrunBoardSelection
+} from "~/lib/speedrun/speedrun-com-board"
+import { type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import type { SpeedrunLeaderboardResponse } from "~/types/speedrun-com"
 import { baseUrl } from "./baseUrl"
+import { readSpeedrunComErrorMessage, SpeedrunComError } from "./SpeedrunComError"
 
 export async function getSpeedrunComLeaderboard(
     params: {
         raid: string
         category?: RTABoardCategory
+        selection?: SpeedrunBoardSelection
     },
     init: Omit<RequestInit, "method"> = {}
 ) {
-    const { categoryId, variable } = SpeedrunVariables[params.raid] ?? {}
-    if (!categoryId) {
-        throw new Error("Category ID not found")
-    }
-
-    const url = new URL(`/api/v1/leaderboards/${destiny2GameId}/category/${categoryId}`, baseUrl)
-    url.searchParams.append("embed", "players")
-
-    if (variable && params.category) {
-        const key = `var-${variable.variableId}`
-        const value = variable.values[params.category]?.id
-        if (!value) throw new Error(`Invalid static category: ${params.category}`)
-
-        url.searchParams.append(key, value)
-    }
+    const { url } = buildSpeedrunLeaderboardUrl(
+        params.raid,
+        params.category,
+        params.selection,
+        baseUrl
+    )
 
     const res = await fetch(url, {
         method: "GET",
@@ -37,9 +31,12 @@ export async function getSpeedrunComLeaderboard(
     if (res.ok) {
         const { data } = (await res.json()) as SpeedrunLeaderboardResponse
         return data
-    } else {
-        throw new Error(
-            "Invalid Speedrun.com response. Status: " + res.status + " " + res.statusText
-        )
     }
+
+    throw new SpeedrunComError({
+        status: res.status,
+        statusText: res.statusText,
+        speedrunMessage: await readSpeedrunComErrorMessage(res),
+        boardUrl: buildSpeedrunComPageUrl(params.raid, params.category, params.selection).toString()
+    })
 }

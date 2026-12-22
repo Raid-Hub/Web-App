@@ -8,7 +8,8 @@ import {
     PANTHEON_COMMUNITY_RACE_VERSION_ID,
     PANTHEON_V2_FULL_VERSION_IDS
 } from "~/lib/manifest/pantheon"
-import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
+import { getSpeedrunBoardPath } from "~/lib/speedrun/speedrun-com-board"
+import { SpeedrunRaidAliases, SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
 import { Card, CardArt, CardArtCaption } from "~/shad/card"
@@ -316,17 +317,17 @@ function buildRaidSections(
     ]
 
     const speedrun: LinkItem[] = []
-    const srcVar = SpeedrunVariables[path]?.variable
-    if (srcVar) {
-        for (const [type, data] of Object.entries(srcVar.values)) {
+    const mapping = SpeedrunVariables[SpeedrunRaidAliases[path]?.raid ?? path]
+    if (mapping?.variable) {
+        for (const [type, data] of Object.entries(mapping.variable.values)) {
             speedrun.push({
-                href: `/leaderboards/team/${path}/speedrun/${type}`,
+                href: getSpeedrunBoardPath(path, type),
                 label: data.displayName
             })
         }
-    } else {
+    } else if (mapping) {
         speedrun.push({
-            href: `/leaderboards/team/${path}/speedrun/any`,
+            href: getSpeedrunBoardPath(path, "all"),
             label: "Any %"
         })
     }
@@ -354,7 +355,7 @@ function buildRaidSections(
 
     return [
         { title: "Team", links: team },
-        { title: "Speedrun", links: speedrun },
+        ...(speedrun.length > 0 ? [{ title: "Speedrun", links: speedrun }] : []),
         { title: "Individual", links: individual }
     ]
 }

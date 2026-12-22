@@ -18,6 +18,7 @@
         "format": "prettier --write \"src/**/*.{ts,tsx,json}\" && prisma format",
         "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
         "check:vanity-slugs": "bun scripts/check-vanity-slugs.mjs",
+        "check:speedrun": "bun scripts/check-speedrun.ts",
         "build": "bun scripts/check-env.ts && bun prisma generate && next build",
         "cf:build": "bun scripts/check-env.ts && bun prisma generate && opennextjs-cloudflare build",
         "cf:preview": "opennextjs-cloudflare preview",

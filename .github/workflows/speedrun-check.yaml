@@ -1,0 +1,31 @@
+name: Speedrun.com mapping check
+on:
+    schedule:
+        - cron: "0 14 * * 1"
+    pull_request:
+        branches:
+            - main
+        paths:
+            - src/lib/speedrun/speedrun-com-mappings.ts
+            - src/lib/speedrun/speedrun-com-board.ts
+            - scripts/check-speedrun.ts
+            - .github/workflows/speedrun-check.yaml
+    workflow_dispatch:
+
+jobs:
+    check-speedrun:
+        name: Live Speedrun.com boards
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@v1
+              with:
+                  bun-version: latest
+
+            - name: Install dependencies
+              run: bun install --frozen-lockfile
+
+            - name: Check mapped boards against the live API
+              run: bun run check:speedrun

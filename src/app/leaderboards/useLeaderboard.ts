@@ -28,6 +28,7 @@ export const useLeaderboard = <R, K extends QueryKey, T extends "player" | "team
     queryKey: K
     queryFn: QueryFunction<R, K>
     select: (data: R) => Entries<T>
+    suspense?: boolean
 }) =>
     useQuery<R, Error, Entries<T>, K>({
         staleTime: LEADERBOARD_STALE_TIME_MS,
