@@ -31,7 +31,7 @@ export const HomeRecentlyVisited = () => {
                     id="home-recent"
                     className="text-subtle flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
                     <History className="size-3.5" />
-                    Recent
+                    Recently visited
                 </h2>
                 <button
                     type="button"
