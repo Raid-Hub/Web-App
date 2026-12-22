@@ -9,6 +9,7 @@ import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
+import { HoverNote } from "./hover-note"
 
 interface WeaponData {
     kills: number
@@ -157,40 +158,42 @@ const WeaponRow = ({
         .join(", ")
 
     return (
-        <TableRow title={showUsers ? userNames : undefined}>
+        <TableRow>
             <TableCell className="py-2">
-                <div className="flex items-center gap-3">
-                    <div className="bg-raise flex size-8 shrink-0 items-center justify-center overflow-hidden">
-                        {imageUrl && (
-                            <Image
-                                unoptimized
-                                src={imageUrl}
-                                alt={weaponName}
-                                className="h-full w-full object-contain"
-                                width={72}
-                                height={72}
-                            />
-                        )}
+                <HoverNote note={showUsers ? userNames : null}>
+                    <div className="flex items-center gap-3">
+                        <div className="bg-raise flex size-8 shrink-0 items-center justify-center overflow-hidden">
+                            {imageUrl && (
+                                <Image
+                                    unoptimized
+                                    src={imageUrl}
+                                    alt={weaponName}
+                                    className="h-full w-full object-contain"
+                                    width={72}
+                                    height={72}
+                                />
+                            )}
+                        </div>
+                        <div className="min-w-0">
+                            <Link
+                                className="hover:text-foreground block max-w-[14rem] truncate"
+                                target="_blank"
+                                rel="noopener"
+                                href={`https://destiny.report/w/${weaponHash}`}>
+                                {weaponName}
+                            </Link>
+                            {showUsers ? (
+                                <span className="text-subtle text-xs">
+                                    {users.size} player{users.size !== 1 ? "s" : ""}
+                                </span>
+                            ) : (
+                                <span className="text-subtle text-xs">
+                                    {precisionPct.toFixed(0)}% precision
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <div className="min-w-0">
-                        <Link
-                            className="hover:text-foreground block max-w-[14rem] truncate"
-                            target="_blank"
-                            rel="noopener"
-                            href={`https://destiny.report/w/${weaponHash}`}>
-                            {weaponName}
-                        </Link>
-                        {showUsers ? (
-                            <span className="text-subtle text-xs">
-                                {users.size} player{users.size !== 1 ? "s" : ""}
-                            </span>
-                        ) : (
-                            <span className="text-subtle text-xs">
-                                {precisionPct.toFixed(0)}% precision
-                            </span>
-                        )}
-                    </div>
-                </div>
+                </HoverNote>
             </TableCell>
             <TableCell numeric className="py-2">
                 {kills.toLocaleString()}
