@@ -58,11 +58,13 @@ const navGroups: { label: string; links: QuickLink[] }[] = [
 
 export const HomeQuickLinks = ({ className }: { className?: string }) => {
     return (
-        <nav aria-label="Quick access" className={cn("flex flex-col gap-2", className)}>
+        <nav
+            aria-label="Quick access"
+            className={cn("border-line divide-line flex flex-col divide-y border-t", className)}>
             {navGroups.map(group => (
                 <div
                     key={group.label}
-                    className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+                    className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:gap-4">
                     <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
                         {group.label}
                     </span>

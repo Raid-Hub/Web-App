@@ -29,7 +29,7 @@ export default async function Page() {
                 </h1>
                 <HomeSearchButton />
             </div>
-            <HomeQuickLinks className="mb-6" />
+            <HomeQuickLinks />
             <section aria-labelledby="home-raids" className="border-line border-t pt-5">
                 <h2
                     id="home-raids"
