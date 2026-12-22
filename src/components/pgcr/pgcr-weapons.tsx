@@ -188,7 +188,7 @@ const WeaponRow = ({
                     </span>
                 </div>
                 <div className="shrink-0 text-right tabular-nums">
-                    <div className="text-foreground/85 text-base font-semibold">
+                    <div className="text-foreground/85 text-base font-medium">
                         {kills.toLocaleString()}
                     </div>
                     <div className="text-subtle text-xs">{sharePct.toFixed(1)}%</div>

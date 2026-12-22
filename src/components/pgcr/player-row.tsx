@@ -1,7 +1,5 @@
 "use client"
 
-import { LinkIcon } from "lucide-react"
-import Link from "next/link"
 import { useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
@@ -15,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { CardBanner } from "~/shad/card"
 import { PlayerBadge } from "./player-badge"
 
-const statClassName = "text-right text-lg font-bold tabular-nums"
+const statClassName = "text-right text-sm font-semibold tabular-nums md:text-base"
 
 interface PlayerRowProps {
     player: RaidHubInstancePlayerExtended
@@ -48,7 +46,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
             faded={!player.completed}
             role="button"
             tabIndex={0}
-            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_3rem_3rem_5.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
+            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             onKeyDown={e => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -106,7 +104,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
 
                 <span
                     className={cn(
-                        "min-w-0 truncate text-lg font-semibold",
+                        "min-w-0 truncate text-lg font-medium",
                         player.completed ? "text-foreground" : "text-subtle"
                     )}>
                     {displayName}
@@ -117,15 +115,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                     {player.isFirstClear && <PlayerBadge variant="firstClear" />}
                     {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
                 </span>
-
-                <Link
-                    href={`/profile/${player.playerInfo.membershipId}`}
-                    title="View profile"
-                    aria-label={`View ${displayName}'s profile`}
-                    className="text-subtle hover:text-foreground ml-auto shrink-0"
-                    onClick={e => e.stopPropagation()}>
-                    <LinkIcon className="size-4" />
-                </Link>
             </div>
             <span className={cn(statClassName, !player.completed && "text-subtle")}>
                 {stats.kills.toLocaleString()}
@@ -147,13 +136,16 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                 {killSharePct.toFixed(1)}%
             </span>
             <span
-                className={cn("text-right tabular-nums", !player.completed && "text-subtle")}
+                className={cn(
+                    "hidden text-right tabular-nums md:block",
+                    !player.completed && "text-subtle"
+                )}
                 title={
                     activityPercentage != null
                         ? `Present for ${activityPercentage}% of the activity`
                         : "Time played may be capped; participation percentage unavailable"
                 }>
-                <span className={cn(statClassName, "block text-base md:text-lg")}>
+                <span className={cn(statClassName, "block text-sm md:text-base")}>
                     {secondsToHMS(timePlayed, false)}
                 </span>
                 {activityPercentage != null && (

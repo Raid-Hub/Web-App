@@ -86,5 +86,8 @@ export const KEYBOARD_SHORTCUTS = [
     { label: "My profile", keys: ["mod", "shift", "M"] },
     { label: "Teammates", keys: ["mod", "shift", "T"] },
     { label: "Instance Finder", keys: ["mod", "shift", "I"] },
-    { label: "Keyboard shortcuts", keys: ["mod", "/"] }
+    { label: "Keyboard shortcuts", keys: ["mod", "/"] },
+    { label: "Previous player (or ↑)", keys: ["←"] },
+    { label: "Next player (or ↓)", keys: ["→"] },
+    { label: "Close player panel", keys: ["Esc"] }
 ] as const
