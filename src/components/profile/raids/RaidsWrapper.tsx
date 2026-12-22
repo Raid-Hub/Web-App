@@ -61,6 +61,7 @@ export const RaidsWrapper = () => {
 
     const {
         players,
+        notFound: playersNotFound,
         refetch: refetchPlayers,
         isLoading: isLoadingPlayers,
         errors: playerErrors
@@ -183,9 +184,11 @@ export const RaidsWrapper = () => {
     return (
         <FilterContextProvider>
             <ProfileError
-                error={
+                code={
                     players.length === 0
-                        ? playerErrors.find(e => e instanceof RaidHubError)
+                        ? (playerErrors.find((e): e is RaidHubError => e instanceof RaidHubError)
+                              ?.errorCode ??
+                          (playersNotFound.length > 0 ? "PlayerNotFoundError" : undefined))
                         : undefined
                 }
             />
