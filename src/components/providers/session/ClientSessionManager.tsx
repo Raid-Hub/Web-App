@@ -89,6 +89,13 @@ const TokenManager = ({ setNextRefetch }: { setNextRefetch: (milliseconds: numbe
                         lastRefetch.current = Date.now()
                         void session.update()
                     })
+                } else if (session.data.raidHubAccessToken) {
+                    setFailedTokenRequests(0)
+                    const remaining =
+                        new Date(session.data.raidHubAccessToken.expires).getTime() - Date.now()
+                    setNextRefetch(Math.max(remaining - 30_000, 1000))
+                } else if (session.data.errors.includes("RaidHubAuthorizationError")) {
+                    setNextRefetch(10_000)
                 }
         }
     }, [bungieClient, session, setNextRefetch, isAttemptingToRefetchToken, lastRefetch])

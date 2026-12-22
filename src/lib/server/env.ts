@@ -11,6 +11,10 @@ const serverEnvSchema = z
         RAIDHUB_API_KEY: text,
         NEXTAUTH_SECRET: text,
         AUTH_SECRET: text,
+        NEW_AUTH_ENABLED: z.enum(["true", "false"]).optional(),
+        AUTH_ISSUER: text,
+        AUTH_CLIENT_ID: text,
+        AUTH_REDIRECT_URI: text,
         TURSO_DATABASE_URL: text,
         TURSO_AUTH_TOKEN: text
     })
@@ -24,6 +28,11 @@ const serverEnvSchema = z
         mustSet("BUNGIE_CLIENT_SECRET")
         mustSet("RAIDHUB_API_KEY")
         if (!env.AUTH_SECRET) mustSet("NEXTAUTH_SECRET", "or AUTH_SECRET is required")
+        if (env.NEW_AUTH_ENABLED === "true") {
+            mustSet("AUTH_ISSUER", "is required when NEW_AUTH_ENABLED is true")
+            mustSet("AUTH_CLIENT_ID", "is required when NEW_AUTH_ENABLED is true")
+            mustSet("AUTH_REDIRECT_URI", "is required when NEW_AUTH_ENABLED is true")
+        }
         if (env.APP_ENV !== "local") {
             mustSet("TURSO_DATABASE_URL", "is required unless APP_ENV is local")
             mustSet("TURSO_AUTH_TOKEN", "is required unless APP_ENV is local")
