@@ -2,15 +2,14 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { RecentlyVisited, type VisitedKind, type VisitedPage } from "~/lib/storage/recentlyVisited"
+import {
+    RECENTLY_VISITED_LABELS,
+    RecentlyVisited,
+    type VisitedPage
+} from "~/lib/storage/recentlyVisited"
+import { Button } from "~/shad/button"
 
-const KIND_LABELS: Record<VisitedKind, string> = {
-    player: "Player",
-    activity: "Activity",
-    clan: "Clan",
-    multi: "Multi",
-    board: "Board"
-}
+const HOME_ENTRIES = 6
 
 export const HomeRecentlyVisited = () => {
     const [pages, setPages] = useState<VisitedPage[]>([])
@@ -22,37 +21,33 @@ export const HomeRecentlyVisited = () => {
     if (!pages.length) return null
 
     return (
-        <section aria-labelledby="home-recent" className="border-line border-t py-5">
-            <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                    id="home-recent"
-                    className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                    Recently visited
-                </h2>
-                <button
-                    type="button"
-                    className="text-subtle hover:text-foreground text-xs transition-colors"
-                    onClick={() => {
-                        RecentlyVisited.clear()
-                        setPages([])
-                    }}>
-                    Clear
-                </button>
-            </div>
-            <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {pages.map(page => (
-                    <li key={page.path} className="border-line border-b last:border-b-0">
-                        <Link
-                            href={page.path}
-                            className="hover:bg-raise flex items-baseline gap-3 px-1 py-2 text-sm transition-colors">
-                            <span className="text-subtle w-16 shrink-0 text-xs font-semibold tracking-wider uppercase">
-                                {KIND_LABELS[page.kind]}
-                            </span>
-                            <span className="truncate">{page.title}</span>
-                        </Link>
+        <div className="border-line flex flex-col gap-1.5 border-t py-3 sm:flex-row sm:items-center sm:gap-4">
+            <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
+                Recently visited
+            </span>
+            <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
+                {pages.slice(0, HOME_ENTRIES).map(page => (
+                    <li key={page.path} className="min-w-0">
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={page.path} className="max-w-64">
+                                <span className="text-subtle font-normal">
+                                    {RECENTLY_VISITED_LABELS[page.kind]}
+                                </span>
+                                <span className="truncate">{page.title}</span>
+                            </Link>
+                        </Button>
                     </li>
                 ))}
             </ul>
-        </section>
+            <button
+                type="button"
+                className="text-subtle hover:text-foreground self-start text-xs transition-colors sm:self-center"
+                onClick={() => {
+                    RecentlyVisited.clear()
+                    setPages([])
+                }}>
+                Clear
+            </button>
+        </div>
     )
 }

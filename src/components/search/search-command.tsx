@@ -3,12 +3,17 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
+import {
+    RECENTLY_VISITED_LABELS,
+    RecentlyVisited,
+    type VisitedPage
+} from "~/lib/storage/recentlyVisited"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -35,6 +40,11 @@ export function SearchCommand() {
         defaultRecentSearchValue
     )
     const router = useRouter()
+    const [visitedPages, setVisitedPages] = useState<VisitedPage[]>([])
+
+    useEffect(() => {
+        if (open) setVisitedPages(RecentlyVisited.read().slice(0, 6))
+    }, [open])
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
@@ -93,6 +103,26 @@ export function SearchCommand() {
                         </CommandGroup>
                         <CommandSeparator />
                     </>
+                )}
+
+                {!value && !!visitedPages.length && (
+                    <CommandGroup heading="Recently Visited">
+                        {visitedPages.map(page => (
+                            <CommandItem
+                                key={page.path}
+                                value={`visited:${page.path}`}
+                                className="gap-3"
+                                onSelect={() => {
+                                    router.push(page.path)
+                                    setOpen(false)
+                                }}>
+                                <span className="text-subtle w-16 shrink-0 text-xs font-semibold tracking-wider uppercase">
+                                    {RECENTLY_VISITED_LABELS[page.kind]}
+                                </span>
+                                <span className="truncate">{page.title}</span>
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
                 )}
 
                 {!!results.size && (
