@@ -135,13 +135,17 @@ function LinkRow({ href, label, accent }: LinkItem) {
     )
 }
 
-function SplitLinkSection({ title, links }: LinkSection) {
+function SplitLinkSection({ title, links, row = false }: LinkSection & { row?: boolean }) {
     return (
-        <div className="min-w-0 px-3 py-2.5">
-            <div className="text-muted-foreground mb-1 text-xs leading-5 font-semibold tracking-wider uppercase">
+        <div className={cn("min-w-0 px-3 py-2.5", row && "flex items-baseline gap-4 px-4 py-2")}>
+            <div
+                className={cn(
+                    "text-muted-foreground text-xs leading-5 font-semibold tracking-wider uppercase",
+                    row ? "w-32 shrink-0" : "mb-1"
+                )}>
                 {title}
             </div>
-            <div className="flex flex-col text-sm leading-6">
+            <div className={cn("flex text-sm leading-6", row ? "flex-wrap gap-x-4" : "flex-col")}>
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
@@ -245,14 +249,14 @@ function PantheonCard({
             />
             <div
                 className={cn(
-                    "border-line divide-line grid auto-cols-fr grid-flow-col divide-x border-t",
+                    "border-line divide-line flex flex-col divide-y border-t",
                     collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
                         : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {versionGroups.map(group => (
-                    <SplitLinkSection key={group.title} {...group} />
+                    <SplitLinkSection key={group.title} row {...group} />
                 ))}
             </div>
         </Card>
