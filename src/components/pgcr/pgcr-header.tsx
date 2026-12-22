@@ -7,6 +7,7 @@ import { formatTimeRangeTitle } from "~/lib/pgcr/time-range-title"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { PageHeader } from "~/shad/page-header"
 import { CloudflareActivitySplash } from "../CloudflareImage"
+import { HoverNote } from "./hover-note"
 import { PGCRDate } from "./pgcr-date"
 import { PGCRFeats } from "./pgcr-feats"
 import { PGCRMenu } from "./pgcr-menu"
@@ -20,15 +21,16 @@ export const PGCRHeader = () => {
 
     return (
         <div className="border-line relative mb-6 overflow-hidden border">
-            <div className="absolute inset-0">
+            <div className="absolute inset-y-0 right-0 w-full max-w-[960px] [mask-image:linear-gradient(to_right,transparent,black_40%)]">
                 <CloudflareActivitySplash
                     activityId={data.activityId}
                     versionId={data.versionId}
                     alt=""
                     fill
+                    sizes="960px"
                     className="object-cover object-[center_30%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/20" />
             </div>
             <div className="relative px-5 py-5">
                 <PageHeader
@@ -37,23 +39,23 @@ export const PGCRHeader = () => {
                     title={
                         <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
                             {getPgcrDisplayTitle(data.metadata)}
-                            <span
-                                title={data.completed ? "Activity Cleared" : "Activity Not Cleared"}
-                                className="inline-flex">
+                            <HoverNote
+                                className="inline-flex"
+                                note={data.completed ? "Activity Cleared" : "Activity Not Cleared"}>
                                 {data.completed ? (
                                     <CheckCircle className="text-status-success size-5" />
                                 ) : (
                                     <XCircle className="text-status-error size-5" />
                                 )}
-                            </span>
+                            </HoverNote>
                             {!data.fresh && (
-                                <span
-                                    title={
+                                <HoverNote
+                                    className="inline-flex"
+                                    note={
                                         data.fresh === null
                                             ? "This activity may or may not be a checkpoint"
                                             : "This activity was started from a checkpoint"
-                                    }
-                                    className="inline-flex">
+                                    }>
                                     <MapPin
                                         className={
                                             data.fresh === null
@@ -61,14 +63,14 @@ export const PGCRHeader = () => {
                                                 : "text-status-warning size-5"
                                         }
                                     />
-                                </span>
+                                </HoverNote>
                             )}
                             {data.isBlacklisted && (
-                                <span
-                                    title="This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles"
-                                    className="inline-flex">
+                                <HoverNote
+                                    className="inline-flex"
+                                    note="This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles">
                                     <TriangleAlert className="text-status-warning size-5" />
-                                </span>
+                                </HoverNote>
                             )}
                         </span>
                     }
@@ -84,19 +86,19 @@ export const PGCRHeader = () => {
                             )}
                             <PGCRTags />
                             <PGCRFeats />
-                            <span
-                                title={formatTimeRangeTitle(startDate, endDate)}
-                                className="inline-flex items-center gap-1.5 tabular-nums">
+                            <HoverNote
+                                className="inline-flex items-center gap-1.5 tabular-nums"
+                                note={formatTimeRangeTitle(startDate, endDate)}>
                                 <Clock className="size-4" />
                                 {secondsToHMS(data.duration, false)}
-                            </span>
+                            </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
-                                <span
-                                    title={`${completedCount} of ${data.playerCount} players completed the activity`}
-                                    className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+                                <HoverNote
+                                    className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums"
+                                    note={`${completedCount} of ${data.playerCount} players completed the activity`}>
                                     <Users className="size-4" />
                                     {data.playerCount} Players
-                                </span>
+                                </HoverNote>
                             )}
                         </span>
                     }

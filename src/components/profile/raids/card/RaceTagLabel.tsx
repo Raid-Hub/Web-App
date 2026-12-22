@@ -36,7 +36,7 @@ const RaceTagLabel = ({
 
     return label ? (
         <Link
-            className="bg-background/80 border-line absolute h-min cursor-pointer border-r border-b p-2 text-sm font-semibold tracking-wider whitespace-nowrap text-white uppercase"
+            className="bg-foreground text-background absolute h-min cursor-pointer px-2.5 py-1.5 text-sm font-bold tracking-wider whitespace-nowrap uppercase"
             href={`/pgcr/${instanceId}`}
             onMouseEnter={handleHover}
             onMouseLeave={handleLeave}>
