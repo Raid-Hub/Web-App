@@ -9,7 +9,7 @@ const purgeManifest = async () => {
 
 export function PurgeManifestForm() {
     return (
-        <Card className="w-full max-w-md">
+        <Card className="w-full">
             <CardHeader>
                 <CardTitle>Reset Cache</CardTitle>
                 <CardDescription>

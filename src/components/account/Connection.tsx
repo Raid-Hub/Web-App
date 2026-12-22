@@ -1,5 +1,6 @@
 import { type SVGComponent } from "~/components/SVG"
-import { AccountButton } from "./AccountButton"
+import { Button } from "~/shad/button"
+import { TableCell, TableRow } from "~/shad/table"
 
 export default function Connection({
     unlink,
@@ -17,22 +18,24 @@ export default function Connection({
     const canLink = !username
 
     return (
-        <div className="rounded-[10px] bg-[#1a191941] p-[2em]">
-            <div className="mb-[1em] flex flex-row justify-start gap-[1em]">
-                <h3 className="m-0">{serviceName}</h3>
-                <i>{username}</i>
-                <div className="ml-auto">
-                    <Icon color="white" sx={35} className="size-8 text-white" />
-                </div>
-            </div>
-            <div className="flex flex-wrap gap-[1em]">
-                <AccountButton onClick={link} disabled={!canLink}>
-                    Add {serviceName}
-                </AccountButton>
-                <AccountButton onClick={unlink} disabled={canLink}>
-                    Unlink {serviceName}
-                </AccountButton>
-            </div>
-        </div>
+        <TableRow>
+            <TableCell>
+                <span className="flex items-center gap-3 font-semibold">
+                    <Icon color="white" sx={20} className="size-5 text-white" />
+                    {serviceName}
+                </span>
+            </TableCell>
+            <TableCell className="text-muted-foreground">{username ?? "Not linked"}</TableCell>
+            <TableCell>
+                <span className="flex justify-end gap-2">
+                    <Button variant="outline" size="sm" onClick={link} disabled={!canLink}>
+                        Add {serviceName}
+                    </Button>
+                    <Button variant="destructive" size="sm" onClick={unlink} disabled={canLink}>
+                        Unlink {serviceName}
+                    </Button>
+                </span>
+            </TableCell>
+        </TableRow>
     )
 }

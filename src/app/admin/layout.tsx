@@ -17,10 +17,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <AdminSidebar />
             <main className="flex-1 overflow-auto md:h-full">
                 <div className="md:hidden">
-                    <SidebarTrigger className="size-10 rounded-none" />
+                    <SidebarTrigger className="size-10" />
                 </div>
 
-                {children}
+                <div className="p-4 md:p-6">{children}</div>
             </main>
         </SidebarProvider>
     )

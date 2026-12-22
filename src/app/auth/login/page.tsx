@@ -2,7 +2,11 @@
 
 import { useSearchParams } from "next/navigation"
 import { z } from "zod"
+import { PageWrapper } from "~/components/PageWrapper"
 import { AuthClient } from "~/lib/auth/AuthClient"
+import { Alert } from "~/shad/alert"
+import { Button } from "~/shad/button"
+import { PageHeader } from "~/shad/page-header"
 
 export default function Page() {
     const query = useSearchParams()
@@ -18,18 +22,25 @@ export default function Page() {
 
     return (
         <main>
-            {error ? (
-                <h2>{`Error: ${error}`}</h2>
-            ) : (
-                <button
-                    onClick={() =>
-                        AuthClient.signIn({
-                            callbackUrl: callbackUrl.success ? callbackUrl.data : undefined
-                        })
-                    }>
-                    Log In
-                </button>
-            )}
+            <PageWrapper>
+                <PageHeader
+                    label="Account"
+                    title="Log in"
+                    description="Sign in with your Bungie account."
+                />
+                {error ? (
+                    <Alert variant="error">{`Error: ${error}`}</Alert>
+                ) : (
+                    <Button
+                        onClick={() =>
+                            AuthClient.signIn({
+                                callbackUrl: callbackUrl.success ? callbackUrl.data : undefined
+                            })
+                        }>
+                        Log In
+                    </Button>
+                )}
+            </PageWrapper>
         </main>
     )
 }

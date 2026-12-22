@@ -9,9 +9,9 @@ export const FilterSelect = () => {
         <select
             aria-label="Activity filter"
             className={cn(
-                "border-input focus-visible:border-ring focus-visible:ring-ring/50",
-                "h-9 w-[180px] rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs",
-                "outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+                "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 border",
+                "h-8 w-44 px-2 text-sm outline-none focus-visible:ring-1",
+                "disabled:cursor-not-allowed disabled:opacity-50"
             )}
             value={filter?.id ?? "Default"}
             onChange={event => {

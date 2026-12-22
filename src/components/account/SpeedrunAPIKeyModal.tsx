@@ -6,6 +6,9 @@ import React from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { z } from "zod"
 import { trpc } from "~/lib/trpc"
+import { Alert } from "~/shad/alert"
+import { Button } from "~/shad/button"
+import { Input } from "~/shad/input"
 
 const errMsg = "Invalid API Key format: "
 const zFormSchema = z.object({
@@ -53,12 +56,16 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
 
         return (
             <dialog
-                className="fixed z-10 max-w-[700px] rounded-[10px] bg-[#1a191941] p-[2em] backdrop-blur-[25px] [&_a]:text-[#ed904e] [&_button]:cursor-pointer [&_em]:font-medium [&_form]:flex [&_form]:flex-row [&_form]:flex-wrap [&_form]:gap-[1em] [&_li]:p-[0.5em]"
+                className="bg-panel text-foreground border-line backdrop:bg-background/80 [&_a]:text-raidhub fixed z-10 w-full max-w-[700px] border p-6 [&_em]:font-medium [&_li]:py-0.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-3"
                 ref={ref}>
-                <button onClick={closeModal} className="absolute top-[0.7em] right-[0.7em]">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={closeModal}
+                    className="absolute top-2 right-2">
                     x
-                </button>
-                <h3>Connect with Speedrun.com</h3>
+                </Button>
+                <h3 className="mb-3 text-lg font-semibold">Connect with Speedrun.com</h3>
                 <p>
                     In order to authenticate with speedrun.com, you must paste your secret API key
                     into the text box below. You can access this key at{" "}
@@ -72,7 +79,7 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
                     We will not ask for your username or password, though you might be prompted to
                     log in or create an account on speedrun.com if you are not logged in already.
                 </p>
-                <h4>Full steps:</h4>
+                <h4 className="mb-2 text-sm font-semibold">Full steps:</h4>
                 <ol>
                     <li>
                         Login to{" "}
@@ -106,17 +113,22 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
                     precaution.
                 </p>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <input
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap gap-2">
+                    <Input
                         type="text"
                         id="api-key"
                         placeholder="Paste your API Key"
+                        className="max-w-sm flex-1"
                         {...register("apiKey")}
                     />
-                    <button type="submit" disabled={isLoading}>
+                    <Button type="submit" disabled={isLoading}>
                         Submit
-                    </button>
-                    {err && <div className="text-[red]">{err.message}</div>}
+                    </Button>
+                    {err && (
+                        <Alert variant="error" className="w-full">
+                            {err.message}
+                        </Alert>
+                    )}
                 </form>
             </dialog>
         )

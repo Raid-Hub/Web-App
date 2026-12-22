@@ -11,7 +11,8 @@ import YoutubeIcon from "~/components/icons/YoutubeIcon"
 import { AuthClient } from "~/lib/auth/AuthClient"
 import { type Session } from "~/lib/auth/session"
 import { trpc } from "~/lib/trpc"
-import { AccountButton } from "./AccountButton"
+import { Button } from "~/shad/button"
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import Connection from "./Connection"
 import IconUploadForm from "./IconUploadForm"
 import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
@@ -65,66 +66,74 @@ const Account = ({ session }: AccountProps) => {
     return (
         <>
             <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
-            <section className="mb-[1em] flex flex-col flex-wrap content-start">
-                <div className="flex flex-wrap gap-[1em] rounded-[10px] bg-[#1a191941] p-[2em]">
-                    {session.user.profiles.map(profile => (
-                        <Link
-                            key={profile.destinyMembershipId}
-                            href={`/profile/${profile.destinyMembershipId}`}>
-                            <AccountButton>
-                                View Profile (
-                                {bungieMembershipTypeMap[profile.destinyMembershipType]})
-                            </AccountButton>
+            <section className="mb-8 flex flex-wrap gap-2">
+                {session.user.profiles.map(profile => (
+                    <Button key={profile.destinyMembershipId} variant="outline" size="sm" asChild>
+                        <Link href={`/profile/${profile.destinyMembershipId}`}>
+                            View Profile ({bungieMembershipTypeMap[profile.destinyMembershipType]})
                         </Link>
-                    ))}
-                    <AccountButton onClick={() => AuthClient.signIn()}>
-                        Sign in with a different bungie account
-                    </AccountButton>
-                    <AccountButton onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}>
-                        Log Out
-                    </AccountButton>
-                    <AccountButton
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    "Are you sure you want to delete your RaidHub account?"
-                                )
-                            ) {
-                                deleteUserMutation()
-                            }
-                        }}
-                        className="bg-[rgb(225,51,51)] text-white">
-                        {"Delete Account"}
-                    </AccountButton>
-                </div>
+                    </Button>
+                ))}
+                <Button variant="outline" size="sm" onClick={() => AuthClient.signIn()}>
+                    Sign in with a different bungie account
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}>
+                    Log Out
+                </Button>
+                <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                        if (
+                            window.confirm("Are you sure you want to delete your RaidHub account?")
+                        ) {
+                            deleteUserMutation()
+                        }
+                    }}>
+                    Delete Account
+                </Button>
             </section>
-            <section className="mb-[1em] flex flex-col flex-wrap content-start">
-                <h2>Manage Account</h2>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">Manage Account</h2>
                 <IconUploadForm />
             </section>
-            <section className="mb-[1em]">
-                <h2>Manage Connections</h2>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,450px))] gap-[2em]">
-                    {linkedProviders
-                        .filter(provider => socialNames?.get(provider.id))
-                        .map(provider => (
-                            <Connection
-                                key={provider.id}
-                                unlink={() => unlinkAccountFromUser({ providerId: provider.id })}
-                                link={() => undefined}
-                                serviceName={provider.name}
-                                username={socialNames?.get(provider.id) ?? null}
-                                Icon={provider.Icon}
-                            />
-                        ))}
-                    <Connection
-                        unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
-                        link={() => speedrunAPIKeyModalRef.current?.showModal()}
-                        serviceName="Speedrun.com"
-                        username={socialNames?.get("speedrun") ?? null}
-                        Icon={props => <SpeedrunIcon {...props} />}
-                    />
-                </div>
+            <section>
+                <h2 className="mb-3 text-lg font-semibold">Manage Connections</h2>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Service</TableHead>
+                            <TableHead>Account</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {linkedProviders
+                            .filter(provider => socialNames?.get(provider.id))
+                            .map(provider => (
+                                <Connection
+                                    key={provider.id}
+                                    unlink={() =>
+                                        unlinkAccountFromUser({ providerId: provider.id })
+                                    }
+                                    link={() => undefined}
+                                    serviceName={provider.name}
+                                    username={socialNames?.get(provider.id) ?? null}
+                                    Icon={provider.Icon}
+                                />
+                            ))}
+                        <Connection
+                            unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
+                            link={() => speedrunAPIKeyModalRef.current?.showModal()}
+                            serviceName="Speedrun.com"
+                            username={socialNames?.get("speedrun") ?? null}
+                            Icon={props => <SpeedrunIcon {...props} />}
+                        />
+                    </TableBody>
+                </Table>
             </section>
         </>
     )
