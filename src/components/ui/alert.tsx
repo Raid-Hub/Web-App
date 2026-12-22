@@ -3,13 +3,13 @@ import * as React from "react"
 
 import { cn } from "~/lib/tw"
 
-const alertVariants = cva("", {
+const alertVariants = cva("block border px-4 py-2 text-sm leading-relaxed", {
     variants: {
         variant: {
-            info: "bg-status-info text-fg-white",
-            warning: "bg-status-warning text-black",
-            error: "bg-status-error text-fg-white",
-            neutral: "bg-surface-medium text-fg-white"
+            info: "border-status-info/40 bg-status-info/15 text-foreground",
+            warning: "border-status-warning/40 bg-status-warning/10 text-foreground",
+            error: "border-status-error/40 bg-status-error/15 text-foreground",
+            neutral: "border-line-strong bg-raise text-foreground"
         }
     },
     defaultVariants: {

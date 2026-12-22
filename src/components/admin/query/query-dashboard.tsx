@@ -1,9 +1,13 @@
 "use client"
 
 import { useEffect, useState, type MouseEventHandler } from "react"
-import { PageWrapper } from "~/components/PageWrapper"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useRaidHubAdminQuery } from "~/services/raidhub/hooks"
+import { Button } from "~/shad/button"
+import { Input } from "~/shad/input"
+import { PageHeader } from "~/shad/page-header"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
+import { Textarea } from "~/shad/textarea"
 import { DataView } from "./query-data-view"
 
 const defaultValue = {}
@@ -84,50 +88,66 @@ export function QueryDashboard() {
     const unsavedChanges = !selectedQueryKey || store[selectedQueryKey].query !== queryText
 
     return (
-        <PageWrapper>
-            <div className="flex items-center justify-start gap-4 p-1">
+        <>
+            <PageHeader
+                label="Admin"
+                title="Query Tool"
+                description="Run read-only SQL against the RaidHub database."
+            />
+            <div className="mb-4 flex flex-wrap items-center gap-2">
                 {!!Object.keys(store).length && (
-                    <select
-                        className="bg-black"
-                        name="Load"
-                        id="selector"
-                        value={selectedQueryKey ?? "-"}
-                        onChange={e => setSelectedQueryKey(e.target.value)}>
-                        {Object.entries(store).map(([key, { title }]) => (
-                            <option key={key} label={title} value={key}>
-                                {key}
-                            </option>
-                        ))}
-                    </select>
+                    <Select
+                        value={selectedQueryKey ?? undefined}
+                        onValueChange={setSelectedQueryKey}>
+                        <SelectTrigger id="selector" size="sm" aria-label="Load">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(store).map(([key, { title }]) => (
+                                <SelectItem key={key} value={key}>
+                                    {title}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 )}
-                <input
+                <Input
                     type="text"
+                    className="h-8 w-56"
                     value={queryTitle}
                     onChange={e => setQueryTitle(e.target.value)}
                 />
-                <button
+                <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={handleSave(false)}
                     disabled={!selectedQueryKey || !queryText}>
                     Save
-                </button>
-                <button
+                </Button>
+                <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={handleSave(true)}
                     disabled={!queryText || Object.values(store).some(v => v.title === queryTitle)}>
                     Save New
-                </button>
-                <button
+                </Button>
+                <Button
                     type="button"
+                    variant="destructive"
+                    size="sm"
                     disabled={!selectedQueryKey || Object.values(store).length === 1}
                     onClick={handleDelete}>
                     Delete
-                </button>
-                {unsavedChanges && <div>Unsaved Changes</div>}
+                </Button>
+                {unsavedChanges && (
+                    <div className="text-muted-foreground text-sm">Unsaved Changes</div>
+                )}
             </div>
-            <form className="mb-[1.5em] w-full" onSubmit={e => e.preventDefault()}>
-                <textarea
-                    className="w-full resize-y rounded-[5px] bg-[rgb(26,26,26)] p-[10px] [font-family:'Courier_New',monospace] text-[18px]"
+            <form className="mb-6 w-full" onSubmit={e => e.preventDefault()}>
+                <Textarea
+                    className="field-sizing-fixed min-h-64 resize-y font-mono"
                     placeholder="Enter SQL query here"
                     rows={10}
                     cols={50}
@@ -135,17 +155,25 @@ export function QueryDashboard() {
                     value={queryText}
                     onChange={e => setQueryText(e.target.value)}
                 />
-                <div className="flex items-center justify-start gap-4 p-1">
-                    <button onClick={handleSubmit} type="submit" disabled={submitBtnsDisabled}>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button
+                        size="sm"
+                        onClick={handleSubmit}
+                        type="submit"
+                        disabled={submitBtnsDisabled}>
                         Submit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
                         onClick={handleExplainSubmit}
                         type="submit"
                         disabled={submitBtnsDisabled}>
                         Explain
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
                         onClick={mutation.reset}
                         type="reset"
                         disabled={
@@ -154,19 +182,20 @@ export function QueryDashboard() {
                             mutation.data?.type === "HIGH COST"
                         }>
                         Clear Results
-                    </button>
+                    </Button>
 
                     {mutation.isLoading && (
-                        <button className="bg-[rgb(160,79,79)]" type="button" onClick={cancel}>
+                        <Button variant="destructive" size="sm" type="button" onClick={cancel}>
                             Cancel
-                        </button>
+                        </Button>
                     )}
                 </div>
             </form>
             <DataView title={queryTitle} mutation={mutation} />
             {mutation.data?.type === "HIGH COST" && (
-                <div className="flex items-center justify-start gap-4 p-4">
-                    <button
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Button
+                        size="sm"
                         onClick={() =>
                             mutation.mutate({
                                 query: queryText,
@@ -175,15 +204,16 @@ export function QueryDashboard() {
                             })
                         }>
                         Continue anyways
-                    </button>
-                    <button
-                        className="bg-[rgb(160,79,79)]"
+                    </Button>
+                    <Button
+                        variant="destructive"
+                        size="sm"
                         type="button"
                         onClick={() => mutation.reset()}>
                         Cancel
-                    </button>
+                    </Button>
                 </div>
             )}
-        </PageWrapper>
+        </>
     )
 }

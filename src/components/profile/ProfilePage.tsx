@@ -7,13 +7,15 @@ import { UserCard } from "./user/UserCard"
 
 const TransitorySuspense = ({
     destinyMembershipId,
+    slot,
     children
 }: {
     destinyMembershipId: string
+    slot: string
     children: ReactNode
 }) => (
     <Suspense
-        key={destinyMembershipId}
+        key={`${slot}-${destinyMembershipId}`}
         fallback={
             <Skeleton
                 className="h-full min-h-[250px] w-full min-w-[200px] rounded-[inherit] bg-[rgb(20_20_20/0.75)]"
@@ -25,14 +27,14 @@ const TransitorySuspense = ({
 )
 
 export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: string }) => (
-    <div className="flex flex-col items-start justify-center gap-4">
-        <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-x-16 gap-y-4">
+    <div className="flex flex-col items-start justify-center gap-6">
+        <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-4">
             <UserCard />
             <div className="flex grow basis-full flex-row flex-wrap items-stretch justify-start gap-4">
-                <Suspense key={destinyMembershipId} fallback={null}>
+                <TransitorySuspense destinyMembershipId={destinyMembershipId} slot="current">
                     <CurrentActivity />
-                </Suspense>
-                <TransitorySuspense destinyMembershipId={destinyMembershipId}>
+                </TransitorySuspense>
+                <TransitorySuspense destinyMembershipId={destinyMembershipId} slot="latest">
                     <LatestRaid />
                 </TransitorySuspense>
             </div>

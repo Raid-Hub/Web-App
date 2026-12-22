@@ -157,7 +157,7 @@ const CurrentActivityCard = (props: {
 
     return (
         <Latest playerCount={props.partyMembers.length}>
-            <Card className="h-full overflow-hidden">
+            <Card className="hover:border-line-strong bg-card/65 h-full overflow-hidden transition-colors">
                 <div className="relative min-h-[80px]">
                     <Image
                         src={bungiePgcrImageUrl(activity?.pgcrImage)}
@@ -176,18 +176,18 @@ const CurrentActivityCard = (props: {
                             guardians: props.partyMembers.map(pm => pm.membershipId).join(","),
                             referrer: "raidhub"
                         }).toString()}`}>
-                        <h4 className="text-fg-secondary my-[0.25em] text-base font-light tracking-[0.25cap] uppercase">
+                        <h4 className="text-subtle my-1 text-base font-light tracking-[0.25cap] uppercase">
                             <div className="flex items-center justify-center gap-4">
                                 {"In Game"}
                                 <svg width={8} height={8}>
-                                    <circle r={3} fill="red" cx="50%" cy="50%" />
+                                    <circle r={3} className="fill-status-error" cx="50%" cy="50%" />
                                 </svg>
                                 {formatElapsedTime(elapsedTime)}
                             </div>
                         </h4>
                     </Link>
                     {activityName}
-                    <div className="mt-[1.5em] grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
+                    <div className="mt-6 grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                         {props.partyMembers.map(pm => (
                             <PartyMember
                                 key={pm.membershipId}

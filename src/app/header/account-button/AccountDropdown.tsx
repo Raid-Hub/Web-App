@@ -34,20 +34,18 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     return (
         <m.div
-            className="bg-surface-medium/45 [&_a]:text-fg-primary fixed top-[4em] right-[0.5em] z-[101] w-[250px] origin-top rounded-[6px] shadow-[0px_8px_16px_0px_rgba(0,0,0,0.2)]"
+            className="bg-panel border-line [&_a]:text-foreground fixed top-16 right-2 z-[101] w-[250px] origin-top border"
             initial={"closed"}
             animate={animate}
             variants={variants}>
-            <div className="border-line-dark/40 [&_hr]:border-line-dark/40 flex w-full flex-col items-start justify-center gap-1 overflow-hidden rounded-[inherit] border p-[0.85rem] [&_hr]:w-full [&_hr]:border-2">
+            <div className="[&_hr]:border-line flex w-full flex-col items-start justify-center gap-1 overflow-hidden p-3 [&_hr]:w-full">
                 {status === "authenticated" ? (
                     <>
                         <div>
                             {sessionData.user.name && (
-                                <div className="text-[1.2rem] font-semibold">
-                                    {sessionData.user.name}
-                                </div>
+                                <div className="text-lg font-semibold">{sessionData.user.name}</div>
                             )}
-                            <div className="text-fg-secondary text-[0.875rem]">
+                            <div className="text-muted-foreground text-sm">
                                 {primaryProfile?.destinyMembershipId ??
                                     "No linked Destiny Accounts"}
                             </div>
@@ -76,7 +74,6 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                     <DropdownButton title="Log In" onClick={() => signIn("bungie")} />
                 )}
             </div>
-            <div className="absolute top-0 left-0 -z-1 size-full backdrop-blur-[4px]" />
         </m.div>
     )
 }

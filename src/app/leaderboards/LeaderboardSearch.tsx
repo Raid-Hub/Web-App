@@ -27,7 +27,7 @@ export const LeaderboardSearch = (args: {
     return (
         <form
             ref={ref}
-            className="flex flex-1 items-center justify-center gap-4"
+            className="relative w-64"
             onSubmit={e => e.preventDefault()}
             onClick={() => setIsShowingResults(true)}>
             <Input
@@ -37,11 +37,10 @@ export const LeaderboardSearch = (args: {
                 value={enteredText}
                 onChange={e => setValue(e.target.value)}
                 placeholder="Search the Leaderboard"
-                className="border-line-dark/40 bg-surface-medium/20 dark:bg-surface-medium/20 placeholder:text-fg-tertiary/40 h-[2.5em] w-full rounded-[7.5px] p-[1.25em] text-[0.8333rem] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease] md:text-[0.8333rem]"
             />
             {isShowingResults && !!results.size && (
-                <div className="absolute top-[115%] right-0 left-0 z-[1] backdrop-blur-[5px]">
-                    <div className="relative w-full max-w-full overflow-auto border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+                <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
+                    <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto border p-2">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] max-md:grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))]">
                             {results.map((result, idx) => (
                                 <SinglePlayerSearchResult

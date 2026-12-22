@@ -30,7 +30,7 @@ export const ActivityHistoryView = memo(
 
         if (activities.size === 0 && !isLoading) {
             return (
-                <div className="border-border/60 bg-card/40 text-muted-foreground rounded-lg border px-4 py-10 text-center text-sm">
+                <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
                     No activity history yet.
                 </div>
             )
@@ -41,8 +41,8 @@ export const ActivityHistoryView = memo(
                 <div className="flex w-full flex-col gap-4">
                     {dayGroups.map(([dayKey, sessions]) => (
                         <section key={dayKey} className="flex flex-col gap-3">
-                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
-                                <h3 className="text-base font-semibold">
+                            <div className="border-line flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-2">
+                                <h3 className="text-lg font-semibold">
                                     {toCustomDateString(parseLocalDateKey(dayKey), locale)}
                                 </h3>
                                 <span className="text-muted-foreground text-sm">
