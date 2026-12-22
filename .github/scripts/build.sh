@@ -1,5 +1,10 @@
 set -e
 
+if [ "$VERCEL_ENV" = "preview" ] && [ "$VERCEL_GIT_COMMIT_REF" != "main" ]; then
+    echo "Pull request preview builds are paused; skipping the build."
+    exit 0
+fi
+
 # Vercel-compat: the Vercel project's build command still runs this script, so
 # translate its build variables into the host-neutral ones used below. Nothing
 # after this block reads VERCEL_*.
