@@ -20,7 +20,7 @@ const navGroups: { label: string; links: QuickLink[] }[] = [
         label: "Global leaderboards",
         links: [
             {
-                title: "World First",
+                title: "World First Rankings",
                 href: "/leaderboards/individual/global/world-first-rankings",
                 icon: ChartNoAxesColumnDecreasing
             },

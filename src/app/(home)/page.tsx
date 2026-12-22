@@ -2,9 +2,9 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { Buckets } from "~/components/home/HomeBuckets"
 import { HomeLogo } from "~/components/home/HomeLogo"
 import { HomeQuickLinks } from "~/components/home/HomeQuickLinks"
+import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
-import { PageHeader } from "~/shad/page-header"
 
 export const revalidate = 180 // static revalidation (5 minutes in seconds)
 
@@ -23,9 +23,21 @@ export async function generateMetadata() {
 export default async function Page() {
     return (
         <PageWrapper className="max-w-[120rem]">
-            <PageHeader title={<HomeLogo />} />
-            <HomeQuickLinks className="mb-8" />
-            <Buckets />
+            <div className="mb-8 flex flex-col items-center gap-5 pt-2">
+                <h1>
+                    <HomeLogo />
+                </h1>
+                <HomeSearchButton />
+            </div>
+            <HomeQuickLinks className="mb-6" />
+            <section aria-labelledby="home-raids" className="border-line border-t pt-5">
+                <h2
+                    id="home-raids"
+                    className="text-subtle mb-4 text-xs font-semibold tracking-wider uppercase">
+                    Raids
+                </h2>
+                <Buckets />
+            </section>
         </PageWrapper>
     )
 }
