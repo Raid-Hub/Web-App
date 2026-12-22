@@ -7,8 +7,6 @@ import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
-import { cn } from "~/lib/tw"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { HoverNote } from "./hover-note"
 
 interface WeaponData {
@@ -70,17 +68,24 @@ export const WeaponTable = ({
     }
 
     return (
-        <div className={cn("grid items-start gap-8", compact ? "gap-6" : "lg:grid-cols-3")}>
-            {slots.map(slot => (
-                <WeaponSlot
-                    key={slot.label}
-                    label={slot.label}
-                    weapons={slot.weapons}
-                    weaponsMap={weaponsMap}
-                    totalKills={stats.kills}
-                    showUsers={showUsers}
-                />
-            ))}
+        <div className="overflow-x-auto">
+            <div
+                className="divide-rule grid divide-x"
+                style={{
+                    gridTemplateColumns: `repeat(${slots.length}, minmax(${compact ? "9rem" : "11rem"}, 1fr))`,
+                    minWidth: `${slots.length * (compact ? 9 : 11)}rem`
+                }}>
+                {slots.map(slot => (
+                    <WeaponSlot
+                        key={slot.label}
+                        label={slot.label}
+                        weapons={slot.weapons}
+                        weaponsMap={weaponsMap}
+                        totalKills={stats.kills}
+                        showUsers={showUsers}
+                    />
+                ))}
+            </div>
         </div>
     )
 }
@@ -98,15 +103,11 @@ const WeaponSlot = ({
     totalKills: number
     showUsers: boolean
 }) => (
-    <Table>
-        <TableHeader>
-            <TableRow>
-                <TableHead>{label}</TableHead>
-                <TableHead numeric>Kills</TableHead>
-                <TableHead numeric>Share</TableHead>
-            </TableRow>
-        </TableHeader>
-        <TableBody>
+    <div>
+        <div className="border-rule text-subtle border-b px-3 py-2 text-xs font-semibold tracking-wider uppercase">
+            {label}
+        </div>
+        <div className="divide-rule divide-y">
             {weapons.map((weapon, hash) => (
                 <WeaponRow
                     key={hash}
@@ -120,8 +121,8 @@ const WeaponSlot = ({
                     showUsers={showUsers}
                 />
             ))}
-        </TableBody>
-    </Table>
+        </div>
+    </div>
 )
 
 interface WeaponRowProps {
@@ -158,50 +159,42 @@ const WeaponRow = ({
         .join(", ")
 
     return (
-        <TableRow>
-            <TableCell className="py-2">
-                <HoverNote note={showUsers ? userNames : null}>
-                    <div className="flex items-center gap-3">
-                        <div className="bg-raise flex size-8 shrink-0 items-center justify-center overflow-hidden">
-                            {imageUrl && (
-                                <Image
-                                    unoptimized
-                                    src={imageUrl}
-                                    alt={weaponName}
-                                    className="h-full w-full object-contain"
-                                    width={72}
-                                    height={72}
-                                />
-                            )}
-                        </div>
-                        <div className="min-w-0">
-                            <Link
-                                className="hover:text-foreground block max-w-[14rem] truncate"
-                                target="_blank"
-                                rel="noopener"
-                                href={`https://destiny.report/w/${weaponHash}`}>
-                                {weaponName}
-                            </Link>
-                            {showUsers ? (
-                                <span className="text-subtle text-xs">
-                                    {users.size} player{users.size !== 1 ? "s" : ""}
-                                </span>
-                            ) : (
-                                <span className="text-subtle text-xs">
-                                    {precisionPct.toFixed(0)}% precision
-                                </span>
-                            )}
-                        </div>
+        <HoverNote note={showUsers ? userNames : null} className="block">
+            <div className="flex items-center gap-3 px-3 py-2.5">
+                <div className="bg-rule flex size-9 shrink-0 items-center justify-center overflow-hidden">
+                    {imageUrl && (
+                        <Image
+                            unoptimized
+                            src={imageUrl}
+                            alt={weaponName}
+                            className="h-full w-full object-contain"
+                            width={72}
+                            height={72}
+                        />
+                    )}
+                </div>
+                <div className="min-w-0 flex-1">
+                    <Link
+                        className="hover:text-foreground block truncate text-sm"
+                        target="_blank"
+                        rel="noopener"
+                        href={`https://destiny.report/w/${weaponHash}`}>
+                        {weaponName}
+                    </Link>
+                    <span className="text-subtle text-xs">
+                        {showUsers
+                            ? `${users.size} player${users.size !== 1 ? "s" : ""}`
+                            : `${precisionPct.toFixed(0)}% precision`}
+                    </span>
+                </div>
+                <div className="shrink-0 text-right tabular-nums">
+                    <div className="text-foreground/85 text-base font-semibold">
+                        {kills.toLocaleString()}
                     </div>
-                </HoverNote>
-            </TableCell>
-            <TableCell numeric className="py-2">
-                {kills.toLocaleString()}
-            </TableCell>
-            <TableCell numeric className="text-subtle py-2">
-                {sharePct.toFixed(1)}%
-            </TableCell>
-        </TableRow>
+                    <div className="text-subtle text-xs">{sharePct.toFixed(1)}%</div>
+                </div>
+            </div>
+        </HoverNote>
     )
 }
 
@@ -245,15 +238,12 @@ export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
     }
 
     return (
-        <section>
-            <h2 className="mb-3 text-lg font-semibold">Weapons</h2>
-            <WeaponTable
-                kineticWeapons={kineticWeapons}
-                energyWeapons={energyWeapons}
-                powerWeapons={powerWeapons}
-                stats={stats}
-                showUsers
-            />
-        </section>
+        <WeaponTable
+            kineticWeapons={kineticWeapons}
+            energyWeapons={energyWeapons}
+            powerWeapons={powerWeapons}
+            stats={stats}
+            showUsers
+        />
     )
 }

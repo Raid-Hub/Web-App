@@ -59,6 +59,19 @@ body {
     --color-line: var(--line);
     --color-line-strong: var(--line-strong);
     --color-subtle: var(--subtle);
+    --color-deep: var(--deep);
+    --color-rule: var(--rule);
+    --color-tag-orange: var(--tag-orange);
+    --color-tag-orange-foreground: var(--tag-orange-foreground);
+    --color-tag-yellow: var(--tag-yellow);
+    --color-tag-yellow-foreground: var(--tag-yellow-foreground);
+    --color-tag-green: var(--tag-green);
+    --color-tag-green-foreground: var(--tag-green-foreground);
+    --color-tag-grey: var(--tag-grey);
+    --color-tag-grey-foreground: var(--tag-grey-foreground);
+    --color-status-checkpoint: #f472b6;
+    --color-status-uncertain: #c084fc;
+    --radius-tag: 6px;
 
     --color-icon-gray: rgb(103, 103, 103);
     --color-icon-light-gray: rgb(164, 164, 164);
@@ -160,6 +173,16 @@ html body[data-scroll-locked] {
     --line: rgb(255 255 255 / 0.09);
     --line-strong: rgb(255 255 255 / 0.16);
     --subtle: #8c8c8c;
+    --deep: #09090b;
+    --rule: #27272a;
+    --tag-orange: #bf530a;
+    --tag-orange-foreground: #ffffff;
+    --tag-yellow: #f0b100;
+    --tag-yellow-foreground: #111111;
+    --tag-green: #15803d;
+    --tag-green-foreground: #ffffff;
+    --tag-grey: #3f3f46;
+    --tag-grey-foreground: #fafafa;
     /* chart */
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -191,4 +214,9 @@ html body[data-scroll-locked] {
     body {
         @apply text-foreground;
     }
+}
+
+.pgcr-backdrop {
+    --pgcr-backdrop: linear-gradient(135deg, #010011 0%, #17010d 48%, #130301 100%);
+    background-image: var(--pgcr-backdrop);
 }

@@ -86,7 +86,10 @@ export const PlayerDetailsPanelWrapper = () => {
             className={cn(
                 "bg-background/80 fixed inset-0 top-auto bottom-0 z-50 transition-opacity duration-200 lg:top-0 lg:flex lg:items-center lg:justify-center",
                 selectedPlayer ? "opacity-100" : "pointer-events-none opacity-0"
-            )}>
+            )}
+            onClick={e => {
+                if (e.target === e.currentTarget) exitPlayerPanel()
+            }}>
             <Card className="relative mx-auto max-h-[88vh] w-full gap-0 overflow-hidden lg:max-h-[80vh] lg:max-w-3xl">
                 <PlayerDetailsPanel player={selectedPlayerData} onClose={() => exitPlayerPanel()} />
             </Card>
@@ -361,7 +364,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                 />
                             )}
                             {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                            {!player.completed && <PlayerBadge variant="dnf" />}
+                            {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
                             {player.characters.length === 1 && (
                                 <span className="text-subtle text-xs">
                                     {getCharacterIcon(player.characters[0].classHash)[1]}
