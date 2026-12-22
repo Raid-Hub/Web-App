@@ -150,7 +150,7 @@ function SplitLinkSection({
                 )}>
                 {title}
             </div>
-            <div className={cn("flex text-sm leading-6", row ? "flex-wrap gap-x-4" : "flex-col")}>
+            <div className="flex flex-col text-sm leading-6">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
