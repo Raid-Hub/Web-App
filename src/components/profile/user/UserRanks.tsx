@@ -65,14 +65,14 @@ export const UserRanks = () => {
 }
 
 const TIER_TEXT_COLORS: Record<string, string> = {
-    "bg-pink-400/80": "text-pink-400",
-    "bg-violet-500/80": "text-violet-400",
-    "bg-sky-500/80": "text-sky-400",
-    "bg-teal-500/80": "text-teal-400",
-    "bg-yellow-500/80": "text-yellow-400",
-    "bg-gray-500/80": "text-gray-400",
-    "bg-orange-500/80": "text-orange-400",
-    "bg-stone-500/80": "text-stone-400"
+    "bg-pink-400/80": "text-pink-300",
+    "bg-violet-500/80": "text-violet-300",
+    "bg-sky-500/80": "text-sky-300",
+    "bg-teal-500/80": "text-teal-300",
+    "bg-yellow-500/80": "text-yellow-300",
+    "bg-gray-500/80": "text-gray-300",
+    "bg-orange-500/80": "text-orange-300",
+    "bg-stone-500/80": "text-stone-300"
 }
 
 const StatCard = ({
