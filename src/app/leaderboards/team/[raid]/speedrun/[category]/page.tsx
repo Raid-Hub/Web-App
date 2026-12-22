@@ -1,7 +1,11 @@
 import { type Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { Leaderboard } from "~/app/leaderboards/Leaderboard"
 import { baseMetadata } from "~/lib/metadata"
+import {
+    isSpeedrunCategoryServed,
+    resolveLegacySpeedrunRedirect
+} from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { tryGetRaidDefinition } from "../../../../util"
@@ -27,7 +31,7 @@ export async function generateStaticParams() {
     if (!manifest) return []
 
     return Object.values(manifest.activityDefinitions)
-        .filter(d => d.isRaid)
+        .filter(d => d.isRaid && SpeedrunVariables[d.path])
         .map(def => {
             const data = SpeedrunVariables[def.path]
             if (!data?.variable) {
@@ -55,7 +59,7 @@ export async function generateMetadata(props: DynamicParams): Promise<Metadata> 
     }
 
     const categoryId = SpeedrunVariables[definition.path]?.categoryId
-    if (!categoryId) {
+    if (!categoryId || !isSpeedrunCategoryServed(definition.path, params.category)) {
         return {}
     }
 
@@ -99,8 +103,12 @@ export default async function Page(props: DynamicParams) {
     }
     const category = params.category === "all" ? undefined : params.category
 
-    const categoryId = SpeedrunVariables[raid.path]?.categoryId
-    if (!categoryId) {
+    const legacyRedirect = resolveLegacySpeedrunRedirect(raid.path, params.category)
+    if (legacyRedirect) {
+        permanentRedirect(legacyRedirect)
+    }
+
+    if (!isSpeedrunCategoryServed(raid.path, params.category)) {
         notFound()
     }
 
