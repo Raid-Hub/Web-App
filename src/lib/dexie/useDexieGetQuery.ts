@@ -2,12 +2,8 @@ import { type PromiseExtended } from "dexie"
 import { useLiveQuery } from "dexie-react-hooks"
 import { useMemo } from "react"
 import { useDefinitionsCache } from "~/components/providers/DestinyManifestManager"
-import {
-    isIndexedDBAvailable,
-    useDexie,
-    type CustomDexieTable,
-    type CustomDexieTableDefinition
-} from "./dexie"
+import { useDexie, type CustomDexieTable, type CustomDexieTableDefinition } from "./dexie"
+import { isIndexedDBAvailable } from "./isIndexedDBAvailable"
 
 /**
  * Custom hook for querying a single item from the Dexie database with in-memory caching.

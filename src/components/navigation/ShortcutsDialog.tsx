@@ -30,8 +30,8 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
 }
 
 export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
-    const { userAgent } = useLocale()
-    const modKey = userAgent.device.vendor?.toLowerCase().includes("apple") ? "⌘" : "Ctrl"
+    const { device } = useLocale()
+    const modKey = device.isApple ? "⌘" : "Ctrl"
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
