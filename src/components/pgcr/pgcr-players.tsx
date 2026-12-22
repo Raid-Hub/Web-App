@@ -182,7 +182,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
         <>
             <div className="overflow-x-auto">
                 <div className="min-w-[22rem] md:min-w-0">
-                    <div className="text-subtle border-rule grid h-9 grid-cols-[minmax(0,1fr)_3rem_3rem_5.5rem] items-center gap-2 border-b px-3 text-xs font-semibold tracking-wider uppercase md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4">
+                    <div className="text-subtle border-rule grid h-9 grid-cols-[minmax(0,1fr)_2.5rem_2.5rem_4.5rem] items-center gap-2 border-b px-3 text-xs font-semibold tracking-wider uppercase md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4">
                         <span>Player</span>
                         <span className="text-right">Kills</span>
                         <span className="text-right">Deaths</span>

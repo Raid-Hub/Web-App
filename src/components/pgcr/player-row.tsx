@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { CardBanner } from "~/shad/card"
 import { PlayerBadge } from "./player-badge"
 
-const statClassName = "text-right text-lg font-semibold tabular-nums"
+const statClassName = "text-right text-sm font-semibold tabular-nums md:text-base"
 
 interface PlayerRowProps {
     player: RaidHubInstancePlayerExtended
@@ -46,7 +46,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
             faded={!player.completed}
             role="button"
             tabIndex={0}
-            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_3rem_3rem_5.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
+            className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_2.5rem_2.5rem_4.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             onKeyDown={e => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -142,7 +142,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                         ? `Present for ${activityPercentage}% of the activity`
                         : "Time played may be capped; participation percentage unavailable"
                 }>
-                <span className={cn(statClassName, "block text-base md:text-lg")}>
+                <span className={cn(statClassName, "block text-sm md:text-base")}>
                     {secondsToHMS(timePlayed, false)}
                 </span>
                 {activityPercentage != null && (
