@@ -92,15 +92,22 @@ export const useRaidHubActivities = (
 
     const createQuery = useCreateQuery(opts)
 
-    const handleSuccessfulFirstPage = useCallback((data: RaidHubPlayerHistoryResponse) => {
-        setCursors(oldCursors => {
-            // Clear the old cursors
-            oldCursors.get(data.membershipId)?.clear()
-            return oldCursors
-                .clone()
-                .set(data.membershipId, new Set(data.nextCursor ? [data.nextCursor] : []))
-        })
-    }, [])
+    const handleSuccessfulFirstPage = useCallback(
+        (data: RaidHubPlayerHistoryResponse) => {
+            queryClient.removeQueries({
+                queryKey: ["raidhub", "player", "activities", data.membershipId],
+                predicate: query => query.queryKey[4] !== ""
+            })
+            setCursors(oldCursors => {
+                // Clear the old cursors
+                oldCursors.get(data.membershipId)?.clear()
+                return oldCursors
+                    .clone()
+                    .set(data.membershipId, new Set(data.nextCursor ? [data.nextCursor] : []))
+            })
+        },
+        [queryClient]
+    )
 
     const updateCursors = useCallback((data: RaidHubPlayerHistoryResponse) => {
         const { membershipId, nextCursor } = data
