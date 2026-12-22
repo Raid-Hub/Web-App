@@ -4,7 +4,10 @@ import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
+import {
+    PANTHEON_COMMUNITY_RACE_VERSION_ID,
+    PANTHEON_V2_FULL_VERSION_IDS
+} from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
@@ -210,12 +213,6 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     )
 }
 
-const PANTHEON_FULL_VERSION_PATHS = new Set([
-    "calus-resplendent",
-    "morgeth-surpassing",
-    "insurrection-revolutionary"
-])
-
 const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
     href: "/leaderboards/team/custom/pantheon-community-race",
     label: "Community Race",
@@ -246,7 +243,7 @@ function PantheonCard({
                 const path = getUrlPathForVersion(version)
                 return path ? [{ version, path, name: getVersionString(version) }] : []
             })
-        const fullVersions = allEntries.filter(e => PANTHEON_FULL_VERSION_PATHS.has(e.path))
+        const fullVersions = allEntries.filter(e => PANTHEON_V2_FULL_VERSION_IDS.has(e.version))
         const entries = fullVersions.length > 0 ? fullVersions : allEntries
 
         const groups: LinkSection[] = [

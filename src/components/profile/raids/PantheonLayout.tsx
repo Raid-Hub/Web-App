@@ -1,6 +1,7 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { PANTHEON_V2_FULL_VERSION_IDS } from "~/lib/manifest/pantheon"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RaidCardContext } from "./RaidCardContext"
 import RaidCard from "./card/RaidCard"
@@ -82,10 +83,11 @@ export const PantheonLayout = ({
                         versionId =>
                             versionDefinitions[versionId]?.associatedActivityId === activityId
                     )
+                    const fullVersions = modes.filter(id => PANTHEON_V2_FULL_VERSION_IDS.has(id))
                     return {
                         activityId,
                         title: getPantheonSectionTitle(getActivityString(activityId)),
-                        modes
+                        modes: fullVersions.length > 0 ? fullVersions : modes
                     }
                 })
                 .filter(section => section.modes.length > 0),
