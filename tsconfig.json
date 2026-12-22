@@ -17,6 +17,7 @@
         "sourceMap": true,
         "baseUrl": "src/",
         "paths": {
+            "@prisma/adapter-libsql/web": ["../node_modules/@prisma/adapter-libsql/dist/index-web.d.ts"],
             "~/server/*": ["./app/(server)/*"],
             "~/app/*": ["./app/*"],
             "~/shad/*": ["./components/ui/*"],
@@ -25,6 +26,7 @@
             "~/lib/*": ["./lib/*"],
             "~/models/*": ["./models/*"],
             "~/services/*": ["./services/*"],
+            "~/test/*": ["./test/*"],
             "~/types/*": ["./types/*"],
             "~/util/*": ["./util/*"]
         },
@@ -35,7 +37,7 @@
         ]
     },
     "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "next.config.js"],
-    "exclude": ["node_modules"],
+    "exclude": ["node_modules", "open-next.config.ts"],
     "ts-node": {
         "compilerOptions": {
             "module": "commonjs"

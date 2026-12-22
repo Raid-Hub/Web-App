@@ -2,8 +2,7 @@
 
 import Image, { type ImageLoader } from "next/image"
 import { useCallback, type ComponentPropsWithoutRef } from "react"
-import { HomePageSplash } from "~/lib/activity-images"
-import { VaultEmblems } from "~/lib/bungie-foundation-emblems"
+import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { cn } from "~/lib/tw"
 import { type ImageSize } from "~/services/raidhub/types"
 import { useRaidHubManifest } from "./providers/RaidHubManifestManager"
@@ -36,8 +35,6 @@ const cloudflareVariants: {
     }
 ]
 
-export const FallbackSplash = "https://cdn.raidhub.io/content/splash/pantheon/large.png"
-
 const CloudflareStaticImages = {
     raidhubCitySplash: {
         path: "splash/raidhub/city",
@@ -68,12 +65,27 @@ const CloudflareStaticImages = {
     genericRaidSplash: {
         path: "splash/pantheon",
         variants: {
-            small: "small.png",
-            large: "large.png"
+            tiny: "tiny.jpg",
+            small: "small.jpg",
+            medium: "medium.jpg",
+            large: "large.jpg"
         }
     },
-    ...VaultEmblems,
-    ...HomePageSplash
+    worldFirstSplash: {
+        path: "splash/world-first-belt",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.jpg",
+            large: "large.jpg"
+        }
+    },
+    speedrunPanelSplash: {
+        path: "splash/speedrun-panel",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.webp"
+        }
+    }
 } as const satisfies Record<
     string,
     { path: string; variants: Partial<Record<(typeof cloudflareVariants)[number]["name"], string>> }
@@ -81,7 +93,7 @@ const CloudflareStaticImages = {
 
 export type CloudflareStaticImageId = keyof typeof CloudflareStaticImages
 
-export const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
+const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const minWidth = (width * (quality || 75)) / 100
 
@@ -108,7 +120,7 @@ export const CloudflareStaticImage = ({
     <Image loader={cloudflareStaticImageLoader} {...props} src={cloudflareId} alt={alt} />
 )
 
-export const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
+const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
     return `https://cdn.raidhub.io/content/${path.startsWith("/") ? path.slice(1) : path}`
 }
 
@@ -130,7 +142,8 @@ export const CloudflareActivitySplash = ({
         getImageVariantsForActivity,
         getImageVariantsForVersion,
         getActivityDefinition,
-        getVersionString
+        getVersionString,
+        pantheonVersions
     } = useRaidHubManifest()
 
     const loader = useCallback<ImageLoader>(
@@ -139,7 +152,7 @@ export const CloudflareActivitySplash = ({
             const minWidth = (width * (quality || 75)) / 100
 
             const splashVariants =
-                versionId != null
+                versionId != null && pantheonVersions.includes(versionId)
                     ? getImageVariantsForVersion(versionId)
                     : getImageVariantsForActivity(activityId)
             if (!splashVariants.length) {
@@ -157,7 +170,13 @@ export const CloudflareActivitySplash = ({
 
             return content.url
         },
-        [activityId, versionId, getImageVariantsForActivity, getImageVariantsForVersion]
+        [
+            activityId,
+            versionId,
+            pantheonVersions,
+            getImageVariantsForActivity,
+            getImageVariantsForVersion
+        ]
     )
 
     const activityDefinition = getActivityDefinition(activityId)

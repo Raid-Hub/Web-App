@@ -1,52 +1,34 @@
-import styled from "styled-components"
-import { $media } from "~/lib/media"
+import { type CSSProperties, type TableHTMLAttributes } from "react"
+import { cn } from "~/lib/tw"
 
-export const Table = styled.table<{
-    $padding?: number
-    $align?: true
-}>`
-    border-collapse: collapse;
-    background-color: color-mix(in srgb, ${({ theme }) => theme.colors.background.dark}, #0000 60%);
-
-    & tr:nth-child(even) {
-        background-color: color-mix(
-            in srgb,
-            ${({ theme }) => theme.colors.background.medium},
-            #0000 80%
-        );
-    }
-
-    & th,
-    td {
-        border-top: 1px solid
-            color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 40%);
-        border-bottom: 1px solid
-            color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 40%);
-
-        ${({ $padding }) => `padding: ${$padding ?? 1}rem ${($padding ?? 1) * 1.5}rem;`}
-        ${({ $align }) => $align && `text-align: center;`}
-        letter-spacing: 0.04em;
-
-        font-weight: 500;
-        font-size: 0.875rem;
-        ${$media.max.mobile`
-            font-size: 0.75rem;
-        `}
-    }
-
-    & th {
-        text-align: left;
-    }
-
-    & td:first-child,
-    th:first-child {
-        border-left: 1px solid
-            color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 40%);
-    }
-
-    & td:last-child,
-    th:last-child {
-        border-right: 1px solid
-            color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 40%);
-    }
-`
+export const Table = ({
+    padding,
+    centered,
+    className,
+    style,
+    ...props
+}: TableHTMLAttributes<HTMLTableElement> & {
+    padding?: number
+    centered?: true
+}) => (
+    <table
+        className={cn(
+            "bg-surface-dark/40 border-collapse",
+            "[&_tr:nth-child(even)]:bg-surface-medium/20",
+            "[&_:is(th,td)]:border-line-dark/60 [&_:is(th,td)]:border-y [&_:is(th,td)]:px-(--table-px) [&_:is(th,td)]:py-(--table-py)",
+            "[&_:is(th,td)]:text-[0.875rem] [&_:is(th,td)]:font-medium [&_:is(th,td)]:tracking-[0.04em] max-md:[&_:is(th,td)]:text-[0.75rem]",
+            "[&_:is(th,td):first-child]:border-l [&_:is(th,td):last-child]:border-r",
+            "[&_th]:text-left",
+            centered && "[&_td]:text-center",
+            className
+        )}
+        style={
+            {
+                "--table-py": `${padding ?? 1}rem`,
+                "--table-px": `${(padding ?? 1) * 1.5}rem`,
+                ...style
+            } as CSSProperties
+        }
+        {...props}
+    />
+)

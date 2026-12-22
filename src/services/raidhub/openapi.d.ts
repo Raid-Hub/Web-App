@@ -199,6 +199,37 @@ export interface paths {
       };
     };
   };
+  "/player/basic/batch": {
+    /**
+     * /player/basic/batch
+     * @description Batch variant of `/player/{membershipId}/basic`. Resolves up to 12 players in one round-trip.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": {
+            membershipIds: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: {
+                readonly players: readonly components["schemas"]["PlayerInfo"][];
+              };
+            };
+          };
+        };
+      };
+    };
+  };
   "/player/{membershipId}/history": {
     /**
      * /player/{membershipId}/history
@@ -3474,6 +3505,14 @@ export interface components {
       /** @description The mapping of each RaidHub versionId to its splash image URLs */
       readonly versionSplashUrls: {
         [key: string]: readonly components["schemas"]["ImageContentData"][];
+      };
+      /** @description The checkpoint encounter name for each raid activityId, used in lowman tag labels */
+      readonly checkpointNames: {
+        readonly [key: string]: string;
+      };
+      /** @description The checkpoint encounter name for each Pantheon versionId, used in lowman tag labels */
+      readonly versionCheckpointNames: {
+        readonly [key: string]: string;
       };
     };
     readonly StatusResponse: {

@@ -75,7 +75,7 @@ export const getLeaderboardRaceBadges = (
 }
 
 /** Primary labeled badge for OG images and metadata (prefers a numeric placement). */
-export const getLeaderboardRaceBadge = (
+const getLeaderboardRaceBadge = (
     activity: LeaderboardTagActivity,
     isChallengeMode: (versionId: number) => boolean
 ): LeaderboardRaceBadge | null => {

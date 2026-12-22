@@ -2,16 +2,14 @@
 
 import Markdown from "react-markdown"
 import { useDialog } from "~/components/Dialog"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import RulesIcon from "~/components/icons/Rules"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import UploadIcon from "~/components/icons/Upload"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { includedIn } from "~/lib/helpers"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { useSpeedrunComRules } from "~/services/speedrun-com/useSpeedrunComRules"
-import { includedIn } from "~/util/helpers"
 import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents"
 
 export const SpeedrunComControls = (props: {
@@ -48,9 +46,9 @@ export const SpeedrunComControls = (props: {
     })
 
     return (
-        <Flex $padding={0}>
-            <Panel $static>
-                <Flex as="nav" $padding={0} $gap={0.75} style={{ alignSelf: "flex-end" }}>
+        <div className="flex items-center justify-center gap-4">
+            <div className="static w-max max-w-full overflow-visible border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+                <nav className="flex items-center justify-center gap-3 self-end">
                     <TooltipWrapper id="src-page" title="Speedrun.com Page">
                         <ExtLink href={getURL()}>
                             <SpeedrunIcon className="size-7" />
@@ -71,8 +69,8 @@ export const SpeedrunComControls = (props: {
                             <DiscordIconOld sx={25} color="white" />
                         </ExtLink>
                     </TooltipWrapper>
-                </Flex>
-            </Panel>
+                </nav>
+            </div>
             <RulesDialog style={{ maxWidth: "800px" }}>
                 <h1> Submission Rules - {getActivityString(props.raidId)}</h1>
                 <Markdown
@@ -84,6 +82,6 @@ export const SpeedrunComControls = (props: {
                     {rules}
                 </Markdown>
             </RulesDialog>
-        </Flex>
+        </div>
     )
 }

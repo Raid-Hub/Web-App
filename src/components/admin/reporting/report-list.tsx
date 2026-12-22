@@ -1,10 +1,10 @@
 import { FileWarning, Flag, Pencil, User } from "lucide-react"
 import { StatusBadge } from "~/components/admin/reporting/status-badge"
 import { useDebounce } from "~/hooks/util/useDebounce"
+import { compactTimeSince } from "~/lib/presentation/dates"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
-import { getRelativeTime } from "~/util/presentation/pastDates"
 
 interface ReportListProps {
     sort: "createdAt" | "closedAt"
@@ -104,7 +104,7 @@ export function ReportList({
                     </div>
                     <div className="flex justify-between text-xs text-white/50">
                         <span>Instance: #{report.instanceId}</span>
-                        <span>{getRelativeTime(report.createdAt)}</span>
+                        <span>{compactTimeSince(report.createdAt)}</span>
                     </div>
                 </div>
             ))}

@@ -1,7 +1,5 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import RaidCard from "~/components/__deprecated__/profile/raids/RaidCard"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { suppressesDayOnePlacement } from "~/lib/pgcr/leaderboard-tag"
 import {
@@ -11,6 +9,26 @@ import {
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
 import { RaidCardContext } from "./RaidCardContext"
+import RaidCard from "./card/RaidCard"
+
+const getPantheonSectionTitle = (activityName: string) => {
+    if (activityName === "Pantheon") return activityName
+    const prefix = "Pantheon: "
+    return activityName.startsWith(prefix) ? activityName.slice(prefix.length) : activityName
+}
+
+const PantheonSectionHeader = ({ title }: { title: string }) => (
+    <header className="border-border/40 border-b pb-3">
+        {title !== "Pantheon" && (
+            <span className="text-muted-foreground block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+                Pantheon
+            </span>
+        )}
+        <h3 className="text-foreground/95 truncate text-base font-semibold tracking-tight sm:text-lg">
+            {title}
+        </h3>
+    </header>
+)
 
 const toGauntletRaceLeaderboardEntry = (
     entry: RaidHubGauntletRaceEntry,
@@ -96,7 +114,7 @@ const PantheonModeGrid = ({
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
     getVersionString: (versionId: number) => string
 }) => (
-    <Grid as="section" $minCardWidth={325} $minCardWidthMobile={300} $fullWidth $relative>
+    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {modes
             .toSorted((a, b) => b - a)
             .map(mode => (
@@ -118,7 +136,7 @@ const PantheonModeGrid = ({
                     />
                 </RaidCardContext>
             ))}
-    </Grid>
+    </section>
 )
 
 export const PantheonLayout = ({
@@ -135,10 +153,11 @@ export const PantheonLayout = ({
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
 }) => {
     const {
-        activePantheonVersions,
-        pantheonSunsetVersions,
+        pantheonIds,
+        pantheonVersions,
         versionDefinitions,
         activePantheonIds,
+        getActivityString,
         getVersionString
     } = useRaidHubManifest()
 
@@ -146,6 +165,24 @@ export const PantheonLayout = ({
         (versionId: number) =>
             versionDefinitions[versionId]?.associatedActivityId ?? activePantheonIds[0] ?? 102,
         [activePantheonIds, versionDefinitions]
+    )
+
+    const pantheonSections = useMemo(
+        () =>
+            pantheonIds
+                .map(activityId => {
+                    const modes = pantheonVersions.filter(
+                        versionId =>
+                            versionDefinitions[versionId]?.associatedActivityId === activityId
+                    )
+                    return {
+                        activityId,
+                        title: getPantheonSectionTitle(getActivityString(activityId)),
+                        modes
+                    }
+                })
+                .filter(section => section.modes.length > 0),
+        [getActivityString, pantheonIds, pantheonVersions, versionDefinitions]
     )
 
     const instancesByMode = useMemo(() => {
@@ -162,24 +199,12 @@ export const PantheonLayout = ({
     }, [instances, isLoading])
 
     return (
-        <div className="flex w-full flex-col gap-6">
-            <PantheonModeGrid
-                modes={activePantheonVersions}
-                instancesByMode={instancesByMode}
-                isLoading={isLoading}
-                isExpanded={isExpanded}
-                getActivityIdForVersion={getActivityIdForVersion}
-                gauntletRaceEntry={gauntletRaceEntry}
-                pantheonVersionFirstEntries={pantheonVersionFirstEntries}
-                getVersionString={getVersionString}
-            />
-            {pantheonSunsetVersions.length > 0 && (
-                <div>
-                    <h3 className="text-secondary mb-3 text-sm font-semibold tracking-wide uppercase">
-                        Historical Modes
-                    </h3>
+        <div className="flex w-full flex-col gap-8">
+            {pantheonSections.map(section => (
+                <section key={section.activityId} className="flex flex-col gap-4">
+                    <PantheonSectionHeader title={section.title} />
                     <PantheonModeGrid
-                        modes={pantheonSunsetVersions}
+                        modes={section.modes}
                         instancesByMode={instancesByMode}
                         isLoading={isLoading}
                         isExpanded={isExpanded}
@@ -188,8 +213,8 @@ export const PantheonLayout = ({
                         pantheonVersionFirstEntries={pantheonVersionFirstEntries}
                         getVersionString={getVersionString}
                     />
-                </div>
-            )}
+                </section>
+            ))}
         </div>
     )
 }

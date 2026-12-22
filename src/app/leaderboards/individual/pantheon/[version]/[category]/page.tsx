@@ -18,18 +18,20 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type PantheonVersionLeaderboardDynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
-    searchParams: Record<string, string>
+    params: Promise<
+        PathParamsForLeaderboardURL<"/leaderboard/individual/pantheon/{version}/{category}">
+    >
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const getDefinitions = (
-    params: PantheonVersionLeaderboardDynamicParams["params"],
+const tryGetDefinitions = (
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
     manifest: RaidHubManifestResponse
 ) => {
     const definition = findPantheonVersionByPath(manifest, params.version)
 
     if (!definition?.associatedActivityId) {
-        return notFound()
+        return null
     }
 
     const activity = manifest.activityDefinitions[definition.associatedActivityId] ?? null
@@ -41,11 +43,24 @@ const getDefinitions = (
     }
 }
 
-export async function generateMetadata({
-    params
-}: PantheonVersionLeaderboardDynamicParams): Promise<Metadata> {
+const getDefinitions = (
+    params: Awaited<PantheonVersionLeaderboardDynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
+    return tryGetDefinitions(params, manifest)
+}
+
+export async function generateMetadata(
+    props: PantheonVersionLeaderboardDynamicParams
+): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const { definition, activity, categoryName } = getDefinitions(params, manifest)
+    const definitions = tryGetDefinitions(params, manifest)
+    if (!definitions) {
+        return {}
+    }
+
+    const { definition, activity, categoryName } = definitions
     const activityName = activity?.name ?? "The Pantheon"
 
     const title = `${activityName}: ${definition.name} ${categoryName} Completion Leaderboard`
@@ -72,12 +87,16 @@ export async function generateMetadata({
     }
 }
 
-export default async function Page({
-    params,
-    searchParams
-}: PantheonVersionLeaderboardDynamicParams) {
+export default async function Page(props: PantheonVersionLeaderboardDynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const { definition, activity, categoryName } = getDefinitions(params, manifest)
+    const definitions = getDefinitions(params, manifest)
+    if (!definitions) {
+        notFound()
+    }
+
+    const { definition, activity, categoryName } = definitions
 
     return (
         <Leaderboard

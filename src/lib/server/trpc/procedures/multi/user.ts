@@ -126,7 +126,5 @@ export const updateMultiPGCR = protectedProcedure
             }
         })
 
-        // TODO: revalidate
-
         return updatedMulti
     })

@@ -16,9 +16,3 @@ export enum Tag {
     GUIDEDGAMES = "Guided Games",
     ALL_FEATS = "Max Feats"
 }
-
-export const TagForLowMan = {
-    1: Tag.SOLO,
-    2: Tag.DUO,
-    3: Tag.TRIO
-}

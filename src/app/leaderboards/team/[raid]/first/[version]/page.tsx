@@ -15,35 +15,65 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: {
+    params: Promise<{
         raid: string
         version: string
-    }
-    searchParams: Record<string, string>
+    }>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const getDefinitions = (params: DynamicParams["params"], manifest: RaidHubManifestResponse) => {
+const tryGetDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
     if (params.raid === "pantheon") {
-        const version = findPantheonVersionByPath(manifest, params.version) ?? notFound()
-        const activity = manifest.activityDefinitions[version.associatedActivityId!] ?? notFound()
+        const version = findPantheonVersionByPath(manifest, params.version)
+        if (!version?.associatedActivityId) {
+            return null
+        }
+
+        const activity = manifest.activityDefinitions[version.associatedActivityId] ?? null
+        if (!activity) {
+            return null
+        }
 
         return { version, activity, isPantheon: true as const }
     }
 
+    const version = Object.values(manifest.versionDefinitions).find(
+        def => def.path === params.version
+    )
+    const activity = Object.values(manifest.activityDefinitions).find(
+        def => def.path === params.raid
+    )
+
+    if (!version || !activity) {
+        return null
+    }
+
     return {
-        version:
-            Object.values(manifest.versionDefinitions).find(def => def.path === params.version) ??
-            notFound(),
-        activity:
-            Object.values(manifest.activityDefinitions).find(def => def.path === params.raid) ??
-            notFound(),
+        version,
+        activity,
         isPantheon: false as const
     }
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+const getDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
+    return tryGetDefinitions(params, manifest)
+}
+
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const { version, activity, isPantheon } = getDefinitions(params, manifest)
+    const definitions = tryGetDefinitions(params, manifest)
+    if (!definitions) {
+        return {}
+    }
+
+    const { version, activity, isPantheon } = definitions
 
     const title = isPantheon
         ? `${activity.name}: ${version.name} First Completions Leaderboard`
@@ -70,9 +100,17 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
-    const { version, activity, isPantheon } = getDefinitions(params, manifest)
+    const definitions = getDefinitions(params, manifest)
+    if (!definitions) {
+        notFound()
+    }
+
+    const { version, activity, isPantheon } = definitions
+
     return (
         <Leaderboard
             heading={

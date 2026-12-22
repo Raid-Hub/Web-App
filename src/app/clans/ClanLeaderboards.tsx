@@ -3,23 +3,22 @@
 import { useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
 import { useCallback, useState } from "react"
-import styled from "styled-components"
-import { Panel } from "~/components/__deprecated__/Panel"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import NextArrow from "~/components/icons/NextArrow"
 import PreviousArrow from "~/components/icons/PreviousArrow"
 import PreviousArrowSkip from "~/components/icons/PreviousArrowSkip"
 import ReloadArrow from "~/components/icons/ReloadArrow"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
+import { cn } from "~/lib/tw"
 import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
-import { formattedNumber, secondsToYDHMS } from "~/util/presentation/formatting"
 
 type THParams = { title: string; setSortColumn: () => void; isActive: boolean }
 
 const ROWS_PER_PAGE = 50
+
+const rowClass = "[&:nth-child(even)>*]:bg-[#1a1a1a] [&:nth-child(odd)>*]:bg-[#0d0d0d]"
 
 export const ClanLeaderboards = () => {
     const { locale } = useLocale()
@@ -56,8 +55,8 @@ export const ClanLeaderboards = () => {
 
     return (
         <>
-            <Panel>
-                <Flex $padding={0}>
+            <div className="relative w-max max-w-full overflow-auto border border-[color-mix(in_srgb,var(--color-line-dark),#0000_40%)] bg-[color-mix(in_srgb,var(--color-surface-dark),#0000_40%)] p-2 transition-transform duration-100 ease-in-out">
+                <div className="flex items-center justify-center gap-4">
                     <ReloadArrow
                         sx={25}
                         color="white"
@@ -98,31 +97,14 @@ export const ClanLeaderboards = () => {
                         pointer
                         onClick={() => setPage(page => page + 1)}
                     />
-                </Flex>
-            </Panel>
-            <ClanTableContainer>
-                <ClanTable>
+                </div>
+            </div>
+            <div className="relative max-h-[max(400px,100vh)] w-full overflow-x-scroll overflow-y-auto border border-[#8f8f8f]">
+                <table className="w-full border-collapse border-spacing-0 border border-[#8f8f8f] text-[min(max(0.75rem,1vw),1rem)] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[2]">
                     <thead>
                         <tr>
-                            <th
-                                style={{
-                                    minWidth: "50px",
-                                    position: "sticky",
-                                    left: 0,
-                                    zIndex: 2,
-                                    backgroundColor: "#000000"
-                                }}>
-                                #
-                            </th>
-                            <th
-                                style={{
-                                    position: "sticky",
-                                    left: "50px",
-                                    zIndex: 2,
-                                    backgroundColor: "#000000"
-                                }}>
-                                Clan
-                            </th>
+                            <th className="sticky left-0 z-[2] min-w-[50px] bg-black">#</th>
+                            <th className="sticky left-[50px] z-[2] bg-black">Clan</th>
                             <TH
                                 {...registerHeading(
                                     "weighted_contest_score",
@@ -153,168 +135,95 @@ export const ClanLeaderboards = () => {
                     <tbody>
                         {!isLoading && !isFetching
                             ? data.map((entry, idx) => (
-                                  <ClanTR key={entry.clan.groupId}>
-                                      <ClanRank>{(page - 1) * ROWS_PER_PAGE + idx + 1}</ClanRank>
-                                      <ClanTH>
+                                  <tr key={entry.clan.groupId} className={rowClass}>
+                                      <td className="sticky left-0 z-[1] text-center">
+                                          {(page - 1) * ROWS_PER_PAGE + idx + 1}
+                                      </td>
+                                      <th className="sticky left-[50px] z-[1] max-w-48 min-w-48">
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
-                                              style={{ color: "unset" }}>
-                                              <Flex
-                                                  $align="flex-start"
-                                                  $paddingX={0.5}
-                                                  $paddingY={0.2}>
+                                              className="[color:unset]">
+                                              <div className="flex items-center justify-start gap-4 px-2 py-[0.2rem]">
                                                   <ClanBannerComponent
                                                       id={entry.clan.groupId}
                                                       data={entry.clan.clanBannerData}
                                                       sx={4}
                                                   />
-                                                  <div
-                                                      style={{
-                                                          flex: 1
-                                                      }}>
+                                                  <div className="flex-1">
                                                       <div>{entry.clan.name}</div>
-                                                      <div
-                                                          style={{
-                                                              fontWeight: 300
-                                                          }}>{`[${entry.clan.callSign}]`}</div>
+                                                      <div className="font-light">{`[${entry.clan.callSign}]`}</div>
                                                   </div>
-                                              </Flex>
+                                              </div>
                                           </Link>
-                                      </ClanTH>
-                                      <ClanTD>
+                                      </th>
+                                      <td className="text-center">
                                           {formattedNumber(entry.weightedContestScore, locale, 3)}
-                                      </ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
                                           {formattedNumber(entry.totalContestScore, locale, 3)}
-                                      </ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
                                           {formattedNumber(entry.freshClears, locale, 0)}
-                                      </ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
                                           {formattedNumber(entry.averageFreshClears, locale, 0)}
-                                      </ClanTD>
-                                      <ClanTD>{formattedNumber(entry.clears, locale, 0)}</ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
+                                          {formattedNumber(entry.clears, locale, 0)}
+                                      </td>
+                                      <td className="text-center">
                                           {formattedNumber(entry.averageClears, locale, 0)}
-                                      </ClanTD>
-                                      <ClanTD>{formattedNumber(entry.sherpas, locale, 0)}</ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
+                                          {formattedNumber(entry.sherpas, locale, 0)}
+                                      </td>
+                                      <td className="text-center">
                                           {formattedNumber(entry.averageSherpas, locale, 0)}
-                                      </ClanTD>
-                                      <ClanTD>{secondsToYDHMS(entry.timePlayedSeconds, 3)}</ClanTD>
-                                      <ClanTD>
+                                      </td>
+                                      <td className="text-center">
+                                          {secondsToYDHMS(entry.timePlayedSeconds, 3)}
+                                      </td>
+                                      <td className="text-center">
                                           {secondsToYDHMS(entry.averageTimePlayedSeconds, 3)}
-                                      </ClanTD>
-                                  </ClanTR>
+                                      </td>
+                                  </tr>
                               ))
                             : Array.from({ length: ROWS_PER_PAGE }, (_, idx) => (
-                                  <ClanTR key={idx}>
-                                      <ClanRank>{(page - 1) * ROWS_PER_PAGE + idx + 1}</ClanRank>
-                                      <ClanTH />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                      <ClanTD />
-                                  </ClanTR>
+                                  <tr key={idx} className={rowClass}>
+                                      <td className="sticky left-0 z-[1] text-center">
+                                          {(page - 1) * ROWS_PER_PAGE + idx + 1}
+                                      </td>
+                                      <th className="sticky left-[50px] z-[1] max-w-48 min-w-48" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                      <td className="text-center" />
+                                  </tr>
                               ))}
                     </tbody>
-                </ClanTable>
-            </ClanTableContainer>
+                </table>
+            </div>
         </>
     )
 }
 
-const ClanTableContainer = styled(Container)`
-    width: 100%;
-    overflow-x: scroll;
-    overflow-y: auto;
-    max-height: max(400px, 100vh);
-    border: 1px solid #8f8f8f;
-`
-
-const ClanTable = styled.table`
-    border-collapse: collapse;
-    border-spacing: 0;
-    border: 1px solid #8f8f8f;
-
-    position: "sticky";
-
-    & thead {
-        z-index: 2;
-        position: sticky;
-        top: 0;
-    }
-
-    font-size: min(max(0.75rem, 1vw), 1rem);
-    width: 100%;
-`
-
-const ClanRank = styled.td`
-    text-align: center;
-
-    position: sticky;
-    left: 0;
-    z-index: 1;
-`
-
-const ClanTH = styled.th`
-    min-width: 12rem;
-    max-width: 12rem;
-
-    position: sticky;
-    left: 50px;
-    z-index: 1;
-`
-
-const ClanTD = styled.td`
-    text-align: center;
-`
-
-const ClanTR = styled.tr`
-    &:nth-child(even)  > * {
-        background-color: #1a1a1a;
-    }
-    &:nth-child(odd) > * {
-        background-color: #0d0d0d;
-    }
-}
-`
-
 const TH = ({ isActive, title, setSortColumn }: THParams) => {
     return (
-        <ClanHeaderTH onClick={setSortColumn} $isActive={isActive}>
-            <div>
+        <th
+            onClick={setSortColumn}
+            className={cn(
+                "relative h-12 max-w-[16ch] min-w-[16ch] cursor-pointer px-3 py-1 [transition:background-color_0.1s] hover:bg-[#fa8b14]",
+                isActive ? "bg-[#202020]" : "bg-black"
+            )}>
+            <div className="h-full">
                 {title} {isActive ? "▼" : ""}
             </div>
-        </ClanHeaderTH>
+        </th>
     )
 }
-
-const ClanHeaderTH = styled.th<{
-    $isActive?: boolean
-}>`
-    height: 3rem;
-    min-width: 16ch;
-    max-width: 16ch;
-    cursor: pointer;
-    padding: 0.25rem 0.75rem;
-
-    background-color: ${({ $isActive }) => ($isActive ? "#202020" : "#000000")};
-
-    transition: background-color 0.1s;
-
-    &:hover {
-        background-color: #fa8b14;
-    }
-
-    position: relative;
-    & div {
-        height: 100%;
-    }
-`

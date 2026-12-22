@@ -5,10 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { cn } from "~/lib/tw"
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/shad/tooltip"
-import { bungieItemUrl, getBungieDisplayName } from "~/util/destiny"
 
 interface WeaponData {
     kills: number
@@ -135,7 +134,7 @@ const WeaponRow = ({
     compact = false
 }: WeaponRowProps & { compact?: boolean }) => {
     const { data } = usePGCRContext()
-    const imageUrl = bungieItemUrl(icon ?? "")
+    const imageUrl = bungieItemUrl(icon)
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
 
@@ -170,25 +169,20 @@ const WeaponRow = ({
                     {weaponName}
                 </Link>
                 {showUsers ? (
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span className="text-[10px] text-zinc-500">
-                                {users.size} player{users.size !== 1 ? "s" : ""}
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            {Array.from(users).map(id => (
-                                <div key={id}>
-                                    {getBungieDisplayName(
-                                        data.players.find(
-                                            player => player.playerInfo.membershipId === id
-                                        )!.playerInfo,
-                                        { excludeCode: true }
-                                    )}
-                                </div>
-                            ))}
-                        </TooltipContent>
-                    </Tooltip>
+                    <span
+                        title={Array.from(users)
+                            .map(id =>
+                                getBungieDisplayName(
+                                    data.players.find(
+                                        player => player.playerInfo.membershipId === id
+                                    )!.playerInfo,
+                                    { excludeCode: true }
+                                )
+                            )
+                            .join(", ")}
+                        className="text-[10px] text-zinc-500">
+                        {users.size} player{users.size !== 1 ? "s" : ""}
+                    </span>
                 ) : (
                     <span className="text-[10px] text-zinc-500">
                         {precisionPct.toFixed(0)}% precision

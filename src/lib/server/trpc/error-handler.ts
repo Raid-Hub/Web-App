@@ -1,5 +1,5 @@
-import * as Sentry from "@sentry/nextjs"
 import type { ProcedureType, TRPCError } from "@trpc/server"
+import { captureServerException } from "~/lib/sentry/capture"
 import { getSentryDsnForServer } from "~/lib/sentry/env"
 
 export const trpcErrorHandler = async ({
@@ -18,14 +18,16 @@ export const trpcErrorHandler = async ({
 
     if (getSentryDsnForServer() && error.code === "INTERNAL_SERVER_ERROR") {
         const err = error.cause instanceof Error ? error.cause : error
-        Sentry.captureException(err, {
+        captureServerException(err, {
             tags: {
+                capture_source: "trpc-server",
                 trpc_path: path ?? "unknown",
-                trpc_source: source
+                trpc_source: source,
+                trpc_code: error.code
             },
             extra: {
-                code: error.code,
-                input: input ?? null
+                input: input ?? null,
+                trpc_message: error.message
             }
         })
     }
