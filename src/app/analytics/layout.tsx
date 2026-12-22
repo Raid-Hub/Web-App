@@ -4,7 +4,7 @@ import { AnalyticsNav } from "./AnalyticsNav"
 
 export default function Layout({ children }: { children: ReactNode }) {
     return (
-        <PageWrapper>
+        <PageWrapper className="mt-6">
             <AnalyticsNav />
             {children}
         </PageWrapper>

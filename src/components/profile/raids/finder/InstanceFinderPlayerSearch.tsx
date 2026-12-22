@@ -24,7 +24,7 @@ export const FinderPlayerSearch = memo(
                     type="text"
                     name="search"
                     autoComplete="off"
-                    className="border-line-dark/40 bg-surface-medium/20 dark:bg-surface-medium/20 placeholder:text-fg-tertiary/40 h-[2.5em] w-full rounded-[7.5px] p-[1.25em] pl-[2.75em] text-[0.8333rem] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-[color] duration-200 ease-[ease] md:text-[0.8333rem]"
+                    className="h-10 w-full"
                     placeholder="Search for a Friend..."
                     value={enteredText}
                     onClick={() => setIsShowingResults(true)}
@@ -34,7 +34,7 @@ export const FinderPlayerSearch = memo(
                     }}
                 />
                 {isShowingResults && (
-                    <div className="bg-surface-dark/80 absolute top-full z-[1] mt-4 w-full rounded-lg backdrop-blur-[10px]">
+                    <div className="bg-popover border-line-strong absolute top-full z-[1] mt-4 w-full border">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-0 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                             {results.map((player, idx) => (
                                 <SinglePlayerSearchResult

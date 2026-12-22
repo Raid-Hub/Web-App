@@ -62,7 +62,7 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
             </div>
             <div>
                 <div>{displayName}</div>
-                <div className="text-fg-secondary text-[0.8em]">{statValue}</div>
+                <div className="text-muted-foreground text-[0.8em]">{statValue}</div>
             </div>
             {bungie.memberType > 2 && (
                 <div className="absolute top-[10px] right-[10px]">

@@ -62,9 +62,7 @@ export const Teammates = () => {
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                 {teammates.data.map((teammate, idx) => (
                     <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <div className="text-fg-secondary absolute top-[5px] left-[5px]">
-                            {idx + 1}
-                        </div>
+                        <div className="text-subtle absolute top-[5px] left-[5px]">{idx + 1}</div>
                         <div className="flex flex-col items-center justify-center gap-1">
                             <Link
                                 href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}

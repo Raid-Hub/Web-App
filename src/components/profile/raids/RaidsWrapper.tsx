@@ -245,14 +245,14 @@ const Tab = ({
         type="button"
         role="tab"
         aria-selected={selected}
-        className="text-fg-secondary border-line-dark aria-selected:border-brand my-[0.2em] cursor-pointer border-b-[1.5px] bg-transparent p-2 text-base font-light tracking-[0.25cap] uppercase transition-[border] duration-150 ease-in max-md:text-[0.75rem]"
+        className="text-subtle hover:text-foreground aria-selected:border-raidhub aria-selected:text-foreground border-line my-[0.2em] cursor-pointer border-b-[1.5px] bg-transparent p-2 text-base font-light tracking-[0.25cap] uppercase transition-colors duration-150 ease-in max-md:text-[0.75rem]"
         {...props}
     />
 )
 
 const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
     <div className="flex flex-col items-center justify-center gap-[0.4rem] p-[0.2rem]">
-        <h4 className="text-fg-secondary m-0 text-[0.75rem] font-light tracking-[0.25cap] uppercase">
+        <h4 className="text-subtle m-0 text-[0.75rem] font-light tracking-[0.25cap] uppercase">
             {label}
         </h4>
         {children}
