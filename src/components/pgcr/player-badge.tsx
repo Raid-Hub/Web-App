@@ -1,27 +1,28 @@
 import { cn } from "~/lib/tw"
+import { Badge } from "~/shad/badge"
 
 const variants = {
     mvp: {
         title: "MVP",
         description: "Most Valuable Player",
-        className: "text-raidhub"
+        tone: "yellow"
     },
     sherpa: {
         title: "Sherpa",
         description: "Guided other players through this activity",
-        className: "text-status-info"
+        tone: "grey"
     },
     firstClear: {
-        title: "1st",
+        title: "First Clear",
         description: "First time completing this activity",
-        className: "text-status-success/80"
+        tone: "green"
     },
     dnf: {
         title: "DNF",
         description: "Did not finish the activity",
-        className: "text-subtle"
+        tone: "grey"
     }
-}
+} as const
 
 interface PlayerBadgeProps {
     variant: keyof typeof variants
@@ -29,16 +30,10 @@ interface PlayerBadgeProps {
     className?: string
 }
 export const PlayerBadge = ({ variant, className, titleOverride }: PlayerBadgeProps) => {
-    const { title, description, className: variantClassName } = variants[variant]
+    const { title, description, tone } = variants[variant]
     return (
-        <span
-            title={description}
-            className={cn(
-                "text-[0.6875rem] leading-none font-medium tracking-wide whitespace-nowrap uppercase",
-                variantClassName,
-                className
-            )}>
+        <Badge variant={tone} title={description} className={cn(className)}>
             {titleOverride ?? title}
-        </span>
+        </Badge>
     )
 }

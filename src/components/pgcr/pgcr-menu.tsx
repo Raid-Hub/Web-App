@@ -37,6 +37,21 @@ export const PGCRMenu = () => {
         }
     })
 
+    const share = async () => {
+        const url = window.location.href
+        const isTouch = window.matchMedia("(pointer: coarse)").matches
+        if (isTouch && typeof navigator.share === "function") {
+            try {
+                await navigator.share({ url, title: document.title })
+                return
+            } catch (error) {
+                if (error instanceof DOMException && error.name === "AbortError") return
+            }
+        }
+        await navigator.clipboard.writeText(url)
+        toast.success("Link copied to clipboard")
+    }
+
     const hasMenuActions = session.status === "authenticated" && allowsReporting
 
     return (
@@ -47,10 +62,7 @@ export const PGCRMenu = () => {
                 className="bg-background hover:bg-raise"
                 aria-label="Share"
                 title="Share"
-                onClick={async () => {
-                    await navigator.clipboard.writeText(window.location.href)
-                    toast.success("Link copied to clipboard")
-                }}>
+                onClick={share}>
                 <Share2 className="h-4 w-4" />
             </Button>
             {hasMenuActions && (

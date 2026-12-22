@@ -5,6 +5,7 @@ import { ClientStateManager } from "~/hooks/pgcr/ClientStateManager"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { generateSortScore } from "~/lib/pgcr/riis"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
+import { Card } from "~/shad/card"
 import { PGCRHeader } from "./pgcr-header"
 import { PGCRMultiTimeline } from "./pgcr-multi-timeline"
 import { PGCRPlayers } from "./pgcr-players"
@@ -80,7 +81,7 @@ export default function PGCR({
             scores={Array.from(sortScores.entries())}
             playerStatsMerged={Array.from(playerMergedStats.entries())}
             allowsReporting={allowsReporting}>
-            <div className="space-y-8">
+            <Card variant="ledger" className="mx-auto w-full max-w-274 gap-0">
                 <PGCRHeader />
 
                 {multiTimeline && multiTimeline.length > 1 && (
@@ -93,7 +94,7 @@ export default function PGCR({
                     sortScores={sortScores}
                     mvp={mvp}
                 />
-            </div>
+            </Card>
 
             <PlayerDetailsPanelWrapper />
         </ClientStateManager>
