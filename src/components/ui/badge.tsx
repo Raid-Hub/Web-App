@@ -16,10 +16,10 @@ const badgeVariants = cva(
                 destructive:
                     "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20",
                 outline: "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-                orange: "bg-tag-orange text-tag-orange-foreground rounded-tag border-transparent font-bold",
-                yellow: "bg-tag-yellow text-tag-yellow-foreground rounded-tag border-transparent font-bold",
-                green: "bg-tag-green text-tag-green-foreground rounded-tag border-transparent font-bold",
-                grey: "bg-tag-grey text-tag-grey-foreground rounded-tag border-transparent font-bold"
+                orange: "bg-tag-orange text-tag-orange-foreground rounded-tag border-transparent font-semibold",
+                yellow: "bg-tag-yellow text-tag-yellow-foreground rounded-tag border-transparent font-semibold",
+                green: "bg-tag-green text-tag-green-foreground rounded-tag border-transparent font-semibold",
+                grey: "bg-tag-grey text-tag-grey-foreground rounded-tag border-transparent font-semibold"
             }
         },
         defaultVariants: {

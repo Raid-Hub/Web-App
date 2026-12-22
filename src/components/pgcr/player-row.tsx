@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { CardBanner } from "~/shad/card"
 import { PlayerBadge } from "./player-badge"
 
-const statClassName = "text-right text-lg font-bold tabular-nums"
+const statClassName = "text-right text-lg font-semibold tabular-nums"
 
 interface PlayerRowProps {
     player: RaidHubInstancePlayerExtended
@@ -104,7 +104,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
 
                 <span
                     className={cn(
-                        "min-w-0 truncate text-lg font-semibold",
+                        "min-w-0 truncate text-lg font-medium",
                         player.completed ? "text-foreground" : "text-subtle"
                     )}>
                     {displayName}

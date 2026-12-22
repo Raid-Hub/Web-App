@@ -63,7 +63,7 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
                 </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-                <div className="text-tag-yellow text-xs font-bold tracking-wider uppercase">
+                <div className="text-tag-yellow text-xs font-semibold tracking-wider uppercase">
                     MVP
                 </div>
                 <div className="truncate text-sm font-medium">{displayName}</div>
@@ -75,9 +75,7 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
 const SummaryColumn = ({ label, teamValue, leaders }: TeamSummaryColumn) => (
     <div className="flex min-w-[7.5rem] flex-col">
         <div className="px-3 pt-3.5 pb-2">
-            <div className="text-foreground/85 text-2xl font-semibold tabular-nums">
-                {teamValue}
-            </div>
+            <div className="text-foreground/85 text-2xl font-medium tabular-nums">{teamValue}</div>
             <div className="text-subtle mt-0.5 text-xs font-semibold tracking-wider uppercase">
                 {label}
             </div>
@@ -127,7 +125,7 @@ const ColumnLeader = ({
                 </span>
             </span>
             <span className="text-subtle text-xs tabular-nums">
-                <span className="text-foreground/85 font-semibold">{value}</span>
+                <span className="text-foreground/85 font-medium">{value}</span>
                 {caption && ` ${caption}`}
                 {shareLabel && ` / ${shareLabel}`}
             </span>
