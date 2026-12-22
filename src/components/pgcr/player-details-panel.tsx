@@ -142,7 +142,9 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                 e.shiftKey ||
                 shouldIgnoreKeyboardShortcut(e) ||
                 (e.target instanceof Element &&
-                    e.target.closest('[role="tablist"], [role="dialog"], [role="menu"]'))
+                    e.target.closest(
+                        '[role="tablist"], [role="dialog"], [role="menu"], [role="listbox"], [role="radiogroup"]'
+                    ))
             ) {
                 return
             }
