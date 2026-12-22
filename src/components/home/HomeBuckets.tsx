@@ -45,6 +45,20 @@ export const Buckets = () => {
         [pantheonIds, getActivityDefinition]
     )
 
+    const sunsetReleaseDate =
+        sunsetPantheonId != null ? getActivityDefinition(sunsetPantheonId)?.releaseDate : null
+    const sunsetIndex = sunsetReleaseDate
+        ? raidsFromEpic.findIndex(
+              raid => raid.releaseDate != null && raid.releaseDate < sunsetReleaseDate
+          )
+        : -1
+    const raidsBeforeSunset =
+        sunsetIndex === -1 ? raidsFromEpic : raidsFromEpic.slice(0, sunsetIndex)
+    const raidsAfterSunset = sunsetIndex === -1 ? [] : raidsFromEpic.slice(sunsetIndex)
+    const sunsetCard = pantheonSunsetVersions.length > 0 && (
+        <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
+    )
+
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:h-full">
             {raidsBeforeEpic.map(raid => (
@@ -58,12 +72,13 @@ export const Buckets = () => {
                     wide
                 />
             )}
-            {raidsFromEpic.map(raid => (
+            {raidsBeforeSunset.map(raid => (
                 <RaidCard key={raid.id} raid={raid} />
             ))}
-            {pantheonSunsetVersions.length > 0 && (
-                <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
-            )}
+            {sunsetCard}
+            {raidsAfterSunset.map(raid => (
+                <RaidCard key={raid.id} raid={raid} />
+            ))}
         </div>
     )
 }
