@@ -52,6 +52,7 @@ body {
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-raidhub: var(--raidhub);
+    --color-logo: var(--logo);
     --color-hyperlink: var(--hyperlink);
     --color-panel: var(--panel);
     --color-raise: var(--raise);
@@ -124,6 +125,7 @@ html body[data-scroll-locked] {
     --hyperlink: var(--raidhub);
     /* custom colors */
     --raidhub: #ffc7b4;
+    --logo: #f0802f;
     --panel: #141414;
     --raise: #1b1b1b;
     --line: rgb(255 255 255 / 0.09);
