@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useEffect, useState, type MouseEventHandler } from "react"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useRaidHubAdminQuery } from "~/services/raidhub/hooks"
@@ -7,8 +8,13 @@ import { Button } from "~/shad/button"
 import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
-import { Textarea } from "~/shad/textarea"
+import { Skeleton } from "~/shad/skeleton"
 import { DataView } from "./query-data-view"
+
+const SqlEditor = dynamic(() => import("./sql-editor"), {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full" />
+})
 
 const defaultValue = {}
 
@@ -65,9 +71,11 @@ export function QueryDashboard() {
 
     const handleDelete: MouseEventHandler<HTMLButtonElement> = () => {
         if (!selectedQueryKey) return
-        delete store[selectedQueryKey]
-        setStore(store)
-        setSelectedQueryKey(Object.keys(store)[0] ?? null)
+        const remaining = Object.fromEntries(
+            Object.entries(store).filter(([key]) => key !== selectedQueryKey)
+        )
+        setStore(remaining)
+        setSelectedQueryKey(Object.keys(remaining)[0] ?? null)
     }
 
     useEffect(() => {
@@ -85,7 +93,7 @@ export function QueryDashboard() {
 
     const submitBtnsDisabled = mutation.data?.type === "HIGH COST" || mutation.isLoading
 
-    const unsavedChanges = !selectedQueryKey || store[selectedQueryKey].query !== queryText
+    const unsavedChanges = !selectedQueryKey || store[selectedQueryKey]?.query !== queryText
 
     return (
         <>
@@ -146,15 +154,7 @@ export function QueryDashboard() {
                 )}
             </div>
             <form className="mb-6 w-full" onSubmit={e => e.preventDefault()}>
-                <Textarea
-                    className="field-sizing-fixed min-h-64 resize-y font-mono"
-                    placeholder="Enter SQL query here"
-                    rows={10}
-                    cols={50}
-                    spellCheck={false}
-                    value={queryText}
-                    onChange={e => setQueryText(e.target.value)}
-                />
+                <SqlEditor label="SQL query" value={queryText} onChange={setQueryText} />
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Button
                         size="sm"

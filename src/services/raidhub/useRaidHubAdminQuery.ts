@@ -5,30 +5,28 @@ import type { RaidHubAdminQueryBody } from "~/services/raidhub/types"
 import { postRaidHubApi } from "./common"
 
 export const useRaidHubAdminQuery = () => {
-    const abortController = useRef(new AbortController())
+    const abortController = useRef<AbortController | null>(null)
     const session = useSession()
 
     const mutation = useMutation({
         mutationKey: ["raidhub", "admin", "query"] as const,
-        mutationFn: (body: RaidHubAdminQueryBody) =>
-            postRaidHubApi("/admin/query", "post", body, null, null, {
+        mutationFn: (body: RaidHubAdminQueryBody) => {
+            const controller = new AbortController()
+            abortController.current = controller
+            return postRaidHubApi("/admin/query", "post", body, null, null, {
                 headers: session.data?.raidHubAccessToken?.value
                     ? {
                           Authorization: "Bearer " + session.data.raidHubAccessToken.value
                       }
                     : {},
-                signal: abortController.current.signal
+                signal: controller.signal
             }).then(res => res.response)
+        }
     })
 
-    if (mutation.error instanceof Error && mutation.error.name === "AbortError") {
-        mutation.reset()
-        abortController.current = new AbortController()
-    }
-
     const cancel = useCallback(() => {
-        abortController.current.abort()
-    }, [abortController])
+        abortController.current?.abort()
+    }, [])
 
     return { mutation, cancel }
 }

@@ -13,6 +13,8 @@ import {
 import { Alert } from "~/shad/alert"
 import { SQLTable } from "./table/SQLTable"
 
+const API_ROW_LIMIT = 50
+
 export const DataView = ({
     title,
     mutation
@@ -24,6 +26,9 @@ export const DataView = ({
         return <div>Loading...</div>
     }
     if (mutation.isError) {
+        if (mutation.error instanceof Error && mutation.error.name === "AbortError") {
+            return <Alert variant="neutral">Query cancelled.</Alert>
+        }
         if (mutation.error instanceof RaidHubError) {
             if (mutation.error.errorCode === "AdminQuerySyntaxError") {
                 const cause = mutation.error.cause as RaidHubErrorSchema<"AdminQuerySyntaxError">
@@ -44,13 +49,10 @@ export const DataView = ({
                                 </Link>
                             </p>
                         )}
-                        {cause.line && cause.position && (
+                        {cause.position && (
                             <p>
-                                <strong>Line:</strong> {cause.line.slice(0, cause.position - 1)}
-                                <span className="bg-status-warning font-bold text-black">
-                                    {cause.line[cause.position - 1]}
-                                </span>
-                                {cause.line.slice(cause.position)}
+                                <strong>Position:</strong> character {cause.position} of the
+                                statement the API ran
                             </p>
                         )}
                     </Alert>
@@ -91,11 +93,19 @@ export const DataView = ({
             )
         } else {
             return (
-                <SQLTable
-                    title={title}
-                    columnLabels={o.keys(mutation.data.data[0])}
-                    rows={mutation.data.data}
-                />
+                <>
+                    <p className="text-subtle mb-2 text-xs tabular-nums">
+                        {mutation.data.data.length}{" "}
+                        {mutation.data.data.length === 1 ? "row" : "rows"}
+                        {mutation.data.data.length >= API_ROW_LIMIT &&
+                            `, the API returns at most ${API_ROW_LIMIT}`}
+                    </p>
+                    <SQLTable
+                        title={title}
+                        columnLabels={o.keys(mutation.data.data[0])}
+                        rows={mutation.data.data}
+                    />
+                </>
             )
         }
     }
