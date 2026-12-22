@@ -25,7 +25,6 @@
         "test": "bun test"
     },
     "dependencies": {
-        "@auth/core": "0.41.3",
         "@aws-sdk/client-s3": "3.598.0",
         "@aws-sdk/s3-presigned-post": "3.598.0",
         "@discordjs/collection": "2.1.0",
@@ -60,7 +59,6 @@
         "katex": "^0.16.22",
         "lucide-react": "^0.511.0",
         "next": "15.5.31",
-        "next-auth": "5.0.0-beta.32",
         "nextjs-toploader": "1.6.6",
         "postcss": "^8.5.3",
         "react": "19.3.1",

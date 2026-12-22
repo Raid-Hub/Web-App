@@ -1,10 +1,10 @@
 "use client"
 
-import { signOut } from "next-auth/react"
 import { type ReactNode } from "react"
+import { AuthClient } from "~/lib/auth/AuthClient"
 
 export const SignOut = (): ReactNode => {
-    void signOut({ callbackUrl: "/" })
+    void AuthClient.signOut({ callbackUrl: "/" })
 
     return null
 }

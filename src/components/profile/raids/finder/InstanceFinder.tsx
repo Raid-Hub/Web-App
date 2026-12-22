@@ -1,11 +1,11 @@
 "use client"
 
-import { signIn } from "next-auth/react"
 import Link from "next/link"
 import { memo, useCallback } from "react"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
 import { usePageProps } from "~/components/PageWrapper"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import { type ProfileProps } from "~/lib/profile/types"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { RETRIABLE_RAIDHUB_ERROR_CODES, useInstances } from "~/services/raidhub/useRaidHubInstances"
@@ -48,7 +48,7 @@ export const InstanceFinder = () => {
                         <p>You must be logged in to view this page.</p>
                         <button
                             onClick={() => {
-                                void signIn("bungie")
+                                AuthClient.signIn()
                             }}>
                             Log In
                         </button>

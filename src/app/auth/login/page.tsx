@@ -1,8 +1,8 @@
 "use client"
 
-import { signIn } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 import { z } from "zod"
+import { AuthClient } from "~/lib/auth/AuthClient"
 
 export default function Page() {
     const query = useSearchParams()
@@ -23,8 +23,8 @@ export default function Page() {
             ) : (
                 <button
                     onClick={() =>
-                        signIn("bungie", {
-                            callbackUrl: callbackUrl.success ? callbackUrl.data : ""
+                        AuthClient.signIn({
+                            callbackUrl: callbackUrl.success ? callbackUrl.data : undefined
                         })
                     }>
                     Log In

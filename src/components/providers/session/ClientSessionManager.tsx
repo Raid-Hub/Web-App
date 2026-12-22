@@ -1,10 +1,11 @@
 "use client"
 
-import { SessionProvider, signOut } from "next-auth/react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { SentryUserSync } from "~/components/providers/SentryUserSync"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import { useBungieClient } from "./BungieClientProvider"
+import { SessionProvider } from "./SessionProvider"
 
 /**
  * The session is never read in the root layout, because reading cookies or headers there makes
@@ -15,10 +16,7 @@ export const ClientSessionManager = (props: { children: ReactNode }) => {
     const [sessionRefetchInterval, setSessionRefetchInterval] = useState(0)
 
     return (
-        <SessionProvider
-            refetchInterval={sessionRefetchInterval / 1000}
-            refetchOnWindowFocus={false}
-            refetchWhenOffline={false}>
+        <SessionProvider refetchInterval={sessionRefetchInterval / 1000}>
             <SentryUserSync />
             <TokenManager setNextRefetch={setSessionRefetchInterval} />
             {props.children}
@@ -34,7 +32,7 @@ const TokenManager = ({ setNextRefetch }: { setNextRefetch: (milliseconds: numbe
 
     if (failedTokenRequests >= 4) {
         setFailedTokenRequests(0)
-        void signOut()
+        void AuthClient.signOut()
         bungieClient.clearToken()
     }
 
@@ -53,7 +51,7 @@ const TokenManager = ({ setNextRefetch }: { setNextRefetch: (milliseconds: numbe
                 if (session.data.errors.includes("ExpiredBungieRefreshToken")) {
                     bungieClient.clearToken()
                     setNextRefetch(0)
-                    void signOut()
+                    void AuthClient.signOut()
                 } else if (session.data.errors.includes("BungieAPIOffline")) {
                     setNextRefetch(120_000)
                 } else if (
