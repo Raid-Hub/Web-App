@@ -1,0 +1,151 @@
+import { type Session } from "next-auth"
+import { z } from "zod"
+import { prisma } from "~/lib/server/prisma"
+import { AccessTokenClaimsReader, type AccessTokenClaims } from "./AccessTokenClaims"
+import { AuthServiceClient, type AuthServiceTokens } from "./AuthServiceClient"
+import { AuthServiceConfig } from "./AuthServiceConfig"
+import { CookieSealer } from "./CookieSealer"
+
+const REFRESH_WINDOW_MS = 60_000
+export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
+
+const storedSessionSchema = z.object({
+    accessToken: z.string(),
+    refreshToken: z.string(),
+    accessExpiresAt: z.number()
+})
+
+export type StoredSession = z.infer<typeof storedSessionSchema>
+
+export type CookieReader = {
+    get(name: string): { value: string } | undefined
+}
+
+export type ResolvedSession = {
+    session: Session | null
+    rotated: StoredSession | null
+}
+
+export class NewAuthSessions {
+    constructor(
+        private readonly config: AuthServiceConfig,
+        private readonly client: AuthServiceClient,
+        private readonly sealer: CookieSealer
+    ) {}
+
+    static fromEnv() {
+        const config = AuthServiceConfig.fromEnv()
+        return new NewAuthSessions(
+            config,
+            new AuthServiceClient(config),
+            new CookieSealer(config.secret)
+        )
+    }
+
+    get cookieName() {
+        return this.config.secureCookies ? "__Secure-raidhub.session" : "raidhub.session"
+    }
+
+    seal(stored: StoredSession) {
+        return this.sealer.seal(stored)
+    }
+
+    fromTokens(tokens: AuthServiceTokens): StoredSession {
+        return storedSessionSchema.parse(tokens)
+    }
+
+    /**
+     * Rotation consumes the refresh token, so only call sites that can write the cookie back
+     * (route handlers) may pass `refresh: true`. Server components read what the cookie holds.
+     */
+    async resolve(cookies: CookieReader, options: { refresh: boolean }): Promise<ResolvedSession> {
+        const raw = cookies.get(this.cookieName)?.value
+        const stored = raw ? await this.sealer.unseal(raw, storedSessionSchema) : null
+        if (!stored) return { session: null, rotated: null }
+
+        let current = stored
+        let rotated: StoredSession | null = null
+        let refreshUnavailable = false
+
+        if (options.refresh && stored.accessExpiresAt - Date.now() <= REFRESH_WINDOW_MS) {
+            const result = await this.client.refresh(stored.refreshToken)
+            if (result.ok) {
+                current = rotated = this.fromTokens(result.tokens)
+            } else if (result.reason === "rejected") {
+                return { session: null, rotated: null }
+            } else {
+                refreshUnavailable = true
+            }
+        }
+
+        const claims = AccessTokenClaimsReader.read(current.accessToken)
+        if (!claims) return { session: null, rotated: null }
+
+        return {
+            session: await this.buildSession(current, claims, refreshUnavailable),
+            rotated
+        }
+    }
+
+    /**
+     * The website's own database is still the source for display name, image and Destiny profile
+     * details until application data moves to the API, so those are looked up by Bungie id. The
+     * session user id stays the Bungie membership id for the same reason: procedures that read
+     * that database key on it.
+     */
+    private async buildSession(
+        stored: StoredSession,
+        claims: AccessTokenClaims,
+        refreshUnavailable: boolean
+    ): Promise<Session> {
+        const bungieMembershipId = claims.bungieMembershipIds[0]
+        const record = bungieMembershipId
+            ? await prisma.user.findUnique({
+                  where: { id: bungieMembershipId },
+                  select: {
+                      name: true,
+                      image: true,
+                      createdAt: true,
+                      profiles: {
+                          select: {
+                              isPrimary: true,
+                              destinyMembershipId: true,
+                              destinyMembershipType: true,
+                              vanity: true
+                          }
+                      }
+                  }
+              })
+            : null
+
+        const accessTokenLive = stored.accessExpiresAt > Date.now()
+        const profiles = record?.profiles ?? []
+
+        return {
+            user: {
+                id: bungieMembershipId ?? claims.sub,
+                name: record?.name ?? null,
+                image: record?.image ?? null,
+                createdAt: record?.createdAt ?? new Date(stored.accessExpiresAt),
+                role: claims.role.toUpperCase() === "ADMIN" ? "ADMIN" : "USER",
+                bungieAccount: {
+                    refreshToken: null,
+                    accessToken: null,
+                    expiresAt: null,
+                    refreshExpiresAt: null
+                },
+                raidHubAccessToken: null,
+                profiles
+            },
+            primaryDestinyMembershipId: profiles.find(p => p.isPrimary)?.destinyMembershipId,
+            raidHubAccessToken: accessTokenLive
+                ? {
+                      value: stored.accessToken,
+                      expires: new Date(stored.accessExpiresAt).toISOString()
+                  }
+                : undefined,
+            errors: refreshUnavailable ? ["RaidHubAuthorizationError"] : [],
+            expires: new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000)
+        } as unknown as Session
+    }
+}
