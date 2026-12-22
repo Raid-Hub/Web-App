@@ -1,15 +1,12 @@
 "use client"
 
+import { History } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import {
-    RECENTLY_VISITED_LABELS,
-    RecentlyVisited,
-    type VisitedPage
-} from "~/lib/storage/recentlyVisited"
-import { Button } from "~/shad/button"
+import { RecentlyVisited, type VisitedPage } from "~/lib/storage/recentlyVisited"
+import { VisitedKindIcon } from "./VisitedKindIcon"
 
-const HOME_ENTRIES = 6
+const HOME_ENTRIES = 5
 
 export const HomeRecentlyVisited = () => {
     const [pages, setPages] = useState<VisitedPage[]>([])
@@ -21,27 +18,25 @@ export const HomeRecentlyVisited = () => {
     if (!pages.length) return null
 
     return (
-        <div className="border-line flex flex-col gap-1.5 border-t py-3 sm:flex-row sm:items-center sm:gap-4">
-            <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
-                Recently visited
+        <div className="text-muted-foreground flex max-w-4xl flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm">
+            <span className="text-subtle flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
+                <History className="size-3.5" />
+                Recent
             </span>
-            <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
-                {pages.slice(0, HOME_ENTRIES).map(page => (
-                    <li key={page.path} className="min-w-0">
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href={page.path} className="max-w-64">
-                                <span className="text-subtle font-normal">
-                                    {RECENTLY_VISITED_LABELS[page.kind]}
-                                </span>
-                                <span className="truncate">{page.title}</span>
-                            </Link>
-                        </Button>
-                    </li>
-                ))}
-            </ul>
+            {pages.slice(0, HOME_ENTRIES).map(page => (
+                <Link
+                    key={page.path}
+                    href={page.path}
+                    className="hover:text-foreground flex max-w-44 items-baseline gap-1.5 transition-colors">
+                    <VisitedKindIcon kind={page.kind} className="self-center" />
+                    <span className="text-foreground truncate underline-offset-4 hover:underline">
+                        {RecentlyVisited.displayTitle(page)}
+                    </span>
+                </Link>
+            ))}
             <button
                 type="button"
-                className="text-subtle hover:text-foreground self-start text-xs transition-colors sm:self-center"
+                className="text-subtle hover:text-foreground text-xs transition-colors"
                 onClick={() => {
                     RecentlyVisited.clear()
                     setPages([])

@@ -17,8 +17,32 @@ describe("RecentlyVisited.classify", () => {
             "board"
         )
         expect(RecentlyVisited.classify("/clans")).toBe("board")
+        expect(RecentlyVisited.classify("/analytics/weapon-meta")).toBe("stats")
         expect(RecentlyVisited.classify("/")).toBeNull()
         expect(RecentlyVisited.classify("/faq")).toBeNull()
+    })
+})
+
+describe("RecentlyVisited.displayTitle", () => {
+    test("drops the instance id and the leaderboard suffix so labels stay short", () => {
+        expect(
+            RecentlyVisited.displayTitle({
+                path: "/pgcr/17317099054",
+                title: "The Desert Perpetual (Epic) 17317099054"
+            })
+        ).toBe("The Desert Perpetual (Epic)")
+        expect(
+            RecentlyVisited.displayTitle({
+                path: "/leaderboards/individual/global/full-clears",
+                title: "Full Clears Leaderboards"
+            })
+        ).toBe("Full Clears")
+    })
+
+    test("keeps the clan leaderboard title whole", () => {
+        expect(RecentlyVisited.displayTitle({ path: "/clans", title: "Clan Leaderboards" })).toBe(
+            "Clan Leaderboards"
+        )
     })
 })
 

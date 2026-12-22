@@ -4,16 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
+import { VisitedKindIcon } from "~/components/home/VisitedKindIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
-import {
-    RECENTLY_VISITED_LABELS,
-    RecentlyVisited,
-    type VisitedPage
-} from "~/lib/storage/recentlyVisited"
+import { RecentlyVisited, type VisitedPage } from "~/lib/storage/recentlyVisited"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -116,10 +113,10 @@ export function SearchCommand() {
                                     router.push(page.path)
                                     setOpen(false)
                                 }}>
-                                <span className="text-subtle w-16 shrink-0 text-xs font-semibold tracking-wider uppercase">
-                                    {RECENTLY_VISITED_LABELS[page.kind]}
+                                <VisitedKindIcon kind={page.kind} className="size-5" />
+                                <span className="truncate">
+                                    {RecentlyVisited.displayTitle(page)}
                                 </span>
-                                <span className="truncate">{page.title}</span>
                             </CommandItem>
                         ))}
                     </CommandGroup>

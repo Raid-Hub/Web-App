@@ -29,8 +29,8 @@ export default async function Page() {
                     <HomeLogo />
                 </h1>
                 <HomeSearchButton />
+                <HomeRecentlyVisited />
             </div>
-            <HomeRecentlyVisited />
             <HomeQuickLinks />
             <section aria-labelledby="home-raids" className="border-line border-t pt-5">
                 <h2

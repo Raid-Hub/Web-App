@@ -1,6 +1,6 @@
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
-export type VisitedKind = "player" | "activity" | "clan" | "multi" | "board"
+export type VisitedKind = "player" | "activity" | "clan" | "multi" | "board" | "stats"
 
 export type VisitedPage = {
     path: string
@@ -13,8 +13,9 @@ export const RECENTLY_VISITED_LABELS: Record<VisitedKind, string> = {
     player: "Player",
     activity: "Activity",
     clan: "Clan",
-    multi: "Multi",
-    board: "Board"
+    multi: "Multi-activity report",
+    board: "Leaderboard",
+    stats: "Stats"
 }
 
 const STORAGE_KEY = "recentlyVisitedV1"
@@ -26,7 +27,7 @@ const KIND_BY_PREFIX: readonly (readonly [string, VisitedKind])[] = [
     ["/clan/", "clan"],
     ["/multi/", "multi"],
     ["/leaderboards/", "board"],
-    ["/analytics/", "board"]
+    ["/analytics/", "stats"]
 ]
 
 export class RecentlyVisited {
@@ -34,6 +35,13 @@ export class RecentlyVisited {
         if (path === "/clans") return "board"
         const match = KIND_BY_PREFIX.find(([prefix]) => path.startsWith(prefix))
         return match ? match[1] : null
+    }
+
+    static displayTitle(page: Pick<VisitedPage, "path" | "title">): string {
+        const withoutBoardSuffix = page.path.startsWith("/leaderboards/")
+            ? page.title.replace(/\s+Leaderboards?$/, "")
+            : page.title
+        return withoutBoardSuffix.replace(/\s+\d{9,}$/, "")
     }
 
     static merge(previous: readonly VisitedPage[], visit: VisitedPage): VisitedPage[] {
