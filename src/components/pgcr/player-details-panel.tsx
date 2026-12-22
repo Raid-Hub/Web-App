@@ -86,7 +86,10 @@ export const PlayerDetailsPanelWrapper = () => {
             className={cn(
                 "bg-background/80 fixed inset-0 top-auto bottom-0 z-50 transition-opacity duration-200 lg:top-0 lg:flex lg:items-center lg:justify-center",
                 selectedPlayer ? "opacity-100" : "pointer-events-none opacity-0"
-            )}>
+            )}
+            onClick={e => {
+                if (e.target === e.currentTarget) exitPlayerPanel()
+            }}>
             <Card className="relative mx-auto max-h-[88vh] w-full gap-0 overflow-hidden lg:max-h-[80vh] lg:max-w-3xl">
                 <PlayerDetailsPanel player={selectedPlayerData} onClose={() => exitPlayerPanel()} />
             </Card>
