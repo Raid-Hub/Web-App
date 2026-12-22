@@ -1,14 +1,15 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
-import { CheckCircle, LinkIcon, X } from "lucide-react"
+import { CheckCircle, ChevronLeft, ChevronRight, LinkIcon, X } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { bungieBannerEmblemUrl, bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { round } from "~/lib/math"
+import { shouldIgnoreKeyboardShortcut } from "~/lib/navigation/shortcuts"
 import {
     formatKdRelativeToAveragePercentage,
     formatTeamSharePercentage,
@@ -107,20 +108,62 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         query: { validatedSearchParams, get, set, tx, remove }
     } = usePGCRContext()
 
+    const playerIds = Array.from(scores.keys())
+    const playerIndex = playerIds.indexOf(player.playerInfo.membershipId)
+    const previousPlayerId = playerIds[playerIndex - 1]
+    const nextPlayerId = playerIds[playerIndex + 1]
+
+    const selectPlayer = useCallback(
+        (membershipId: string) =>
+            tx(({ set, remove }) => {
+                set("player", membershipId)
+                remove("character")
+            }),
+        [tx]
+    )
+
     useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            const playerParam = get("player")
-            if (e.key === "Escape" && playerParam) {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (!get("player")) return
+
+            if (e.key === "Escape") {
                 tx(({ remove }) => {
                     remove("player")
                     remove("character")
                 })
+                return
             }
+
+            if (
+                e.defaultPrevented ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.altKey ||
+                e.shiftKey ||
+                shouldIgnoreKeyboardShortcut(e) ||
+                (e.target instanceof Element &&
+                    e.target.closest(
+                        '[role="tablist"], [role="dialog"], [role="menu"], [role="listbox"], [role="radiogroup"]'
+                    ))
+            ) {
+                return
+            }
+
+            const targetId =
+                e.key === "ArrowLeft" || e.key === "ArrowUp"
+                    ? previousPlayerId
+                    : e.key === "ArrowRight" || e.key === "ArrowDown"
+                      ? nextPlayerId
+                      : undefined
+            if (!targetId) return
+
+            e.preventDefault()
+            selectPlayer(targetId)
         }
 
-        window.addEventListener("keydown", handleEscape)
-        return () => window.removeEventListener("keydown", handleEscape)
-    }, [get, tx])
+        window.addEventListener("keydown", handleKeyDown)
+        return () => window.removeEventListener("keydown", handleKeyDown)
+    }, [get, tx, previousPlayerId, nextPlayerId, selectPlayer])
 
     const selectedCharacter = validatedSearchParams.get("character")
     const activeCharacter = selectedCharacter
@@ -371,6 +414,31 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                 </span>
                             )}
                         </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Previous player (←)"
+                            aria-label="Previous player"
+                            className="size-7"
+                            disabled={!previousPlayerId}
+                            onClick={() => previousPlayerId && selectPlayer(previousPlayerId)}>
+                            <ChevronLeft className="size-5" />
+                        </Button>
+                        <span className="text-subtle text-xs tabular-nums">
+                            {playerIndex + 1} / {playerIds.length}
+                        </span>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Next player (→)"
+                            aria-label="Next player"
+                            className="size-7"
+                            disabled={!nextPlayerId}
+                            onClick={() => nextPlayerId && selectPlayer(nextPlayerId)}>
+                            <ChevronRight className="size-5" />
+                        </Button>
                     </div>
                     <Button
                         variant="ghost"
