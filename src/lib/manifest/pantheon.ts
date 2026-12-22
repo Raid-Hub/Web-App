@@ -12,6 +12,13 @@ export const PANTHEON_V2_CALUS_VERSION_ID = 132
 export const PANTHEON_V2_MORGETH_VERSION_ID = 133
 export const PANTHEON_V2_INSURRECTION_VERSION_ID = 134
 
+/** The three full-length Pantheon v2 versions; the other v2 versions are single-boss encounters. */
+export const PANTHEON_V2_FULL_VERSION_IDS: ReadonlySet<number> = new Set([
+    PANTHEON_V2_CALUS_VERSION_ID,
+    PANTHEON_V2_MORGETH_VERSION_ID,
+    PANTHEON_V2_INSURRECTION_VERSION_ID
+])
+
 /** Pantheon checkpoint labels drop the trailing difficulty adjective, e.g. "Oryx Exalted" -> "Oryx". */
 export const getPantheonCheckpointName = (versionName: string): string | null => {
     const parts = versionName.trim().split(/\s+/).filter(Boolean)
@@ -67,8 +74,3 @@ export const isPantheonVersionSunset = (
 
 export const getActivePantheonIds = (manifest: RaidHubManifestResponse) =>
     manifest.pantheonIds.filter(id => !manifest.activityDefinitions[id]?.isSunset)
-
-export const getPantheonVersionsForActivities = (
-    manifest: RaidHubManifestResponse,
-    activityIds: readonly number[]
-) => Array.from(new Set(activityIds.flatMap(id => manifest.versionsForActivity[id] ?? [])))

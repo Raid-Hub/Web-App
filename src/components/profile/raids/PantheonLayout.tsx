@@ -1,10 +1,10 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import RaidCard from "~/components/__deprecated__/profile/raids/RaidCard"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { PANTHEON_V2_FULL_VERSION_IDS } from "~/lib/manifest/pantheon"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RaidCardContext } from "./RaidCardContext"
+import RaidCard from "./card/RaidCard"
 
 const getPantheonSectionTitle = (activityName: string) => {
     if (activityName === "Pantheon") return activityName
@@ -13,15 +13,13 @@ const getPantheonSectionTitle = (activityName: string) => {
 }
 
 const PantheonSectionHeader = ({ title }: { title: string }) => (
-    <header className="border-border/40 border-b pb-3">
+    <header className="border-line border-b pb-3">
         {title !== "Pantheon" && (
-            <span className="text-muted-foreground block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+            <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
                 Pantheon
             </span>
         )}
-        <h3 className="text-foreground/95 truncate text-base font-semibold tracking-tight sm:text-lg">
-            {title}
-        </h3>
+        <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
     </header>
 )
 
@@ -38,7 +36,7 @@ const PantheonModeGrid = ({
     isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
 }) => (
-    <Grid as="section" $minCardWidth={325} $minCardWidthMobile={300} $fullWidth $relative>
+    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {modes
             .toSorted((a, b) => b - a)
             .map(mode => (
@@ -51,7 +49,7 @@ const PantheonModeGrid = ({
                     <RaidCard leaderboardEntry={null} isExpanded={isExpanded} />
                 </RaidCardContext>
             ))}
-    </Grid>
+    </section>
 )
 
 export const PantheonLayout = ({
@@ -85,10 +83,11 @@ export const PantheonLayout = ({
                         versionId =>
                             versionDefinitions[versionId]?.associatedActivityId === activityId
                     )
+                    const fullVersions = modes.filter(id => PANTHEON_V2_FULL_VERSION_IDS.has(id))
                     return {
                         activityId,
                         title: getPantheonSectionTitle(getActivityString(activityId)),
-                        modes
+                        modes: fullVersions.length > 0 ? fullVersions : modes
                     }
                 })
                 .filter(section => section.modes.length > 0),

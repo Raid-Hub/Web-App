@@ -1,5 +1,5 @@
+import { isIndexedDBAvailable } from "~/lib/dexie/isIndexedDBAvailable"
 import { BungieHTTPError, BungiePlatformError } from "~/models/BungieAPIError"
-import { isIndexedDBAvailable } from "~/util/dexie/dexie"
 import type { SentryCaptureContext } from "./types"
 
 export type { SentryCaptureContext } from "./types"

@@ -61,7 +61,7 @@ export const BlacklistModal = ({ open, onOpenChange, onSuccess }: BlacklistModal
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
-                                <Ban className="h-5 w-5 text-red-500" />
+                                <Ban className="text-destructive h-5 w-5" />
                                 Blacklist Instance
                             </DialogTitle>
                             <DialogDescription>

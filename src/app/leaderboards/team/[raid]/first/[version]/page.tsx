@@ -1,13 +1,12 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { findPantheonVersionByPath } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type RaidHubManifestResponse } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
-import { Splash } from "../../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -15,14 +14,17 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: {
+    params: Promise<{
         raid: string
         version: string
-    }
-    searchParams: Record<string, string>
+    }>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const tryGetDefinitions = (params: DynamicParams["params"], manifest: RaidHubManifestResponse) => {
+const tryGetDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
     if (params.raid === "pantheon") {
         const version = findPantheonVersionByPath(manifest, params.version)
         if (!version?.associatedActivityId) {
@@ -55,11 +57,15 @@ const tryGetDefinitions = (params: DynamicParams["params"], manifest: RaidHubMan
     }
 }
 
-const getDefinitions = (params: DynamicParams["params"], manifest: RaidHubManifestResponse) => {
+const getDefinitions = (
+    params: Awaited<DynamicParams["params"]>,
+    manifest: RaidHubManifestResponse
+) => {
     return tryGetDefinitions(params, manifest)
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = tryGetDefinitions(params, manifest)
     if (!definitions) {
@@ -93,7 +99,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definitions = getDefinitions(params, manifest)
     if (!definitions) {
@@ -104,23 +112,18 @@ export default async function Page({ params, searchParams }: DynamicParams) {
 
     return (
         <Leaderboard
-            heading={
-                <Splash
-                    tertiaryTitle={isPantheon ? activity.name : "First Completion Leaderboards"}
+            heading={actions => (
+                <PageHeader
+                    label={isPantheon ? activity.name : "First Completion Leaderboards"}
                     title={isPantheon ? version.name : "First Completions Leaderboard"}
-                    subtitle={
+                    description={
                         isPantheon
                             ? "First Completions Leaderboard"
                             : `${version.name} ${activity.name}`
-                    }>
-                    <CloudflareActivitySplash
-                        activityId={isPantheon ? version.associatedActivityId! : activity.id}
-                        versionId={isPantheon ? version.id : undefined}
-                        fill
-                        className="z-[-1]"
-                    />
-                </Splash>
-            }
+                    }
+                    actions={actions}
+                />
+            )}
             hasPages
             hasSearch
             external={false}

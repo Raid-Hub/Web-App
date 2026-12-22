@@ -1,10 +1,16 @@
 import { PageWrapper } from "~/components/PageWrapper"
+import { Skeleton } from "~/shad/skeleton"
 
-// TODO
 export default function LoadingSuspense() {
     return (
         <PageWrapper>
-            <h1>Loading...</h1>
+            <div role="status" aria-label="Loading" className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-8 w-64" />
+                </div>
+                <Skeleton className="h-64 w-full" />
+            </div>
         </PageWrapper>
     )
 }

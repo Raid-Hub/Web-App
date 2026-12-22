@@ -10,7 +10,7 @@ export const useRaidHubBlacklist = (
     const session = useSession()
     const headers = session.data?.raidHubAccessToken?.value
         ? {
-              Authorization: `Bearer ${session.data?.raidHubAccessToken?.value}`
+              Authorization: `Bearer ${session.data.raidHubAccessToken.value}`
           }
         : undefined
 

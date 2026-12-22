@@ -2,22 +2,26 @@
 
 import type { ClanBanner } from "bungie-net-core/models"
 import { useClanBanner } from "~/hooks/dexie"
-import { bungieClanBannerBannerLayerUrl } from "~/util/destiny"
+import { bungieClanBannerBannerLayerUrl } from "~/lib/destiny"
+import { type ResolvedClanBanner } from "~/lib/storage/recentlyVisited"
 
 const mast =
     "https://cdn.raidhub.io/cdn-cgi/imagedelivery/85AvSk7Z9-QdHfmk4t5dsw/3be0c292-1e86-4206-189a-ab6cd337d900/medium"
 
-export const ClanBannerComponent = ({
+export const ClanBannerComponent = (props: { id: string; data: ClanBanner; sx: number }) => {
+    const bannerData = useClanBanner(props.data)
+    return <ClanBannerSvg id={props.id} bannerData={bannerData} sx={props.sx} />
+}
+
+export const ClanBannerSvg = ({
     id,
-    data,
+    bannerData,
     sx
 }: {
     id: string
-    data: ClanBanner
+    bannerData: ResolvedClanBanner
     sx: number
 }) => {
-    const bannerData = useClanBanner(data)
-
     const mastWidthRaw = 9.4 * sx
     const mastWidth = `${mastWidthRaw}px`
     const mastHeight = `${mastWidthRaw * (768 / 368)}px`

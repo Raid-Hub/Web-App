@@ -9,17 +9,39 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    serverExternalPackages: ["supports-color"],
+    outputFileTracingIncludes: {
+        "/**/*": ["./node_modules/.prisma/client/query_compiler_bg.wasm"]
+    },
     experimental: {
-        // Disabled: experimental React + PPR causes client DOM reconciliation errors on profile/vanity/PGCR routes.
-        serverComponentsExternalPackages: ["supports-color"]
+        // Next 15 defaults both to 0; these are the Next 14 client router cache durations (seconds).
+        staleTimes: { dynamic: 30, static: 180 }
+    },
+    // workerd has no filesystem, so files imported with ?inline are embedded as data URLs.
+    webpack: config => {
+        // Next's image loader would turn the png into a JS module, so keep it off ?inline imports.
+        for (const rule of config.module.rules) {
+            if (
+                rule.test instanceof RegExp &&
+                rule.resourceQuery?.not &&
+                rule.test.test("logo.png")
+            ) {
+                rule.resourceQuery.not.push(/inline/)
+            }
+        }
+        config.module.rules.push({
+            test: /\.(ttf|png)$/,
+            resourceQuery: /inline/,
+            type: "asset",
+            parser: { dataUrlCondition: { maxSize: Infinity } }
+        })
+        return config
     },
     reactStrictMode: false,
-    compiler: {
-        styledComponents: true
-    },
     env: {
         APP_ENV: process.env.APP_ENV,
         APP_VERSION: process.env.APP_VERSION,
+        DEPLOY_URL: process.env.DEPLOY_URL,
         BUNGIE_API_KEY: process.env.BUNGIE_API_KEY,
         RAIDHUB_API_URL: process.env.RAIDHUB_API_URL ?? "https://api.raidhub.io",
         RAIDHUB_API_KEY: process.env.RAIDHUB_API_KEY,
@@ -29,13 +51,7 @@ const nextConfig = {
         SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
     images: {
-        remotePatterns: [
-            /** Only optimize images from our cdn */
-            {
-                protocol: "https",
-                hostname: "cdn.raidhub.io"
-            }
-        ]
+        remotePatterns: [{ protocol: "https", hostname: "cdn.raidhub.io" }]
     },
     redirects: async () => {
         return [

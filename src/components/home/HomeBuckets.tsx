@@ -4,23 +4,20 @@ import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
+import {
+    PANTHEON_COMMUNITY_RACE_VERSION_ID,
+    PANTHEON_V2_FULL_VERSION_IDS
+} from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
-import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
+import { Card, CardArt, CardArtCaption } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
 type LinkSection = { title: string; links: LinkItem[] }
 
-const cardClass =
-    "border-border/60 bg-card/65 flex h-full flex-col gap-0 overflow-hidden rounded-lg py-0 shadow-sm"
-const headerClass = "relative h-28 cursor-pointer p-0 md:cursor-default"
-const contentClass =
-    "divide-border/50 bg-muted/15 divide-y overflow-hidden p-0 transition-all duration-200 md:block"
-const rowClass =
-    "hover:bg-raidhub/5 group flex items-center justify-between gap-3 px-4 py-2 transition-colors"
+const collapseClass = "overflow-hidden transition-all duration-200"
 
 export const Buckets = () => {
     const {
@@ -51,8 +48,22 @@ export const Buckets = () => {
         [pantheonIds, getActivityDefinition]
     )
 
+    const sunsetReleaseDate =
+        sunsetPantheonId != null ? getActivityDefinition(sunsetPantheonId)?.releaseDate : null
+    const sunsetIndex = sunsetReleaseDate
+        ? raidsFromEpic.findIndex(
+              raid => raid.releaseDate != null && raid.releaseDate < sunsetReleaseDate
+          )
+        : -1
+    const raidsBeforeSunset =
+        sunsetIndex === -1 ? raidsFromEpic : raidsFromEpic.slice(0, sunsetIndex)
+    const raidsAfterSunset = sunsetIndex === -1 ? [] : raidsFromEpic.slice(sunsetIndex)
+    const sunsetCard = pantheonSunsetVersions.length > 0 && (
+        <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
+    )
+
     return (
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-stretch gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:h-full">
             {raidsBeforeEpic.map(raid => (
                 <RaidCard key={raid.id} raid={raid} />
             ))}
@@ -61,14 +72,16 @@ export const Buckets = () => {
                     activityId={activePantheonIds[0] ?? null}
                     versions={activePantheonVersions}
                     includeCommunityRace
+                    wide
                 />
             )}
-            {raidsFromEpic.map(raid => (
+            {raidsBeforeSunset.map(raid => (
                 <RaidCard key={raid.id} raid={raid} />
             ))}
-            {pantheonSunsetVersions.length > 0 && (
-                <PantheonCard activityId={sunsetPantheonId} versions={pantheonSunsetVersions} />
-            )}
+            {sunsetCard}
+            {raidsAfterSunset.map(raid => (
+                <RaidCard key={raid.id} raid={raid} />
+            ))}
         </div>
     )
 }
@@ -89,8 +102,10 @@ function SplashHeader({
     versionId,
     releaseDate,
     expanded,
-    onToggle
+    onToggle,
+    className
 }: {
+    className?: string
     title: string
     activityId?: number | null
     versionId?: number | null
@@ -101,72 +116,63 @@ function SplashHeader({
     const formattedReleaseDate = formatReleaseDate(releaseDate)
 
     return (
-        <CardHeader className={headerClass} onClick={onToggle}>
+        <CardArt className={cn("cursor-pointer md:cursor-default", className)} onClick={onToggle}>
             {activityId ? (
                 <CloudflareActivitySplash
                     activityId={activityId}
                     versionId={versionId ?? undefined}
                     alt=""
                     fill
-                    className="object-cover object-[center_30%] brightness-[0.8]"
+                    sizes="(min-width: 1536px) 25vw, (min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover object-[center_30%]"
                 />
             ) : (
                 <div className="bg-muted h-full w-full" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
-            <div className="absolute right-10 bottom-3 left-4 z-1 flex min-w-0 flex-col gap-0.5">
-                {formattedReleaseDate ? (
-                    <span className="text-[10px] font-normal tracking-wide text-white/50 uppercase tabular-nums drop-shadow-md">
-                        {formattedReleaseDate}
-                    </span>
-                ) : null}
-                <CardTitle className="truncate text-lg font-bold text-white/95 drop-shadow-md">
-                    {title}
-                </CardTitle>
-            </div>
+            <CardArtCaption
+                className="max-md:right-10"
+                label={formattedReleaseDate}
+                title={title}
+            />
             <ChevronRight
                 className={cn(
                     "absolute right-4 bottom-3.5 z-1 size-4 text-white/70 transition-transform md:hidden",
                     expanded && "rotate-90"
                 )}
             />
-        </CardHeader>
+        </CardArt>
     )
 }
 
 function LinkRow({ href, label, accent }: LinkItem) {
-    const isGold = accent === "gold"
-
     return (
-        <Link href={href} className={cn(rowClass, isGold && "hover:bg-raidhub/8")}>
-            <span
-                className={cn(
-                    "min-w-0 text-sm transition-colors",
-                    isGold
-                        ? "text-raidhub/80 group-hover:text-raidhub"
-                        : "text-foreground/75 group-hover:text-raidhub"
-                )}>
-                {label}
-            </span>
-            <ChevronRight
-                className={cn(
-                    "size-3.5 shrink-0 transition-colors",
-                    isGold
-                        ? "text-raidhub/60 group-hover:text-raidhub"
-                        : "text-muted-foreground/70 group-hover:text-raidhub"
-                )}
-            />
+        <Link
+            href={href}
+            className={cn(
+                "hover:text-foreground whitespace-nowrap hover:underline",
+                accent === "gold" ? "text-raidhub" : "text-foreground"
+            )}>
+            {label}
         </Link>
     )
 }
 
-function SplitLinkSection({ title, links }: LinkSection) {
+function SplitLinkSection({
+    title,
+    links,
+    row = false,
+    wideLabel = false
+}: LinkSection & { row?: boolean; wideLabel?: boolean }) {
     return (
-        <div className="border-border/50 flex border-b last:border-b-0">
-            <div className="border-border/50 bg-muted/25 text-foreground/85 flex w-[42%] shrink-0 items-center border-r px-4 py-2 text-sm leading-snug">
+        <div className={cn("min-w-0 px-3 py-2.5", row && "flex items-baseline gap-4 px-4 py-2")}>
+            <div
+                className={cn(
+                    "text-muted-foreground text-xs leading-5 font-semibold tracking-wider uppercase",
+                    row ? cn("shrink-0", wideLabel ? "w-40" : "w-24") : "mb-1"
+                )}>
                 {title}
             </div>
-            <div className="divide-border/50 bg-background/25 flex min-w-0 flex-1 flex-col divide-y">
+            <div className="flex flex-col text-sm leading-6">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
@@ -184,7 +190,7 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     )
 
     return (
-        <Card className={cardClass}>
+        <Card className="gap-0">
             <SplashHeader
                 title={raid.name}
                 activityId={raid.id}
@@ -192,18 +198,18 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardContent
+            <div
                 className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
+                    "border-line divide-line flex flex-col divide-y border-t",
+                    collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {sections.map(section => (
-                    <SplitLinkSection key={section.title} {...section} />
+                    <SplitLinkSection key={section.title} row {...section} />
                 ))}
-            </CardContent>
+            </div>
         </Card>
     )
 }
@@ -217,11 +223,13 @@ const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
 function PantheonCard({
     activityId,
     versions,
-    includeCommunityRace = false
+    includeCommunityRace = false,
+    wide = false
 }: {
     activityId: number | null
     versions: readonly number[]
     includeCommunityRace?: boolean
+    wide?: boolean
 }) {
     const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
@@ -229,57 +237,68 @@ function PantheonCard({
         (activityId != null ? getActivityDefinition(activityId)?.name : null) ?? "The Pantheon"
     const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
 
-    const versionGroups = useMemo(
-        () =>
-            versions
-                .toSorted((a, b) => b - a)
-                .map(version => {
-                    const path = getUrlPathForVersion(version)
-                    if (!path) return null
+    const versionGroups = useMemo(() => {
+        const allEntries = versions
+            .toSorted((a, b) => b - a)
+            .flatMap(version => {
+                const path = getUrlPathForVersion(version)
+                return path ? [{ version, path, name: getVersionString(version) }] : []
+            })
+        const fullVersions = allEntries.filter(e => PANTHEON_V2_FULL_VERSION_IDS.has(e.version))
+        const entries = fullVersions.length > 0 ? fullVersions : allEntries
 
-                    return {
-                        title: getVersionString(version),
-                        links: [
-                            ...(includeCommunityRace &&
-                            version === PANTHEON_COMMUNITY_RACE_VERSION_ID
-                                ? [PANTHEON_COMMUNITY_RACE_LINK]
-                                : []),
-                            {
-                                href: `/leaderboards/team/pantheon/first/${path}`,
-                                label: "First Completions"
-                            },
-                            {
-                                href: `/leaderboards/individual/pantheon/${path}/freshClears`,
-                                label: "Full Clears"
-                            }
-                        ]
-                    }
-                })
-                .filter((group): group is LinkSection => group != null),
-        [versions, getVersionString, getUrlPathForVersion, includeCommunityRace]
-    )
+        const groups: LinkSection[] = [
+            {
+                title: "First Completions",
+                links: [
+                    ...(includeCommunityRace &&
+                    allEntries.some(e => e.version === PANTHEON_COMMUNITY_RACE_VERSION_ID)
+                        ? [PANTHEON_COMMUNITY_RACE_LINK]
+                        : []),
+                    ...entries.map(e => ({
+                        href: `/leaderboards/team/pantheon/first/${e.path}`,
+                        label: e.name
+                    }))
+                ]
+            },
+            {
+                title: "Full Clears",
+                links: entries.map(e => ({
+                    href: `/leaderboards/individual/pantheon/${e.path}/freshClears`,
+                    label: e.name
+                }))
+            }
+        ]
+
+        return groups.filter(group => group.links.length > 0)
+    }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
 
     return (
-        <Card className={cardClass}>
+        <Card className={cn("gap-0", wide && "md:col-span-full md:flex-row")}>
             <SplashHeader
+                className={cn(
+                    wide &&
+                        "md:h-auto md:min-h-32 md:w-[calc((100%-1rem)/2)] md:shrink-0 xl:w-[calc((100%-2rem)/3)]"
+                )}
                 title={title}
                 activityId={activityId}
                 releaseDate={releaseDate}
                 expanded={expanded}
                 onToggle={() => setExpanded(e => !e)}
             />
-            <CardContent
+            <div
                 className={cn(
-                    contentClass,
-                    "flex flex-1 flex-col divide-y-0",
+                    "border-line divide-line flex flex-col divide-y border-t",
+                    wide && "md:flex-1 md:border-t-0 md:border-l",
+                    collapseClass,
                     expanded
                         ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:opacity-0"
+                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {versionGroups.map(group => (
-                    <SplitLinkSection key={group.title} {...group} />
+                    <SplitLinkSection key={group.title} row wideLabel {...group} />
                 ))}
-            </CardContent>
+            </div>
         </Card>
     )
 }

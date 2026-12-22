@@ -20,7 +20,7 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
                 return (
                     <kbd
                         key={key}
-                        className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs font-medium text-zinc-200">
+                        className="bg-raise text-foreground px-1.5 py-0.5 text-xs font-medium">
                         {label}
                     </kbd>
                 )
@@ -30,8 +30,8 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
 }
 
 export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
-    const { userAgent } = useLocale()
-    const modKey = userAgent.device.vendor?.toLowerCase().includes("apple") ? "⌘" : "Ctrl"
+    const { device } = useLocale()
+    const modKey = device.isApple ? "⌘" : "Ctrl"
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>

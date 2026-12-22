@@ -4,13 +4,12 @@ import { CheckCircle, Clock, MapPin, TriangleAlert, Users, XCircle } from "lucid
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
 import { formatTimeRangeTitle } from "~/lib/pgcr/time-range-title"
-import { cn } from "~/lib/tw"
-import { Badge } from "~/shad/badge"
-import { CardHeader } from "~/shad/card"
-import { secondsToHMS } from "~/util/presentation/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
+import { PageHeader } from "~/shad/page-header"
+import { CloudflareActivitySplash } from "../CloudflareImage"
+import { HoverNote } from "./hover-note"
 import { PGCRDate } from "./pgcr-date"
 import { PGCRFeats } from "./pgcr-feats"
-import { PGCRHeaderBackground } from "./pgcr-header-bg"
 import { PGCRMenu } from "./pgcr-menu"
 import { PGCRTags } from "./pgcr-tags"
 
@@ -21,100 +20,93 @@ export const PGCRHeader = () => {
     const completedCount = data.players.reduce((acc, player) => +player.completed + acc, 0)
 
     return (
-        <PGCRHeaderBackground activityId={data.activityId} versionId={data.versionId}>
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30 backdrop-blur-[2px]" />
-            <CardHeader className="relative z-10 flex flex-col gap-2 p-2 md:p-6">
-                <div className="inline-flex gap-4">
-                    <PGCRDate />
-                    {data.isBlacklisted && (
-                        <div
-                            title="This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles"
-                            className="flex-1 rounded-full bg-amber-600/20">
-                            <TriangleAlert className="size-8 p-1.5 text-amber-400" />
-                        </div>
-                    )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-bold tracking-tight text-white md:text-4xl">
-                        {getPgcrDisplayTitle(data.metadata)}
-                    </h1>
-
-                    <div
-                        title={data.completed ? "Activity Cleared" : "Activity Not Cleared"}
-                        className={cn(
-                            "rounded-full p-1",
-                            data.completed
-                                ? "bg-green-500/30 text-green-400"
-                                : "bg-red-500/30 text-red-400"
-                        )}>
-                        {data.completed ? (
-                            <CheckCircle className="h-7 w-7 p-1" />
-                        ) : (
-                            <XCircle className="h-7 w-7 p-1" />
-                        )}
-                    </div>
-
-                    {!data.fresh && (
-                        <div
-                            title={
-                                data.fresh === null
-                                    ? "This activity may or may not be a checkpoint"
-                                    : "This activity was started from a checkpoint"
-                            }
-                            className={cn(
-                                "rounded-full p-1",
-                                data.fresh === null
-                                    ? "bg-purple-500/30 text-purple-400"
-                                    : "bg-pink-500/30 text-pink-400"
-                            )}>
-                            <MapPin className="h-7 w-7 p-1" />
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    {data.metadata.isRaid && (
-                        <Badge
-                            variant="secondary"
-                            className="bg-primary/90 text-primary-foreground text-sm">
-                            {data.isContest ? "Contest" : data.metadata.versionName}
-                        </Badge>
-                    )}
-                    {data.difficultyTier === "adventure" && (
-                        <Badge
-                            variant="secondary"
-                            className="bg-amber-600/90 text-sm text-amber-50">
-                            Adventure
-                        </Badge>
-                    )}
-
-                    <PGCRTags />
-                    <PGCRFeats />
-                </div>
-                <div className="mt-4 flex items-center justify-center gap-4">
-                    <div
-                        title={formatTimeRangeTitle(startDate, endDate)}
-                        className="flex items-center gap-2 text-zinc-300">
-                        <Clock className="h-3 w-3 md:h-4 md:w-4" />
-                        <span className="text-xs md:text-sm">
-                            {secondsToHMS(data.duration, false)}
+        <div className="border-line relative mb-6 overflow-hidden border">
+            <div className="absolute inset-y-0 right-0 w-full max-w-[960px] [mask-image:linear-gradient(to_right,transparent,black_40%)]">
+                <CloudflareActivitySplash
+                    activityId={data.activityId}
+                    versionId={data.versionId}
+                    alt=""
+                    fill
+                    sizes="960px"
+                    className="object-cover object-[center_30%]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/20" />
+            </div>
+            <div className="absolute top-3 right-3 z-10">
+                <PGCRMenu />
+            </div>
+            <div className="relative py-5 pr-24 pl-5">
+                <PageHeader
+                    className="mb-0"
+                    label={<PGCRDate />}
+                    title={
+                        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                            {getPgcrDisplayTitle(data.metadata)}
+                            <HoverNote
+                                className="inline-flex"
+                                note={data.completed ? "Activity Cleared" : "Activity Not Cleared"}>
+                                {data.completed ? (
+                                    <CheckCircle className="text-status-success size-5" />
+                                ) : (
+                                    <XCircle className="text-status-error size-5" />
+                                )}
+                            </HoverNote>
+                            {!data.fresh && (
+                                <HoverNote
+                                    className="inline-flex"
+                                    note={
+                                        data.fresh === null
+                                            ? "This activity may or may not be a checkpoint"
+                                            : "This activity was started from a checkpoint"
+                                    }>
+                                    <MapPin
+                                        className={
+                                            data.fresh === null
+                                                ? "text-subtle size-5"
+                                                : "text-status-warning size-5"
+                                        }
+                                    />
+                                </HoverNote>
+                            )}
+                            {data.isBlacklisted && (
+                                <HoverNote
+                                    className="inline-flex"
+                                    note="This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles">
+                                    <TriangleAlert className="text-status-warning size-5" />
+                                </HoverNote>
+                            )}
                         </span>
-                    </div>
-                    {(data.playerCount > 3 || !data.completed) && (
-                        <Badge
-                            variant="outline"
-                            title={`${completedCount} of ${data.playerCount} players completed the activity`}
-                            className="bg-background/70 flex items-center gap-1 border-zinc-700 whitespace-nowrap">
-                            <Users className="h-3 w-3" />
-                            <span>{data.playerCount} Players</span>
-                        </Badge>
-                    )}
-                </div>
-
-                <div className="absolute top-2 right-2 flex items-center gap-2">
-                    <PGCRMenu />
-                </div>
-            </CardHeader>
-        </PGCRHeaderBackground>
+                    }
+                    description={
+                        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            {data.metadata.isRaid && (
+                                <span className="text-foreground font-semibold">
+                                    {data.isContest ? "Contest" : data.metadata.versionName}
+                                </span>
+                            )}
+                            {data.difficultyTier === "adventure" && (
+                                <span className="text-status-warning font-semibold">Adventure</span>
+                            )}
+                            <PGCRTags />
+                            <PGCRFeats />
+                            <HoverNote
+                                className="inline-flex items-center gap-1.5 tabular-nums"
+                                note={formatTimeRangeTitle(startDate, endDate)}>
+                                <Clock className="size-4" />
+                                {secondsToHMS(data.duration, false)}
+                            </HoverNote>
+                            {(data.playerCount > 3 || !data.completed) && (
+                                <HoverNote
+                                    className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums"
+                                    note={`${completedCount} of ${data.playerCount} players completed the activity`}>
+                                    <Users className="size-4" />
+                                    {data.playerCount} Players
+                                </HoverNote>
+                            )}
+                        </span>
+                    }
+                />
+            </div>
+        </div>
     )
 }

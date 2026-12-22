@@ -1,15 +1,16 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
-import { ClanComponent } from "~/components/__deprecated__/clan/Clan"
+import { ClanComponent } from "~/components/clan/Clan"
 import { PageWrapper } from "~/components/PageWrapper"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { isValidClanGroupId } from "~/lib/destiny/routeParams"
 import { baseMetadata } from "~/lib/metadata"
-import { fixClanName } from "~/util/destiny/fixClanName"
-import { isValidClanGroupId } from "~/util/destiny/routeParams"
 import { getClan, type PageProps } from "../server"
 
 export const revalidate = 0
 
-export default async function Page({ params }: PageProps) {
+export default async function Page(props: PageProps) {
+    const params = await props.params
     if (!isValidClanGroupId(params.groupId)) {
         notFound()
     }
@@ -26,7 +27,8 @@ export default async function Page({ params }: PageProps) {
     )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+    const params = await props.params
     if (!isValidClanGroupId(params.groupId)) {
         notFound()
     }

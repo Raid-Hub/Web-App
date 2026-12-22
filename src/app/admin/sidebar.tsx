@@ -58,9 +58,9 @@ export function AdminSidebar() {
 
     return (
         <Sidebar>
-            <SidebarHeader className="border-b border-white/10 py-4">
+            <SidebarHeader className="border-line border-b py-4">
                 <Link href="/admin">
-                    <h1 className="px-2 text-2xl font-semibold">Admin Dashboard</h1>
+                    <span className="px-2 text-lg font-semibold">Admin Dashboard</span>
                 </Link>
             </SidebarHeader>
             <SidebarContent className="px-2 py-4 lg:px-4">
@@ -78,21 +78,20 @@ export function AdminSidebar() {
                 </SidebarMenu>
             </SidebarContent>
             {session.data && (
-                <SidebarFooter className="border-t border-white/10 p-4">
+                <SidebarFooter className="border-line border-t p-4">
                     <div className="flex items-center gap-3">
-                        <Avatar className="size-8 border-1 border-zinc-800 md:size-12">
+                        <Avatar className="border-line size-8 border md:size-12">
                             <AvatarImage
-                                className="rounded-sm"
                                 src={session.data.user.image ?? ""}
                                 alt={session.data.user.name ?? ""}
                             />
-                            <AvatarFallback className="rounded-md bg-zinc-800">
+                            <AvatarFallback className="bg-raise">
                                 {session.data.user.name?.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
                             <span className="text-sm font-medium">{session.data.user.name}</span>
-                            <span className="text-xs text-white/60">{session.data.user.id}</span>
+                            <span className="text-subtle text-xs">{session.data.user.id}</span>
                         </div>
                     </div>
                 </SidebarFooter>
