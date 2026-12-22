@@ -13,8 +13,8 @@ import { WeaponTables } from "./WeaponTables"
 type SortKey = "kills" | "usage"
 
 export default function Page() {
-    const { locale, userAgent } = useLocale()
-    const count = userAgent.device.type === "mobile" ? 10 : 25
+    const { locale, device } = useLocale()
+    const count = device.isMobile ? 10 : 25
 
     const { set: setParam, get: getParam } = useQueryParams(
         z.object({

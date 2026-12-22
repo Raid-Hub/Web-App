@@ -5,9 +5,9 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useSearchContext } from "~/components/search/search-provider"
 
 export default function SearchBar() {
-    const { userAgent } = useLocale()
+    const { device } = useLocale()
     const [, setOpen] = useSearchContext()
-    const OSKey = userAgent.device.vendor?.toLowerCase().includes("apple") ? "⌘" : "ctrl"
+    const OSKey = device.isApple ? "⌘" : "ctrl"
 
     return (
         <div

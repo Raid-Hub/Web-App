@@ -2,8 +2,8 @@
 
 import { match } from "@formatjs/intl-localematcher"
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
-import { userAgentFromString } from "next/server"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { parseDevice, unknownDevice, type Device } from "~/lib/device"
 
 function isSupportedLocaleTag(locale: string): boolean {
     const trimmed = locale.trim()
@@ -34,7 +34,7 @@ const LanguageContext = createContext<
     | {
           locale: string
           manifestLanguage: DestinyManifestLanguage
-          userAgent: ReturnType<typeof userAgentFromString>
+          device: Device
       }
     | undefined
 >(undefined)
@@ -42,7 +42,7 @@ const LanguageContext = createContext<
 export function LocaleManager(props: { children: ReactNode } | null) {
     const children = props?.children ?? null
     const [locale, setLocale] = useState<string>("en-US")
-    const [userAgent, setUserAgent] = useState(userAgentFromString(""))
+    const [device, setDevice] = useState<Device>(unknownDevice)
     const [manifestLanguage, setManifestLanguage] = useState<DestinyManifestLanguage>("en")
 
     useEffect(() => {
@@ -68,7 +68,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
                 .replace(/-hant$/i, "-cht") as DestinyManifestLanguage
         )
 
-        setUserAgent(userAgentFromString(navigator.userAgent))
+        setDevice(parseDevice(navigator.userAgent))
 
         document.documentElement.setAttribute("lang", matchedLanguage)
     }, [])
@@ -78,7 +78,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
             value={{
                 locale,
                 manifestLanguage,
-                userAgent
+                device
             }}>
             {children}
         </LanguageContext.Provider>

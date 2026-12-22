@@ -10,12 +10,12 @@ import {
     DB_VERSION,
     isDexieConnectionLostError,
     isDexieManifestStorageError,
-    isIndexedDBAvailable,
     recoverDexieDatabase,
     useDexie,
     type CustomDexieTable,
     type CustomDexieTableDefinition
 } from "~/lib/dexie/dexie"
+import { isIndexedDBAvailable } from "~/lib/dexie/isIndexedDBAvailable"
 import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
 import { type BungiePlatformError } from "~/models/BungieAPIError"
 import { ManifestStatusOverlay } from "../overlays/ManifestStatusOverlay"

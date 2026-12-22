@@ -20,6 +20,7 @@ import Dexie from "dexie"
 import type ClientBungieClient from "~/services/bungie/ClientBungieClient"
 import { type Prettify, type RGBA } from "~/types/generic"
 import { o } from "../o"
+import { isIndexedDBAvailable } from "./isIndexedDBAvailable"
 
 /**
  * The version of the Dexie database.
@@ -400,14 +401,6 @@ class CustomDexie extends Dexie implements Tables {
         ])
 
         return newManifestVersion
-    }
-}
-
-export function isIndexedDBAvailable(): boolean {
-    try {
-        return typeof indexedDB !== "undefined"
-    } catch {
-        return false
     }
 }
 
