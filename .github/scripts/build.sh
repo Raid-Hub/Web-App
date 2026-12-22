@@ -1,7 +1,7 @@
 set -e
 
-if [ "$VERCEL_ENV" = "preview" ] && [ "$VERCEL_GIT_COMMIT_REF" != "main" ]; then
-    echo "Pull request preview builds are paused; skipping the build."
+if [ "$PAUSE_PREVIEW_BUILDS" = "true" ] && [ "$VERCEL_ENV" = "preview" ] && [ "$VERCEL_GIT_COMMIT_REF" != "main" ]; then
+    echo "Pull request preview builds are paused (PAUSE_PREVIEW_BUILDS=true); skipping the build."
     exit 0
 fi
 
