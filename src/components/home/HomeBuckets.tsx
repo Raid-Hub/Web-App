@@ -128,7 +128,7 @@ function LinkRow({ href, label, accent }: LinkItem) {
             href={href}
             className={cn(
                 "hover:text-foreground whitespace-nowrap hover:underline",
-                accent === "gold" ? "text-raidhub" : "text-muted-foreground"
+                accent === "gold" ? "text-raidhub" : "text-foreground"
             )}>
             {label}
         </Link>
@@ -138,10 +138,10 @@ function LinkRow({ href, label, accent }: LinkItem) {
 function SplitLinkSection({ title, links }: LinkSection) {
     return (
         <div className="flex gap-3 px-4 py-2">
-            <div className="text-subtle w-20 shrink-0 text-xs leading-5 font-semibold tracking-wider uppercase">
+            <div className="text-muted-foreground w-24 shrink-0 text-xs leading-6 font-semibold tracking-wider uppercase">
                 {title}
             </div>
-            <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-sm leading-5">
+            <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-base leading-6">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
