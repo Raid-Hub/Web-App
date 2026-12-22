@@ -2,7 +2,6 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { Buckets } from "~/components/home/HomeBuckets"
 import { HomeLogo } from "~/components/home/HomeLogo"
 import { HomeQuickLinks } from "~/components/home/HomeQuickLinks"
-import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { PageHeader } from "~/shad/page-header"
@@ -24,7 +23,7 @@ export async function generateMetadata() {
 export default async function Page() {
     return (
         <PageWrapper className="max-w-[120rem]">
-            <PageHeader title={<HomeLogo />} actions={<HomeSearchButton />} />
+            <PageHeader title={<HomeLogo />} />
             <HomeQuickLinks className="mb-8" />
             <Buckets />
         </PageWrapper>
