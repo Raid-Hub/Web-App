@@ -1,3 +1,8 @@
+"use client"
+
+import { useLocale } from "~/components/providers/LocaleManager"
+import { formattedNumber } from "~/lib/presentation/formatting"
+
 export const StatBox = ({
     label,
     primaryValue,
@@ -9,8 +14,9 @@ export const StatBox = ({
     primaryValue: string
     secondaryValue?: string
     aggLabel: string
-    rank?: number
+    rank?: number | null
 }) => {
+    const { locale } = useLocale()
     return (
         <div className="border-line flex flex-col gap-1 border-t pt-3">
             <h4 className="text-subtle text-xs font-semibold tracking-wider text-balance uppercase">
@@ -20,7 +26,7 @@ export const StatBox = ({
                 <span>{primaryValue}</span>
             </div>
             <div className="text-muted-foreground text-sm tabular-nums">
-                {rank != null && <div>Rank #{rank}</div>}
+                {rank != null && <div>Rank #{formattedNumber(rank, locale, 0)}</div>}
                 <div>
                     {secondaryValue ? (
                         <>
