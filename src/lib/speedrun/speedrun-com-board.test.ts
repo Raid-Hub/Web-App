@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test"
 import {
     buildSpeedrunLeaderboardUrl,
+    getSpeedrunBoardPath,
     isSpeedrunCategoryServed,
+    resolveLegacySpeedrunRedirect,
     resolveSpeedrunBoard
 } from "./speedrun-com-board"
-import { SpeedrunVariables } from "./speedrun-com-mappings"
+import { SpeedrunRaidAliases, SpeedrunVariables } from "./speedrun-com-mappings"
 
 describe("speedrun board mapping", () => {
     test("the camelCase desertPerpetual key is not served, and desertperpetual is", () => {
@@ -67,5 +69,67 @@ describe("speedrun board mapping", () => {
             expansion: "echoes"
         })
         expect(url.searchParams.get("var-j846305l")).toBe("1pyn7wn1")
+    })
+})
+
+describe("legacy speedrun URLs", () => {
+    test("the old Desert Perpetual /any board lands on a served Desert Perpetual board", () => {
+        const target = resolveLegacySpeedrunRedirect("desertperpetual", "any")
+        expect(target).toBe("/leaderboards/team/desertperpetual/speedrun/any-percent")
+        expect(isSpeedrunCategoryServed("desertperpetual", "any-percent")).toBe(true)
+    })
+
+    test("old /any URLs for single-board raids land on /all instead of a 404", () => {
+        expect(resolveLegacySpeedrunRedirect("eaterofworlds", "any")).toBe(
+            "/leaderboards/team/eaterofworlds/speedrun/all"
+        )
+    })
+
+    test("the dead Salvation's Edge quad URL lands on trio", () => {
+        expect(resolveLegacySpeedrunRedirect("salvationsedge", "quad")).toBe(
+            "/leaderboards/team/salvationsedge/speedrun/trio"
+        )
+    })
+
+    test("old /any for a raid without an any-percent value lands on its standard board", () => {
+        expect(resolveLegacySpeedrunRedirect("vaultofglass", "any")).toBe(
+            "/leaderboards/team/vaultofglass/speedrun/standard"
+        )
+    })
+
+    test("Desert Perpetual Epic boards redirect to the Epic version of the Normal raid's board", () => {
+        expect(SpeedrunRaidAliases.desertperpetualepic?.raid).toBe("desertperpetual")
+        expect(resolveLegacySpeedrunRedirect("desertperpetualepic", "any-percent")).toBe(
+            "/leaderboards/team/desertperpetual/speedrun/any-percent?version=epic"
+        )
+        expect(resolveLegacySpeedrunRedirect("desertperpetualepic", "any")).toBe(
+            "/leaderboards/team/desertperpetual/speedrun/any-percent?version=epic"
+        )
+        expect(getSpeedrunBoardPath("desertperpetualepic", "trio")).toBe(
+            "/leaderboards/team/desertperpetual/speedrun/trio?version=epic"
+        )
+    })
+
+    test("served boards are not redirected and unknown categories stay 404", () => {
+        expect(resolveLegacySpeedrunRedirect("leviathan", "standard")).toBeNull()
+        expect(resolveLegacySpeedrunRedirect("eaterofworlds", "all")).toBeNull()
+        expect(resolveLegacySpeedrunRedirect("salvationsedge", "solo")).toBeNull()
+        expect(resolveLegacySpeedrunRedirect("notaraid", "any")).toBeNull()
+    })
+
+    test("every redirect target is a served board, so a redirect never leads to a 404", () => {
+        const legacy = ["any", "quad", "trio-all-encounters", "standard", "any-percent", "all"]
+        const raids = [...Object.keys(SpeedrunVariables), ...Object.keys(SpeedrunRaidAliases)]
+        for (const raid of raids) {
+            for (const category of legacy) {
+                const target = resolveLegacySpeedrunRedirect(raid, category)
+                if (!target) continue
+                const [, , , targetRaid, , targetCategory] = new URL(
+                    target,
+                    "https://x.test"
+                ).pathname.split("/")
+                expect(isSpeedrunCategoryServed(targetRaid, targetCategory)).toBe(true)
+            }
+        }
     })
 })

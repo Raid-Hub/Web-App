@@ -99,6 +99,11 @@ const desertPerpetualVersion: SpeedrunFilter = {
     }
 }
 
+export const SpeedrunRaidAliases: Record<string, { raid: string; selection: { version: string } }> =
+    {
+        desertperpetualepic: { raid: "desertperpetual", selection: { version: "epic" } }
+    }
+
 export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
     leviathan: {
         categoryId: "jdzvzqvk",

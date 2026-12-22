@@ -2,7 +2,8 @@ import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { getActivePantheonIds, PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { toCustomDateString } from "~/lib/presentation/dates"
-import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
+import { getSpeedrunBoardPath } from "~/lib/speedrun/speedrun-com-board"
+import { SpeedrunRaidAliases, SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import type { RaidHubActivityDefinition, RaidHubManifestResponse } from "~/services/raidhub/types"
@@ -248,17 +249,17 @@ function buildRaidSections(
     ]
 
     const speedrun: LinkItem[] = []
-    const mapping = SpeedrunVariables[path]
+    const mapping = SpeedrunVariables[SpeedrunRaidAliases[path]?.raid ?? path]
     if (mapping?.variable) {
         for (const [type, data] of Object.entries(mapping.variable.values)) {
             speedrun.push({
-                href: `/leaderboards/team/${path}/speedrun/${type}`,
+                href: getSpeedrunBoardPath(path, type),
                 label: data.displayName
             })
         }
     } else if (mapping) {
         speedrun.push({
-            href: `/leaderboards/team/${path}/speedrun/all`,
+            href: getSpeedrunBoardPath(path, "all"),
             label: "Any%"
         })
     }

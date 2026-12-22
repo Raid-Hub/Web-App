@@ -1,5 +1,6 @@
 import {
     SpeedrunExpansions,
+    SpeedrunRaidAliases,
     SpeedrunVariables,
     destiny2GameId,
     speedrunAllExpansionsKey,
@@ -32,6 +33,39 @@ export const isSpeedrunCategoryServed = (raid: string, category: string) => {
     if (!mapping) return false
     if (!mapping.variable) return category === "all"
     return category in mapping.variable.values
+}
+
+const legacyCategoryFallbacks: Record<string, RTABoardCategory[]> = {
+    any: ["any-percent", "standard"],
+    quad: ["trio"],
+    "trio-all-encounters": ["trio"]
+}
+
+export const getSpeedrunBoardPath = (raid: string, category: string) => {
+    const alias = SpeedrunRaidAliases[raid]
+    const target = alias?.raid ?? raid
+    const path = `/leaderboards/team/${target}/speedrun/${category}`
+    return alias ? `${path}?version=${alias.selection.version}` : path
+}
+
+export const resolveLegacySpeedrunRedirect = (raid: string, category: string) => {
+    const target = SpeedrunRaidAliases[raid]?.raid ?? raid
+    const mapping = SpeedrunVariables[target]
+    if (!mapping) return null
+
+    if (isSpeedrunCategoryServed(target, category)) {
+        return target === raid ? null : getSpeedrunBoardPath(raid, category)
+    }
+
+    const replacement = mapping.variable
+        ? legacyCategoryFallbacks[category]?.find(candidate =>
+              isSpeedrunCategoryServed(target, candidate)
+          )
+        : category in legacyCategoryFallbacks
+          ? "all"
+          : undefined
+    if (!replacement) return null
+    return getSpeedrunBoardPath(raid, replacement)
 }
 
 const resolveFilterKey = (filter: SpeedrunFilter, requested?: string) => {

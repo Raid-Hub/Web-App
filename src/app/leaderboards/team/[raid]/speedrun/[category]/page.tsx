@@ -1,8 +1,11 @@
 import { type Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { Leaderboard } from "~/app/leaderboards/Leaderboard"
 import { baseMetadata } from "~/lib/metadata"
-import { isSpeedrunCategoryServed } from "~/lib/speedrun/speedrun-com-board"
+import {
+    isSpeedrunCategoryServed,
+    resolveLegacySpeedrunRedirect
+} from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { tryGetRaidDefinition } from "../../../../util"
@@ -99,6 +102,11 @@ export default async function Page(props: DynamicParams) {
         notFound()
     }
     const category = params.category === "all" ? undefined : params.category
+
+    const legacyRedirect = resolveLegacySpeedrunRedirect(raid.path, params.category)
+    if (legacyRedirect) {
+        permanentRedirect(legacyRedirect)
+    }
 
     if (!isSpeedrunCategoryServed(raid.path, params.category)) {
         notFound()
