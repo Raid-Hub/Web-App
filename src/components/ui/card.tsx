@@ -1,19 +1,25 @@
 import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
 import * as React from "react"
 
 import { cn } from "~/lib/tw"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-    return (
-        <div
-            data-slot="card"
-            className={cn(
-                "bg-card text-card-foreground border-line flex flex-col gap-2 border",
-                className
-            )}
-            {...props}
-        />
-    )
+const cardVariants = cva("text-card-foreground flex flex-col border", {
+    variants: {
+        variant: {
+            default: "bg-card border-line gap-2",
+            ledger: "bg-deep border-rule divide-rule divide-y overflow-hidden shadow-md"
+        }
+    },
+    defaultVariants: { variant: "default" }
+})
+
+function Card({
+    className,
+    variant,
+    ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
+    return <div data-slot="card" className={cn(cardVariants({ variant }), className)} {...props} />
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -78,14 +84,61 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     )
 }
 
-function CardArt({ className, children, ...props }: React.ComponentProps<"div">) {
+const cardArtVariants = cva("relative overflow-hidden", {
+    variants: {
+        size: { default: "h-28", tall: "h-49" }
+    },
+    defaultVariants: { size: "default" }
+})
+
+const cardArtScrimVariants = cva("absolute inset-0", {
+    variants: {
+        scrim: {
+            bottom: "bg-gradient-to-t from-black/90 via-black/45 to-black/15",
+            side: "bg-gradient-to-r from-black/80 via-black/45 to-black/20"
+        }
+    },
+    defaultVariants: { scrim: "bottom" }
+})
+
+function CardArt({
+    className,
+    children,
+    size,
+    scrim,
+    ...props
+}: React.ComponentProps<"div"> &
+    VariantProps<typeof cardArtVariants> &
+    VariantProps<typeof cardArtScrimVariants>) {
+    return (
+        <div data-slot="card-art" className={cn(cardArtVariants({ size }), className)} {...props}>
+            {children}
+            <div className={cardArtScrimVariants({ scrim })} />
+        </div>
+    )
+}
+
+function CardBanner({
+    image,
+    faded = false,
+    className,
+    children,
+    ...props
+}: React.ComponentProps<"div"> & { image?: string; faded?: boolean }) {
     return (
         <div
-            data-slot="card-art"
-            className={cn("relative h-28 overflow-hidden", className)}
+            data-slot="card-banner"
+            className={cn("relative isolate overflow-hidden", className)}
             {...props}>
+            <div
+                className={cn(
+                    "absolute inset-0 -z-20 bg-[left_2%_center]",
+                    faded ? "opacity-5 grayscale" : "opacity-22"
+                )}
+                style={image ? { backgroundImage: `url(${image})` } : undefined}
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/0 via-black/55 to-black/90" />
             {children}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
         </div>
     )
 }
@@ -152,6 +205,7 @@ export {
     CardAction,
     CardArt,
     CardArtCaption,
+    CardBanner,
     CardContent,
     CardDescription,
     CardFooter,

@@ -37,7 +37,7 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 ## Rules
 
 - Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
-- No pills, badges or stat tiles.
+- No pills or stat tiles. Status words are plain colored text, with one exception: the solid `Badge` tags described under "Badge (solid tags)", which exist because a filled tag reads at a glance on the PGCR page, where a row can carry a placement, a feat count, an MVP mark and a first-clear mark at once. They are the only element with a radius (6px, `rounded-tag`); every other corner stays square.
 - The brand accent (`raidhub`, peach `#ffc7b4`) is the one accent color and it is for text only: links, stat values, the wordmark, and highlighted or important labels. It is never a fill, border, underline or ring. Active tabs, the filled `default` `Button`, a checked `Checkbox`, focus rings and selection use `foreground` (near white) instead. `hyperlink` is an alias of `raidhub`, not a second color. Row hover is the neutral `hover:bg-raise`. Use the token, never raw hex or arbitrary values.
 - Numbers use tabular figures (`tabular-nums`).
 - Colors come from tokens. Never write a hex or rgb value, never use the raw gray palette (`gray-*`, `zinc-*`, `neutral-*`), and never use arbitrary pixel text sizes such as `text-[13px]`.
@@ -46,24 +46,32 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 All values are copied from `:root` in `src/app/global.css`. Each is registered in `@theme inline`, so it is available as a Tailwind color (`bg-panel`, `text-subtle`, `border-line`).
 
-| Token              | Value                     | Use                                                             |
-| ------------------ | ------------------------- | --------------------------------------------------------------- |
-| `background`       | `#0b0b0b`                 | Page background, input background                               |
-| `panel`            | `#141414`                 | Panels and cards (`card` and `popover` use the same value)      |
-| `raise`            | `#1b1b1b`                 | Raised surfaces: secondary button, info alert                   |
-| `line`             | `rgb(255 255 255 / 0.09)` | Hairlines under rows, card borders, tab-list rule               |
-| `line-strong`      | `rgb(255 255 255 / 0.16)` | Rule under table headers, outline button border                 |
-| `foreground`       | `#fafafa`                 | Primary text                                                    |
-| `muted-foreground` | `#b9b9b9`                 | Secondary text, descriptions                                    |
-| `subtle`           | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs            |
-| `raidhub`          | `#ffc7b4`                 | Brand accent (peach), text only                                 |
-| `hyperlink`        | `var(--raidhub)`          | Alias of `raidhub` for link text                                |
-| `destructive`      | `#f3453f`                 | Destructive actions and invalid-field borders                   |
-| `ring`             | `rgb(255 255 255 / 0.45)` | Focus ring                                                      |
-| `border`           | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer |
-| `input`            | `rgb(255 255 255 / 0.16)` | Form control borders                                            |
-| `accent`           | `#242424`                 | Hover and focus background for menu and select items            |
-| `muted`            | `#1b1b1b`                 | Selected table row background                                   |
+| Token               | Value                     | Use                                                             |
+| ------------------- | ------------------------- | --------------------------------------------------------------- |
+| `background`        | `#0b0b0b`                 | Page background, input background                               |
+| `panel`             | `#141414`                 | Panels and cards (`card` and `popover` use the same value)      |
+| `raise`             | `#1b1b1b`                 | Raised surfaces: secondary button, info alert                   |
+| `line`              | `rgb(255 255 255 / 0.09)` | Hairlines under rows, card borders, tab-list rule               |
+| `line-strong`       | `rgb(255 255 255 / 0.16)` | Rule under table headers, outline button border                 |
+| `foreground`        | `#fafafa`                 | Primary text                                                    |
+| `muted-foreground`  | `#b9b9b9`                 | Secondary text, descriptions                                    |
+| `subtle`            | `#8c8c8c`                 | Tertiary text: column headers, labels, inactive tabs            |
+| `raidhub`           | `#ffc7b4`                 | Brand accent (peach), text only                                 |
+| `hyperlink`         | `var(--raidhub)`          | Alias of `raidhub` for link text                                |
+| `destructive`       | `#f3453f`                 | Destructive actions and invalid-field borders                   |
+| `ring`              | `rgb(255 255 255 / 0.45)` | Focus ring                                                      |
+| `border`            | `rgb(255 255 255 / 0.09)` | Default border color applied to every element by the base layer |
+| `input`             | `rgb(255 255 255 / 0.16)` | Form control borders                                            |
+| `accent`            | `#242424`                 | Hover and focus background for menu and select items            |
+| `muted`             | `#1b1b1b`                 | Selected table row background                                   |
+| `deep`              | `#09090b`                 | Fill of the `ledger` card, deeper than `panel`                  |
+| `rule`              | `#27272a`                 | Solid divider lines inside a `ledger` card                      |
+| `tag-orange`        | `#bf530a`                 | Solid tag fill, text `#ffffff`                                  |
+| `tag-yellow`        | `#f0b100`                 | Solid tag fill, text `#111111`                                  |
+| `tag-green`         | `#3ddc84`                 | Solid tag fill, text `#0b0b0b`                                  |
+| `tag-grey`          | `#3f3f46`                 | Solid tag fill, text `#fafafa`                                  |
+| `status-checkpoint` | `#f472b6`                 | Checkpoint marker on the PGCR header                            |
+| `status-uncertain`  | `#c084fc`                 | Possible-checkpoint marker on the PGCR header                   |
 
 The type scale has four sizes:
 
@@ -158,11 +166,33 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~
 
 Do not override row borders or header color with `border-white/10` or `text-white/60`; the defaults already come from the tokens.
 
+### Badge (solid tags)
+
+`Badge` has four solid variants for tags: `orange`, `yellow`, `green` and `grey`. They are 12px bold, `px-2 py-0.5`, with a 6px radius. Pick the variant by meaning, not by taste: `orange` for race placements and challenge tags (Max Feats, Gauntlet Race #N, Solo, Flawless), `yellow` for MVP, `green` for First Clear, and `grey` for neutral facts (player count, DNF, version name). The fill and text pair is fixed per variant so the text always passes WCAG AA (4.5:1 for normal text). The ratios are checked by `src/components/ui/badge.test.ts`, which reads the tokens from `global.css`.
+
+| Variant  | Fill      | Text      | Contrast |
+| -------- | --------- | --------- | -------- |
+| `orange` | `#bf530a` | `#ffffff` | 4.71:1   |
+| `yellow` | `#f0b100` | `#111111` | 9.89:1   |
+| `green`  | `#3ddc84` | `#0b0b0b` | 11.03:1  |
+| `grey`   | `#3f3f46` | `#fafafa` | 10.01:1  |
+
+White text does not work on the yellow (1.91:1) or green (1.78:1) fills, and the brighter orange `#f0802f` gives white only 2.68:1, which is why the orange fill is the darker `#bf530a`. The older `default`, `secondary`, `destructive` and `outline` variants are unchanged and unused by the PGCR page.
+
+```tsx
+import { Badge } from "~/shad/badge"
+;<Badge variant="orange">Gauntlet Race #3</Badge>
+```
+
+Do not add a fill or text color through `className`; add a variant and a token pair instead.
+
 ### Card
 
 `Card` is a bordered panel (`card` fill, `line` border). `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter` lay out a plain card. The raid card pattern adds an art header and linked rows:
 
-- `CardArt` is a 112px (`h-28`) header with a dark gradient scrim over its children, which is where the image goes.
+- `Card` takes `variant="ledger"` for the dense stats card: `deep` fill, `rule` borders, and `divide-y` so each direct child block is separated by a thin divider line. Blocks inside a ledger card carry no headings of their own and no spacing between them; only small column and slot labels are allowed. Use it for one continuous card, never one card per block.
+- `CardArt` is a 112px (`h-28`) header with a dark gradient scrim over its children, which is where the image goes. `size="tall"` makes it 196px for a page-level header, and `scrim="side"` darkens from the left so text on the left stays readable.
+- `CardBanner` is a row that carries art behind its content: pass `image` (a URL) and the art shows at 22% opacity under a left-to-right dark gradient; `faded` drops it to 5% grayscale for a de-emphasized row. It sets no height or columns, so the caller supplies `h-16` and a grid. The PGCR player rows use it.
 - `CardArtCaption` sits at the bottom of the art. It takes `title` (required) and an optional `label`, rendered as a small uppercase line above the title.
 - `CardRows` wraps a list of `CardRow` links separated by hairlines.
 - `CardRow` is an anchor with a trailing chevron. `accent` makes its text the brand accent; `asChild` lets it wrap a Next.js `Link`.
@@ -202,7 +232,7 @@ Do not fill a notice with a solid status color such as `bg-status-info`; use a v
 
 ### PageHeader
 
-Every route starts with `PageHeader`. Props: `title` (required), `label` (small uppercase line above the title), `description` (muted line below it) and `actions` (right-aligned content, such as a `Button`). It renders the single `h1` of the page at 24px bold.
+Every route starts with `PageHeader`. Props: `title` (required), `label` (small uppercase line above the title), `description` (muted line below it), `actions` (right-aligned content, such as a `Button`) and `size`. It renders the single `h1` of the page at 24px bold. `size="hero"` is for a header laid over art: the title is 36px from `md` up (24px on phones) and the label is a plain 14px line, as on the PGCR page.
 
 ```tsx
 import { Button } from "~/shad/button"
@@ -216,6 +246,10 @@ import { PageHeader } from "~/shad/page-header"
 ```
 
 Do not write a page title as a bare `h1` or `h2` with its own size classes.
+
+## PGCR page
+
+The PGCR page is one `ledger` card on the `pgcr-backdrop` background, which is the navy-to-warm gradient defined in `global.css` and applied only by `src/app/pgcr/layout.tsx`; every other route keeps the flat `background`. Inside the card, top to bottom and separated only by divider lines: a tall art header with the date, the title, status icons and tags; the player rows (64px, `CardBanner`); a seven-column team stat strip with the leader of each stat and the MVP banner; and the weapons in three columns (Kinetic, Energy, Power). The status icons are circles filled with a 30% tint of their color.
 
 ## Building a page
 

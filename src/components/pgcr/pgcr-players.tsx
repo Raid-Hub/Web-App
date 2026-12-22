@@ -7,7 +7,6 @@ import {
 } from "~/lib/pgcr/formatting"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
 interface PGCRPlayersProps {
@@ -169,58 +168,43 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
     ]
 
     const playerList = (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Player</TableHead>
-                    <TableHead numeric>Kills</TableHead>
-                    <TableHead numeric>Deaths</TableHead>
-                    <TableHead numeric className="hidden md:table-cell">
-                        Assists
-                    </TableHead>
-                    <TableHead numeric className="hidden md:table-cell">
-                        Kill Share
-                    </TableHead>
-                    <TableHead numeric>Time</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {sortScores.map((_, id) => (
-                    <PlayerRow
-                        key={id}
-                        player={data.players.find(p => p.playerInfo.membershipId === id)!}
-                    />
-                ))}
-            </TableBody>
-        </Table>
+        <div className="divide-rule divide-y">
+            {sortScores.map((_, id) => (
+                <PlayerRow
+                    key={id}
+                    player={data.players.find(p => p.playerInfo.membershipId === id)!}
+                />
+            ))}
+        </div>
     )
 
     return (
-        <div className="space-y-8">
-            <div className="space-y-8">
-                <section className="min-w-0">
-                    <h2 className="mb-3 text-lg font-semibold">Players</h2>
+        <>
+            <div className="overflow-x-auto">
+                <div className="min-w-[22rem] md:min-w-0">
+                    <div className="text-subtle border-rule grid h-9 grid-cols-[minmax(0,1fr)_3rem_3rem_5.5rem] items-center gap-2 border-b px-3 text-xs font-semibold tracking-wider uppercase md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4">
+                        <span>Player</span>
+                        <span className="text-right">Kills</span>
+                        <span className="text-right">Deaths</span>
+                        <span className="hidden text-right md:block">Assists</span>
+                        <span className="hidden text-right md:block">Kill Share</span>
+                        <span className="text-right">Time</span>
+                    </div>
                     {sortScores.size > 12 ? (
-                        <div className="max-h-[calc(12*2.75rem+2.5rem)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+                        <div className="max-h-[calc(12*4rem+12*1px)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
                             {playerList}
                         </div>
                     ) : (
                         playerList
                     )}
-                </section>
-
-                {data.playerCount > 1 && (
-                    <section className="max-w-4xl min-w-0">
-                        <h2 className="mb-3 text-lg font-semibold">Team</h2>
-                        <PGCRTeamSummary
-                            mvp={mvpPlayer ?? undefined}
-                            columns={teamSummaryColumns}
-                        />
-                    </section>
-                )}
+                </div>
             </div>
 
+            {data.playerCount > 1 && (
+                <PGCRTeamSummary mvp={mvpPlayer ?? undefined} columns={teamSummaryColumns} />
+            )}
+
             <AllPgcrWeaponsWrapper {...totals} />
-        </div>
+        </>
     )
 }

@@ -5,7 +5,6 @@ import { useCallback, useMemo } from "react"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
     const { overallStart, overallEnd } = useMemo(() => {
@@ -41,16 +40,17 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
     }
 
     return (
-        <Card className="gap-0">
-            <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-lg">Session timeline</CardTitle>
-                <CardDescription>
-                    Total in-activity time: {secondsToHMS(totalDurationSeconds, false)}
-                    <br />
-                    Total elapsed: {secondsToHMS(totalElapsedSeconds, false)}
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="px-4 pb-4">
+        <div className="space-y-3 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                    Session timeline
+                </span>
+                <span className="text-muted-foreground text-sm tabular-nums">
+                    {secondsToHMS(totalDurationSeconds, false)} in activity,{" "}
+                    {secondsToHMS(totalElapsedSeconds, false)} elapsed
+                </span>
+            </div>
+            <div>
                 <div className="bg-muted relative h-4 overflow-hidden">
                     {segments.map((d, i) => {
                         if (!d.start) return null
@@ -85,7 +85,7 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                     <span>{overallStart.toLocaleString()}</span>
                     <span>{overallEnd.toLocaleString()}</span>
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     )
 }
