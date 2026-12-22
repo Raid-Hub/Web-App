@@ -4,13 +4,11 @@ import { Collection } from "@discordjs/collection"
 import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
-import { WeeklyProgress } from "~/components/profile/raids/expanded/WeeklyProgress"
-import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { basicActivityFilter, useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
-import { formattedNumber, secondsToHMS, secondsToYDHMS } from "~/lib/presentation/formatting"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
@@ -23,8 +21,7 @@ import RaceTagLabel from "./RaceTagLabel"
 import RaidTagLabel from "./RaidTagLabel"
 
 export default function RaidCard({
-    leaderboardEntry,
-    isExpanded
+    leaderboardEntry
 }: {
     leaderboardEntry:
         | (Omit<RaidHubWorldFirstEntry, "rank"> & {
@@ -32,12 +29,10 @@ export default function RaidCard({
               versionLabel?: string | null
           })
         | null
-    isExpanded?: boolean
 }) {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
     const { getVersionString, resprisedRaidIds, isChallengeMode, getActivityDefinition } =
         useRaidHubManifest()
-    const { locale } = useLocale()
 
     const displayVersionId = versionId ?? raidId
     const activityDefinition = getActivityDefinition(raidId)
@@ -103,7 +98,7 @@ export default function RaidCard({
         }
     }, [activities, isReprisedRaid, isChallengeMode, leaderboardEntry, activityDefinition])
 
-    const { fastestFullClear, averageClear, stats } = useMemo(() => {
+    const { fastestFullClear, averageClear } = useMemo(() => {
         const freshFulls = activities?.filter(basicActivityFilter).filter(a => a.fresh)
         const fastestFullClear = freshFulls?.size
             ? freshFulls.reduce<RaidHubInstanceForPlayer>((curr, nxt) =>
@@ -115,25 +110,7 @@ export default function RaidCard({
             ? medianElement(freshFulls.toSorted((a, b) => a.duration - b.duration))
             : undefined
 
-        const stats = activities?.reduce(
-            (acc, curr) => {
-                acc.timePlayedSeconds += curr.player.timePlayedSeconds
-                if (curr.player.completed) {
-                    acc.sherpas += curr.player.sherpas
-                    if (curr.playerCount <= 3) {
-                        acc.lowmans++
-                    }
-                }
-                return acc
-            },
-            {
-                timePlayedSeconds: 0,
-                sherpas: 0,
-                lowmans: 0
-            }
-        )
-
-        return { fastestFullClear, averageClear, stats }
+        return { fastestFullClear, averageClear }
     }, [activities])
 
     return (
@@ -240,37 +217,6 @@ export default function RaidCard({
                         href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
                     />
                 </div>
-                {isExpanded && (
-                    <>
-                        <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
-                            <BigNumberStatItem
-                                displayValue={
-                                    stats ? secondsToYDHMS(stats.timePlayedSeconds, 2) : 0
-                                }
-                                isLoading={isLoadingActivities}
-                                name="Time Played"
-                            />
-                            <BigNumberStatItem
-                                displayValue={stats ? formattedNumber(stats.sherpas, locale) : 0}
-                                isLoading={isLoadingActivities}
-                                name="Sherpas"
-                            />
-                            <BigNumberStatItem
-                                displayValue={stats ? formattedNumber(stats.lowmans, locale) : 0}
-                                isLoading={isLoadingActivities}
-                                name="Lowmans"
-                            />
-                            {/* <BigNumberStatItem
-                                displayValue={formattedNumber(looted, locale)}
-                                isLoading={isLoadingActivities}
-                                name="Looted"
-                            /> */}
-                        </div>
-                        {activityDefinition?.isRaid && !activityDefinition.isSunset && (
-                            <WeeklyProgress raid={activityDefinition.id} />
-                        )}
-                    </>
-                )}
             </div>
         </Card>
     )
