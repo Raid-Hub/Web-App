@@ -192,6 +192,12 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     )
 }
 
+const PANTHEON_FULL_VERSION_PATHS = new Set([
+    "calus-resplendent",
+    "morgeth-surpassing",
+    "insurrection-revolutionary"
+])
+
 const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
     href: "/leaderboards/team/custom/pantheon-community-race",
     label: "Community Race",
@@ -214,19 +220,21 @@ function PantheonCard({
     const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
 
     const versionGroups = useMemo(() => {
-        const entries = versions
+        const allEntries = versions
             .toSorted((a, b) => b - a)
             .flatMap(version => {
                 const path = getUrlPathForVersion(version)
                 return path ? [{ version, path, name: getVersionString(version) }] : []
             })
+        const fullVersions = allEntries.filter(e => PANTHEON_FULL_VERSION_PATHS.has(e.path))
+        const entries = fullVersions.length > 0 ? fullVersions : allEntries
 
         const groups: LinkSection[] = [
             {
                 title: "First Completions",
                 links: [
                     ...(includeCommunityRace &&
-                    entries.some(e => e.version === PANTHEON_COMMUNITY_RACE_VERSION_ID)
+                    allEntries.some(e => e.version === PANTHEON_COMMUNITY_RACE_VERSION_ID)
                         ? [PANTHEON_COMMUNITY_RACE_LINK]
                         : []),
                     ...entries.map(e => ({
