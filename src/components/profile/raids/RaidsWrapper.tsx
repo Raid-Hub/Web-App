@@ -198,7 +198,7 @@ export const RaidsWrapper = () => {
                         <TabsTrigger value="teammates">Teammates</TabsTrigger>
                         <TabsTrigger value="finder">Finder</TabsTrigger>
                     </TabsList>
-                    <div className="flex items-center gap-4 pb-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
                         {(tab === "classic" || tab === "pantheon") && (
                             <>
                                 <ToolbarItem label="Filter">
