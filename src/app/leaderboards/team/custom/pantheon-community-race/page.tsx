@@ -39,8 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
     const { activity, version } = definitions
 
-    const title = `${activity.name}: ${version.name} Community Race Leaderboard`
-    const description = `View community race placements for ${version.name} in ${activity.name}`
+    const title = `${activity.name}: ${version.name} Gauntlet Race Leaderboard`
+    const description = `View gauntlet race placements for ${version.name} in ${activity.name}`
 
     return {
         title,
@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
         keywords: [
             activity.name,
             version.name,
-            "community race",
+            "gauntlet race",
             "pantheon",
             ...baseMetadata.keywords
         ],
@@ -79,7 +79,7 @@ export default async function Page(props: {
                 <PageHeader
                     label={activity.name}
                     title={version.name}
-                    description="Community Race Leaderboard"
+                    description="Gauntlet Race Leaderboard"
                     actions={actions}
                 />
             )}
