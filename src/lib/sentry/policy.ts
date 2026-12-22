@@ -3,7 +3,6 @@ import { BungieHTMLError, BungiePlatformError } from "~/models/BungieAPIError"
 import BaseBungieClient from "~/services/bungie/BungieClient"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import type { RaidHubErrorCode } from "~/services/raidhub/types"
-import { classifyAuthError } from "./context"
 import { isOptionalBungieQueryKey } from "./react-query"
 import type { SentryQueryMeta } from "./types"
 
@@ -353,14 +352,6 @@ export function shouldSkipReactQueryCapture(
 
 export function shouldSkipMutationCapture(mutation: { meta?: SentryQueryMeta }): boolean {
     return mutation.meta?.sentryCapture === false
-}
-
-export function shouldSkipAuthServerCapture(err: {
-    name?: string
-    message?: string
-    cause?: unknown
-}): boolean {
-    return classifyAuthError(err).tags.auth_error_class === "likely_user_action"
 }
 
 /**

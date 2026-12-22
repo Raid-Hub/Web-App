@@ -3,7 +3,7 @@ import "server-only"
 import { initTRPC, TRPCError } from "@trpc/server"
 import superjson from "superjson"
 import { ZodError } from "zod"
-import { getServerSession, signOut } from "~/lib/server/auth"
+import { getServerSession } from "~/lib/server/auth"
 import { prisma } from "~/lib/server/prisma"
 import { type appRouter } from "./router"
 
@@ -40,8 +40,7 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
     return next({
         ctx: {
             ...ctx,
-            session,
-            signOut: signOut
+            session
         }
     })
 })

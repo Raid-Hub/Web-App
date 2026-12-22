@@ -1,8 +1,8 @@
 "use client"
 
 import { m, type Variants } from "framer-motion"
-import { signIn, signOut } from "next-auth/react"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import { DropdownButton, DropdownLink } from "./DropdownItem"
 
 const variants = {
@@ -67,11 +67,11 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                         )}
                         <DropdownButton
                             title="Log Out"
-                            onClick={() => signOut({ callbackUrl: "/" })}
+                            onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}
                         />
                     </>
                 ) : (
-                    <DropdownButton title="Log In" onClick={() => signIn("bungie")} />
+                    <DropdownButton title="Log In" onClick={() => AuthClient.signIn()} />
                 )}
             </div>
         </m.div>

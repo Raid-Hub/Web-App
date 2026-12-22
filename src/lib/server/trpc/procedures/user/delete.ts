@@ -1,3 +1,5 @@
+import { cookies } from "next/headers"
+import { AuthServiceSessions } from "~/lib/server/auth/service/AuthServiceSessions"
 import { protectedProcedure } from "../.."
 
 export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
@@ -18,9 +20,8 @@ export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
         })
     ])
 
-    await ctx.signOut({
-        redirect: false
-    })
+    const cookieStore = await cookies()
+    AuthServiceSessions.fromEnv().clear(cookieStore)
 
     return deleted
 })

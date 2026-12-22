@@ -1,15 +1,15 @@
 "use client"
 
-import { type Collection } from "@discordjs/collection"
-import { type Session } from "next-auth"
-import { signIn, signOut } from "next-auth/react"
 import Link from "next/link"
-import { useMemo, useRef } from "react"
+import { useRef } from "react"
+import { type SVGComponent } from "~/components/SVG"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import TwitchIcon from "~/components/icons/TwitchIcon"
 import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
+import { AuthClient } from "~/lib/auth/AuthClient"
+import { type Session } from "~/lib/auth/session"
 import { trpc } from "~/lib/trpc"
 import { Button } from "~/shad/button"
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
@@ -19,15 +19,18 @@ import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
 
 type AccountProps = {
     session: Session
-    providers: Collection<
-        string,
-        {
-            id: string
-            name: string
-            type: string
-        }
-    >
 }
+
+const linkedProviders: {
+    id: "discord" | "twitter" | "twitch" | "youtube"
+    name: string
+    Icon: SVGComponent
+}[] = [
+    { id: "discord", name: "Discord", Icon: DiscordIconOld },
+    { id: "twitter", name: "Twitter", Icon: TwitterIcon },
+    { id: "twitch", name: "Twitch", Icon: TwitchIcon },
+    { id: "youtube", name: "YouTube", Icon: YoutubeIcon }
+]
 
 const bungieMembershipTypeMap = {
     "-1": "???",
@@ -42,7 +45,7 @@ const bungieMembershipTypeMap = {
     254: "Bungie.net"
 }
 
-const Account = ({ session, providers }: AccountProps) => {
+const Account = ({ session }: AccountProps) => {
     const { data: socialNames, refetch: refetchSocials } = trpc.user.getConnections.useQuery()
     const { mutate: unlinkAccountFromUser } = trpc.user.removeByAccount.useMutation({
         onSuccess() {
@@ -60,16 +63,6 @@ const Account = ({ session, providers }: AccountProps) => {
     })
     const speedrunAPIKeyModalRef = useRef<HTMLDialogElement | null>(null)
 
-    const { discordProvider, twitchProvider, twitterProvider, youtubeProvider } = useMemo(
-        () => ({
-            discordProvider: providers.get("discord"),
-            twitchProvider: providers.get("twitch"),
-            twitterProvider: providers.get("twitter"),
-            youtubeProvider: providers.get("youtube")
-        }),
-        [providers]
-    )
-
     return (
         <>
             <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
@@ -81,13 +74,13 @@ const Account = ({ session, providers }: AccountProps) => {
                         </Link>
                     </Button>
                 ))}
+                <Button variant="outline" size="sm" onClick={() => AuthClient.signIn()}>
+                    Sign in with a different bungie account
+                </Button>
                 <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => signIn("bungie", {}, "reauth=true")}>
-                    Sign in with a different bungie account
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/" })}>
+                    onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}>
                     Log Out
                 </Button>
                 <Button
@@ -118,42 +111,20 @@ const Account = ({ session, providers }: AccountProps) => {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {discordProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "discord" })}
-                                link={() => signIn("discord", {}, { prompt: "consent" })}
-                                serviceName={discordProvider.name}
-                                username={socialNames?.get("discord") ?? null}
-                                Icon={DiscordIconOld}
-                            />
-                        )}
-                        {twitterProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "twitter" })}
-                                link={() => signIn("twitter", {}, { force_login: "true" })}
-                                serviceName={twitterProvider.name}
-                                username={socialNames?.get("twitter") ?? null}
-                                Icon={TwitterIcon}
-                            />
-                        )}
-                        {twitchProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "twitch" })}
-                                link={() => signIn("twitch", {}, { force_verify: "true" })}
-                                serviceName={twitchProvider.name}
-                                username={socialNames?.get("twitch") ?? null}
-                                Icon={TwitchIcon}
-                            />
-                        )}
-                        {youtubeProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "youtube" })}
-                                link={() => signIn("youtube", {}, { prompt: "select_account" })}
-                                serviceName={youtubeProvider.name}
-                                username={socialNames?.get("youtube") ?? null}
-                                Icon={YoutubeIcon}
-                            />
-                        )}
+                        {linkedProviders
+                            .filter(provider => socialNames?.get(provider.id))
+                            .map(provider => (
+                                <Connection
+                                    key={provider.id}
+                                    unlink={() =>
+                                        unlinkAccountFromUser({ providerId: provider.id })
+                                    }
+                                    link={() => undefined}
+                                    serviceName={provider.name}
+                                    username={socialNames?.get(provider.id) ?? null}
+                                    Icon={provider.Icon}
+                                />
+                            ))}
                         <Connection
                             unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
                             link={() => speedrunAPIKeyModalRef.current?.showModal()}
