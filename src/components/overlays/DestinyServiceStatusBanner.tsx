@@ -14,7 +14,7 @@ const commonQueryOptions = {
 }
 
 const panelClassName =
-    "relative w-full max-w-full overflow-auto border border-line-dark/60 p-2 transition-transform duration-100 ease-in-out"
+    "relative w-full max-w-full overflow-auto border-line border p-2 transition-transform duration-100 ease-in-out"
 
 const offlineSoonTodayAlertKeys = [
     "D2-OfflineSoonToday",

@@ -8,12 +8,12 @@ export const AnalyticsNav = () => {
     const pathname = usePathname()
     const linkClass = (href: string) =>
         cn(
-            "border border-line-medium px-4 py-2 text-fg-primary",
-            pathname === href && "bg-brand-dim"
+            "text-subtle hover:text-foreground -mb-px border-b-2 border-transparent pb-2.5 text-sm font-semibold transition-colors",
+            pathname === href && "border-raidhub text-foreground"
         )
 
     return (
-        <nav className="flex items-center justify-start gap-0 p-2">
+        <nav className="border-line mb-6 flex items-center justify-start gap-6 border-b">
             <Link href="/analytics/weapon-meta" className={linkClass("/analytics/weapon-meta")}>
                 Weapon Meta
             </Link>

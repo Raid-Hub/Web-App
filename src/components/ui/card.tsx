@@ -1,3 +1,4 @@
+import { Slot } from "@radix-ui/react-slot"
 import * as React from "react"
 
 import { cn } from "~/lib/tw"
@@ -7,7 +8,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
         <div
             data-slot="card"
             className={cn(
-                "bg-card text-card-foreground flex flex-col gap-2 border shadow-sm",
+                "bg-card text-card-foreground border-line flex flex-col gap-2 border",
                 className
             )}
             {...props}
@@ -77,4 +78,85 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     )
 }
 
-export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
+function CardArt({ className, children, ...props }: React.ComponentProps<"div">) {
+    return (
+        <div
+            data-slot="card-art"
+            className={cn("relative h-28 overflow-hidden", className)}
+            {...props}>
+            {children}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
+        </div>
+    )
+}
+
+function CardArtCaption({
+    label,
+    title,
+    className,
+    ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+    label?: React.ReactNode
+    title: React.ReactNode
+}) {
+    return (
+        <div
+            data-slot="card-art-caption"
+            className={cn(
+                "absolute right-4 bottom-3 left-4 z-1 flex min-w-0 flex-col gap-0.5",
+                className
+            )}
+            {...props}>
+            {label && (
+                <span className="text-xs font-medium tracking-wider text-white/60 uppercase tabular-nums">
+                    {label}
+                </span>
+            )}
+            <span className="truncate text-base font-bold text-white">{title}</span>
+        </div>
+    )
+}
+
+function CardRows({ className, ...props }: React.ComponentProps<"div">) {
+    return (
+        <div
+            data-slot="card-rows"
+            className={cn("divide-line border-line flex flex-col divide-y border-t", className)}
+            {...props}
+        />
+    )
+}
+
+function CardRow({
+    className,
+    accent,
+    asChild = false,
+    ...props
+}: React.ComponentProps<"a"> & { accent?: boolean; asChild?: boolean }) {
+    const Comp = asChild ? Slot : "a"
+    return (
+        <Comp
+            data-slot="card-row"
+            className={cn(
+                "hover:bg-raidhub/5 hover:text-foreground after:text-subtle flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors after:content-['›']",
+                accent ? "text-raidhub" : "text-muted-foreground",
+                className
+            )}
+            {...props}
+        />
+    )
+}
+
+export {
+    Card,
+    CardAction,
+    CardArt,
+    CardArtCaption,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardRow,
+    CardRows,
+    CardTitle
+}

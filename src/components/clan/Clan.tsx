@@ -131,7 +131,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                     {clanName}{" "}
                     <span className="text-[1.5rem] font-normal">{`[${clanCallsign}]`}</span>
                 </h1>
-                <h3 className="text-[1.375rem] font-normal text-[rgb(193,189,189)]">
+                <h3 className="text-muted-foreground text-[1.375rem] font-normal">
                     <i>{clanMotto}</i>
                 </h3>
             </div>
@@ -143,7 +143,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         sx={20}
                     />
                 </div>
-                <div className="min-w-[min(100%,350px)] flex-[2] whitespace-pre-line [&_a]:text-[rgb(251,183,81)]">
+                <div className="[&_a]:text-hyperlink min-w-[min(100%,350px)] flex-[2] whitespace-pre-line">
                     <div className="flex flex-wrap items-stretch justify-start gap-4">
                         {aggStats && (
                             <>

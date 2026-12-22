@@ -91,7 +91,7 @@ export const InstanceFinderForm = ({
     return (
         <FormProvider {...form}>
             <form
-                className="border-line-medium/50 flex flex-row flex-wrap gap-4 border p-4"
+                className="border-line flex flex-row flex-wrap gap-4 border p-4"
                 onSubmit={form.handleSubmit(({ players, ...restOfData }) => {
                     onSubmit({
                         ...restOfData,
@@ -195,7 +195,7 @@ function SinglePlayerDisplay({
     children?: React.ReactNode
 }) {
     return (
-        <div className="border-line-medium/50 flex items-center justify-start gap-[1em] border [&_button]:mr-[1em] [&_button]:ml-auto [&_button]:flex-[0]">
+        <div className="border-line flex items-center justify-start gap-[1em] border [&_button]:mr-[1em] [&_button]:ml-auto [&_button]:flex-[0]">
             <Image
                 src={bungieProfileIconUrl(player.iconPath)}
                 unoptimized

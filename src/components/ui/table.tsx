@@ -18,7 +18,11 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     return (
-        <thead data-slot="table-header" className={cn("[&_tr]:border-b", className)} {...props} />
+        <thead
+            data-slot="table-header"
+            className={cn("[&_tr]:border-line-strong [&_tr]:border-b", className)}
+            {...props}
+        />
     )
 }
 
@@ -36,7 +40,10 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     return (
         <tfoot
             data-slot="table-footer"
-            className={cn("bg-muted/50 border-t font-medium [&>tr]:last:border-b-0", className)}
+            className={cn(
+                "border-line-strong border-t font-medium [&>tr]:last:border-b-0",
+                className
+            )}
             {...props}
         />
     )
@@ -47,7 +54,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
         <tr
             data-slot="table-row"
             className={cn(
-                "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors",
+                "hover:bg-raidhub/5 data-[state=selected]:bg-muted border-line border-b transition-colors",
                 className
             )}
             {...props}
@@ -55,12 +62,17 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+    className,
+    numeric,
+    ...props
+}: React.ComponentProps<"th"> & { numeric?: boolean }) {
     return (
         <th
             data-slot="table-head"
             className={cn(
-                "text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+                "text-subtle h-10 px-3 text-left align-middle text-xs font-semibold tracking-wider whitespace-nowrap uppercase [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+                numeric && "text-right tabular-nums",
                 className
             )}
             {...props}
@@ -68,12 +80,17 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+    className,
+    numeric,
+    ...props
+}: React.ComponentProps<"td"> & { numeric?: boolean }) {
     return (
         <td
             data-slot="table-cell"
             className={cn(
-                "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+                "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+                numeric && "text-right tabular-nums",
                 className
             )}
             {...props}

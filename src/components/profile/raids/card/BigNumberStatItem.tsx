@@ -20,7 +20,7 @@ const BigNumberStatItem = ({
     return (
         <div className="flex flex-col text-center">
             {isLoading ? (
-                <Skeleton className="flex h-full min-h-8 w-full min-w-full rounded-[5px] bg-[rgb(20_20_20/0.75)]" />
+                <Skeleton className="flex h-full min-h-8 w-full min-w-full bg-[rgb(20_20_20/0.75)]" />
             ) : (
                 <p
                     className={cn(
@@ -36,7 +36,7 @@ const BigNumberStatItem = ({
                     )}
                 </p>
             )}
-            <p className="my-[0.5em] text-[12px] text-[rgb(100,100,100)] uppercase">{name}</p>
+            <p className="text-subtle my-[0.5em] text-[12px] uppercase">{name}</p>
         </div>
     )
 }

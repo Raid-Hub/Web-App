@@ -130,8 +130,8 @@ export default function RaidCard({
     }, [activities])
 
     return (
-        <div className="flex flex-1 basis-0 flex-col overflow-hidden rounded-[2px] border border-[rgba(111,111,111,0.229)]">
-            <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden border-b border-[rgba(111,111,111,0.229)]">
+        <div className="border-line flex flex-1 basis-0 flex-col overflow-hidden border">
+            <div className="border-line relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden border-b">
                 <CloudflareActivitySplash
                     className="h-full max-h-full w-full scale-[1.15] object-cover opacity-95 transition-all duration-[600ms] ease-in-out hover:scale-[1.2]"
                     width={960}
@@ -197,7 +197,7 @@ export default function RaidCard({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-start justify-around gap-[1em] border-t border-[rgba(111,111,111,0.229)] p-[1em] text-center">
+                <div className="border-line flex flex-wrap items-start justify-around gap-[1em] border-t p-[1em] text-center">
                     <BigNumberStatItem
                         displayValue={
                             recentClear ? secondsToHMS(recentClear.duration, false) : "N/A"
@@ -227,7 +227,7 @@ export default function RaidCard({
                 </div>
                 {isExpanded && (
                     <>
-                        <div className="flex flex-wrap items-start justify-around gap-[1em] border-t border-[rgba(111,111,111,0.229)] p-[1em] text-center">
+                        <div className="border-line flex flex-wrap items-start justify-around gap-[1em] border-t p-[1em] text-center">
                             <BigNumberStatItem
                                 displayValue={
                                     stats ? secondsToYDHMS(stats.timePlayedSeconds, 2) : 0
