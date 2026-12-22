@@ -1,0 +1,106 @@
+import { describe, expect, test } from "bun:test"
+import { z } from "zod"
+import { AccessTokenClaimsReader } from "./AccessTokenClaims"
+import { AuthServiceClient } from "./AuthServiceClient"
+import { AuthServiceConfig } from "./AuthServiceConfig"
+import { Base64Url } from "./Base64Url"
+import { CookieSealer } from "./CookieSealer"
+import { Pkce } from "./Pkce"
+import { ReturnTarget } from "./ReturnTarget"
+
+const schema = z.object({ accessToken: z.string() })
+
+describe("Pkce", () => {
+    // Without a correct S256 challenge the auth service rejects every sign-in at the token step.
+    test("derives the RFC 7636 appendix B challenge", async () => {
+        expect(await Pkce.challengeFor("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
+            "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        )
+    })
+})
+
+describe("CookieSealer", () => {
+    // A cookie that decrypts after tampering, or under another secret, would let a client forge a session.
+    test("round-trips a payload", async () => {
+        const sealer = new CookieSealer("secret-a")
+        const sealed = await sealer.seal({ accessToken: "abc" })
+        expect(await sealer.unseal(sealed, schema)).toEqual({ accessToken: "abc" })
+    })
+
+    test("rejects a tampered cookie", async () => {
+        const sealer = new CookieSealer("secret-a")
+        const bytes = Base64Url.decode(await sealer.seal({ accessToken: "abc" }))
+        bytes[bytes.length - 1] ^= 1
+        expect(await sealer.unseal(Base64Url.encode(bytes), schema)).toBeNull()
+    })
+
+    test("rejects a cookie sealed under another secret", async () => {
+        const sealed = await new CookieSealer("secret-a").seal({ accessToken: "abc" })
+        expect(await new CookieSealer("secret-b").unseal(sealed, schema)).toBeNull()
+    })
+})
+
+describe("AccessTokenClaimsReader", () => {
+    const jwt = (payload: object) =>
+        `x.${Base64Url.encode(new TextEncoder().encode(JSON.stringify(payload)))}.y`
+
+    // Membership ids arrive as JSON numbers or strings; mixing them up breaks id comparisons downstream.
+    test("normalizes membership ids to strings", () => {
+        const claims = AccessTokenClaimsReader.read(
+            jwt({
+                sub: "prf_1",
+                role: "ADMIN",
+                bungieMembershipIds: [123],
+                destinyMembershipIds: ["4"]
+            })
+        )
+        expect(claims?.bungieMembershipIds).toEqual(["123"])
+        expect(claims?.destinyMembershipIds).toEqual(["4"])
+    })
+
+    test("returns null for a token without a subject", () => {
+        expect(AccessTokenClaimsReader.read(jwt({ role: "USER" }))).toBeNull()
+    })
+})
+
+describe("ReturnTarget", () => {
+    const origin = "https://raidhub.io"
+
+    // An absolute callbackUrl to another origin would turn sign-in into an open redirect.
+    test("keeps same-origin paths", () => {
+        expect(ReturnTarget.resolve("https://raidhub.io/profile/1?x=1#a", origin)).toBe(
+            "/profile/1?x=1#a"
+        )
+        expect(ReturnTarget.resolve("/clans", origin)).toBe("/clans")
+    })
+
+    test("falls back to the home page for other origins", () => {
+        expect(ReturnTarget.resolve("https://evil.example/steal", origin)).toBe("/")
+        expect(ReturnTarget.resolve("//evil.example/steal", origin)).toBe("/")
+        expect(ReturnTarget.resolve(null, origin)).toBe("/")
+    })
+})
+
+describe("AuthServiceClient", () => {
+    // Without raidhub:admin in the request an admin's token is read-only and every /admin call returns 403.
+    test("the authorization URL asks for the admin scope along with read and player", async () => {
+        const config = AuthServiceConfig.fromEnv({
+            NODE_ENV: "test",
+            AUTH_ISSUER: "https://auth.raidhub.io",
+            AUTH_CLIENT_ID: "rhc_site",
+            AUTH_REDIRECT_URI: "https://raidhub.io/api/auth/new/callback",
+            AUTH_SECRET: "secret"
+        })
+        const metadata = Response.json({
+            authorization_endpoint: "https://auth.raidhub.io/authorize",
+            token_endpoint: "https://auth.raidhub.io/token"
+        })
+        const client = new AuthServiceClient(config, async () => metadata)
+
+        const url = await client.authorizationUrl({ state: "s", codeChallenge: "c" })
+
+        expect(new URL(url).searchParams.get("scope")).toBe(
+            "raidhub:read raidhub:player raidhub:admin"
+        )
+    })
+})
