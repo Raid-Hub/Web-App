@@ -8,7 +8,7 @@ import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
-import { Card, CardArt, CardArtCaption, CardRow, CardRows } from "~/shad/card"
+import { Card, CardArt, CardArtCaption, CardRows } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
@@ -124,23 +124,28 @@ function SplashHeader({
 
 function LinkRow({ href, label, accent }: LinkItem) {
     return (
-        <CardRow asChild accent={accent === "gold"}>
-            <Link href={href}>{label}</Link>
-        </CardRow>
+        <Link
+            href={href}
+            className={cn(
+                "hover:text-foreground whitespace-nowrap hover:underline",
+                accent === "gold" ? "text-raidhub" : "text-muted-foreground"
+            )}>
+            {label}
+        </Link>
     )
 }
 
 function SplitLinkSection({ title, links }: LinkSection) {
     return (
-        <div className="flex">
-            <div className="text-subtle w-[38%] shrink-0 px-4 py-2 text-xs leading-5 font-semibold tracking-wider uppercase">
+        <div className="flex gap-3 px-4 py-2">
+            <div className="text-subtle w-20 shrink-0 text-xs leading-5 font-semibold tracking-wider uppercase">
                 {title}
             </div>
-            <CardRows className="border-line min-w-0 flex-1 border-t-0 border-l">
+            <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-sm leading-5">
                 {links.map(link => (
                     <LinkRow key={link.href} {...link} />
                 ))}
-            </CardRows>
+            </div>
         </div>
     )
 }
