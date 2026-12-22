@@ -20,15 +20,15 @@ const BigNumberStatItem = ({
     return (
         <div className="flex flex-col text-center">
             {isLoading ? (
-                <Skeleton className="flex h-full min-h-8 w-full min-w-full rounded-[5px] bg-[rgb(20_20_20/0.75)]" />
+                <Skeleton className="flex min-h-8 w-full min-w-full bg-[rgb(20_20_20/0.75)]" />
             ) : (
                 <p
                     className={cn(
-                        "my-[0.5em] font-extrabold",
-                        extraLarge ? "text-[1.625rem]" : "whitespace-nowrap"
+                        "my-2 font-extrabold tabular-nums",
+                        extraLarge ? "text-[1.625rem]" : "text-base whitespace-nowrap"
                     )}>
                     {href ? (
-                        <Link href={href} className="text-[#ffc7b4]">
+                        <Link href={href} className="text-hyperlink">
                             {displayValue}
                         </Link>
                     ) : (
@@ -36,7 +36,9 @@ const BigNumberStatItem = ({
                     )}
                 </p>
             )}
-            <p className="my-[0.5em] text-[12px] text-[rgb(100,100,100)] uppercase">{name}</p>
+            <p className="text-subtle my-2 text-xs font-semibold tracking-wider whitespace-pre-line uppercase">
+                {name}
+            </p>
         </div>
     )
 }

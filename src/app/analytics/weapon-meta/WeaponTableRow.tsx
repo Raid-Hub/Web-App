@@ -3,27 +3,36 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useItemDefinition } from "~/hooks/dexie"
 import { formattedNumber } from "~/lib/presentation/formatting"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
+import { TableCell, TableRow } from "~/shad/table"
 
 export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; rank: number }) => {
     const { locale } = useLocale()
     const definition = useItemDefinition(weapon.hash)
     const displayName = definition?.displayProperties.name ?? "Unknown"
     return (
-        <tr>
-            <td className="h-16">{rank}</td>
-            <td className="h-16">
-                <div className="flex min-w-[20ch] items-center justify-start gap-4">
-                    <WeaponIcon
-                        size={40}
-                        alt={displayName}
-                        icon={definition?.displayProperties.icon}
-                        iconWatermark={definition?.iconWatermark}
-                    />
-                    <span>{displayName}</span>
+        <TableRow>
+            <TableCell className="h-12 py-1">{rank}</TableCell>
+            <TableCell className="h-12 min-w-0 overflow-hidden py-1">
+                <div className="flex min-w-0 items-center justify-start gap-3">
+                    <div className="shrink-0">
+                        <WeaponIcon
+                            size={40}
+                            alt={displayName}
+                            icon={definition?.displayProperties.icon}
+                            iconWatermark={definition?.iconWatermark}
+                        />
+                    </div>
+                    <span className="truncate" title={displayName}>
+                        {displayName}
+                    </span>
                 </div>
-            </td>
-            <td className="h-16">{formattedNumber(weapon.totalKills, locale)}</td>
-            <td className="h-16">{formattedNumber(weapon.totalUsage, locale)}</td>
-        </tr>
+            </TableCell>
+            <TableCell numeric className="h-12 py-1">
+                {formattedNumber(weapon.totalKills, locale)}
+            </TableCell>
+            <TableCell numeric className="h-12 py-1">
+                {formattedNumber(weapon.totalUsage, locale)}
+            </TableCell>
+        </TableRow>
     )
 }

@@ -1,7 +1,14 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import { PANTHEON_V2_FULL_VERSION_IDS } from "~/lib/manifest/pantheon"
+import { suppressesDayOnePlacement } from "~/lib/pgcr/leaderboard-tag"
+import {
+    type RaidHubGauntletRaceEntry,
+    type RaidHubInstanceForPlayer,
+    type RaidHubPantheonVersionFirstEntry,
+    type RaidHubWorldFirstEntry
+} from "~/services/raidhub/types"
 import { RaidCardContext } from "./RaidCardContext"
 import RaidCard from "./card/RaidCard"
 
@@ -12,32 +19,101 @@ const getPantheonSectionTitle = (activityName: string) => {
 }
 
 const PantheonSectionHeader = ({ title }: { title: string }) => (
-    <header className="border-border/40 border-b pb-3">
+    <header className="border-line border-b pb-3">
         {title !== "Pantheon" && (
-            <span className="text-muted-foreground block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+            <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
                 Pantheon
             </span>
         )}
-        <h3 className="text-foreground/95 truncate text-base font-semibold tracking-tight sm:text-lg">
-            {title}
-        </h3>
+        <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
     </header>
 )
+
+const toGauntletRaceLeaderboardEntry = (
+    entry: RaidHubGauntletRaceEntry,
+    activityId: number
+): RaidHubWorldFirstEntry => ({
+    activityId,
+    instanceId: entry.instanceId,
+    timeAfterLaunch: 0,
+    rank: entry.rank,
+    isDayOne: false,
+    isContest: false,
+    isWeekOne: false,
+    isChallengeMode: false,
+    isGauntletRace: true
+})
+
+const toPantheonVersionFirstLeaderboardEntry = (
+    entry: RaidHubPantheonVersionFirstEntry,
+    activityId: number,
+    versionLabel: string
+): Omit<RaidHubWorldFirstEntry, "rank"> & {
+    rank: number | null
+    versionLabel?: string | null
+} => ({
+    activityId,
+    instanceId: entry.instanceId,
+    timeAfterLaunch: 0,
+    rank: entry.isDayOne && suppressesDayOnePlacement(entry.versionId) ? null : entry.rank,
+    isDayOne: entry.isDayOne,
+    isContest: false,
+    isWeekOne: false,
+    isChallengeMode: false,
+    isGauntletRace: false,
+    versionLabel: entry.isDayOne ? null : versionLabel
+})
+
+const resolvePantheonLeaderboardEntry = (
+    mode: number,
+    activityId: number,
+    gauntletRaceEntry: RaidHubGauntletRaceEntry | null,
+    pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>,
+    getVersionString: (versionId: number) => string
+):
+    | (Omit<RaidHubWorldFirstEntry, "rank"> & {
+          rank: number | null
+          versionLabel?: string | null
+      })
+    | null => {
+    const versionFirst = pantheonVersionFirstEntries.get(mode) ?? null
+    const gauntlet = gauntletRaceEntry?.versionId === mode ? gauntletRaceEntry : null
+
+    if (gauntlet) {
+        return toGauntletRaceLeaderboardEntry(gauntlet, activityId)
+    }
+
+    if (versionFirst) {
+        return toPantheonVersionFirstLeaderboardEntry(
+            versionFirst,
+            activityId,
+            getVersionString(mode)
+        )
+    }
+
+    return null
+}
 
 const PantheonModeGrid = ({
     modes,
     instancesByMode,
     isLoading,
     isExpanded,
-    getActivityIdForVersion
+    getActivityIdForVersion,
+    gauntletRaceEntry,
+    pantheonVersionFirstEntries,
+    getVersionString
 }: {
     modes: readonly number[]
     instancesByMode: Collection<number, Collection<string, RaidHubInstanceForPlayer>> | null
     isLoading: boolean
     isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
+    gauntletRaceEntry: RaidHubGauntletRaceEntry | null
+    pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
+    getVersionString: (versionId: number) => string
 }) => (
-    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {modes
             .toSorted((a, b) => b - a)
             .map(mode => (
@@ -47,7 +123,16 @@ const PantheonModeGrid = ({
                     isLoadingActivities={isLoading}
                     raidId={getActivityIdForVersion(mode)}
                     versionId={mode}>
-                    <RaidCard leaderboardEntry={null} isExpanded={isExpanded} />
+                    <RaidCard
+                        leaderboardEntry={resolvePantheonLeaderboardEntry(
+                            mode,
+                            getActivityIdForVersion(mode),
+                            gauntletRaceEntry,
+                            pantheonVersionFirstEntries,
+                            getVersionString
+                        )}
+                        isExpanded={isExpanded}
+                    />
                 </RaidCardContext>
             ))}
     </section>
@@ -56,18 +141,23 @@ const PantheonModeGrid = ({
 export const PantheonLayout = ({
     instances,
     isLoading,
-    isExpanded
+    isExpanded,
+    gauntletRaceEntry,
+    pantheonVersionFirstEntries
 }: {
     instances: Collection<string, RaidHubInstanceForPlayer>[]
     isExpanded: boolean
     isLoading: boolean
+    gauntletRaceEntry: RaidHubGauntletRaceEntry | null
+    pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
 }) => {
     const {
         pantheonIds,
         pantheonVersions,
         versionDefinitions,
         activePantheonIds,
-        getActivityString
+        getActivityString,
+        getVersionString
     } = useRaidHubManifest()
 
     const getActivityIdForVersion = useCallback(
@@ -84,10 +174,11 @@ export const PantheonLayout = ({
                         versionId =>
                             versionDefinitions[versionId]?.associatedActivityId === activityId
                     )
+                    const fullVersions = modes.filter(id => PANTHEON_V2_FULL_VERSION_IDS.has(id))
                     return {
                         activityId,
                         title: getPantheonSectionTitle(getActivityString(activityId)),
-                        modes
+                        modes: fullVersions.length > 0 ? fullVersions : modes
                     }
                 })
                 .filter(section => section.modes.length > 0),
@@ -118,6 +209,9 @@ export const PantheonLayout = ({
                         isLoading={isLoading}
                         isExpanded={isExpanded}
                         getActivityIdForVersion={getActivityIdForVersion}
+                        gauntletRaceEntry={gauntletRaceEntry}
+                        pantheonVersionFirstEntries={pantheonVersionFirstEntries}
+                        getVersionString={getVersionString}
                     />
                 </section>
             ))}

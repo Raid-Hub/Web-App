@@ -1,52 +1,43 @@
-const CheatFlags: Record<number, string> = {
-    33: "Bit 33",
-    34: "Bit 34",
-    35: "Bit 35",
-    36: "Bit 36",
-    37: "Bit 37",
-    38: "Bit 38",
-    39: "Bit 39",
-    40: "Bit 40",
-    41: "Bit 41",
-    42: "Bit 42",
-    43: "Bit 43",
-    44: "Bit 44",
-    45: "Bit 45",
-    46: "Bit 46",
-    47: "Bit 47",
-    48: "Bit 48",
-    49: "Bit 49",
-    50: "Bit 50",
-    51: "Bit 51",
-    52: "Bit 52",
-    53: "Solo",
-    54: "Total Instance Kills",
-    55: "Two Plus Cheaters",
-    56: "Player Total Kills",
-    57: "Player Weapon Diversity",
-    58: "Player Super Kills",
-    59: "Player Grenade Kills",
-    60: "Too Fast",
-    61: "Too Few Players Fresh",
-    62: "Too Few Players Checkpoint"
-}
+// Index i is bit i of the API's cheatCheckBitmask: CheatFlagIndex in API src/schema/components/InstanceStanding.ts.
+const CheatFlagNames: readonly string[] = [
+    "Manual",
+    "Leviathan",
+    "Eater of Worlds",
+    "Spire of Stars",
+    "Last Wish",
+    "Scourge of the Past",
+    "Crown of Sorrow",
+    "Garden of Salvation",
+    "Deep Stone Crypt",
+    "Vault of Glass",
+    "Vow of the Disciple",
+    "King's Fall",
+    "Root of Nightmares",
+    "Crota's End",
+    "Salvation's Edge",
+    ...Array.from({ length: 18 }, (_, i) => `Raid ${15 + i}`),
+    "Pantheon",
+    ...Array.from({ length: 13 }, (_, i) => `Bit ${34 + i}`),
+    "Player Heavy Ammo Kills",
+    "Fast Lowman Checkpoint",
+    "Unlikely Lowman",
+    "Player Kills Share",
+    "Time Dilation",
+    "First Clear",
+    "Solo",
+    "Total Instance Kills",
+    "Two Plus Cheaters",
+    "Player Total Kills",
+    "Player Weapon Diversity",
+    "Player Super Kills",
+    "Player Grenade Kills",
+    "Too Fast",
+    "Too Few Players Fresh",
+    "Too Few Players Checkpoint"
+]
 
 export function getCheatCheckReasonsFromBitmask(bitmask: string): string[] {
-    const reasons: string[] = []
-    const bitmaskNumber = BigInt(bitmask)
-    for (let i = 0; i < 64; i++) {
-        const flag = BigInt(1) << BigInt(i)
-        if ((bitmaskNumber & flag) === flag) {
-            const reason = CheatFlags[i]
-            if (reason) {
-                reasons.push(reason)
-            }
-        }
-    }
-
-    if (reasons.length === 0) {
-        return ["Unspecified"]
-    }
-
-    return reasons
+    const bits = BigInt(bitmask)
+    const reasons = CheatFlagNames.filter((_, i) => (bits >> BigInt(i)) & BigInt(1))
+    return reasons.length > 0 ? reasons : ["Unspecified"]
 }

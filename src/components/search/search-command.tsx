@@ -3,12 +3,18 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
+import { VisitedEntryIcon } from "~/components/home/VisitedEntryIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
+import {
+    RecentlyVisited,
+    type VisitedPage,
+    type VisitedVisual
+} from "~/lib/storage/recentlyVisited"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -35,6 +41,15 @@ export function SearchCommand() {
         defaultRecentSearchValue
     )
     const router = useRouter()
+    const [visitedPages, setVisitedPages] = useState<VisitedPage[]>([])
+    const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
+
+    useEffect(() => {
+        if (open) {
+            setVisitedPages(RecentlyVisited.read())
+            setVisuals(RecentlyVisited.readVisuals())
+        }
+    }, [open])
 
     useEffect(() => {
         const down = (e: KeyboardEvent) => {
@@ -69,7 +84,7 @@ export function SearchCommand() {
             description="Enter a Guardian's Bungie Name"
             open={open}
             onOpenChange={setOpen}
-            className="rounded-lg border shadow-md md:min-w-[450px]"
+            className="md:min-w-[450px]"
             shouldFilter={false}>
             <CommandInput
                 placeholder="Enter a Guardian's Bungie Name"
@@ -93,6 +108,28 @@ export function SearchCommand() {
                         </CommandGroup>
                         <CommandSeparator />
                     </>
+                )}
+
+                {!value && !!visitedPages.length && (
+                    <CommandGroup heading="Recently Visited">
+                        {visitedPages.map(page => (
+                            <CommandItem
+                                key={page.path}
+                                value={`visited:${page.path}`}
+                                className="gap-3"
+                                onSelect={() => {
+                                    router.push(page.path)
+                                    setOpen(false)
+                                }}>
+                                <VisitedEntryIcon
+                                    kind={page.kind}
+                                    path={page.path}
+                                    visual={visuals[page.path]}
+                                />
+                                <span>{RecentlyVisited.displayTitle(page)}</span>
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
                 )}
 
                 {!!results.size && (
@@ -138,7 +175,7 @@ const PlayerCommandItem = ({
                 <Image
                     src={bungieProfileIconUrl(player.iconPath)}
                     alt={getBungieDisplayName(player)}
-                    className="size-8 rounded-sm"
+                    className="size-8"
                     unoptimized
                     width={96}
                     height={96}
