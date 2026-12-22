@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
+import { RecentlyVisitedTracker } from "~/components/navigation/RecentlyVisitedTracker"
 import { DestinyServiceStatusBanner } from "~/components/overlays/DestinyServiceStatusBanner"
 import { DonationBanner } from "~/components/overlays/DonationBanner"
 import { RaidHubStatusBanner } from "~/components/overlays/RaidHubStatusBanner"
@@ -67,6 +68,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                                 <Footer />
                                                 <SearchCommand />
                                                 <GlobalHotkeys />
+                                                <RecentlyVisitedTracker />
                                                 <Toaster />
                                             </SearchProvider>
                                         </RaidHubManifestManager>

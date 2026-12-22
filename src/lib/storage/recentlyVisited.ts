@@ -1,0 +1,56 @@
+import { safeGetItem, safeSetItem } from "./safeStorage"
+
+export type VisitedKind = "player" | "activity" | "clan" | "multi" | "board"
+
+export type VisitedPage = {
+    path: string
+    title: string
+    kind: VisitedKind
+    visitedAt: string
+}
+
+const STORAGE_KEY = "recentlyVisitedV1"
+const MAX_ENTRIES = 10
+
+const KIND_BY_PREFIX: readonly (readonly [string, VisitedKind])[] = [
+    ["/profile/", "player"],
+    ["/pgcr/", "activity"],
+    ["/clan/", "clan"],
+    ["/multi/", "multi"],
+    ["/leaderboards/", "board"],
+    ["/analytics/", "board"]
+]
+
+export class RecentlyVisited {
+    static classify(path: string): VisitedKind | null {
+        if (path === "/clans") return "board"
+        const match = KIND_BY_PREFIX.find(([prefix]) => path.startsWith(prefix))
+        return match ? match[1] : null
+    }
+
+    static merge(previous: readonly VisitedPage[], visit: VisitedPage): VisitedPage[] {
+        return [visit, ...previous.filter(page => page.path !== visit.path)].slice(0, MAX_ENTRIES)
+    }
+
+    static read(): VisitedPage[] {
+        const raw = safeGetItem(STORAGE_KEY)
+        if (!raw) return []
+        try {
+            const parsed: unknown = JSON.parse(raw)
+            return Array.isArray(parsed) ? (parsed as VisitedPage[]) : []
+        } catch {
+            return []
+        }
+    }
+
+    static record(visit: VisitedPage): void {
+        safeSetItem(
+            STORAGE_KEY,
+            JSON.stringify(RecentlyVisited.merge(RecentlyVisited.read(), visit))
+        )
+    }
+
+    static clear(): void {
+        safeSetItem(STORAGE_KEY, "[]")
+    }
+}

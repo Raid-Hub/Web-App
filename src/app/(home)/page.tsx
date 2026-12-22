@@ -2,6 +2,7 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { Buckets } from "~/components/home/HomeBuckets"
 import { HomeLogo } from "~/components/home/HomeLogo"
 import { HomeQuickLinks } from "~/components/home/HomeQuickLinks"
+import { HomeRecentlyVisited } from "~/components/home/HomeRecentlyVisited"
 import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -30,6 +31,7 @@ export default async function Page() {
                 <HomeSearchButton />
             </div>
             <HomeQuickLinks />
+            <HomeRecentlyVisited />
             <section aria-labelledby="home-raids" className="border-line border-t pt-5">
                 <h2
                     id="home-raids"
