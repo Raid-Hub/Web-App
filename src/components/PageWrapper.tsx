@@ -17,7 +17,7 @@ export const PageWrapper = forwardRef<
         <div
             ref={ref}
             {...props}
-            className={cn("mx-auto mt-2 mb-6 w-[95%] lg:w-[90%] xl:w-[85%]", className)}>
+            className={cn("mx-auto mt-6 mb-6 w-[95%] lg:w-[90%] xl:w-[85%]", className)}>
             {children}
         </div>
     </PropsContext.Provider>

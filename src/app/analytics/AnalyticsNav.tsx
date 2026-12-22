@@ -9,7 +9,7 @@ export const AnalyticsNav = () => {
     const linkClass = (href: string) =>
         cn(
             "text-subtle hover:text-foreground -mb-px border-b-2 border-transparent pb-2.5 text-sm font-semibold transition-colors",
-            pathname === href && "border-raidhub text-foreground"
+            pathname === href && "border-foreground text-foreground"
         )
 
     return (

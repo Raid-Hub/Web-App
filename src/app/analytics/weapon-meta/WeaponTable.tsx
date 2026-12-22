@@ -13,13 +13,17 @@ export const WeaponTable = ({
     return (
         <section id={id} className="relative">
             <h2 className="mb-2 text-lg font-semibold">{title} Weapons</h2>
-            <Table className="[&_:is(th,td):first-child]:pl-0">
+            <Table className="table-fixed [&_:is(th,td):first-child]:pl-0">
                 <TableHeader>
                     <TableRow>
-                        <TableHead>#</TableHead>
+                        <TableHead className="w-10">#</TableHead>
                         <TableHead>Weapon</TableHead>
-                        <TableHead numeric>Kills</TableHead>
-                        <TableHead numeric>Uses</TableHead>
+                        <TableHead numeric className="w-20">
+                            Kills
+                        </TableHead>
+                        <TableHead numeric className="w-20">
+                            Uses
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

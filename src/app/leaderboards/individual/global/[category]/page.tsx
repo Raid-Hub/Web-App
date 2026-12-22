@@ -1,11 +1,10 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
-import { CloudflareStaticImage } from "~/components/CloudflareImage"
 import { baseMetadata } from "~/lib/metadata"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
 import { LeaderboardSSR } from "../../../LeaderboardSSR"
-import { Splash } from "../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -81,15 +80,9 @@ export default async function Page(props: DynamicParams) {
             hasSearch
             hasPages
             external={false}
-            heading={
-                <Splash title={categoryName} tertiaryTitle="Global Leaderboards">
-                    <CloudflareStaticImage
-                        cloudflareId="raidhubCitySplash"
-                        className="z-[-1]"
-                        fill
-                    />
-                </Splash>
-            }
+            heading={actions => (
+                <PageHeader label="Global Leaderboards" title={categoryName} actions={actions} />
+            )}
             entries={
                 <LeaderboardSSR
                     page={searchParams.page ?? "1"}

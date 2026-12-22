@@ -1,9 +1,13 @@
+import { PageHeader } from "~/shad/page-header"
 import { PurgeManifestForm } from "./purge-manifest-form"
 
 export function CacheDashboard() {
     return (
-        <div className="flex w-full flex-col items-center justify-center gap-6 p-6">
-            <PurgeManifestForm />
-        </div>
+        <>
+            <PageHeader label="Admin" title="Cache" description="Refresh cached game data." />
+            <div className="grid items-start gap-6 lg:grid-cols-3">
+                <PurgeManifestForm />
+            </div>
+        </>
     )
 }

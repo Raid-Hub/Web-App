@@ -15,7 +15,7 @@ export const SinglePlayerSearchResult = (props: {
     handleSelect?: () => void
 }) => {
     const { locale } = useLocale()
-    const containerClassName = "cursor-pointer hover:bg-fg-orange/60"
+    const containerClassName = "cursor-pointer hover:bg-raise"
     const containerStyle = { padding: `${props.size * 0.25}em` }
     const content = (
         <div
@@ -37,13 +37,13 @@ export const SinglePlayerSearchResult = (props: {
                 className="flex flex-col items-start justify-center"
                 style={{ gap: `${props.size / 2}rem` }}>
                 <span
-                    className="text-fg-primary"
+                    className="text-foreground"
                     style={{ fontSize: `${0.4 + props.size * 0.4}rem` }}>
                     {getBungieDisplayName(props.player)}
                 </span>
                 {props.player.lastSeen && (
                     <span
-                        className="text-fg-secondary"
+                        className="text-muted-foreground"
                         style={{ fontSize: `${0.2 + props.size * 0.4}rem` }}>
                         {formattedTimeSince(new Date(props.player.lastSeen), locale)}
                     </span>

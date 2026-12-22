@@ -5,8 +5,6 @@ import { ClientStateManager } from "~/hooks/pgcr/ClientStateManager"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { generateSortScore } from "~/lib/pgcr/riis"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { Card } from "~/shad/card"
-import { Separator } from "~/shad/separator"
 import { PGCRHeader } from "./pgcr-header"
 import { PGCRMultiTimeline } from "./pgcr-multi-timeline"
 import { PGCRPlayers } from "./pgcr-players"
@@ -82,30 +80,22 @@ export default function PGCR({
             scores={Array.from(sortScores.entries())}
             playerStatsMerged={Array.from(playerMergedStats.entries())}
             allowsReporting={allowsReporting}>
-            <div className="container mx-auto my-auto w-full max-w-5xl">
-                <Card className="w-full gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 py-0 shadow-md md:w-[768px] lg:w-[956px] xl:w-[1096px]">
-                    <PGCRHeader />
+            <div className="space-y-8">
+                <PGCRHeader />
 
-                    <Separator className="bg-zinc-800" />
+                {multiTimeline && multiTimeline.length > 1 && (
+                    <PGCRMultiTimeline segments={multiTimeline} />
+                )}
 
-                    {multiTimeline && multiTimeline.length > 1 && (
-                        <>
-                            <PGCRMultiTimeline segments={multiTimeline} />
-                            <Separator className="bg-zinc-800" />
-                        </>
-                    )}
-
-                    <PGCRPlayers
-                        data={data}
-                        playerMergedStats={playerMergedStats}
-                        sortScores={sortScores}
-                        mvp={mvp}
-                    />
-                </Card>
-
-                {/*  Player Details Panel */}
-                <PlayerDetailsPanelWrapper />
+                <PGCRPlayers
+                    data={data}
+                    playerMergedStats={playerMergedStats}
+                    sortScores={sortScores}
+                    mvp={mvp}
+                />
             </div>
+
+            <PlayerDetailsPanelWrapper />
         </ClientStateManager>
     )
 }

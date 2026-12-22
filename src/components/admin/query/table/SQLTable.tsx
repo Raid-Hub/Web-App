@@ -3,7 +3,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
-import { Table } from "~/components/Table"
+import { Button } from "~/shad/button"
+import { Table, TableBody, TableHeader, TableRow } from "~/shad/table"
 import { Cell } from "./Cell"
 import { ColumnLabel } from "./ColumnLabel"
 import { ColumnFormats } from "./formats"
@@ -35,55 +36,56 @@ export function SQLTable<T extends string[]>({
 
     return (
         <form onSubmit={e => e.preventDefault()}>
-            <button
+            <Button
+                variant="outline"
+                size="sm"
+                className="mb-2"
                 onClick={() => setIsEditing(isEditing => !isEditing)}
                 type={isEditing ? "submit" : "button"}>
                 {isEditing ? "Save" : "Edit"}
-            </button>
+            </Button>
 
-            <div
-                ref={ref}
-                className="border-line-dark/60 relative w-max max-w-full overflow-auto border bg-[linear-gradient(78deg,rgba(1,0,17,1)_0%,rgba(1,0,17,1)_25%,rgb(19,1,10)_48%,rgba(1,0,17,1)_91%,rgba(19,3,1,1)_100%)] p-[2em]">
+            <div ref={ref} className="border-line bg-panel relative w-full max-w-full border p-4">
                 <Image
                     src="/logo.png"
                     alt="logo"
                     width={30}
                     height={30}
-                    style={{ position: "absolute", top: 10, left: 10 }}
+                    className="absolute top-3 left-3"
                 />
-                <h2 style={{ textAlign: "center", marginTop: 0 }}>{title}</h2>
-                <div>
-                    <Table centered>
-                        <thead>
-                            <tr>
-                                {columnLabels.map((label, idx) => (
-                                    <ColumnLabel
-                                        key={idx}
-                                        label={label}
-                                        isEditing={isEditing}
-                                        setColumnFn={setColumnFn[label]}
+                <h2 className="mb-3 text-center text-lg font-semibold">{title}</h2>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            {columnLabels.map((label, idx) => (
+                                <ColumnLabel
+                                    key={idx}
+                                    label={label}
+                                    isEditing={isEditing}
+                                    setColumnFn={setColumnFn[label]}
+                                />
+                            ))}
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {rows.map((row, idx) => (
+                            <TableRow key={idx}>
+                                {Object.values(row).map((value, i) => (
+                                    <Cell
+                                        key={i}
+                                        value={value}
+                                        Formatter={fns[columnLabels[i]] ?? ColumnFormats.string}
                                     />
                                 ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((row, idx) => (
-                                <tr key={idx}>
-                                    {Object.values(row).map((value, i) => (
-                                        <Cell
-                                            key={i}
-                                            value={value}
-                                            Formatter={fns[columnLabels[i]] ?? ColumnFormats.string}
-                                        />
-                                    ))}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                    <div className="[&_a]:text-fg-orange mt-[1em] text-left text-[0.8em] italic [&_a]:tracking-[0.04em]">
-                        <span>Source: </span>
-                        <Link href="https://raidhub.io">raidhub.io</Link>
-                    </div>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                <div className="text-subtle mt-3 text-left text-xs">
+                    <span>Source: </span>
+                    <Link href="https://raidhub.io" className="text-raidhub">
+                        raidhub.io
+                    </Link>
                 </div>
             </div>
         </form>

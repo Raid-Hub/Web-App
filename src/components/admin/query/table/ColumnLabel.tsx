@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
 import { useLocalStorageObject } from "~/hooks/util/useLocalStorage"
+import { Input } from "~/shad/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
+import { TableHead } from "~/shad/table"
 import { ColumnFormats } from "./formats"
 
 export const ColumnLabel = ({
@@ -50,37 +53,36 @@ export const ColumnLabel = ({
     )
 
     return (
-        <th>
+        <TableHead>
             {isEditing ? (
-                <>
-                    <div>
-                        <label style={{ fontSize: "12px", fontWeight: 400 }}>{label}</label>
-                    </div>
-                    <input
+                <div className="flex flex-col gap-1 font-normal tracking-normal normal-case">
+                    <label className="text-xs">{label}</label>
+                    <Input
                         type="text"
                         value={editingLabel}
                         onChange={e => setEditingLabel(e.target.value)}
                         placeholder="Enter column name"
                     />
-                    <div>
-                        <select
-                            className="bg-black"
-                            id="selector"
-                            value={editingDataType}
-                            onChange={e =>
-                                setEditingDataType(e.target.value as keyof typeof ColumnFormats)
-                            }>
+                    <Select
+                        value={editingDataType}
+                        onValueChange={value =>
+                            setEditingDataType(value as keyof typeof ColumnFormats)
+                        }>
+                        <SelectTrigger id="selector" size="sm" className="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
                             {Object.keys(ColumnFormats).map(key => (
-                                <option key={key} value={key}>
+                                <SelectItem key={key} value={key}>
                                     {key}
-                                </option>
+                                </SelectItem>
                             ))}
-                        </select>
-                    </div>
-                </>
+                        </SelectContent>
+                    </Select>
+                </div>
             ) : (
                 customLabel
             )}
-        </th>
+        </TableHead>
     )
 }

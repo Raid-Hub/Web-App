@@ -15,13 +15,5 @@ export const PGCRDate = () => {
         day: "numeric"
     })
 
-    return (
-        <div className="flex items-center gap-2">
-            <p
-                className="flex items-center gap-1 text-sm text-zinc-400"
-                title={formatTimeRangeTitle(startDate, endDate)}>
-                {dateString}
-            </p>
-        </div>
-    )
+    return <span title={formatTimeRangeTitle(startDate, endDate)}>{dateString}</span>
 }

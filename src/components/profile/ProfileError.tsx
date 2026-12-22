@@ -4,13 +4,19 @@ import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { type RaidHubErrorCode } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 
-export const ProfileError = ({ error }: { error: unknown }) =>
-    error instanceof RaidHubError ? (
-        <Alert variant="error" className="p-4">
+export const ProfileError = ({
+    error,
+    code = error instanceof RaidHubError ? error.errorCode : undefined
+}: {
+    error?: unknown
+    code?: RaidHubErrorCode
+}) =>
+    code ? (
+        <Alert variant="error" className="flex-col gap-0">
             <p>
-                <code>{error.errorCode}</code>
+                <code>{code}</code>
             </p>
-            <p>{getMessage(error.errorCode)}</p>
+            <p>{getMessage(code)}</p>
         </Alert>
     ) : null
 

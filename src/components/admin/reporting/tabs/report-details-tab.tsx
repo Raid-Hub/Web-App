@@ -3,13 +3,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
-import { cn } from "~/lib/tw"
 import { type InstancePlayerStanding } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
-import { Badge } from "~/shad/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { type PGCRReportDetails } from "~/types/api"
 import { ReportPanelItemBox } from "../report-panel-item-box"
+import { ReportStatus } from "../report-status"
 
 interface ReportDetailsTabProps {
     report: PGCRReportDetails
@@ -23,7 +22,7 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
 
     return (
         <div className="flex w-full flex-1 flex-col gap-4">
-            <ReportPanelItemBox className="space-y-4" title="Report Information">
+            <ReportPanelItemBox className="space-y-3" title="Report Information">
                 <ReportInfoLine title="Instance Link">
                     <Link
                         href={`/pgcr/${report.instanceId}`}
@@ -41,12 +40,12 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                             alt="icon"
                             width={24}
                             height={24}
-                            className="h-6 w-6 rounded-full"
+                            className="size-6 rounded-full"
                         />
                         <Link
                             href={`/profile/${report.reporter.destinyMembershipId}`}
                             target="_blank"
-                            className="text-sm text-white/80">
+                            className="text-muted-foreground text-sm">
                             {isSuccess ? getBungieDisplayName(reporter) : "Unknown"}
                         </Link>
                     </div>
@@ -57,43 +56,40 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                 </ReportInfoLine>
 
                 <ReportInfoLine title="Categories">
-                    <div className="mt-2 flex flex-wrap gap-2">
-                        {report.categories.map((category: string, idx: number) => (
-                            <Badge
-                                key={idx}
-                                className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">
-                                {pgcrReportReasons.find(r => r.id === category)?.label ?? category}
-                            </Badge>
-                        ))}
-                    </div>
+                    <p className="text-sm">
+                        {report.categories
+                            .map(
+                                (category: string) =>
+                                    pgcrReportReasons.find(r => r.id === category)?.label ??
+                                    category
+                            )
+                            .join(", ")}
+                    </p>
                 </ReportInfoLine>
 
                 {report.heuristics.length > 0 && (
                     <ReportInfoLine title="Heuristics">
-                        <div className="mt-2 flex flex-wrap gap-2">
-                            {report.heuristics.map((heuristic: string, idx: number) => (
-                                <Badge
-                                    key={idx}
-                                    className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">
-                                    {pgcrReportHeuristics.find(r => r.id === heuristic)?.label ??
-                                        heuristic}
-                                </Badge>
-                            ))}
-                        </div>
+                        <p className="text-sm">
+                            {report.heuristics
+                                .map(
+                                    (heuristic: string) =>
+                                        pgcrReportHeuristics.find(r => r.id === heuristic)?.label ??
+                                        heuristic
+                                )
+                                .join(", ")}
+                        </p>
                     </ReportInfoLine>
                 )}
 
                 <ReportInfoLine title="Players Reported">
-                    <ul className="mt-2 flex flex-wrap gap-1.5 text-sm">
+                    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                         {report.players.map(membershipId => {
                             const info = players.find(
                                 p => p.playerInfo.membershipId === membershipId
                             )?.playerInfo ?? { membershipId, iconPath: null }
                             const username = getBungieDisplayName(info)
                             return (
-                                <li
-                                    key={membershipId}
-                                    className="rounded-full border border-zinc-700/50 bg-zinc-800/80 px-2.5 py-1 text-zinc-200 shadow-sm">
+                                <li key={membershipId}>
                                     <Link
                                         href={`/profile/${info.membershipId}`}
                                         className="inline-flex items-center"
@@ -104,7 +100,7 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                                             alt="icon"
                                             width={24}
                                             height={24}
-                                            className="mr-2 h-4 w-4 rounded-full"
+                                            className="mr-2 size-4 rounded-full"
                                         />
                                         <span className="max-w-[30ch] truncate">{username}</span>
                                     </Link>
@@ -122,54 +118,36 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
             <ReportPanelItemBox title="Status History" className="max-w-full">
                 <Table>
                     <TableHeader>
-                        <TableRow className="border-white/10">
-                            <TableHead className="text-white/60">Date</TableHead>
-                            <TableHead className="text-white/60">Status</TableHead>
-                            <TableHead className="text-white/60">User</TableHead>
-                            <TableHead className="text-white/60">Notes</TableHead>
+                        <TableRow>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>User</TableHead>
+                            <TableHead>Notes</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {!!report.closedAt && ["ACCEPTED", "REJECTED"].includes(report.status) && (
-                            <TableRow className="border-white/10">
-                                <TableCell className="text-sm">
-                                    {report.closedAt.toLocaleString()}
-                                </TableCell>
+                            <TableRow>
+                                <TableCell>{report.closedAt.toLocaleString()}</TableCell>
                                 <TableCell>
-                                    <Badge
-                                        variant="outline"
-                                        className={cn("", {
-                                            "rounded-sm border-red-400/30 bg-red-900/20 text-red-400":
-                                                report.status === "REJECTED",
-                                            "rounded-sm border-green-400/30 bg-green-900/20 text-green-400":
-                                                report.status === "ACCEPTED"
-                                        })}>
-                                        <Clock className="mr-1 h-3 w-3" />
-                                        {report.status === "ACCEPTED" ? "Accepted" : "Rejected"}
-                                    </Badge>
+                                    <ReportStatus status={report.status} />
                                 </TableCell>
-                                <TableCell className="text-sm">
-                                    {report.closedBy?.name ?? "System"}
-                                </TableCell>
-                                <TableCell className="text-sm">
+                                <TableCell>{report.closedBy?.name ?? "System"}</TableCell>
+                                <TableCell>
                                     Report {report.status === "ACCEPTED" ? "accepted" : "rejected"}
                                 </TableCell>
                             </TableRow>
                         )}
-                        <TableRow className="border-white/10">
-                            <TableCell className="text-sm">
-                                {report.createdAt.toLocaleString()}
-                            </TableCell>
+                        <TableRow>
+                            <TableCell>{report.createdAt.toLocaleString()}</TableCell>
                             <TableCell>
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-sm border-blue-400/30 bg-blue-900/20 text-blue-400">
-                                    <Clock className="mr-1 h-3 w-3" />
+                                <span className="text-status-info inline-flex items-center gap-1 text-sm font-semibold">
+                                    <Clock className="size-3" />
                                     Created
-                                </Badge>
+                                </span>
                             </TableCell>
-                            <TableCell className="text-sm">{report.reporter.name}</TableCell>
-                            <TableCell className="text-sm">Report created</TableCell>
+                            <TableCell>{report.reporter.name}</TableCell>
+                            <TableCell>Report created</TableCell>
                         </TableRow>
                     </TableBody>
                 </Table>
@@ -185,7 +163,9 @@ interface ReportInfoLineProps {
 const ReportInfoLine = ({ title, children }: ReportInfoLineProps) => {
     return (
         <div>
-            <h3 className="mb-1 text-sm font-medium text-white/60">{title}</h3>
+            <h3 className="text-subtle mb-1 text-xs font-semibold tracking-wider uppercase">
+                {title}
+            </h3>
             {children}
         </div>
     )

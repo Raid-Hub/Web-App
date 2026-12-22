@@ -3,6 +3,10 @@
 import { signIn } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 import { z } from "zod"
+import { PageWrapper } from "~/components/PageWrapper"
+import { Alert } from "~/shad/alert"
+import { Button } from "~/shad/button"
+import { PageHeader } from "~/shad/page-header"
 
 export default function Page() {
     const query = useSearchParams()
@@ -18,18 +22,25 @@ export default function Page() {
 
     return (
         <main>
-            {error ? (
-                <h2>{`Error: ${error}`}</h2>
-            ) : (
-                <button
-                    onClick={() =>
-                        signIn("bungie", {
-                            callbackUrl: callbackUrl.success ? callbackUrl.data : ""
-                        })
-                    }>
-                    Log In
-                </button>
-            )}
+            <PageWrapper>
+                <PageHeader
+                    label="Account"
+                    title="Log in"
+                    description="Sign in with your Bungie account."
+                />
+                {error ? (
+                    <Alert variant="error">{`Error: ${error}`}</Alert>
+                ) : (
+                    <Button
+                        onClick={() =>
+                            signIn("bungie", {
+                                callbackUrl: callbackUrl.success ? callbackUrl.data : ""
+                            })
+                        }>
+                        Log In
+                    </Button>
+                )}
+            </PageWrapper>
         </main>
     )
 }

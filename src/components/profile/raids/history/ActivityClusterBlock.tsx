@@ -64,25 +64,25 @@ export const ActivityClusterBlock = ({
     }
 
     return (
-        <div className="border-border/50 bg-muted/15 ring-border/30 overflow-hidden rounded-lg border shadow-sm ring-1 backdrop-blur-md">
+        <div className="border-line bg-muted/15 overflow-hidden border">
             <button
                 type="button"
                 onClick={() => setExpanded(value => !value)}
-                className="hover:bg-muted/25 focus-visible:ring-ring/60 flex w-full items-start gap-3 px-3 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
+                className="hover:bg-raise focus-visible:ring-ring flex w-full items-start gap-3 px-3 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none">
                 <ClusterThumb activityId={cluster.activityId} versionId={cluster.versionId} />
 
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <h5 className="truncate text-sm font-semibold tracking-tight sm:text-base">
+                                <h5 className="truncate text-sm font-semibold sm:text-base">
                                     {display?.title ?? "Unknown Activity"}
                                 </h5>
 
                                 {display?.versionLabel && (
                                     <Badge
                                         variant="outline"
-                                        className="border-border/60 bg-background/40 text-foreground h-5 shrink-0 px-1.5 py-0 text-[10px] font-medium backdrop-blur-sm">
+                                        className="border-line bg-background/40 text-foreground h-5 shrink-0 px-1.5 py-0 text-[10px] font-medium">
                                         {display.versionLabel}
                                     </Badge>
                                 )}
@@ -120,7 +120,7 @@ export const ActivityClusterBlock = ({
             </button>
 
             {expanded && (
-                <div className="border-border/40 divide-border/25 divide-y border-t bg-black/20 backdrop-blur-sm">
+                <div className="divide-line border-line divide-y border-t bg-black/20">
                     {cluster.activities.map(activity => (
                         <ActivityAttemptRow key={activity.instanceId} activity={activity} compact />
                     ))}
@@ -131,7 +131,7 @@ export const ActivityClusterBlock = ({
 }
 
 const ClusterStatPill = ({ label, value }: { label: string; value: string | number }) => (
-    <span className="border-border/40 bg-background/30 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs tabular-nums backdrop-blur-sm sm:text-sm">
+    <span className="border-line bg-muted/20 inline-flex items-center gap-1 border px-2 py-0.5 text-xs tabular-nums sm:text-sm">
         <span className="text-muted-foreground">{label}</span>
 
         <span className="text-foreground font-medium">{value}</span>
@@ -139,7 +139,7 @@ const ClusterStatPill = ({ label, value }: { label: string; value: string | numb
 )
 
 const ClusterThumb = ({ activityId, versionId }: { activityId: number; versionId: number }) => (
-    <div className="ring-border/40 relative size-11 shrink-0 overflow-hidden rounded-lg ring-1 sm:size-12">
+    <div className="border-line relative size-11 shrink-0 overflow-hidden border sm:size-12">
         <CloudflareActivitySplash
             activityId={activityId}
             versionId={versionId}
@@ -149,6 +149,6 @@ const ClusterThumb = ({ activityId, versionId }: { activityId: number; versionId
             className="object-cover brightness-[0.85]"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-br from-black/10 via-transparent to-black/55" />
+        <div className="to-background/55 absolute inset-0 bg-gradient-to-br from-transparent via-transparent" />
     </div>
 )

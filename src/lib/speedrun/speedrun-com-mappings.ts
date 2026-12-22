@@ -2,7 +2,6 @@ export type RTABoardCategory =
     | "standard"
     | "any-percent"
     | "trio"
-    | "quad"
     | "prestige"
     | "trio-all-encounters"
 
@@ -122,7 +121,7 @@ export const SpeedrunVariables: Record<
         variable: {
             variableId: "jlzxvz78",
             values: {
-                standard: { id: "lx5v72r1", displayName: "Any %" },
+                standard: { id: "1dkzgmjl", displayName: "Any %" },
                 trio: { id: "14o50mjq", displayName: "Trio" }
             }
         }
@@ -143,8 +142,7 @@ export const SpeedrunVariables: Record<
             variableId: "yn26d2gl",
             values: {
                 "any-percent": { id: "1w4o3xmq", displayName: "Any %" },
-                trio: { id: "qoxod65q", displayName: "Trio" },
-                quad: { id: "qj7vmxeq", displayName: "Quad" }
+                trio: { id: "qoxod65q", displayName: "Trio" }
             }
         }
     },

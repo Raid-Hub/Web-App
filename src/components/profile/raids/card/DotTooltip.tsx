@@ -41,7 +41,7 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     return (
         <div
             role="tooltip"
-            className="pointer-events-none absolute flex -translate-y-1/2 flex-col flex-nowrap justify-center rounded-[9px] border bg-black/65 p-[5px] text-center text-[0.7rem] text-white transition-opacity duration-200 ease-in-out select-none hover:hidden"
+            className="bg-background/90 pointer-events-none absolute flex -translate-y-1/2 flex-col flex-nowrap justify-center border p-2 text-center text-xs text-white tabular-nums transition-opacity duration-200 ease-in-out select-none hover:hidden"
             style={{
                 top: `${(offset.y / FULL_HEIGHT) * 100}%`,
                 left: `${offset.x}px`,
@@ -57,8 +57,8 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                         : DotFail
             }}>
             <div>{secondsToHMS(activity.duration, false)}</div>
-            <div className="text-[rgb(170,170,170)]">{dateString}</div>
-            <hr className="my-[0.3em] border-[0.1px] opacity-40" />
+            <div className="text-muted-foreground">{dateString}</div>
+            <hr className="border-line my-1" />
             <div className="flex flex-col">
                 <span>{lowman}</span>
                 <span>{activity.flawless && Tag.FLAWLESS}</span>

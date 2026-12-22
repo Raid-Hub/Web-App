@@ -8,7 +8,6 @@ type IconColor =
     | "white"
     | "lightGray"
     | "gray"
-    | "orange"
     | "success"
     | "error"
     | "twitch"
@@ -31,12 +30,11 @@ export type SVGWrapperProps = Omit<
 export type SVGComponent = (props: SVGWrapperProps) => JSX.Element
 
 const fillClasses = {
-    white: "fill-fg-white",
+    white: "fill-foreground",
     lightGray: "fill-icon-light-gray",
     gray: "fill-icon-gray",
-    orange: "fill-[rgb(255,100,57)]",
     success: "fill-status-success",
-    error: "fill-[rgb(245,103,98)]",
+    error: "fill-status-error",
     twitch: "fill-social-twitch",
     twitter: "fill-social-twitter",
     youtube: "fill-social-youtube",
@@ -45,12 +43,11 @@ const fillClasses = {
 } as const satisfies Record<IconColor, string>
 
 const hoverFillClasses = {
-    white: "[&:hover:not([aria-disabled=true])]:fill-fg-white",
+    white: "[&:hover:not([aria-disabled=true])]:fill-foreground",
     lightGray: "[&:hover:not([aria-disabled=true])]:fill-icon-light-gray",
     gray: "[&:hover:not([aria-disabled=true])]:fill-icon-gray",
-    orange: "[&:hover:not([aria-disabled=true])]:fill-[rgb(255,100,57)]",
     success: "[&:hover:not([aria-disabled=true])]:fill-status-success",
-    error: "[&:hover:not([aria-disabled=true])]:fill-[rgb(245,103,98)]",
+    error: "[&:hover:not([aria-disabled=true])]:fill-status-error",
     twitch: "[&:hover:not([aria-disabled=true])]:fill-social-twitch",
     twitter: "[&:hover:not([aria-disabled=true])]:fill-social-twitter",
     youtube: "[&:hover:not([aria-disabled=true])]:fill-social-youtube",

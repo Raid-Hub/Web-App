@@ -7,7 +7,7 @@ import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
 
 export const DOTS_CONTAINER_CLASS =
-    "my-[1em] max-h-full min-w-[200px] flex-1 overflow-x-auto overflow-y-hidden [direction:rtl] [scrollbar-color:rgba(253,149,22,0.895)_#29292930] [scrollbar-width:thin] hover:[scrollbar-color:rgba(247,187,97,0.895)_#29292930] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-[10px] [&::-webkit-scrollbar-thumb]:bg-[rgba(253,149,22,0.895)] [&::-webkit-scrollbar-thumb:hover]:bg-[rgba(247,187,97,0.895)] [&::-webkit-scrollbar-track]:rounded-[10px] [&::-webkit-scrollbar-track]:bg-[#29292930]"
+    "my-[1em] max-h-full min-w-[200px] flex-1 overflow-x-auto overflow-y-hidden [direction:rtl] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--subtle)_transparent] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:bg-line-strong [&::-webkit-scrollbar-thumb:hover]:bg-subtle [&::-webkit-scrollbar-track]:bg-transparent"
 
 // constants used to manage the height of the graph
 const CANVAS_HEIGHT = 60
@@ -154,7 +154,8 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                     y1={LINE_Y}
                     x2="100%"
                     y2={LINE_Y}
-                    style={{ stroke: "rgb(92, 92, 92)", strokeWidth: "2" }}
+                    className="stroke-line-strong"
+                    strokeWidth={2}
                 />
                 {dotArr.slice(dotRange[0], dotRange[1]).map((a, idx) => (
                     <Dot

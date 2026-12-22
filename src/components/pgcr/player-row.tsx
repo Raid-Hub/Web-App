@@ -1,18 +1,18 @@
 "use client"
 
-import { ChevronRight, SquareArrowLeft } from "lucide-react"
+import { LinkIcon } from "lucide-react"
 import Link from "next/link"
 import { useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getActivityParticipationPercentage } from "~/lib/pgcr/formatting"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
-import { Button } from "~/shad/button"
+import { TableCell, TableRow } from "~/shad/table"
 import { PlayerBadge } from "./player-badge"
 
 interface PlayerRowProps {
@@ -41,169 +41,111 @@ export default function PlayerRow({ player }: PlayerRowProps) {
     const getCharacterIcon = useGetCharacterClass()
 
     return (
-        <Button
-            variant="ghost"
-            className="group relative h-16 w-full max-w-full cursor-pointer rounded-none p-0 hover:bg-zinc-900"
+        <TableRow
+            className={cn("cursor-pointer", !player.completed && "text-subtle")}
             onClick={() => query.set("player", player.playerInfo.membershipId)}>
-            <div
-                className={cn(
-                    "absolute inset-0 bg-[left_2%_center]",
-                    player.completed ? "opacity-20" : "opacity-5 grayscale"
-                )}
-                style={
-                    emblemDefinition
-                        ? {
-                              backgroundImage: `url(${bungieBannerEmblemUrl(emblemDefinition)})`
-                          }
-                        : undefined
-                }
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[rgba(0,0,0,0)] to-[rgba(0,0,0,0.9)]" />
-
-            <Link
-                className="z-10 flex h-full min-w-0 flex-1 overflow-hidden transition-[min-width] duration-500 ease-out group-hover:min-w-16"
-                href={`/profile/${player.playerInfo.membershipId}`}
-                onClick={e => e.stopPropagation()}>
-                <div className="bg-foreground/20 flex w-full flex-col items-center justify-center rounded-r-2xl border-r border-zinc-800 px-3 backdrop-blur-md">
-                    <SquareArrowLeft className="size-6 opacity-0 transition-opacity group-hover:opacity-100" />
-                </div>
-            </Link>
-
-            <div
-                className={cn(
-                    "z-10 grid w-full grid-cols-7 items-center p-2 md:grid-cols-9 md:p-4"
-                )}>
-                <div
-                    className={
-                        "col-span-4 flex min-w-[200px] items-center gap-2 overflow-hidden md:gap-3"
-                    }>
+            <TableCell className="py-2">
+                <div className="flex min-w-[12rem] items-center gap-3">
                     <Avatar
-                        className={cn("hidden size-6 flex-shrink-0 rounded-sm md:block md:size-8", {
+                        className={cn("hidden size-6 md:flex", {
                             "opacity-40 grayscale": !player.completed
                         })}>
                         <AvatarImage
                             src={bungieProfileIconUrl(emblemDefinition?.secondaryOverlay)}
                             alt={displayName}
                         />
-                        <AvatarFallback className="rounded-sm bg-zinc-800">
+                        <AvatarFallback className="bg-raise text-xs">
                             {displayName.charAt(0).toLocaleUpperCase()}
                         </AvatarFallback>
                     </Avatar>
 
-                    <div className="flex flex-nowrap items-center gap-1 overflow-x-auto text-sm font-medium md:gap-2 md:text-lg">
-                        <div className="ml-1 flex h-8 items-center gap-1">
-                            {player.characters
-                                .toSorted((c1, c2) => {
-                                    if (!c1.completed !== c2.completed) {
-                                        return c1.completed ? -1 : 1
-                                    }
-                                    if (c1.timePlayedSeconds !== c2.timePlayedSeconds) {
-                                        return c2.timePlayedSeconds - c1.timePlayedSeconds
-                                    }
-                                    return c2.kills - c1.kills
-                                })
-                                .map(character => {
-                                    const [CharacterIcon, characterName] = getCharacterIcon(
-                                        character.classHash
-                                    )
-                                    return (
-                                        <span
-                                            key={character.characterId}
-                                            title={characterName}
-                                            aria-label={characterName}
-                                            className="inline-flex">
-                                            <CharacterIcon
-                                                className={cn(
-                                                    "size-6",
-                                                    player.completed
-                                                        ? "text-primary"
-                                                        : "text-zinc-500"
-                                                )}
-                                            />
-                                        </span>
-                                    )
-                                })}
-                        </div>
-                        <div
-                            className={cn("ml-2 truncate", {
-                                "text-zinc-500": !player.completed
-                            })}>
-                            {displayName}
-                        </div>
-
-                        <div className="ml-1 hidden items-center gap-1 md:flex">
-                            {mvp === player.playerInfo.membershipId && (
-                                <PlayerBadge variant="mvp" />
-                            )}
-                            {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                            {!player.completed && <PlayerBadge variant="dnf" />}
-                        </div>
-                        <ChevronRight
-                            className={cn(
-                                "ml-auto h-3 w-3 flex-shrink-0 opacity-0 transition-opacity group-hover:opacity-100 md:h-4 md:w-4",
-                                player.completed ? "text-zinc-500" : "text-zinc-600"
-                            )}
-                        />
-                    </div>
-                </div>
-                <div
-                    className={cn("text-primary/85 text-center text-xs md:text-sm lg:text-lg", {
-                        "text-zinc-500": !player.completed
-                    })}>
-                    {stats.kills.toLocaleString()}
-                </div>
-                <div
-                    className={cn("text-primary/85 text-center text-xs md:text-sm lg:text-lg", {
-                        "text-zinc-500": !player.completed
-                    })}>
-                    {stats.deaths.toLocaleString()}
-                </div>
-                <div
-                    className={cn(
-                        "text-primary/85 hidden text-center text-xs md:block md:text-sm lg:text-lg",
-                        {
-                            "text-zinc-500": !player.completed
-                        }
-                    )}>
-                    {stats.assists.toLocaleString()}
-                </div>
-                <div
-                    title="(Kills + assists) / team kills. Participation rate, not a share that sums to 100%."
-                    className={cn(
-                        "text-primary/85 hidden text-center text-xs md:block md:text-sm lg:text-lg",
-                        {
-                            "text-zinc-500": !player.completed
-                        }
-                    )}>
-                    {killSharePct.toFixed(1)}%
-                </div>
-                <div
-                    title={
-                        activityPercentage != null
-                            ? `Present for ${activityPercentage}% of the activity`
-                            : "Time played may be capped; participation percentage unavailable"
-                    }
-                    className={cn("text-center", {
-                        "text-zinc-500": !player.completed
-                    })}>
-                    <div className="flex flex-col items-center gap-0.5">
-                        <span
-                            className={cn(
-                                "text-primary/85 text-xs tabular-nums md:text-sm lg:text-lg",
-                                {
-                                    "text-zinc-500": !player.completed
+                    <span className="flex items-center gap-1">
+                        {player.characters
+                            .toSorted((c1, c2) => {
+                                if (!c1.completed !== c2.completed) {
+                                    return c1.completed ? -1 : 1
                                 }
-                            )}>
-                            {secondsToHMS(timePlayed, false)}
-                        </span>
-                        {activityPercentage != null && (
-                            <span className="text-[10px] text-zinc-500 tabular-nums">
-                                {activityPercentage}%
-                            </span>
-                        )}
-                    </div>
+                                if (c1.timePlayedSeconds !== c2.timePlayedSeconds) {
+                                    return c2.timePlayedSeconds - c1.timePlayedSeconds
+                                }
+                                return c2.kills - c1.kills
+                            })
+                            .map(character => {
+                                const [CharacterIcon, characterName] = getCharacterIcon(
+                                    character.classHash
+                                )
+                                return (
+                                    <span
+                                        key={character.characterId}
+                                        title={characterName}
+                                        aria-label={characterName}
+                                        className="inline-flex">
+                                        <CharacterIcon
+                                            className={cn(
+                                                "size-5",
+                                                player.completed
+                                                    ? "text-muted-foreground"
+                                                    : "text-subtle"
+                                            )}
+                                        />
+                                    </span>
+                                )
+                            })}
+                    </span>
+
+                    <button
+                        type="button"
+                        className={cn(
+                            "max-w-[10rem] cursor-pointer truncate text-left font-medium outline-none",
+                            player.completed && "text-foreground"
+                        )}>
+                        {displayName}
+                    </button>
+
+                    <span className="hidden items-center gap-2 md:flex">
+                        {mvp === player.playerInfo.membershipId && <PlayerBadge variant="mvp" />}
+                        {player.isFirstClear && <PlayerBadge variant="firstClear" />}
+                        {!player.completed && <PlayerBadge variant="dnf" />}
+                    </span>
+
+                    <Link
+                        href={`/profile/${player.playerInfo.membershipId}`}
+                        title="View profile"
+                        aria-label={`View ${displayName}'s profile`}
+                        className="text-subtle hover:text-foreground ml-auto"
+                        onClick={e => e.stopPropagation()}>
+                        <LinkIcon className="size-4" />
+                    </Link>
                 </div>
-            </div>
-        </Button>
+            </TableCell>
+            <TableCell numeric className="py-2">
+                {stats.kills.toLocaleString()}
+            </TableCell>
+            <TableCell numeric className="py-2">
+                {stats.deaths.toLocaleString()}
+            </TableCell>
+            <TableCell numeric className="hidden py-2 md:table-cell">
+                {stats.assists.toLocaleString()}
+            </TableCell>
+            <TableCell
+                numeric
+                className="hidden py-2 md:table-cell"
+                title="(Kills + assists) / team kills. Participation rate, not a share that sums to 100%.">
+                {killSharePct.toFixed(1)}%
+            </TableCell>
+            <TableCell
+                numeric
+                className="py-2"
+                title={
+                    activityPercentage != null
+                        ? `Present for ${activityPercentage}% of the activity`
+                        : "Time played may be capped; participation percentage unavailable"
+                }>
+                {secondsToHMS(timePlayed, false)}
+                {activityPercentage != null && (
+                    <span className="text-subtle ml-2 text-xs">{activityPercentage}%</span>
+                )}
+            </TableCell>
+        </TableRow>
     )
 }

@@ -138,7 +138,7 @@ function CardRow({
         <Comp
             data-slot="card-row"
             className={cn(
-                "hover:bg-raidhub/5 hover:text-foreground after:text-subtle flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors after:content-['›']",
+                "hover:bg-raise hover:text-foreground after:text-subtle flex items-center justify-between gap-3 px-4 py-2 text-sm transition-colors after:content-['›']",
                 accent ? "text-raidhub" : "text-muted-foreground",
                 className
             )}

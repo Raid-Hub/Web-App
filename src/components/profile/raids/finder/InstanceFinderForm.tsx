@@ -1,15 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import Image from "next/image"
-import { useEffect, useMemo } from "react"
-import { FormProvider, useFieldArray, useForm } from "react-hook-form"
+import { useEffect, useMemo, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useSeasons } from "~/hooks/dexie"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type ProfileProps } from "~/lib/profile/types"
+import { cn } from "~/lib/tw"
 import { type InstanceFinderQuery } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
-import { Button, FieldGroup, Input, Label, Select } from "./InstanceFinderFields"
+import { Button } from "~/shad/button"
 import { FinderPlayerSearch } from "./InstanceFinderPlayerSearch"
 import { FormSchema, type FormState } from "./instanceFinderSchema"
 
@@ -102,21 +103,18 @@ export const InstanceFinderForm = ({
                 })}>
                 <FieldGroup fullWidth>
                     <Label>Players</Label>
-                    <p
-                        style={{
-                            margin: 0,
-                            fontSize: "0.75rem"
-                        }}>
+                    <p className="text-muted-foreground text-xs">
                         You may select up to 6 additional players
                     </p>
                     <FinderPlayerSearch onSelect={player => playersArray.append(player)} />
-                    <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-8 gap-y-2 p-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
+                    <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-4 gap-y-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
                         {player.data && <SinglePlayerDisplay player={player.data} />}
                         {playersArray.fields.map((field, index) => (
                             <SinglePlayerDisplay player={field} key={field.membershipId}>
                                 <Button
                                     type="button"
                                     variant="destructive"
+                                    size="sm"
                                     onClick={() => playersArray.remove(index)}>
                                     Remove
                                 </Button>
@@ -168,11 +166,9 @@ export const InstanceFinderForm = ({
                     <Input label="Max Date" type="date" field="maxDate" />
                 </FieldGroup>
                 <div className="flex min-w-full items-center justify-center gap-4">
-                    <Button type="submit" variant="info">
-                        Search
-                    </Button>
+                    <Button type="submit">Search</Button>
                     <Button
-                        style={{ flex: 1 }}
+                        className="flex-1"
                         type="reset"
                         variant="destructive"
                         onClick={() => {
@@ -195,7 +191,7 @@ function SinglePlayerDisplay({
     children?: React.ReactNode
 }) {
     return (
-        <div className="border-line flex items-center justify-start gap-[1em] border [&_button]:mr-[1em] [&_button]:ml-auto [&_button]:flex-[0]">
+        <div className="border-line flex items-center justify-start gap-3 border [&_button]:mr-3 [&_button]:ml-auto">
             <Image
                 src={bungieProfileIconUrl(player.iconPath)}
                 unoptimized
@@ -208,3 +204,69 @@ function SinglePlayerDisplay({
         </div>
     )
 }
+
+function Input({
+    label,
+    type = "text",
+    field
+}: {
+    label: string
+    type?: string
+    field: keyof FormState
+}) {
+    const { register } = useFormContext<FormState>()
+    return (
+        <div className="flex flex-col">
+            <Label>{label}</Label>
+            <input
+                type={type}
+                className="border-input bg-background focus-visible:ring-ring h-9 border px-3 text-sm outline-none focus-visible:ring-1"
+                {...register(field)}
+            />
+        </div>
+    )
+}
+
+function Select<T extends keyof FormState>({
+    label,
+    field,
+    options
+}: {
+    label: string
+    field: T
+    options: {
+        value: Exclude<FormState[T], undefined>
+        label: string
+    }[]
+}) {
+    const { register } = useFormContext<FormState>()
+    return (
+        <div className="flex flex-col">
+            <Label>{label}</Label>
+            <select
+                className="border-input bg-background focus-visible:ring-ring h-9 border px-2 text-sm outline-none focus-visible:ring-1"
+                {...register(field)}>
+                <option value="">Not Selected</option>
+                {options.map(option => (
+                    <option key={String(option.value)} value={String(option.value)}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+        </div>
+    )
+}
+
+const Label = (props: ComponentPropsWithoutRef<"label">) => (
+    <label className="text-subtle mb-1 text-xs font-semibold tracking-wider uppercase" {...props} />
+)
+
+const FieldGroup = ({ fullWidth, children }: { fullWidth?: boolean; children: ReactNode }) => (
+    <div
+        className={cn(
+            "flex min-w-48 flex-1 flex-col justify-start gap-3",
+            fullWidth && "min-w-full"
+        )}>
+        {children}
+    </div>
+)

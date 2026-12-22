@@ -34,7 +34,7 @@ export const LeaderboardEntries = (props: {
     const params = useSearchParams()
 
     return (
-        <section className="flex basis-[max-content] flex-wrap items-center justify-center gap-4">
+        <section>
             {props.entries.map(e => (
                 <LeaderboardEntryComponent
                     key={e.id}

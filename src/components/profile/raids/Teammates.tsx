@@ -12,7 +12,7 @@ import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
-import { Card } from "~/shad/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
 export const Teammates = () => {
     const session = useSession()
@@ -47,7 +47,7 @@ export const Teammates = () => {
     if (teammates.isError) {
         return (
             <div className="relative w-full">
-                <Alert variant="error" className="p-4">
+                <Alert variant="error" className="flex-col gap-0">
                     <p>
                         Error loading Teammates: <code>{teammates.error.errorCode}</code>
                     </p>
@@ -59,51 +59,52 @@ export const Teammates = () => {
 
     return (
         <div className="relative w-full">
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
-                {teammates.data.map((teammate, idx) => (
-                    <Card key={teammate.playerInfo.membershipId} className="relative">
-                        <div className="text-subtle absolute top-[5px] left-[5px]">{idx + 1}</div>
-                        <div className="flex flex-col items-center justify-center gap-1">
-                            <Link
-                                href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
-                                style={{ color: "unset" }}>
-                                <div className="flex items-center justify-start gap-4 p-4">
+            <Table className="max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead numeric>#</TableHead>
+                        <TableHead>Player</TableHead>
+                        <TableHead numeric>Clears</TableHead>
+                        <TableHead numeric>Instances</TableHead>
+                        <TableHead numeric>Duration</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {teammates.data.map((teammate, idx) => (
+                        <TableRow key={teammate.playerInfo.membershipId}>
+                            <TableCell numeric className="text-subtle w-10 text-sm sm:text-base">
+                                {idx + 1}
+                            </TableCell>
+                            <TableCell className="w-full">
+                                <Link
+                                    href={`/profile/${teammate.playerInfo.membershipId}?tab=classic`}
+                                    className="flex items-center gap-3 text-inherit sm:gap-4">
                                     <Image
                                         src={bungieProfileIconUrl(teammate.playerInfo.iconPath)}
                                         alt={getBungieDisplayName(teammate.playerInfo)}
                                         unoptimized
+                                        className="size-8 sm:size-12"
                                         width={48}
                                         height={48}
                                     />
-                                    <div>{getBungieDisplayName(teammate.playerInfo)}</div>
-                                </div>
-                            </Link>
-                            <div className="flex min-w-full items-center justify-around gap-2 px-6 py-2 text-[0.75rem]">
-                                <div>
-                                    <div>
-                                        <b>Clears</b>
-                                    </div>
-                                    <div>{teammate.clears}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Instances</b>
-                                    </div>
-                                    <div>{teammate.instanceCount}</div>
-                                </div>
-                                <div>
-                                    <div>
-                                        <b>Duration</b>
-                                    </div>
-                                    <div>
-                                        {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-            </div>
+                                    <span className="text-sm sm:text-base">
+                                        {getBungieDisplayName(teammate.playerInfo)}
+                                    </span>
+                                </Link>
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {teammate.clears}
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {teammate.instanceCount}
+                            </TableCell>
+                            <TableCell numeric className="text-sm sm:text-base">
+                                {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
         </div>
     )
 }

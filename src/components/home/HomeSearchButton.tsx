@@ -1,19 +1,22 @@
 "use client"
 
 import { Search } from "lucide-react"
+import { Button } from "~/shad/button"
 import { useSearchContext } from "../search/search-provider"
 
 export const HomeSearchButton = () => {
     const [, setOpen] = useSearchContext()
     return (
-        <div
-            className="text-muted-foreground border-border/60 bg-background/40 hover:border-raidhub/40 mx-auto flex h-10 w-full max-w-md cursor-pointer items-center gap-2 rounded-md border px-3 text-sm transition-colors"
+        <Button
+            type="button"
+            variant="outline"
+            className="text-subtle h-12 w-full max-w-xl justify-start px-4 text-base font-normal"
             onClick={e => {
                 e.preventDefault()
                 setOpen(true)
             }}>
-            <Search className="size-4 shrink-0" />
+            <Search className="size-5" />
             Search for a Guardian
-        </div>
+        </Button>
     )
 }

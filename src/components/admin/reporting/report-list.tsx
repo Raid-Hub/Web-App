@@ -1,10 +1,11 @@
 import { FileWarning, Flag, Pencil, User } from "lucide-react"
-import { StatusBadge } from "~/components/admin/reporting/status-badge"
+import { ReportStatus } from "~/components/admin/reporting/report-status"
 import { useDebounce } from "~/hooks/util/useDebounce"
 import { compactTimeSince } from "~/lib/presentation/dates"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
+import { Alert } from "~/shad/alert"
 
 interface ReportListProps {
     sort: "createdAt" | "closedAt"
@@ -45,39 +46,37 @@ export function ReportList({
     } else if (isError) {
         return (
             <div className="p-4">
-                <div className="flex items-center justify-center rounded-sm border border-white/10 bg-black/30 p-4 backdrop-blur-sm">
-                    <FileWarning className="h-6 w-6 text-white/60" />
-                    <p className="ml-2 text-white/60">Failed to load reports. Please try again.</p>
-                </div>
+                <Alert variant="error" className="items-center">
+                    <FileWarning className="size-4 shrink-0" />
+                    <p>Failed to load reports. Please try again.</p>
+                </Alert>
             </div>
         )
     }
 
     if (recentReports.length === 0) {
         return (
-            <div className="py-8 text-center text-white/60">
+            <div className="text-muted-foreground py-4 text-center text-sm">
                 <p>No reports match your criteria</p>
             </div>
         )
     }
 
     return (
-        <div className="space-y-2 overflow-y-auto pr-2">
+        <div className="divide-line border-line divide-y overflow-y-auto border-t">
             {recentReports.map(report => (
                 <div
                     key={report.reportId}
                     className={cn(
-                        "cursor-pointer rounded-sm border p-3 transition-colors",
-                        selectedReportId === report.reportId
-                            ? "border-raidhub/50 bg-black/50"
-                            : "border-white/10 bg-black/30 hover:border-white/20"
+                        "cursor-pointer px-3 py-2 transition-colors",
+                        selectedReportId === report.reportId ? "bg-accent" : "hover:bg-raise"
                     )}
                     onClick={() => onSelectReport(report.reportId, report.instanceId)}>
-                    <div className="mb-2 flex items-start justify-between">
-                        <div className="font-light">Report #{report.reportId}</div>
-                        <StatusBadge status={report.status} />
+                    <div className="mb-1 flex items-start justify-between">
+                        <div className="font-semibold">Report #{report.reportId}</div>
+                        <ReportStatus status={report.status} />
                     </div>
-                    <div className="mb-1 text-sm text-white/70">
+                    <div className="text-muted-foreground mb-1 text-sm">
                         <span className="inline-flex items-center gap-1">
                             <Pencil className="mr-1 size-3" />{" "}
                             {report.categories
@@ -86,7 +85,7 @@ export function ReportList({
                         </span>
                     </div>
                     {report.heuristics.length > 0 && (
-                        <div className="mb-1 text-sm text-white/70">
+                        <div className="text-muted-foreground mb-1 text-sm">
                             <span className="inline-flex items-center gap-1">
                                 <Flag className="mr-1 size-3" />{" "}
                                 {report.heuristics
@@ -97,12 +96,12 @@ export function ReportList({
                             </span>
                         </div>
                     )}
-                    <div className="mb-2 text-sm text-white/70">
+                    <div className="text-muted-foreground mb-1 text-sm">
                         <span className="inline-flex items-center gap-1">
                             <User className="mr-1 size-3 shrink-0" /> {report.players.length}
                         </span>
                     </div>
-                    <div className="flex justify-between text-xs text-white/50">
+                    <div className="text-subtle flex justify-between text-xs tabular-nums">
                         <span>Instance: #{report.instanceId}</span>
                         <span>{compactTimeSince(report.createdAt)}</span>
                     </div>
