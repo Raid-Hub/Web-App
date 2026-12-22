@@ -1,7 +1,5 @@
 "use client"
 
-import { LinkIcon } from "lucide-react"
-import Link from "next/link"
 import { useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
@@ -117,15 +115,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                     {player.isFirstClear && <PlayerBadge variant="firstClear" />}
                     {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
                 </span>
-
-                <Link
-                    href={`/profile/${player.playerInfo.membershipId}`}
-                    title="View profile"
-                    aria-label={`View ${displayName}'s profile`}
-                    className="text-subtle hover:text-foreground ml-auto shrink-0"
-                    onClick={e => e.stopPropagation()}>
-                    <LinkIcon className="size-4" />
-                </Link>
             </div>
             <span className={cn(statClassName, !player.completed && "text-subtle")}>
                 {stats.kills.toLocaleString()}
