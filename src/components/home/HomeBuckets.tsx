@@ -328,7 +328,7 @@ function buildRaidSections(
     } else if (mapping) {
         speedrun.push({
             href: getSpeedrunBoardPath(path, "all"),
-            label: "Any%"
+            label: "Any %"
         })
     }
 

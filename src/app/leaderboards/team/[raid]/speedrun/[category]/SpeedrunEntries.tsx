@@ -85,5 +85,11 @@ export const SpeedrunEntries = (props: {
         return <LeaderboardEntriesLoading />
     }
 
-    return <LeaderboardEntries entries={query.data ?? []} icons={icons} />
+    if (!query.data?.length) {
+        return (
+            <p className="text-muted-foreground py-2 text-center text-sm">No runs on this board.</p>
+        )
+    }
+
+    return <LeaderboardEntries entries={query.data} icons={icons} />
 }

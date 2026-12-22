@@ -128,7 +128,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
             values: {
                 standard: { id: "8107wkol", displayName: "All Encounters" },
                 trio: { id: "810292jq", displayName: "Trio All Encounters" },
-                "any-percent": { id: "9qjdxk7q", displayName: "Any%" }
+                "any-percent": { id: "9qjdxk7q", displayName: "Any %" }
             }
         }
     },
@@ -137,7 +137,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "5ly7jpgl",
             values: {
-                "any-percent": { id: "mln32enq", displayName: "Any%" },
+                "any-percent": { id: "mln32enq", displayName: "Any %" },
                 standard: { id: "4qy467dq", displayName: "No Major Glitches" }
             }
         }
@@ -150,7 +150,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "wl3d3gy8",
             values: {
-                standard: { id: "4lxn3041", displayName: "Any%" },
+                standard: { id: "4lxn3041", displayName: "Any %" },
                 trio: { id: "814z3kvl", displayName: "Trio" }
             }
         },
@@ -161,7 +161,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "789dj59n",
             values: {
-                standard: { id: "zqo4dmx1", displayName: "Any%" },
+                standard: { id: "zqo4dmx1", displayName: "Any %" },
                 trio: { id: "013g3wxl", displayName: "Trio" }
             }
         }
@@ -171,7 +171,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "e8mqrmwn",
             values: {
-                standard: { id: "jqzj7eml", displayName: "Any%" },
+                standard: { id: "jqzj7eml", displayName: "Any %" },
                 trio: { id: "klrgw42q", displayName: "Trio" }
             }
         },
@@ -182,7 +182,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "gnx2yo48",
             values: {
-                standard: { id: "q75vror1", displayName: "Any%" },
+                standard: { id: "q75vror1", displayName: "Any %" },
                 trio: { id: "1gnw26ol", displayName: "Trio" }
             }
         },
@@ -193,7 +193,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "9l75odz8",
             values: {
-                standard: { id: "192joekq", displayName: "Any%" },
+                standard: { id: "192joekq", displayName: "Any %" },
                 trio: { id: "12v6yjkq", displayName: "Trio" }
             }
         }
@@ -203,7 +203,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "jlzxvz78",
             values: {
-                standard: { id: "1dkzgmjl", displayName: "Any%" },
+                standard: { id: "1dkzgmjl", displayName: "Any %" },
                 trio: { id: "14o50mjq", displayName: "Trio" }
             }
         },
@@ -214,7 +214,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "onv91378",
             values: {
-                standard: { id: "1py4nxg1", displayName: "Any%" },
+                standard: { id: "1py4nxg1", displayName: "Any %" },
                 trio: { id: "qke98znq", displayName: "Trio" }
             }
         }
@@ -224,7 +224,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
         variable: {
             variableId: "yn26d2gl",
             values: {
-                "any-percent": { id: "1w4o3xmq", displayName: "Any%" },
+                "any-percent": { id: "1w4o3xmq", displayName: "Any %" },
                 trio: { id: "qoxod65q", displayName: "Trio" }
             }
         },
@@ -237,7 +237,7 @@ export const SpeedrunVariables: Record<string, SpeedrunRaidMapping> = {
             values: {
                 standard: { id: "139ezed1", displayName: "All Encounters" },
                 trio: { id: "1w4o3jmq", displayName: "Trio All Encounters" },
-                "any-percent": { id: "qvvwjw7q", displayName: "Any%" }
+                "any-percent": { id: "qvvwjw7q", displayName: "Any %" }
             }
         },
         filters: [desertPerpetualVersion, ruleset("9l7mzrql", "q5vwmd7l", "lx52km31")]

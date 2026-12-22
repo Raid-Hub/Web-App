@@ -18,7 +18,7 @@ export const SpeedrunComErrorState = (props: { error: Error; boardUrl: string })
             )}
             <p className="mt-2">
                 <a
-                    className="underline"
+                    className="text-raidhub"
                     href={speedrunError?.boardUrl ?? props.boardUrl}
                     target="_blank"
                     rel="noreferrer">

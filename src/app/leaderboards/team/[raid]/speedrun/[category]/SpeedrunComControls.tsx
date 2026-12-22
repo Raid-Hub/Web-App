@@ -46,7 +46,7 @@ export const SpeedrunComControls = (props: {
             <nav className="flex items-center gap-1">
                 <TooltipWrapper id="src-page" title="Speedrun.com Page">
                     <Button variant="ghost" size="icon" asChild>
-                        <ExtLink href={getURL()}>
+                        <ExtLink href={getURL().toString()}>
                             <SpeedrunIcon className="size-5" />
                         </ExtLink>
                     </Button>
@@ -59,7 +59,7 @@ export const SpeedrunComControls = (props: {
                 {!includedIn(sunsetRaidIds, props.raidId) && (
                     <TooltipWrapper id="src-submit" title="Submit Run">
                         <Button variant="ghost" size="icon" asChild>
-                            <ExtLink href={getSubmitRunURL()}>
+                            <ExtLink href={getSubmitRunURL().toString()}>
                                 <UploadIcon color="none" className="size-5 fill-current" />
                             </ExtLink>
                         </Button>
