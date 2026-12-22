@@ -135,13 +135,18 @@ function LinkRow({ href, label, accent }: LinkItem) {
     )
 }
 
-function SplitLinkSection({ title, links, row = false }: LinkSection & { row?: boolean }) {
+function SplitLinkSection({
+    title,
+    links,
+    row = false,
+    wideLabel = false
+}: LinkSection & { row?: boolean; wideLabel?: boolean }) {
     return (
         <div className={cn("min-w-0 px-3 py-2.5", row && "flex items-baseline gap-4 px-4 py-2")}>
             <div
                 className={cn(
                     "text-muted-foreground text-xs leading-5 font-semibold tracking-wider uppercase",
-                    row ? "w-24 shrink-0" : "mb-1"
+                    row ? cn("shrink-0", wideLabel ? "w-40" : "w-24") : "mb-1"
                 )}>
                 {title}
             </div>
@@ -260,7 +265,7 @@ function PantheonCard({
                         : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
                 )}>
                 {versionGroups.map(group => (
-                    <SplitLinkSection key={group.title} row {...group} />
+                    <SplitLinkSection key={group.title} row wideLabel {...group} />
                 ))}
             </div>
         </Card>
