@@ -86,7 +86,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             className={cn("flex flex-wrap items-center gap-1 md:justify-end", className)}>
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
-                    "h-11 min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
+                    "h-10 min-w-10 md:h-11 md:min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
                     item.color && iconColor[item.color]
                 )
 
@@ -108,7 +108,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         title={item.title}
                         aria-label={item.title}
                         className={cn(
-                            "inline-flex h-11 min-w-11 items-center justify-center",
+                            "inline-flex h-10 min-w-10 md:h-11 md:min-w-11 items-center justify-center",
                             item.color && iconColor[item.color]
                         )}>
                         {item.icon}
