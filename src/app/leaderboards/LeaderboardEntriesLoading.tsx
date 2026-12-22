@@ -5,18 +5,17 @@ import { usePage } from "~/hooks/util/usePage"
 import { type RaidHubLeaderboardURL } from "~/services/raidhub/types"
 import { Skeleton } from "~/shad/skeleton"
 import { type PageProps } from "./Leaderboard"
-import { LeaderboardColumns } from "./LeaderboardColumns"
 
 export const LeaderboardEntriesLoading = () => {
     const page = usePage()
     const { entriesPerPage, layout } = usePageProps<PageProps<RaidHubLeaderboardURL>>()
 
     return (
-        <LeaderboardColumns entriesPerPage={entriesPerPage} stacked={layout !== "individual"}>
+        <section>
             {Array.from({ length: entriesPerPage }, (_, idx) => (
                 <div
                     key={idx}
-                    className="border-line relative flex w-full break-inside-avoid items-center gap-4 border-b px-3 py-2">
+                    className="border-line relative flex w-full items-center gap-4 border-b px-3 py-2">
                     <div className="text-subtle flex w-10 shrink-0 items-center text-sm tabular-nums">
                         {(page - 1) * entriesPerPage + idx + 1}
                     </div>
@@ -36,6 +35,6 @@ export const LeaderboardEntriesLoading = () => {
                     </div>
                 </div>
             ))}
-        </LeaderboardColumns>
+        </section>
     )
 }

@@ -2,10 +2,6 @@
 
 import { useSearchParams } from "next/navigation"
 import { LeaderboardEntryComponent } from "~/app/leaderboards/LeaderboardEntryComponent"
-import { usePageProps } from "~/components/PageWrapper"
-import { type RaidHubLeaderboardURL } from "~/services/raidhub/types"
-import { type PageProps } from "./Leaderboard"
-import { LeaderboardColumns } from "./LeaderboardColumns"
 
 export type LeaderboardEntryPlayer = {
     id: string
@@ -36,10 +32,9 @@ export const LeaderboardEntries = (props: {
     icons?: Record<number, JSX.Element>
 }) => {
     const params = useSearchParams()
-    const { layout, entriesPerPage } = usePageProps<PageProps<RaidHubLeaderboardURL>>()
 
     return (
-        <LeaderboardColumns entriesPerPage={entriesPerPage} stacked={layout !== "individual"}>
+        <section>
             {props.entries.map(e => (
                 <LeaderboardEntryComponent
                     key={e.id}
@@ -48,6 +43,6 @@ export const LeaderboardEntries = (props: {
                     {...e}
                 />
             ))}
-        </LeaderboardColumns>
+        </section>
     )
 }
