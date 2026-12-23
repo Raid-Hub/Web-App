@@ -166,7 +166,7 @@ export function UserCard() {
                     </Avatar>
                     <PageHeader
                         className="mb-0 min-w-0 flex-1 items-start"
-                        label={
+                        description={
                             clan && (
                                 <Link
                                     href={`/clan/${clan.groupId}`}
