@@ -237,7 +237,7 @@ function TagChoiceRow({
                     primary
                     candidate={choice.selected}
                     destinyMembershipId={destinyMembershipId}
-                    isAutomatic={!choice.isOverridden}
+                    isFirst={!choice.isOverridden}
                     isSaving={isSaving}
                     onChoose={() => onChoose(null)}
                 />
@@ -263,7 +263,7 @@ function TagChoiceRow({
                         key={candidate.instanceId}
                         candidate={candidate}
                         destinyMembershipId={destinyMembershipId}
-                        isAutomatic={candidate.instanceId === choice.automatic.instanceId}
+                        isFirst={candidate.instanceId === choice.first.instanceId}
                         isSaving={isSaving}
                         onChoose={() => onChoose(candidate.instanceId)}
                     />
@@ -277,14 +277,14 @@ function CandidateRow({
     primary = false,
     candidate,
     destinyMembershipId,
-    isAutomatic,
+    isFirst,
     isSaving,
     onChoose
 }: {
     primary?: boolean
     candidate: RaidHubInstanceForPlayer
     destinyMembershipId: string
-    isAutomatic: boolean
+    isFirst: boolean
     isSaving: boolean
     onChoose: () => void
 }) {
@@ -336,20 +336,20 @@ function CandidateRow({
                     <div className="flex flex-wrap items-center gap-1">
                         {candidate.flawless && <Badge variant="yellow">{t("flawless")}</Badge>}
                         {candidate.fresh && <Badge variant="green">{t("fresh")}</Badge>}
-                        {isAutomatic && <Badge variant="grey">{t("automatic")}</Badge>}
-                        {primary && !isAutomatic && <Badge variant="grey">{t("manual")}</Badge>}
+                        {isFirst && <Badge variant="grey">{t("first")}</Badge>}
+                        {primary && !isFirst && <Badge variant="grey">{t("manual")}</Badge>}
                     </div>
                 </div>
                 {primary ? (
                     <div className="flex flex-wrap items-center justify-end gap-2">
                         <Badge variant="secondary">{t("inUse")}</Badge>
-                        {!isAutomatic && (
+                        {!isFirst && (
                             <Button
                                 size="sm"
                                 variant="outline"
                                 disabled={isSaving}
                                 onClick={onChoose}>
-                                {t("useAutomatic")}
+                                {t("useFirst")}
                             </Button>
                         )}
                         <Link

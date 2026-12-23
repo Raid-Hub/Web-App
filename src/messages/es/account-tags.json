@@ -3,7 +3,7 @@
     "choose": "Elegir etiquetas",
     "loading": "Cargando tus clears…",
     "none": "Ninguno de tus clears califica todavía para una etiqueta de raid.",
-    "useAutomatic": "Usar la selección automática",
+    "useFirst": "Usar el primer clear",
     "inUse": "Usado en tu perfil",
     "use": "Usar este clear",
     "onlyClear": "Único clear que califica",
@@ -17,7 +17,7 @@
     "searchingTeams": "Buscando equipos… {loaded} de {total}",
     "duration": "Tiempo",
     "completed": "Completado",
-    "automatic": "Automático",
+    "first": "Primero",
     "manual": "Tu elección",
     "viewClear": "Ver clear"
 }

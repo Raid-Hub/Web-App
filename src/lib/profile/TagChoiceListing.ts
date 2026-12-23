@@ -8,11 +8,11 @@ export type TagChoice = {
     /** The clear the profile links this tag to now. */
     selected: RaidHubInstanceForPlayer
     /** The clear the tag links to when the owner has made no choice. */
-    automatic: RaidHubInstanceForPlayer
+    first: RaidHubInstanceForPlayer
     isOverridden: boolean
     /** True when no other clear qualifies, so there is nothing to choose. */
     isOnlyClear: boolean
-    /** Every clear that may stand in for the tag, in the order the automatic pick prefers them. */
+    /** Every clear that may stand in for the tag, earliest first. */
     candidates: readonly RaidHubInstanceForPlayer[]
 }
 
@@ -46,7 +46,7 @@ export class TagChoiceListing {
                 }))
                 .map(tag => ({
                     ...tag,
-                    automatic: tag.candidates[0],
+                    first: tag.candidates[0],
                     isOnlyClear: tag.candidates.length === 1
                 }))
         })

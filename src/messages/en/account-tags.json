@@ -3,7 +3,7 @@
     "choose": "Choose tags",
     "loading": "Loading your clears…",
     "none": "None of your clears qualify for a raid tag yet.",
-    "useAutomatic": "Use the automatic pick",
+    "useFirst": "Use the first clear",
     "inUse": "Used on your profile",
     "use": "Use this clear",
     "onlyClear": "Only qualifying clear",
@@ -17,7 +17,7 @@
     "searchingTeams": "Searching teams… {loaded} of {total}",
     "duration": "Time",
     "completed": "Completed",
-    "automatic": "Automatic",
+    "first": "First",
     "manual": "Your choice",
     "viewClear": "View clear"
 }

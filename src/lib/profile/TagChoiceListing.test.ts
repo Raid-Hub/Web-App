@@ -23,11 +23,11 @@ const early = clear("early", "2024-01-01T00:00:00Z")
 const late = clear("late", "2024-06-01T00:00:00Z")
 
 describe("TagChoiceListing.forRaids", () => {
-    test("a tag with two qualifying clears is listed with both, the automatic pick first", () => {
+    test("a tag with two qualifying clears is listed with both, the earliest first", () => {
         const [choice] = listing.forRaids([GOS], [late, early], {})
 
         expect(choice.candidates.map(c => c.instanceId)).toEqual(["early", "late"])
-        expect(choice.automatic.instanceId).toBe("early")
+        expect(choice.first.instanceId).toBe("early")
         expect(choice.selected.instanceId).toBe("early")
         expect(choice.isOverridden).toBe(false)
         expect(choice.category).toBe(TRIO)
@@ -71,15 +71,15 @@ describe("TagChoiceListing.forRaids", () => {
         expect(choice.candidates.map(c => c.instanceId)).toEqual(["early"])
     })
 
-    test("a chosen clear is reported as selected while the automatic pick stays the earliest", () => {
+    test("a chosen clear is reported as selected while the first clear stays the earliest", () => {
         const [choice] = listing.forRaids([GOS], [early, late], { [GOS]: { [TRIO]: "late" } })
 
         expect(choice.selected.instanceId).toBe("late")
-        expect(choice.automatic.instanceId).toBe("early")
+        expect(choice.first.instanceId).toBe("early")
         expect(choice.isOverridden).toBe(true)
     })
 
-    test("a stored choice for a clear that is gone reads as the automatic pick", () => {
+    test("a stored choice for a clear that is gone reads as the first clear", () => {
         const [choice] = listing.forRaids([GOS], [early, late], { [GOS]: { [TRIO]: "deleted" } })
 
         expect(choice.selected.instanceId).toBe("early")

@@ -173,7 +173,7 @@ html body[data-scroll-locked] {
     --subtle: #8c8c8c;
     --deep: #09090b;
     --rule: #27272a;
-    --tag-orange: #bf530a;
+    --tag-orange: color-mix(in oklab, var(--logo) 78%, black);
     --tag-orange-foreground: #ffffff;
     --tag-yellow: #f0b100;
     --tag-yellow-foreground: #111111;
