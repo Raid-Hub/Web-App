@@ -124,3 +124,46 @@ describe("AppearanceSettings.parse manifestLanguage", () => {
         ).toBeNull()
     })
 })
+
+describe("AppearanceSettings profile layout", () => {
+    test("keeps saved compact and full width choices", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ profileCompact: true, profileFullWidth: true })
+        )
+        expect(parsed.profileCompact).toBe(true)
+        expect(parsed.profileFullWidth).toBe(true)
+    })
+
+    test("values that are not booleans leave the layout at the default instead of turning compact on", () => {
+        for (const bad of ["true", 1, {}, [], null]) {
+            const parsed = AppearanceSettings.parse(
+                JSON.stringify({ profileCompact: bad, profileFullWidth: bad })
+            )
+            expect(parsed.profileCompact).toBe(false)
+            expect(parsed.profileFullWidth).toBe(false)
+        }
+    })
+
+    test("a bad layout value does not discard the theme, order and language saved beside it", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                profileCompact: "yes",
+                profileFullWidth: true,
+                theme: "forest",
+                raidOrder: [3, 4],
+                manifestLanguage: "fr"
+            })
+        )
+        expect(parsed.profileCompact).toBe(false)
+        expect(parsed.profileFullWidth).toBe(true)
+        expect(parsed.theme).toBe("forest")
+        expect(parsed.raidOrder).toEqual([3, 4])
+        expect(parsed.manifestLanguage).toBe("fr")
+    })
+
+    test("settings saved before the layout existed keep the standard profile", () => {
+        const parsed = AppearanceSettings.parse(JSON.stringify({ theme: "mono" }))
+        expect(parsed.profileCompact).toBe(false)
+        expect(parsed.profileFullWidth).toBe(false)
+    })
+})
