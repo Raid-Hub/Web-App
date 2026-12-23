@@ -1,11 +1,13 @@
 import { TRPCError } from "@trpc/server"
 import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
+import { type ProfileBorderId } from "~/lib/profile/ProfileBorders"
 import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type RaidTags } from "~/lib/profile/RaidTags"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { type EmblemCatalog } from "./EmblemCatalog"
+import { type ProfileBorderUnlocks } from "./ProfileBorderUnlocks"
 import { type RaidCatalog } from "./RaidCatalog"
 import { type RaidInstanceCatalog } from "./RaidInstanceCatalog"
 
@@ -29,6 +31,8 @@ export type ProfileSettingsInput = {
     pinnedActivityId?: string | null
     /** null clears the choice; undefined leaves it unchanged. */
     preferredEmblemHash?: number | null
+    /** null clears the choice; undefined leaves it unchanged. */
+    profileBorder?: ProfileBorderId | null
     /** Changes one tag's chosen instance; undefined leaves every choice unchanged. */
     tagInstanceOverride?: TagInstanceOverrideInput
     /** Changes one tag's attached DIM loadout; undefined leaves every loadout unchanged. */
@@ -42,23 +46,40 @@ export class ProfileSettings {
         private readonly emblems: EmblemCatalog,
         private readonly instances: RaidInstanceCatalog,
         private readonly tags: RaidTags,
-        private readonly raids: RaidCatalog
+        private readonly raids: RaidCatalog,
+        private readonly borderUnlocks: ProfileBorderUnlocks
     ) {}
+
+    /** The borders this owner's clears earn right now. */
+    async unlockedBorders(
+        ownedProfiles: readonly { destinyMembershipId: string }[],
+        destinyMembershipId: string,
+        raidHubToken?: string
+    ) {
+        this.assertOwns(ownedProfiles, destinyMembershipId)
+        return this.borderUnlocks.forPlayer(destinyMembershipId, raidHubToken)
+    }
 
     async update(
         ownedProfiles: readonly { destinyMembershipId: string }[],
         destinyMembershipId: string,
-        data: ProfileSettingsInput
+        data: ProfileSettingsInput,
+        raidHubToken?: string
     ) {
-        if (!ownedProfiles.some(p => p.destinyMembershipId === destinyMembershipId)) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not have access to this profile."
-            })
-        }
+        this.assertOwns(ownedProfiles, destinyMembershipId)
 
         if (typeof data.preferredEmblemHash === "number") {
             await this.emblems.assertEmblem(data.preferredEmblemHash)
+        }
+
+        if (typeof data.profileBorder === "string") {
+            const unlocked = await this.borderUnlocks.forPlayer(destinyMembershipId, raidHubToken)
+            if (!unlocked.includes(data.profileBorder)) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "You have not unlocked that border."
+                })
+            }
         }
 
         const tagInstanceOverrides =
@@ -79,10 +100,23 @@ export class ProfileSettings {
                     data.preferredEmblemHash === undefined || data.preferredEmblemHash === null
                         ? data.preferredEmblemHash
                         : String(data.preferredEmblemHash),
+                profileBorder: data.profileBorder,
                 tagInstanceOverrides,
                 tagLoadouts
             }
         })
+    }
+
+    private assertOwns(
+        ownedProfiles: readonly { destinyMembershipId: string }[],
+        destinyMembershipId: string
+    ) {
+        if (!ownedProfiles.some(p => p.destinyMembershipId === destinyMembershipId)) {
+            throw new TRPCError({
+                code: "FORBIDDEN",
+                message: "You do not have access to this profile."
+            })
+        }
     }
 
     private async nextTagInstanceOverrides(

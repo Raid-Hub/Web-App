@@ -7,12 +7,18 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { fileURLToPath } from "url"
+import { ProfileBorders } from "~/lib/profile/ProfileBorders"
 import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { RaidTags } from "~/lib/profile/RaidTags"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
-import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
+import {
+    type RaidHubInstanceExtended,
+    type RaidHubInstanceForPlayer
+} from "~/services/raidhub/types"
 import { EmblemCatalog } from "./EmblemCatalog"
+import { PlayerHistoryCatalog } from "./PlayerHistoryCatalog"
+import { ProfileBorderUnlocks } from "./ProfileBorderUnlocks"
 import { ProfileDirectory } from "./ProfileDirectory"
 import { ProfileSettings } from "./ProfileSettings"
 import { RaidCatalog } from "./RaidCatalog"
@@ -83,8 +89,89 @@ const raidHubInstances = new Map([
     ["7001", instanceFor("7001", { playerCount: 6 })]
 ])
 
+const clearFor = (overrides: Partial<RaidHubInstanceForPlayer>) =>
+    ({
+        activityId: GOS,
+        versionId: 1,
+        completed: true,
+        flawless: false,
+        fresh: false,
+        playerCount: 6,
+        isBlacklisted: false,
+        isDayOne: false,
+        isContest: false,
+        dateStarted: "2024-03-01T10:00:00.000Z",
+        dateCompleted: "2024-03-01T11:00:00.000Z",
+        player: { completed: true },
+        ...overrides
+    }) as unknown as RaidHubInstanceForPlayer
+
+const RON = 12
+const LOWMAN_PLAYER = "100"
+const SOLO_PLAYER = "400"
+const LOWMAN_FLAWLESS_PLAYER = "500"
+const PRIVATE_PLAYER = "300"
+
+/** Each player's history, split over two pages so the cursor is followed. */
+const histories = new Map([
+    [
+        LOWMAN_PLAYER,
+        [
+            [clearFor({ instanceId: "1", playerCount: 6 })],
+            [
+                clearFor({
+                    instanceId: "2",
+                    playerCount: 3,
+                    dateCompleted: "2024-04-01T11:00:00.000Z"
+                })
+            ]
+        ]
+    ],
+    ["200", [[clearFor({ instanceId: "3", playerCount: 6 })]]],
+    [SOLO_PLAYER, [[clearFor({ instanceId: "4", activityId: RON, playerCount: 1 })]]],
+    [
+        LOWMAN_FLAWLESS_PLAYER,
+        [[clearFor({ instanceId: "5", activityId: RON, playerCount: 3, flawless: true })]]
+    ]
+])
+
+/** Answers the RaidHub history endpoint with its success and private-profile envelopes. */
+const historyBody = (membershipId: string, cursor: string | null) => {
+    if (membershipId === PRIVATE_PLAYER) {
+        return {
+            status: 403,
+            body: {
+                minted: "2024-01-01T00:00:00.000Z",
+                success: false,
+                code: "PlayerPrivateProfileError",
+                error: { membershipId }
+            }
+        }
+    }
+    const pages = histories.get(membershipId) ?? [[]]
+    const index = cursor === null ? 0 : Number(cursor)
+    return {
+        status: 200,
+        body: {
+            minted: "2024-01-01T00:00:00.000Z",
+            success: true,
+            response: {
+                membershipId,
+                nextCursor: index + 1 < pages.length ? String(index + 1) : null,
+                activities: pages[index]
+            }
+        }
+    }
+}
+
 /** Answers the RaidHub instance endpoint with its success and not-found envelopes. */
 const raidHubInstanceFetch = ((input: URL) => {
+    const history = /^\/player\/(\d+)\/history$/.exec(input.pathname)
+    if (history) {
+        const { status, body } = historyBody(history[1], input.searchParams.get("cursor"))
+        return Promise.resolve(new Response(JSON.stringify(body), { status }))
+    }
+
     if (input.pathname === "/manifest") {
         const body = {
             minted: "2024-01-01T00:00:00.000Z",
@@ -115,6 +202,7 @@ const owned = [{ destinyMembershipId: "100" }]
 
 let prisma: PrismaClient
 let settings: ProfileSettings
+let borderUnlocks: ProfileBorderUnlocks
 
 const storedHash = async (id: string) =>
     ProfileDirectory.parseEmblemHash(
@@ -135,12 +223,17 @@ beforeAll(async () => {
     await adapter.dispose()
 
     prisma = new PrismaClient({ adapter: new PrismaLibSQL({ url: `file:${dir}/db` }) })
+    borderUnlocks = new ProfileBorderUnlocks(
+        new PlayerHistoryCatalog(raidHubInstanceFetch),
+        new ProfileBorders(new RaidTags([3, 4]))
+    )
     settings = new ProfileSettings(
         prisma as unknown as PrismaClientWithExtensions,
         new EmblemCatalog(new BungieEntityDefinitions()),
         new RaidInstanceCatalog(raidHubInstanceFetch),
         new RaidTags([3, 4]),
-        new RaidCatalog(raidHubInstanceFetch)
+        new RaidCatalog(raidHubInstanceFetch),
+        borderUnlocks
     )
 })
 
@@ -151,7 +244,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
     await prisma.profile.deleteMany()
-    for (const id of ["100", "200"]) {
+    for (const id of ["100", "200", SOLO_PLAYER, LOWMAN_FLAWLESS_PLAYER]) {
         await prisma.profile.create({
             data: { destinyMembershipId: id, destinyMembershipType: 3, isPrimary: true }
         })
@@ -319,7 +412,8 @@ describe("ProfileSettings.update tag instance choice", () => {
         })
 
         const profile = await new ProfileDirectory(
-            prisma as unknown as PrismaClientWithExtensions
+            prisma as unknown as PrismaClientWithExtensions,
+            borderUnlocks
         ).findUnique({ destinyMembershipId: "100" })
 
         expect(profile?.tagInstanceOverrides).toEqual({})
@@ -400,7 +494,8 @@ describe("ProfileSettings.update tag loadout", () => {
                 new RaidInstanceCatalog(raidHubInstanceFetch),
                 new RaidTags([3, 4]),
                 new RaidCatalog((() =>
-                    Promise.reject(new Error("down"))) as unknown as typeof fetch)
+                    Promise.reject(new Error("down"))) as unknown as typeof fetch),
+                borderUnlocks
             ).update(owned, "100", { tagLoadout: { raidId: GOS, category: TRIO, loadout: null } })
         )
 
@@ -480,7 +575,8 @@ describe("ProfileSettings.update tag loadout", () => {
         })
 
         const profile = await new ProfileDirectory(
-            prisma as unknown as PrismaClientWithExtensions
+            prisma as unknown as PrismaClientWithExtensions,
+            borderUnlocks
         ).findUnique({ destinyMembershipId: "100" })
 
         expect(profile?.tagLoadouts).toEqual({ "7": { "10": { url: DIM_LINK } } })
@@ -493,9 +589,171 @@ describe("ProfileSettings.update tag loadout", () => {
         })
 
         const profile = await new ProfileDirectory(
-            prisma as unknown as PrismaClientWithExtensions
+            prisma as unknown as PrismaClientWithExtensions,
+            borderUnlocks
         ).findUnique({ destinyMembershipId: "100" })
 
         expect(profile?.tagLoadouts).toEqual({})
+    })
+})
+
+describe("ProfileSettings.update profile border", () => {
+    const storedBorder = async (id: string) =>
+        (await prisma.profile.findUniqueOrThrow({ where: { destinyMembershipId: id } }))
+            .profileBorder
+    const publicBorder = async (id: string) =>
+        (
+            await new ProfileDirectory(
+                prisma as unknown as PrismaClientWithExtensions,
+                borderUnlocks
+            ).findUnique({ destinyMembershipId: id })
+        )?.profileBorder
+
+    test("a border the owner's clears earn is stored and shows on the public profile", async () => {
+        await settings.update(owned, "100", { profileBorder: "lowman" })
+
+        expect(await storedBorder("100")).toBe("lowman")
+        expect(await publicBorder("100")).toBe("lowman")
+    })
+
+    test("a border found on a later history page still counts as unlocked", async () => {
+        expect(await settings.unlockedBorders(owned, "100")).toEqual(["lowman"])
+    })
+
+    test("a border the player has not unlocked is refused and nothing is stored", async () => {
+        const err = await rejection(settings.update(owned, "100", { profileBorder: "solo" }))
+
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+        expect(await storedBorder("100")).toBeNull()
+    })
+
+    test("an id outside the catalog is refused at the server even if the client skipped validation", async () => {
+        const err = await rejection(
+            settings.update(owned, "100", { profileBorder: "gold" as never })
+        )
+
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+        expect(await storedBorder("100")).toBeNull()
+    })
+
+    test("a user cannot set a border on a profile they do not own, even one that has the unlock", async () => {
+        const err = await rejection(settings.update(owned, "200", { profileBorder: "lowman" }))
+
+        expect((err as TRPCError).code).toBe("FORBIDDEN")
+        expect(await storedBorder("200")).toBeNull()
+    })
+
+    test("a signed-out caller has no owned profiles and cannot set a border", async () => {
+        const err = await rejection(settings.update([], "100", { profileBorder: "lowman" }))
+
+        expect((err as TRPCError).code).toBe("FORBIDDEN")
+    })
+
+    test("a user cannot read which borders another player has unlocked through the owner's query", async () => {
+        const err = await rejection(settings.unlockedBorders(owned, "200"))
+
+        expect((err as TRPCError).code).toBe("FORBIDDEN")
+    })
+
+    test("null clears the border", async () => {
+        await settings.update(owned, "100", { profileBorder: "lowman" })
+        await settings.update(owned, "100", { profileBorder: null })
+
+        expect(await storedBorder("100")).toBeNull()
+    })
+
+    test("saving another setting leaves a stored border alone", async () => {
+        await settings.update(owned, "100", { profileBorder: "lowman" })
+        await settings.update(owned, "100", { pinnedActivityId: "5" })
+
+        expect(await storedBorder("100")).toBe("lowman")
+    })
+
+    test("a profile that never chose a border reads as none", async () => {
+        expect(await publicBorder("200")).toBeNull()
+    })
+
+    test("a stored id that was retired from the catalog reads as no border instead of an error", async () => {
+        await prisma.profile.update({
+            where: { destinyMembershipId: "100" },
+            data: { profileBorder: "gold" }
+        })
+
+        expect(await publicBorder("100")).toBeNull()
+    })
+
+    test("a stored border the player no longer earns reads as no border on the public profile", async () => {
+        await prisma.profile.update({
+            where: { destinyMembershipId: "200" },
+            data: { profileBorder: "lowman" }
+        })
+
+        expect(await publicBorder("200")).toBeNull()
+    })
+
+    test("a player with a solo clear can pick Solo, and a player without one is refused", async () => {
+        await settings.update([{ destinyMembershipId: SOLO_PLAYER }], SOLO_PLAYER, {
+            profileBorder: "solo"
+        })
+        const err = await rejection(settings.update(owned, "100", { profileBorder: "solo" }))
+
+        expect(await storedBorder(SOLO_PLAYER)).toBe("solo")
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+        expect(await storedBorder("100")).toBeNull()
+    })
+
+    test("a player with a flawless trio can pick Lowman Flawless, and a lowman who was not flawless is refused", async () => {
+        const flawless = [{ destinyMembershipId: LOWMAN_FLAWLESS_PLAYER }]
+        await settings.update(flawless, LOWMAN_FLAWLESS_PLAYER, {
+            profileBorder: "lowman-flawless"
+        })
+        const err = await rejection(
+            settings.update(owned, "100", { profileBorder: "lowman-flawless" })
+        )
+
+        expect(await storedBorder(LOWMAN_FLAWLESS_PLAYER)).toBe("lowman-flawless")
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+        expect(await storedBorder("100")).toBeNull()
+    })
+
+    test("a solo clear alone does not unlock Lowman Flawless", async () => {
+        const err = await rejection(
+            settings.update([{ destinyMembershipId: SOLO_PLAYER }], SOLO_PLAYER, {
+                profileBorder: "lowman-flawless"
+            })
+        )
+
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+    })
+
+    test("a history RaidHub will not return for a private profile hides the border instead of failing the page", async () => {
+        await settings.update(owned, "100", { profileBorder: "lowman" })
+        await prisma.profile.update({
+            where: { destinyMembershipId: "100" },
+            data: { destinyMembershipId: PRIVATE_PLAYER }
+        })
+
+        expect(await publicBorder(PRIVATE_PLAYER)).toBeNull()
+    })
+
+    test("a RaidHub outage while saving refuses the border instead of storing an unchecked one", async () => {
+        const down = new ProfileBorderUnlocks(
+            new PlayerHistoryCatalog((() =>
+                Promise.reject(new Error("down"))) as unknown as typeof fetch),
+            new ProfileBorders(new RaidTags([3, 4]))
+        )
+        const err = await rejection(
+            new ProfileSettings(
+                prisma as unknown as PrismaClientWithExtensions,
+                new EmblemCatalog(new BungieEntityDefinitions()),
+                new RaidInstanceCatalog(raidHubInstanceFetch),
+                new RaidTags([3, 4]),
+                new RaidCatalog(raidHubInstanceFetch),
+                down
+            ).update(owned, "100", { profileBorder: "lowman" })
+        )
+
+        expect((err as TRPCError).code).toBe("INTERNAL_SERVER_ERROR")
+        expect(await storedBorder("100")).toBeNull()
     })
 })
