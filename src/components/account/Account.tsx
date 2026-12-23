@@ -19,6 +19,7 @@ import { EmblemSelector } from "./EmblemSelector"
 import IconUploadForm from "./IconUploadForm"
 import { ProfileBorderSelector } from "./ProfileBorderSelector"
 import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
+import { TagSelector } from "./TagSelector"
 
 type AccountProps = {
     session: Session
@@ -143,6 +144,21 @@ const Account = ({ session, providers }: AccountProps) => {
                             <ProfileBorderSelector
                                 destinyMembershipId={profile.destinyMembershipId}
                             />
+                        </div>
+                    ))}
+                </div>
+            </section>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">Tags</h2>
+                <div className="flex flex-col gap-6">
+                    {session.user.profiles.map(profile => (
+                        <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
+                            {session.user.profiles.length > 1 && (
+                                <h3 className="text-muted-foreground text-sm font-semibold">
+                                    {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                </h3>
+                            )}
+                            <TagSelector destinyMembershipId={profile.destinyMembershipId} />
                         </div>
                     ))}
                 </div>

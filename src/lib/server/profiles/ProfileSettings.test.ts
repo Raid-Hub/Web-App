@@ -7,8 +7,8 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { fileURLToPath } from "url"
+import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { ProfileBorders } from "~/lib/profile/ProfileBorders"
-import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { RaidTags } from "~/lib/profile/RaidTags"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
@@ -21,7 +21,6 @@ import { PlayerHistoryCatalog } from "./PlayerHistoryCatalog"
 import { ProfileBorderUnlocks } from "./ProfileBorderUnlocks"
 import { ProfileDirectory } from "./ProfileDirectory"
 import { ProfileSettings } from "./ProfileSettings"
-import { RaidCatalog } from "./RaidCatalog"
 import { RaidInstanceCatalog } from "./RaidInstanceCatalog"
 
 const EMBLEM = 4_000_000_001
@@ -232,7 +231,6 @@ beforeAll(async () => {
         new EmblemCatalog(new BungieEntityDefinitions()),
         new RaidInstanceCatalog(raidHubInstanceFetch),
         new RaidTags([3, 4]),
-        new RaidCatalog(raidHubInstanceFetch),
         borderUnlocks
     )
 })
@@ -423,63 +421,81 @@ describe("ProfileSettings.update tag instance choice", () => {
 })
 
 const storedLoadouts = async (id: string) =>
-    RaidTagLoadouts.parse(
+    InstanceLoadouts.parse(
         (await prisma.profile.findUniqueOrThrow({ where: { destinyMembershipId: id } })).tagLoadouts
     )
 
 const DIM_LINK = "https://dim.gg/4j5nz4q/Heart-of-Inmost-Light"
 
 const attach = (
+    instanceId: string,
     url: string,
     note?: string,
-    category = TRIO,
-    raidId = GOS,
     profileId = "100",
     ownedProfiles = owned
 ) =>
     settings.update(ownedProfiles, profileId, {
-        tagLoadout: { raidId, category, loadout: { url, note } }
+        instanceLoadout: { instanceId, loadout: { url, note } }
     })
 
-describe("ProfileSettings.update tag loadout", () => {
-    test("the owner's DIM link and note are stored under the raid and tag", async () => {
-        await attach(DIM_LINK, "  Trio Garden build  ")
+const detach = (instanceId: string) =>
+    settings.update(owned, "100", { instanceLoadout: { instanceId, loadout: null } })
+
+const profileOf = async (id: string) =>
+    new ProfileDirectory(prisma as unknown as PrismaClientWithExtensions, borderUnlocks).findUnique(
+        { destinyMembershipId: id }
+    )
+
+describe("ProfileSettings.update instance loadout", () => {
+    test("the owner's DIM link and note are stored under the instance", async () => {
+        await attach("1001", DIM_LINK, "  Trio Garden build  ")
 
         expect(await storedLoadouts("100")).toEqual({
-            "7": { "2": { url: DIM_LINK, note: "Trio Garden build" } }
+            "1001": { url: DIM_LINK, note: "Trio Garden build" }
         })
         expect(await storedLoadouts("200")).toEqual({})
     })
 
     test("the stored URL is the normalized one, so a fragment or tracking query never reaches a public page", async () => {
-        await attach("https://dim.gg/4j5nz4q/?utm_source=x#frag")
+        await attach("1001", "https://dim.gg/4j5nz4q/?utm_source=x#frag")
 
         expect(await storedLoadouts("100")).toEqual({
-            "7": { "2": { url: "https://dim.gg/4j5nz4q" } }
+            "1001": { url: "https://dim.gg/4j5nz4q" }
         })
     })
 
-    test("a second tag keeps the first loadout and the tag instance choice", async () => {
-        await choose("1002")
-        await attach(DIM_LINK)
-        await attach("https://dim.gg/zzzzzzz", undefined, DUO)
+    test("a run is not tied to a tag, so a blacklisted run the player was in still takes a loadout", async () => {
+        await attach("4001", DIM_LINK)
 
-        expect(Object.keys((await storedLoadouts("100"))["7"])).toEqual(["2", "10"])
+        expect(Object.keys(await storedLoadouts("100"))).toEqual(["4001"])
+    })
+
+    test("a second instance keeps the first loadout and the tag instance choice", async () => {
+        await choose("1002")
+        await attach("1001", DIM_LINK)
+        await attach("1002", "https://dim.gg/zzzzzzz")
+
+        expect(Object.keys(await storedLoadouts("100"))).toEqual(["1001", "1002"])
         expect(await storedOverrides("100")).toEqual({ "7": { "2": "1002" } })
     })
 
+    test("saving a new link for the same instance replaces it", async () => {
+        await attach("1001", DIM_LINK, "old")
+        await attach("1001", "https://dim.gg/zzzzzzz")
+
+        expect(await storedLoadouts("100")).toEqual({ "1001": { url: "https://dim.gg/zzzzzzz" } })
+    })
+
     test("saving another setting leaves loadouts alone", async () => {
-        await attach(DIM_LINK)
+        await attach("1001", DIM_LINK)
         await settings.update(owned, "100", { pinnedActivityId: "5" })
 
-        expect(Object.keys((await storedLoadouts("100"))["7"])).toEqual(["2"])
+        expect(Object.keys(await storedLoadouts("100"))).toEqual(["1001"])
     })
 
     test("null clears the loadout and the column goes back to null", async () => {
-        await attach(DIM_LINK)
-        await settings.update(owned, "100", {
-            tagLoadout: { raidId: GOS, category: TRIO, loadout: null }
-        })
+        await attach("1001", DIM_LINK)
+        await detach("1001")
 
         const row = await prisma.profile.findUniqueOrThrow({
             where: { destinyMembershipId: "100" }
@@ -488,17 +504,18 @@ describe("ProfileSettings.update tag loadout", () => {
     })
 
     test("clearing needs no RaidHub call, so it still works while RaidHub is down", async () => {
-        await attach(DIM_LINK)
+        await attach("1001", DIM_LINK)
+        const down = new ProfileSettings(
+            prisma as unknown as PrismaClientWithExtensions,
+            new EmblemCatalog(new BungieEntityDefinitions()),
+            new RaidInstanceCatalog((() =>
+                Promise.reject(new Error("down"))) as unknown as typeof fetch),
+            new RaidTags([3, 4]),
+            borderUnlocks
+        )
+
         const err = await rejection(
-            new ProfileSettings(
-                prisma as unknown as PrismaClientWithExtensions,
-                new EmblemCatalog(new BungieEntityDefinitions()),
-                new RaidInstanceCatalog(raidHubInstanceFetch),
-                new RaidTags([3, 4]),
-                new RaidCatalog((() =>
-                    Promise.reject(new Error("down"))) as unknown as typeof fetch),
-                borderUnlocks
-            ).update(owned, "100", { tagLoadout: { raidId: GOS, category: TRIO, loadout: null } })
+            down.update(owned, "100", { instanceLoadout: { instanceId: "1001", loadout: null } })
         )
 
         expect(err).toBeNull()
@@ -506,16 +523,36 @@ describe("ProfileSettings.update tag loadout", () => {
     })
 
     test("a user cannot attach a loadout to a profile they do not own", async () => {
-        const err = await rejection(attach(DIM_LINK, undefined, TRIO, GOS, "200"))
+        const err = await rejection(attach("1001", DIM_LINK, undefined, "200"))
 
         expect((err as TRPCError).code).toBe("FORBIDDEN")
         expect(await storedLoadouts("200")).toEqual({})
     })
 
     test("a signed-out caller with no profiles cannot attach a loadout", async () => {
-        const err = await rejection(attach(DIM_LINK, undefined, TRIO, GOS, "100", []))
+        const err = await rejection(attach("1001", DIM_LINK, undefined, "100", []))
 
         expect((err as TRPCError).code).toBe("FORBIDDEN")
+        expect(await storedLoadouts("100")).toEqual({})
+    })
+
+    test.each([
+        ["an instance that does not exist", "1234"],
+        ["an instance the player was not in", "2001"]
+    ])(
+        "%s is rejected, so a loadout cannot be put on someone else's run",
+        async (_, instanceId) => {
+            const err = await rejection(attach(instanceId, DIM_LINK))
+
+            expect((err as TRPCError).code).toBe("BAD_REQUEST")
+            expect(await storedLoadouts("100")).toEqual({})
+        }
+    )
+
+    test("a RaidHub outage is a server error, not a claim that the player was not there", async () => {
+        const err = await rejection(attach(RAIDHUB_DOWN, DIM_LINK))
+
+        expect((err as TRPCError).code).toBe("INTERNAL_SERVER_ERROR")
         expect(await storedLoadouts("100")).toEqual({})
     })
 
@@ -532,7 +569,7 @@ describe("ProfileSettings.update tag loadout", () => {
         ["a DIM page that is not a loadout", "https://app.destinyitemmanager.com/settings"],
         ["a value over the length cap", `https://dim.gg/4j5nz4q/${"a".repeat(5000)}`]
     ])("%s is rejected and nothing is stored", async (_, url) => {
-        const err = await rejection(attach(url))
+        const err = await rejection(attach("1001", url))
 
         expect((err as TRPCError).code).toBe("BAD_REQUEST")
         expect(await storedLoadouts("100")).toEqual({})
@@ -543,24 +580,49 @@ describe("ProfileSettings.update tag loadout", () => {
         ["a note with a newline", "line one\nline two"],
         ["a note with a right-to-left override", "safe\u202Etxt.exe"]
     ])("%s is rejected and nothing is stored", async (_, note) => {
-        const err = await rejection(attach(DIM_LINK, note))
+        const err = await rejection(attach("1001", DIM_LINK, note))
 
         expect((err as TRPCError).code).toBe("BAD_REQUEST")
         expect(await storedLoadouts("100")).toEqual({})
     })
 
-    test("a raid that is not in the manifest is rejected", async () => {
-        const err = await rejection(attach(DIM_LINK, undefined, TRIO, 999))
+    describe("per-profile cap", () => {
+        const fill = (count: number) =>
+            Object.fromEntries(
+                Array.from({ length: count }, (_, i) => [String(9000 + i), { url: DIM_LINK }])
+            )
 
-        expect((err as TRPCError).code).toBe("BAD_REQUEST")
-        expect(await storedLoadouts("100")).toEqual({})
-    })
+        test("a profile at the cap refuses a new instance and keeps what it had", async () => {
+            const full = fill(InstanceLoadouts.MAX_PER_PROFILE)
+            await prisma.profile.update({
+                where: { destinyMembershipId: "100" },
+                data: { tagLoadouts: JSON.stringify(full) }
+            })
 
-    test("a category no clear can have is rejected", async () => {
-        const err = await rejection(attach(DIM_LINK, undefined, 0b100001))
+            const err = await rejection(attach("1001", DIM_LINK))
 
-        expect((err as TRPCError).code).toBe("BAD_REQUEST")
-        expect(await storedLoadouts("100")).toEqual({})
+            expect((err as TRPCError).code).toBe("BAD_REQUEST")
+            expect(await storedLoadouts("100")).toEqual(full)
+        })
+
+        test("a profile at the cap can still edit or remove a loadout it already has", async () => {
+            await prisma.profile.update({
+                where: { destinyMembershipId: "100" },
+                data: {
+                    tagLoadouts: JSON.stringify({
+                        ...fill(InstanceLoadouts.MAX_PER_PROFILE - 1),
+                        "1001": { url: DIM_LINK }
+                    })
+                }
+            })
+
+            await attach("1001", "https://dim.gg/zzzzzzz")
+            await detach("1001")
+
+            expect(Object.keys(await storedLoadouts("100"))).toHaveLength(
+                InstanceLoadouts.MAX_PER_PROFILE - 1
+            )
+        })
     })
 
     test("a stored value with a javascript: link never reaches the public profile, while a good neighbor does", async () => {
@@ -568,20 +630,31 @@ describe("ProfileSettings.update tag loadout", () => {
             where: { destinyMembershipId: "100" },
             data: {
                 tagLoadouts: JSON.stringify({
-                    "7": {
-                        "2": { url: "javascript:alert(1)" },
-                        "10": { url: DIM_LINK }
-                    }
+                    "1001": { url: "javascript:alert(1)" },
+                    "1002": { url: DIM_LINK }
                 })
             }
         })
 
-        const profile = await new ProfileDirectory(
-            prisma as unknown as PrismaClientWithExtensions,
-            borderUnlocks
-        ).findUnique({ destinyMembershipId: "100" })
+        expect((await profileOf("100"))?.instanceLoadouts).toEqual({ "1002": { url: DIM_LINK } })
+    })
 
-        expect(profile?.tagLoadouts).toEqual({ "7": { "10": { url: DIM_LINK } } })
+    test("entries stored in the earlier raid and tag shape are dropped on the public profile", async () => {
+        await prisma.profile.update({
+            where: { destinyMembershipId: "100" },
+            data: { tagLoadouts: JSON.stringify({ "7": { "2": { url: DIM_LINK } } }) }
+        })
+
+        expect((await profileOf("100"))?.instanceLoadouts).toEqual({})
+    })
+
+    test("the unparsed column never reaches the public profile", async () => {
+        await prisma.profile.update({
+            where: { destinyMembershipId: "100" },
+            data: { tagLoadouts: JSON.stringify({ "1001": { url: "javascript:alert(1)" } }) }
+        })
+
+        expect(await profileOf("100")).not.toHaveProperty("tagLoadouts")
     })
 
     test("a stored value that is not valid JSON reads as no loadouts on the public profile", async () => {
@@ -590,12 +663,7 @@ describe("ProfileSettings.update tag loadout", () => {
             data: { tagLoadouts: "{not json" }
         })
 
-        const profile = await new ProfileDirectory(
-            prisma as unknown as PrismaClientWithExtensions,
-            borderUnlocks
-        ).findUnique({ destinyMembershipId: "100" })
-
-        expect(profile?.tagLoadouts).toEqual({})
+        expect((await profileOf("100"))?.instanceLoadouts).toEqual({})
     })
 })
 
@@ -750,7 +818,6 @@ describe("ProfileSettings.update profile border", () => {
                 new EmblemCatalog(new BungieEntityDefinitions()),
                 new RaidInstanceCatalog(raidHubInstanceFetch),
                 new RaidTags([3, 4]),
-                new RaidCatalog(raidHubInstanceFetch),
                 down
             ).update(owned, "100", { profileBorder: "lowman" })
         )

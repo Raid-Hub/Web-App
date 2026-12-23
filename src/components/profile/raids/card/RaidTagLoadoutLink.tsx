@@ -1,7 +1,7 @@
-import { type TagLoadout } from "~/lib/profile/RaidTagLoadouts"
+import { type InstanceLoadout } from "~/lib/profile/InstanceLoadouts"
 
-/** A link out to the DIM loadout the owner attached to a tag; the URL has already been checked by ProfileDirectory. */
-export function RaidTagLoadoutLink({ loadout }: { loadout: TagLoadout }) {
+/** A link out to the DIM loadout the owner attached to the run a tag points at; the URL has already been checked by ProfileDirectory. */
+export function RaidTagLoadoutLink({ loadout }: { loadout: InstanceLoadout }) {
     return (
         <a
             href={loadout.url}

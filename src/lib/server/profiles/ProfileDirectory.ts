@@ -1,5 +1,5 @@
+import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { ProfileBorders, type ProfileBorderId } from "~/lib/profile/ProfileBorders"
-import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 import { type BorderUnlockReader } from "./ProfileBorderUnlocks"
@@ -62,17 +62,18 @@ export class ProfileDirectory {
 
         if (!data) return null
 
+        const { tagLoadouts: storedLoadouts, ...row } = data
         const preferredEmblemHash = ProfileDirectory.parseEmblemHash(data.preferredEmblemHash)
         const tagInstanceOverrides = RaidTagOverrides.parse(data.tagInstanceOverrides)
-        const tagLoadouts = RaidTagLoadouts.parse(data.tagLoadouts)
+        const instanceLoadouts = InstanceLoadouts.parse(storedLoadouts)
         const profileBorder = await this.chosenBorder(data.destinyMembershipId, data.profileBorder)
 
-        if (!data.user)
+        if (!row.user)
             return {
-                ...data,
+                ...row,
                 preferredEmblemHash,
                 tagInstanceOverrides,
-                tagLoadouts,
+                instanceLoadouts,
                 profileBorder,
                 connections: null
             }
@@ -80,13 +81,13 @@ export class ProfileDirectory {
         const {
             user: { accounts: connections, ...user },
             ...profile
-        } = data
+        } = row
 
         return {
             ...profile,
             preferredEmblemHash,
             tagInstanceOverrides,
-            tagLoadouts,
+            instanceLoadouts,
             profileBorder,
             user,
             connections
