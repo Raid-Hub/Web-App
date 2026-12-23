@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidNames } from "~/hooks/useRaidNames"
 import leaderboards from "~/messages/en/leaderboards.json"
 import { PageHeader } from "~/shad/page-header"
 
@@ -30,6 +31,7 @@ export type LeaderboardHeadingProps = { actions: ReactNode } & (
 
 export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
     const { t } = useTranslations("leaderboards", leaderboards)
+    const raidNames = useRaidNames()
 
     const category = (value: string) =>
         t(CATEGORY_KEYS[value as keyof typeof CATEGORY_KEYS] ?? "category.unknown")
@@ -40,7 +42,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
                 <PageHeader
                     label={t("heading.individual")}
                     title={category(props.category)}
-                    description={props.raidName}
+                    description={raidNames.localize(props.raidName)}
                     actions={props.actions}
                 />
             )
@@ -55,7 +57,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
         case "pantheon":
             return (
                 <PageHeader
-                    label={props.activityName}
+                    label={raidNames.localize(props.activityName)}
                     title={props.versionName}
                     description={t("heading.categoryLeaderboard", {
                         category: category(props.category)
@@ -67,13 +69,15 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
             return (
                 <PageHeader
                     label={
-                        props.isPantheon ? props.activityName : t("heading.firstCompletionsLabel")
+                        props.isPantheon
+                            ? raidNames.localize(props.activityName)
+                            : t("heading.firstCompletionsLabel")
                     }
                     title={props.isPantheon ? props.versionName : t("heading.firstCompletions")}
                     description={
                         props.isPantheon
                             ? t("heading.firstCompletions")
-                            : `${props.versionName} ${props.activityName}`
+                            : `${props.versionName} ${raidNames.localize(props.activityName)}`
                     }
                     actions={props.actions}
                 />
@@ -82,7 +86,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
             return (
                 <PageHeader
                     label={t("heading.worldFirst")}
-                    title={props.raidName}
+                    title={raidNames.localize(props.raidName)}
                     description={t(`mode.${props.mode}`)}
                     actions={props.actions}
                 />
@@ -90,7 +94,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
         case "gauntletRace":
             return (
                 <PageHeader
-                    label={props.activityName}
+                    label={raidNames.localize(props.activityName)}
                     title={props.versionName}
                     description={t("heading.gauntletRace")}
                     actions={props.actions}
