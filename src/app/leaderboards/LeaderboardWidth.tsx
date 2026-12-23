@@ -2,8 +2,10 @@
 
 import { FoldHorizontal, UnfoldHorizontal } from "lucide-react"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { safeGetItem, safeSetItem } from "~/lib/storage/safeStorage"
 import { cn } from "~/lib/tw"
+import leaderboards from "~/messages/en/leaderboards.json"
 import { Button } from "~/shad/button"
 
 const STORAGE_KEY = "leaderboard-narrow"
@@ -43,14 +45,16 @@ export const LeaderboardWidthFrame = (props: { children: ReactNode }) => {
 
 export const LeaderboardWidthToggle = () => {
     const { narrow, toggle } = useLeaderboardWidth()
+    const { t } = useTranslations("leaderboards", leaderboards)
+    const label = t(narrow ? "width.full" : "width.narrow")
 
     return (
         <Button
             variant="ghost"
             size="icon"
-            aria-label={narrow ? "Use full width" : "Use narrow width"}
+            aria-label={label}
             aria-pressed={narrow}
-            title={narrow ? "Use full width" : "Use narrow width"}
+            title={label}
             onClick={toggle}>
             {narrow ? <UnfoldHorizontal /> : <FoldHorizontal />}
         </Button>

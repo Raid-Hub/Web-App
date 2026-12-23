@@ -1,7 +1,9 @@
 "use client"
 
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedNumber } from "~/lib/presentation/formatting"
+import clan from "~/messages/en/clan.json"
 
 export const StatBox = ({
     label,
@@ -17,6 +19,7 @@ export const StatBox = ({
     rank?: number | null
 }) => {
     const { locale } = useLocale()
+    const { t } = useTranslations("clan", clan)
     return (
         <div className="border-line flex flex-col gap-1 border-t pt-3">
             <h4 className="text-subtle text-xs font-semibold tracking-wider text-balance uppercase">
@@ -26,7 +29,9 @@ export const StatBox = ({
                 <span>{primaryValue}</span>
             </div>
             <div className="text-muted-foreground text-sm tabular-nums">
-                {rank != null && <div>Rank #{formattedNumber(rank, locale, 0)}</div>}
+                {rank != null && (
+                    <div>{t("stat.rank", { rank: formattedNumber(rank, locale, 0) })}</div>
+                )}
                 <div>
                     {secondaryValue ? (
                         <>

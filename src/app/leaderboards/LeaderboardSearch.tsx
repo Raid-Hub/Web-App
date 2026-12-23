@@ -3,8 +3,10 @@
 import { type QueryKey } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
+import leaderboards from "~/messages/en/leaderboards.json"
 import { type RaidHubLeaderboardData } from "~/services/raidhub/types"
 import { Input } from "~/shad/input"
 import { useLeaderboardPlayerSearch } from "./useLeaderboardPlayerSearch"
@@ -13,6 +15,7 @@ export const LeaderboardSearch = (args: {
     queryKeyWithoutPage: QueryKey
     mutationFn: (membershipId: string) => Promise<RaidHubLeaderboardData>
 }) => {
+    const { t } = useTranslations("leaderboards", leaderboards)
     const [isShowingResults, setIsShowingResults] = useState(false)
     const ref = useRef<HTMLFormElement>(null)
     const { value: enteredText, results, setValue, clearQuery } = usePlayerSearch()
@@ -36,7 +39,7 @@ export const LeaderboardSearch = (args: {
                 autoComplete="off"
                 value={enteredText}
                 onChange={e => setValue(e.target.value)}
-                placeholder="Search the Leaderboard"
+                placeholder={t("search.placeholder")}
             />
             {isShowingResults && !!results.size && (
                 <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
