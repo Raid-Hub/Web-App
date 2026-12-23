@@ -18,6 +18,7 @@
     "fresh": "Fresh",
     "tagsOne": "{count} tag",
     "tagsOther": "{count} tags",
-    "searchClears": "Search by teammate, date or time",
-    "noMatches": "No clear matches your search."
+    "searchClears": "Search by teammate or class",
+    "noMatches": "No clear matches your search.",
+    "searchingTeams": "Searching teams… {loaded} of {total}"
 }

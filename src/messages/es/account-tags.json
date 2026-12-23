@@ -18,6 +18,7 @@
     "fresh": "Fresh",
     "tagsOne": "{count} etiqueta",
     "tagsOther": "{count} etiquetas",
-    "searchClears": "Buscar por compañero, fecha o tiempo",
-    "noMatches": "Ningún clear coincide con tu búsqueda."
+    "searchClears": "Buscar por compañero o clase",
+    "noMatches": "Ningún clear coincide con tu búsqueda.",
+    "searchingTeams": "Buscando equipos… {loaded} de {total}"
 }

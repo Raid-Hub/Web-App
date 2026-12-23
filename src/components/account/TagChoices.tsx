@@ -1,6 +1,5 @@
 "use client"
 
-import { useQueryClient } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -8,19 +7,18 @@ import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManage
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { useRaidTagRules } from "~/hooks/profile/useRaidTags"
-import { useTagCandidateTeam } from "~/hooks/profile/useTagCandidateTeam"
+import { useTagCandidateTeam, useTagCandidateTeams } from "~/hooks/profile/useTagCandidateTeam"
 import { useAttributedRaidName } from "~/hooks/useAttributedRaidName"
+import { useDebounce } from "~/hooks/util/useDebounce"
 import { getBungieDisplayName } from "~/lib/destiny"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { TagChoiceListing, type TagChoice } from "~/lib/profile/TagChoiceListing"
+import { TagClearSearch } from "~/lib/profile/TagClearSearch"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
 import accountTags from "~/messages/en/account-tags.json"
 import { useRaidHubActivities } from "~/services/raidhub/hooks"
-import {
-    type RaidHubInstanceExtended,
-    type RaidHubInstanceForPlayer
-} from "~/services/raidhub/types"
+import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Input } from "~/shad/input"
@@ -157,27 +155,22 @@ function TagChoiceRow({
 }) {
     const { t } = useTranslations("account-tags", accountTags)
     const [query, setQuery] = useState("")
-    const queryClient = useQueryClient()
+    const [debouncedQuery] = useDebounce(query, 300)
+    const getCharacterClass = useGetCharacterClass()
+    const isSearching = debouncedQuery.trim() !== ""
+    const teams = useTagCandidateTeams(
+        useMemo(() => choice.candidates.map(c => c.instanceId), [choice.candidates]),
+        isSearching
+    )
+    const search = useMemo(
+        () => new TagClearSearch(destinyMembershipId, hash => getCharacterClass(hash)[1]),
+        [destinyMembershipId, getCharacterClass]
+    )
+    const found = search.search(choice.candidates, teams, debouncedQuery)
     const label = useAttributedRaidName(choice.selected, {
         excludeRaidName: true,
         includeFresh: true
     })
-    const needle = query.trim().toLocaleLowerCase()
-    const matching = needle
-        ? choice.candidates.filter(candidate => {
-              const team = queryClient.getQueryData<RaidHubInstanceExtended>([
-                  "raidhub",
-                  "instance",
-                  candidate.instanceId
-              ])
-              const haystack = [
-                  secondsToHMS(candidate.duration, false),
-                  new Date(candidate.dateCompleted).toLocaleDateString(),
-                  ...(team?.players.map(p => getBungieDisplayName(p.playerInfo)) ?? [])
-              ]
-              return haystack.some(text => text.toLocaleLowerCase().includes(needle))
-          })
-        : choice.candidates
 
     return (
         <li className="border-line flex flex-col gap-2 border p-3">
@@ -206,11 +199,14 @@ function TagChoiceRow({
                     aria-label={t("searchClears")}
                 />
             )}
-            {needle && matching.length === 0 && (
-                <p className="text-muted-foreground text-xs">{t("noMatches")}</p>
+            {isSearching && found.loaded < found.total && (
+                <p className="text-muted-foreground text-xs">
+                    {t("searchingTeams", { loaded: found.loaded, total: found.total })}
+                </p>
             )}
+            {found.noMatch && <p className="text-muted-foreground text-xs">{t("noMatches")}</p>}
             <ul className="flex flex-col gap-2">
-                {matching.map(candidate => (
+                {found.visible.map(candidate => (
                     <CandidateRow
                         key={candidate.instanceId}
                         candidate={candidate}
