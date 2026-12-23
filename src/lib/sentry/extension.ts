@@ -1,5 +1,5 @@
 /** URL schemes used by browser-extension scripts injected into the page. */
-export const BROWSER_EXTENSION_URL_PATTERNS: RegExp[] = [
+const BROWSER_EXTENSION_URL_PATTERNS: RegExp[] = [
     /^chrome-extension:\/\//i,
     /^moz-extension:\/\//i,
     /^safari-web-extension:\/\//i,
@@ -19,7 +19,7 @@ export function isBrowserExtensionUrl(url: unknown): boolean {
  * True when every frame of an error stack comes from a browser extension
  * (e.g. `chrome-extension://<id>/executors/200.js`) and none from RaidHub code.
  */
-export function isBrowserExtensionStack(stack: unknown): boolean {
+function isBrowserExtensionStack(stack: unknown): boolean {
     if (typeof stack !== "string" || !EXTENSION_URL_IN_STACK.test(stack)) {
         return false
     }
