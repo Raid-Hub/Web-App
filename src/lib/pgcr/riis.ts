@@ -1,5 +1,5 @@
+import { round } from "~/lib/math"
 import { TIME_PLAYED_SECONDS_MAX } from "~/lib/pgcr/formatting"
-import { round } from "~/util/math"
 
 export function generateSortScore(
     d: {

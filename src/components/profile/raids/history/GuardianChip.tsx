@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { type ClusterGuardian } from "~/lib/activity/guardians"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
 export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
     const getCharacterIcon = useGetCharacterClass()
@@ -20,15 +20,15 @@ export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
         <Link
             href={`/profile/${guardian.playerInfo.membershipId}?tab=history`}
             title={title}
-            className="focus-visible:ring-ring rounded-md outline-none focus-visible:ring-2"
+            className="focus-visible:ring-ring outline-none focus-visible:ring-2"
             onClick={event => event.stopPropagation()}>
-            <span className="border-border/40 bg-muted/25 hover:bg-muted/40 inline-flex max-w-full items-center gap-1 rounded-md border py-0.5 pr-1.5 pl-0.5 text-xs backdrop-blur-sm transition-colors">
-                <Avatar className="size-6 shrink-0 rounded-[4px]">
+            <span className="border-line bg-muted/20 hover:bg-raise inline-flex max-w-full items-center gap-1 border py-0.5 pr-1.5 pl-0.5 text-xs transition-colors">
+                <Avatar className="size-6 shrink-0 rounded-none">
                     <AvatarImage
                         src={bungieProfileIconUrl(guardian.playerInfo.iconPath)}
                         alt={displayName}
                     />
-                    <AvatarFallback className="rounded-[4px] text-[10px]">
+                    <AvatarFallback className="rounded-none text-xs">
                         {displayName.charAt(0).toLocaleUpperCase()}
                     </AvatarFallback>
                 </Avatar>

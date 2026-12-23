@@ -11,7 +11,6 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuSeparator,
     DropdownMenuTrigger
 } from "~/shad/dropdown-menu"
 import { BlacklistModal } from "./pgcr-blacklist-modal"
@@ -38,29 +37,48 @@ export const PGCRMenu = () => {
         }
     })
 
-    return (
-        <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-zinc-900/50">
-                    <MoreVertical className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem
-                    className="cursor-pointer"
-                    onClick={async () => {
-                        await navigator.clipboard.writeText(window.location.href)
-                        toast.success("Link copied to clipboard")
-                    }}>
-                    <Share2 className="mr-2 h-4 w-4" />
-                    <span>Share</span>
-                </DropdownMenuItem>
-                {session.status === "authenticated" && allowsReporting && (
-                    <>
-                        <DropdownMenuSeparator />
+    const share = async () => {
+        const url = window.location.href
+        const isTouch = window.matchMedia("(pointer: coarse)").matches
+        if (isTouch && typeof navigator.share === "function") {
+            try {
+                await navigator.share({ url, title: document.title })
+                return
+            } catch (error) {
+                if (error instanceof DOMException && error.name === "AbortError") return
+            }
+        }
+        await navigator.clipboard.writeText(url)
+        toast.success("Link copied to clipboard")
+    }
 
+    const hasMenuActions = session.status === "authenticated" && allowsReporting
+
+    return (
+        <div className="flex items-center gap-2">
+            <Button
+                variant="outline"
+                size="icon"
+                className="bg-background hover:bg-raise"
+                aria-label="Share"
+                title="Share"
+                onClick={share}>
+                <Share2 className="h-4 w-4" />
+            </Button>
+            {hasMenuActions && (
+                <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="bg-background hover:bg-raise"
+                            aria-label="Activity options">
+                            <MoreVertical className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
                         <DropdownMenuItem
-                            className="cursor-pointer text-red-500"
+                            className="text-destructive cursor-pointer"
                             onClick={() => {
                                 setIsMenuOpen(false)
                                 setIsReportModalOpen(true)
@@ -86,7 +104,7 @@ export const PGCRMenu = () => {
                                 </DropdownMenuItem>
                             ) : (
                                 <DropdownMenuItem
-                                    className="cursor-pointer text-red-500"
+                                    className="text-destructive cursor-pointer"
                                     onClick={() => {
                                         setIsMenuOpen(false)
                                         setIsBlacklistModalOpen(true)
@@ -95,9 +113,9 @@ export const PGCRMenu = () => {
                                     <span>Blacklist Instance</span>
                                 </DropdownMenuItem>
                             ))}
-                    </>
-                )}
-            </DropdownMenuContent>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
             <ReportModal
                 reporterProfiles={session.data?.user.profiles.map(p => p.destinyMembershipId) ?? []}
                 open={isReportModalOpen}
@@ -111,6 +129,6 @@ export const PGCRMenu = () => {
                     toast.success(`Instance ${data.instanceId} has been blacklisted`)
                 }}
             />
-        </DropdownMenu>
+        </div>
     )
 }

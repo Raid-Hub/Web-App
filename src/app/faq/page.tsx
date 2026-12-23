@@ -1,6 +1,7 @@
 import { PageWrapper } from "~/components/PageWrapper"
 import { faqs } from "~/components/faq/faqs"
 import { baseMetadata } from "~/lib/metadata"
+import { PageHeader } from "~/shad/page-header"
 
 export const dynamic = "force-static"
 
@@ -20,13 +21,17 @@ export const metadata = {
 export default function Page() {
     return (
         <PageWrapper>
-            <h1 className="mb-4 text-3xl font-bold">FAQ</h1>
-            {faqs.map((faq, index) => (
-                <div key={index} className="mb-6">
-                    <h2 className="mb-2 text-xl font-bold">{faq.question}</h2>
-                    {faq.answer}
-                </div>
-            ))}
+            <PageHeader label="Help" title="FAQ" description={description} />
+            <div className="divide-line border-line max-w-3xl divide-y border-y">
+                {faqs.map((faq, index) => (
+                    <section key={index} className="py-4">
+                        <h2 className="mb-2 text-lg font-semibold">{faq.question}</h2>
+                        <div className="text-muted-foreground space-y-2 text-sm leading-relaxed">
+                            {faq.answer}
+                        </div>
+                    </section>
+                ))}
+            </div>
         </PageWrapper>
     )
 }

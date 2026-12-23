@@ -1,5 +1,4 @@
 import { type Collection } from "@discordjs/collection"
-import { Fragment } from "react"
 import { PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
 import PlayerRow from "~/components/pgcr/player-row"
 import {
@@ -7,11 +6,7 @@ import {
     formatTeamSharePercentage
 } from "~/lib/pgcr/formatting"
 import { type PlayerStats } from "~/lib/pgcr/types"
-import { cn } from "~/lib/tw"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { CardContent } from "~/shad/card"
-import { ScrollArea } from "~/shad/scroll-area"
-import { Separator } from "~/shad/separator"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
 interface PGCRPlayersProps {
@@ -172,37 +167,37 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
         }
     ]
 
-    const playerList = sortScores.map((_, id) => (
-        <Fragment key={id}>
-            <Separator className="bg-zinc-800" />
-            <PlayerRow player={data.players.find(p => p.playerInfo.membershipId === id)!} />
-        </Fragment>
-    ))
-
-    const playerListClassName =
-        "bg-background w-full overflow-x-auto border-x-1 border-b-1 border-zinc-800"
+    const playerList = (
+        <div className="divide-rule divide-y">
+            {sortScores.map((_, id) => (
+                <PlayerRow
+                    key={id}
+                    player={data.players.find(p => p.playerInfo.membershipId === id)!}
+                />
+            ))}
+        </div>
+    )
 
     return (
-        <CardContent className="space-y-6 bg-black p-2 md:p-6">
-            {/* Players Section */}
-
-            <div className="gap-1 rounded-lg border-none py-0 md:rounded-none">
-                <div className="grid w-full grid-cols-7 justify-center p-2 text-xs font-medium text-zinc-500 uppercase md:grid-cols-9">
-                    <h3 className="col-span-4 min-w-[200px] text-sm">Summary</h3>
-                    <div className="text-center">Kills</div>
-                    <div className="text-center">Deaths</div>
-                    <div className="hidden text-center md:block">Assists</div>
-                    <div className="hidden text-center md:block">Kill Share</div>
-                    <div className="text-center">Time</div>
+        <>
+            <div className="overflow-x-auto">
+                <div className="min-w-0">
+                    <div className="text-subtle border-rule grid h-9 grid-cols-[minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 border-b px-3 text-xs font-semibold tracking-wider uppercase md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4">
+                        <span>Player</span>
+                        <span className="text-right">Kills</span>
+                        <span className="text-right">Deaths</span>
+                        <span className="hidden text-right md:block">Assists</span>
+                        <span className="hidden text-right md:block">Kill Share</span>
+                        <span className="hidden text-right md:block">Time</span>
+                    </div>
+                    {sortScores.size > 12 ? (
+                        <div className="max-h-[calc(12*4rem+12*1px)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+                            {playerList}
+                        </div>
+                    ) : (
+                        playerList
+                    )}
                 </div>
-
-                {sortScores.size > 12 ? (
-                    <ScrollArea className={cn(playerListClassName, "max-h-[calc(12*4rem+12*1px)]")}>
-                        {playerList}
-                    </ScrollArea>
-                ) : (
-                    <div className={playerListClassName}>{playerList}</div>
-                )}
             </div>
 
             {data.playerCount > 1 && (
@@ -210,6 +205,6 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             )}
 
             <AllPgcrWeaponsWrapper {...totals} />
-        </CardContent>
+        </>
     )
 }

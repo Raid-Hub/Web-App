@@ -1,12 +1,11 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
-import { Splash } from "../../../LeaderboardSplashComponents"
 import { tryGetRaidDefinition } from "../../../util"
 
 export const dynamicParams = true
@@ -15,11 +14,11 @@ export const dynamic = "force-static"
 export const fetchCache = "default-no-store"
 
 type DynamicParams = {
-    params: PathParamsForLeaderboardURL<"/leaderboard/individual/raid/{raid}/{category}">
-    searchParams: Record<string, string>
+    params: Promise<PathParamsForLeaderboardURL<"/leaderboard/individual/raid/{raid}/{category}">>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-const getCategoryName = (category: DynamicParams["params"]["category"]) => {
+const getCategoryName = (category: Awaited<DynamicParams["params"]>["category"]) => {
     switch (category) {
         case "clears":
             return "Clears"
@@ -32,7 +31,8 @@ const getCategoryName = (category: DynamicParams["params"]["category"]) => {
     }
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definition = tryGetRaidDefinition(params.raid, manifest)
     if (!definition) {
@@ -55,7 +55,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
     }
 }
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const manifest = await prefetchManifest()
     const definition = tryGetRaidDefinition(params.raid, manifest)
     if (!definition) {
@@ -65,14 +67,14 @@ export default async function Page({ params, searchParams }: DynamicParams) {
 
     return (
         <Leaderboard
-            heading={
-                <Splash
+            heading={actions => (
+                <PageHeader
+                    label="Individual Leaderboards"
                     title={categoryName}
-                    subtitle={definition.name}
-                    tertiaryTitle="Individual Leaderboards">
-                    <CloudflareActivitySplash activityId={definition.id} fill className="z-[-1]" />
-                </Splash>
-            }
+                    description={definition.name}
+                    actions={actions}
+                />
+            )}
             hasPages
             hasSearch
             external={false}

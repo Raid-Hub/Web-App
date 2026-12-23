@@ -15,9 +15,9 @@ const tabs = [
 export function ReportingTabs({ activeTab, onTabChange }: ReportingTabsProps) {
     return (
         <Tabs value={activeTab} onValueChange={onTabChange} className="w-full flex-0">
-            <TabsList className="flex w-full min-w-min flex-wrap rounded-none border-b border-white/10 bg-black/40 md:flex-nowrap">
+            <TabsList className="px-3 pt-3">
                 {tabs.map(tab => (
-                    <TabsTrigger key={tab.value} value={tab.value} className="rounded-none">
+                    <TabsTrigger key={tab.value} value={tab.value}>
                         {tab.label}
                     </TabsTrigger>
                 ))}

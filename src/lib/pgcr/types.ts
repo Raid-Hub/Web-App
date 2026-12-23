@@ -1,7 +1,7 @@
 export type PGCRPageProps = {
-    params: {
+    params: Promise<{
         instanceId: string
-    }
+    }>
 }
 
 export type PGCRPageParams = {

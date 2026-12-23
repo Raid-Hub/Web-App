@@ -1,11 +1,10 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
-import { CloudflareStaticImage } from "~/components/CloudflareImage"
 import { baseMetadata } from "~/lib/metadata"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
 import { LeaderboardSSR } from "../../../LeaderboardSSR"
-import { Splash } from "../../../LeaderboardSplashComponents"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -28,13 +27,14 @@ const tryGetCategoryTitle = (category: string) =>
     GLOBAL_CATEGORY_TITLES[category as CategoryParam] ?? null
 
 type DynamicParams = {
-    params: {
+    params: Promise<{
         category: CategoryParam
-    }
-    searchParams: Record<string, string>
+    }>
+    searchParams: Promise<Record<string, string | undefined>>
 }
 
-export async function generateMetadata({ params }: DynamicParams): Promise<Metadata> {
+export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
+    const params = await props.params
     const categoryName = tryGetCategoryTitle(params.category)
     if (!categoryName) {
         return {}
@@ -56,7 +56,9 @@ export async function generateMetadata({ params }: DynamicParams): Promise<Metad
 
 const ENTRIES_PER_PAGE = 50
 
-export default async function Page({ params, searchParams }: DynamicParams) {
+export default async function Page(props: DynamicParams) {
+    const searchParams = await props.searchParams
+    const params = await props.params
     const categoryName = tryGetCategoryTitle(params.category)
     if (!categoryName) {
         notFound()
@@ -78,15 +80,9 @@ export default async function Page({ params, searchParams }: DynamicParams) {
             hasSearch
             hasPages
             external={false}
-            heading={
-                <Splash title={categoryName} tertiaryTitle="Global Leaderboards">
-                    <CloudflareStaticImage
-                        cloudflareId="raidhubCitySplash"
-                        className="z-[-1]"
-                        fill
-                    />
-                </Splash>
-            }
+            heading={actions => (
+                <PageHeader label="Global Leaderboards" title={categoryName} actions={actions} />
+            )}
             entries={
                 <LeaderboardSSR
                     page={searchParams.page ?? "1"}

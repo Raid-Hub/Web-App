@@ -1,0 +1,7 @@
+{
+    "$schema": "https://unpkg.com/knip@5/schema.json",
+    "entry": ["open-next.config.ts"],
+    "ignoreIssues": {
+        "src/components/ui/**": ["exports", "types"]
+    }
+}

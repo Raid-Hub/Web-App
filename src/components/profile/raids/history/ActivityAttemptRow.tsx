@@ -2,11 +2,11 @@ import Link from "next/link"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
+import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import { Tag } from "~/models/tag"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Badge } from "~/shad/badge"
-import { secondsToHMS } from "~/util/presentation/formatting"
 
 export const ActivityAttemptRow = ({
     activity,
@@ -27,7 +27,7 @@ export const ActivityAttemptRow = ({
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
             className={cn(
-                "hover:bg-muted/25 grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-3 transition-colors hover:backdrop-blur-sm sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]",
+                "hover:bg-raise grid grid-cols-[4.25rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 px-3 transition-colors sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto]",
                 compact ? "py-2" : "py-2.5"
             )}>
             <time className="text-muted-foreground shrink-0 text-[11px] tabular-nums sm:text-xs">
@@ -44,9 +44,8 @@ export const ActivityAttemptRow = ({
                             key={tag}
                             variant="outline"
                             className={cn(
-                                "border-border/50 bg-background/30 h-5 px-1.5 py-0 text-[10px] font-medium backdrop-blur-sm",
-                                tag === Tag.CHECKPOINT &&
-                                    "border-pink-500/30 bg-pink-500/10 text-pink-200"
+                                "border-line bg-muted/20 h-5 px-1.5 py-0 text-[10px] font-medium",
+                                tag === Tag.CHECKPOINT && "border-line-strong text-foreground"
                             )}>
                             {tag}
                         </Badge>
@@ -59,7 +58,7 @@ export const ActivityAttemptRow = ({
             <div
                 className={cn(
                     "flex size-5 shrink-0 items-center justify-center",
-                    completed ? "text-green-400" : "text-red-400"
+                    completed ? "text-status-success" : "text-status-error"
                 )}
                 aria-hidden>
                 {completed ? <Checkmark sx={16} /> : <Xmark sx={16} />}

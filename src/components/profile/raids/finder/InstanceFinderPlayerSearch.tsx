@@ -1,12 +1,9 @@
 import { memo, useCallback, useRef, useState } from "react"
-import styled from "styled-components"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import { SearchInput } from "~/components/form/SearchInput"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
+import { Input } from "~/shad/input"
 
 export const FinderPlayerSearch = memo(
     ({ onSelect }: { onSelect: (player: RaidHubPlayerInfo) => void }) => {
@@ -22,11 +19,12 @@ export const FinderPlayerSearch = memo(
         })
 
         return (
-            <Container ref={searchContainerRef} $fullWidth>
-                <SearchInput
-                    $size={5}
-                    $pl={1.5}
-                    $insetRight={6}
+            <div ref={searchContainerRef} className="relative w-full">
+                <Input
+                    type="text"
+                    name="search"
+                    autoComplete="off"
+                    className="h-10 w-full"
                     placeholder="Search for a Friend..."
                     value={enteredText}
                     onClick={() => setIsShowingResults(true)}
@@ -36,8 +34,8 @@ export const FinderPlayerSearch = memo(
                     }}
                 />
                 {isShowingResults && (
-                    <SearchResultsContainer>
-                        <Grid $gap={0} $minCardWidth={250} $minCardWidthMobile={200}>
+                    <div className="bg-panel border-line absolute top-full z-[1] mt-2 w-full border">
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-0 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                             {results.map((player, idx) => (
                                 <SinglePlayerSearchResult
                                     key={idx}
@@ -51,24 +49,12 @@ export const FinderPlayerSearch = memo(
                                     }}
                                 />
                             ))}
-                        </Grid>
-                    </SearchResultsContainer>
+                        </div>
+                    </div>
                 )}
-            </Container>
+            </div>
         )
     }
 )
-
-const SearchResultsContainer = styled.div`
-    margin-top: 1rem;
-    border-radius: 0.5rem;
-    background-color: color-mix(in srgb, ${({ theme }) => theme.colors.background.dark}, #0000 20%);
-
-    position: absolute;
-    z-index: 1;
-    top: 100%;
-    width: 100%;
-    backdrop-filter: blur(10px);
-`
 
 FinderPlayerSearch.displayName = "FinderPlayerSearch"

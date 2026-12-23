@@ -1,6 +1,7 @@
 "use client"
 
-import styled from "styled-components"
+import { useLocale } from "~/components/providers/LocaleManager"
+import { formattedNumber } from "~/lib/presentation/formatting"
 
 export const StatBox = ({
     label,
@@ -13,17 +14,20 @@ export const StatBox = ({
     primaryValue: string
     secondaryValue?: string
     aggLabel: string
-    rank?: number
+    rank?: number | null
 }) => {
+    const { locale } = useLocale()
     return (
-        <StyledStatBox>
-            <h4>{label}</h4>
-            <div>
-                <div className="stat-box-value">
-                    <span>{primaryValue}</span>
-                </div>
-                {rank != null && <div className="stat-box-rank">Rank #{rank}</div>}
-                <div className="stat-box-agg-value">
+        <div className="border-line flex flex-col gap-1 border-t pt-3">
+            <h4 className="text-subtle text-xs font-semibold tracking-wider text-balance uppercase">
+                {label}
+            </h4>
+            <div className="text-lg font-semibold tabular-nums">
+                <span>{primaryValue}</span>
+            </div>
+            <div className="text-muted-foreground text-sm tabular-nums">
+                {rank != null && <div>Rank #{formattedNumber(rank, locale, 0)}</div>}
+                <div>
                     {secondaryValue ? (
                         <>
                             <span>{aggLabel}</span>: <span>{secondaryValue}</span>
@@ -33,42 +37,6 @@ export const StatBox = ({
                     )}
                 </div>
             </div>
-        </StyledStatBox>
+        </div>
     )
 }
-
-const StyledStatBox = styled.div`
-    background-color: rgba(32, 32, 32, 0.281);
-    padding: 0.5rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.281);
-
-    max-width: 12rem;
-
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.5rem;
-
-    h4 {
-        text-transform: uppercase;
-        margin: 0;
-        text-wrap: balance;
-    }
-
-    .stat-box-value {
-        font-size: 1.25rem;
-        color: ${({ theme }) => theme.colors.text.primary};
-    }
-
-    .stat-box-rank {
-        font-size: 0.9em;
-        color: ${({ theme }) => theme.colors.text.primary};
-    }
-
-    .stat-box-agg-value {
-        font-size: 0.8em;
-        font-style: italic;
-        color: ${({ theme }) => theme.colors.text.secondary};
-    }
-`

@@ -1,9 +1,9 @@
 import type { Viewport } from "next"
-import dynamic from "next/dynamic"
+import { Manrope } from "next/font/google"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
-// import { BungieFoundationBanner } from "~/components/overlays/BungieFoundationBanner"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
+import { RecentlyVisitedTracker } from "~/components/navigation/RecentlyVisitedTracker"
 import { DestinyServiceStatusBanner } from "~/components/overlays/DestinyServiceStatusBanner"
 import { DonationBanner } from "~/components/overlays/DonationBanner"
 import { RaidHubStatusBanner } from "~/components/overlays/RaidHubStatusBanner"
@@ -12,7 +12,7 @@ import { LocaleManager } from "~/components/providers/LocaleManager"
 import { QueryManager } from "~/components/providers/QueryManager"
 import { RaidHubManifestManager } from "~/components/providers/RaidHubManifestManager"
 import { BungieClientProvider } from "~/components/providers/session/BungieClientProvider"
-import { SessionManager } from "~/components/providers/session/ServerSessionManager"
+import { ClientSessionManager } from "~/components/providers/session/ClientSessionManager"
 import { SearchCommand } from "~/components/search/search-command"
 import { SearchProvider } from "~/components/search/search-provider"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -23,16 +23,14 @@ import "./global.css"
 import { Header } from "./header/Header"
 import { HeaderContent } from "./header/HeaderContent"
 
-// Dynamic import for the dexie DB
-const DestinyManifestManager = dynamic(
-    () => import("~/components/providers/DestinyManifestManager")
-)
+const manrope = Manrope({
+    subsets: ["latin", "latin-ext", "cyrillic", "vietnamese"],
+    display: "swap"
+})
 
-export const preferredRegion = ["iad1"] // us-east-1
 export const runtime = "nodejs"
 export const fetchCache = "default-no-store"
 export const revalidate = false
-export const maxDuration = 10 // max lambda duration in seconds
 
 export default async function RootLayout(params: { children: ReactNode }) {
     const manifest = await prefetchManifest()
@@ -43,47 +41,40 @@ export default async function RootLayout(params: { children: ReactNode }) {
             suppressHydrationWarning>
             <head>
                 <meta name="discord:site" content="https://discord.raidhub.io" />
-
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap"
-                    rel="stylesheet"
-                />
             </head>
-            <body className="relative m-0 flex min-h-[100svh] flex-col font-[Manrope,sans-serif]">
+            <body className={`relative m-0 flex min-h-[100svh] flex-col ${manrope.className}`}>
                 <QueryManager>
                     <BungieClientProvider>
                         <TooltipProvider delayDuration={400} disableHoverableContent>
-                            <SessionManager>
+                            <ClientSessionManager>
                                 <LocaleManager>
                                     <ClientComponentManager>
-                                        <DestinyManifestManager>
-                                            <RaidHubManifestManager serverManifest={manifest}>
-                                                <SearchProvider>
-                                                    <Header>
-                                                        <NextTopLoader
-                                                            showSpinner={false}
-                                                            speed={700}
-                                                            height={3}
-                                                            color={"orange"}
-                                                        />
-                                                        <HeaderContent />
-                                                    </Header>
-                                                    <DonationBanner />
-                                                    {/* <BungieFoundationBanner /> */}
-                                                    <DestinyServiceStatusBanner />
-                                                    <RaidHubStatusBanner />
-                                                    {params.children}
-                                                    <Footer />
-                                                    <SearchCommand />
-                                                    <GlobalHotkeys />
-                                                    <Toaster />
-                                                </SearchProvider>
-                                            </RaidHubManifestManager>
-                                        </DestinyManifestManager>
+                                        <RaidHubManifestManager serverManifest={manifest}>
+                                            <SearchProvider>
+                                                <Header>
+                                                    <NextTopLoader
+                                                        showSpinner={false}
+                                                        speed={700}
+                                                        height={3}
+                                                        color="var(--foreground)"
+                                                    />
+                                                    <HeaderContent />
+                                                </Header>
+                                                <DonationBanner />
+                                                {/* <BungieFoundationBanner /> */}
+                                                <DestinyServiceStatusBanner />
+                                                <RaidHubStatusBanner />
+                                                {params.children}
+                                                <Footer />
+                                                <SearchCommand />
+                                                <GlobalHotkeys />
+                                                <RecentlyVisitedTracker />
+                                                <Toaster />
+                                            </SearchProvider>
+                                        </RaidHubManifestManager>
                                     </ClientComponentManager>
                                 </LocaleManager>
-                            </SessionManager>
+                            </ClientSessionManager>
                         </TooltipProvider>
                     </BungieClientProvider>
                 </QueryManager>
