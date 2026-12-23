@@ -47,6 +47,13 @@ export type RaidTag = {
 export class RaidTags {
     static readonly MAX_TAGS = 3
 
+    /** The weight bits a clear must carry for a given shape; solo includes duo and trio, and a trio clear stands for any clear of three or fewer. */
+    static readonly SHAPES = {
+        solo: Solo,
+        lowman: Trio,
+        flawless: Flawless
+    } as const
+
     constructor(private readonly elevatedDifficulties: readonly number[]) {}
 
     static isEligible(activity: RaidHubInstanceForPlayer) {
@@ -115,6 +122,18 @@ export class RaidTags {
             this.weight(activity) === category &&
             !RaidTags.isIllegal(activity, category)
         )
+    }
+
+    /** The weight of a clear that may carry a tag, or 0 when the clear is not eligible, is not a completion or has a shape its raid does not allow. */
+    legalWeight(activity: RaidHubInstanceForPlayer) {
+        if (!RaidTags.isEligible(activity)) return 0
+        const weight = this.weight(activity)
+        return RaidTags.isIllegal(activity, weight) ? 0 : weight
+    }
+
+    /** Whether a clear was on one of the elevated difficulties, whatever the team size. */
+    isElevatedDifficulty(activity: RaidHubInstance) {
+        return includedIn(this.elevatedDifficulties, activity.versionId)
     }
 
     /** Whether some clear can carry a tag of this category. */

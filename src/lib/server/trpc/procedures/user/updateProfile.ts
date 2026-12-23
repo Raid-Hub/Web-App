@@ -1,14 +1,10 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { ELEVATED_DIFFICULTIES } from "~/lib/manifest/elevatedDifficulties"
 import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
+import { PROFILE_BORDER_IDS } from "~/lib/profile/ProfileBorders"
 import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
-import { RaidTags } from "~/lib/profile/RaidTags"
-import { EmblemCatalog } from "~/lib/server/profiles/EmblemCatalog"
-import { ProfileSettings } from "~/lib/server/profiles/ProfileSettings"
-import { RaidCatalog } from "~/lib/server/profiles/RaidCatalog"
-import { RaidInstanceCatalog } from "~/lib/server/profiles/RaidInstanceCatalog"
-import ServerBungieClient from "~/services/bungie/ServerBungieClient"
+import { CachedProfileBorderUnlocks } from "~/lib/server/profiles/CachedProfileBorderUnlocks"
+import { ProfileSettingsFactory } from "~/lib/server/profiles/ProfileSettingsFactory"
 import { protectedProcedure } from "../.."
 
 export const updateProfile = protectedProcedure
@@ -18,6 +14,7 @@ export const updateProfile = protectedProcedure
             data: z.object({
                 pinnedActivityId: z.string().nullable().optional(),
                 preferredEmblemHash: z.number().int().min(0).max(0xffffffff).nullable().optional(),
+                profileBorder: z.enum(PROFILE_BORDER_IDS).nullable().optional(),
                 tagInstanceOverride: z
                     .object({
                         raidId: z.number().int().positive(),
@@ -44,14 +41,16 @@ export const updateProfile = protectedProcedure
         })
     )
     .mutation(async ({ input, ctx }) => {
-        const updated = await new ProfileSettings(
-            ctx.prisma,
-            new EmblemCatalog(new ServerBungieClient({ timeout: 10000 })),
-            new RaidInstanceCatalog(),
-            new RaidTags(ELEVATED_DIFFICULTIES),
-            new RaidCatalog()
-        ).update(ctx.session.user.profiles, input.destinyMembershipId, input.data)
+        const updated = await ProfileSettingsFactory.create(ctx.prisma).update(
+            ctx.session.user.profiles,
+            input.destinyMembershipId,
+            input.data,
+            ctx.session.raidHubAccessToken?.value
+        )
 
+        if (input.data.profileBorder !== undefined) {
+            CachedProfileBorderUnlocks.invalidate(updated.destinyMembershipId)
+        }
         if (updated.vanity) {
             revalidatePath(`/user/${updated.vanity}`)
         }

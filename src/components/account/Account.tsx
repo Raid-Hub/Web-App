@@ -17,6 +17,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table
 import Connection from "./Connection"
 import { EmblemSelector } from "./EmblemSelector"
 import IconUploadForm from "./IconUploadForm"
+import { ProfileBorderSelector } from "./ProfileBorderSelector"
 import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
 
 type AccountProps = {
@@ -128,6 +129,23 @@ const Account = ({ session, providers }: AccountProps) => {
                         ))}
                     </div>
                 </DestinyManifestManager>
+            </section>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">Profile Border</h2>
+                <div className="flex flex-col gap-6">
+                    {session.user.profiles.map(profile => (
+                        <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
+                            {session.user.profiles.length > 1 && (
+                                <h3 className="text-muted-foreground text-sm font-semibold">
+                                    {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                </h3>
+                            )}
+                            <ProfileBorderSelector
+                                destinyMembershipId={profile.destinyMembershipId}
+                            />
+                        </div>
+                    ))}
+                </div>
             </section>
             <section>
                 <h2 className="mb-3 text-lg font-semibold">Manage Connections</h2>
