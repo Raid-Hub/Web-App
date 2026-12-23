@@ -5,10 +5,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import clan from "~/messages/en/clan.json"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 
 export interface ClanMemberProps {
@@ -20,6 +22,7 @@ export interface ClanMemberProps {
 
 export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps) => {
     const { locale } = useLocale()
+    const { t } = useTranslations("clan", clan)
     const displayName = getBungieDisplayName(raidhub ?? bungie.destinyUserInfo)
     const statValue = useMemo(() => {
         switch (statKey) {
@@ -31,16 +34,16 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
                 })
             case "lastSeen":
                 return bungie.isOnline
-                    ? "Now"
+                    ? t("member.now")
                     : raidhub?.lastSeen
                       ? formattedTimeSince(new Date(raidhub.lastSeen), locale)
-                      : "Never"
+                      : t("member.never")
             case "totalTimePlayedSeconds":
                 return secondsToYDHMS(stats?.totalTimePlayedSeconds ?? 0, 3)
             default:
                 return formattedNumber(stats?.[statKey] ?? 0, locale, 3)
         }
-    }, [bungie.joinDate, bungie.isOnline, locale, raidhub?.lastSeen, statKey, stats])
+    }, [bungie.joinDate, bungie.isOnline, locale, raidhub?.lastSeen, statKey, stats, t])
     return (
         <Link
             href={`/profile/${bungie.destinyUserInfo.membershipId}`}
@@ -55,7 +58,7 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
                             bungie.destinyUserInfo?.iconPath ??
                             bungie.bungieNetUserInfo.iconPath
                     )}
-                    alt="icon"
+                    alt={t("member.icon")}
                     unoptimized
                     fill
                 />

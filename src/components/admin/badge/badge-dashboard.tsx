@@ -1,3 +1,7 @@
+"use client"
+
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import adminBadges from "~/messages/en/admin-badges.json"
 import { PageHeader } from "~/shad/page-header"
 import { AddBadgeForm } from "./add-badge-form"
 import { BadgesDisplay } from "./badges-display"
@@ -5,12 +9,14 @@ import { CreateBadgeForm } from "./create-badge-form"
 import { RemoveBadgeForm } from "./remove-badge-form"
 
 export function BadgeDashboard() {
+    const { t } = useTranslations("admin-badges", adminBadges)
+
     return (
         <>
             <PageHeader
-                label="Admin"
-                title="Badges"
-                description="Create badges and assign them to players."
+                label={t("pageLabel")}
+                title={t("dashboardTitle")}
+                description={t("dashboardDescription")}
             />
             <div className="flex flex-col gap-8">
                 <BadgesDisplay />

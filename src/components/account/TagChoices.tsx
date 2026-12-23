@@ -3,11 +3,13 @@
 import Link from "next/link"
 import { useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidTagRules } from "~/hooks/profile/useRaidTags"
 import { useAttributedRaidName } from "~/hooks/useAttributedRaidName"
 import { TagChoiceListing, type TagChoice } from "~/lib/profile/TagChoiceListing"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
+import accountTags from "~/messages/en/account-tags.json"
 import { useRaidHubActivities } from "~/services/raidhub/hooks"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -17,6 +19,7 @@ type Props = {
 }
 
 export function TagChoices({ destinyMembershipId }: Props) {
+    const { t } = useTranslations("account-tags", accountTags)
     const { listedRaidIds } = useRaidHubManifest()
     const rules = useRaidTagRules()
     const utils = trpc.useUtils()
@@ -46,14 +49,10 @@ export function TagChoices({ destinyMembershipId }: Props) {
     )
 
     if (isLoading || !choices) {
-        return <p className="text-muted-foreground text-sm">Loading your clears…</p>
+        return <p className="text-muted-foreground text-sm">{t("loading")}</p>
     }
     if (choices.length === 0) {
-        return (
-            <p className="text-muted-foreground text-sm">
-                None of your raid tags has more than one clear to choose from.
-            </p>
-        )
+        return <p className="text-muted-foreground text-sm">{t("none")}</p>
     }
 
     return (
@@ -93,6 +92,7 @@ function TagChoiceRow({
     isSaving: boolean
     onChoose: (instanceId: string | null) => void
 }) {
+    const { t } = useTranslations("account-tags", accountTags)
     const { getActivityDefinition } = useRaidHubManifest()
     const label = useAttributedRaidName(choice.selected, {
         excludeRaidName: true,
@@ -111,7 +111,7 @@ function TagChoiceRow({
                         size="sm"
                         disabled={isSaving}
                         onClick={() => onChoose(null)}>
-                        Use the automatic pick
+                        {t("useAutomatic")}
                     </Button>
                 )}
             </div>
@@ -129,11 +129,13 @@ function TagChoiceRow({
                             <Link
                                 href={`/pgcr/${candidate.instanceId}`}
                                 className="text-hyperlink hover:underline">
-                                {new Date(candidate.dateCompleted).toLocaleDateString()}
-                                {" · "}
-                                {candidate.playerCount}
-                                {candidate.playerCount === 1 ? " player" : " players"}
-                                {isAutomatic && " · automatic pick"}
+                                {t(isAutomatic ? "clearSummaryAutomatic" : "clearSummary", {
+                                    date: new Date(candidate.dateCompleted).toLocaleDateString(),
+                                    players: t(
+                                        candidate.playerCount === 1 ? "playersOne" : "playersOther",
+                                        { count: candidate.playerCount }
+                                    )
+                                })}
                             </Link>
                             <Button
                                 size="sm"
@@ -141,7 +143,7 @@ function TagChoiceRow({
                                 aria-pressed={isSelected}
                                 disabled={isSaving || isSelected}
                                 onClick={() => onChoose(candidate.instanceId)}>
-                                {isSelected ? "Used on your profile" : "Use this clear"}
+                                {isSelected ? t("inUse") : t("use")}
                             </Button>
                         </li>
                     )
