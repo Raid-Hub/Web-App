@@ -384,19 +384,14 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                     </span>
                                 )}
                             </h2>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title="View Profile"
-                                aria-label="View Profile"
-                                className="size-6 shrink-0"
-                                asChild>
-                                <Link href={`/profile/${player.playerInfo.membershipId}`}>
-                                    <LinkIcon className="size-3.5" />
-                                </Link>
-                            </Button>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Button variant="outline" size="sm" className="mt-2 h-7" asChild>
+                            <Link href={`/profile/${player.playerInfo.membershipId}`}>
+                                <LinkIcon className="size-3.5" />
+                                View profile
+                            </Link>
+                        </Button>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                             {mvp === player.playerInfo.membershipId && (
                                 <PlayerBadge variant="mvp" />
                             )}
