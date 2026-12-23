@@ -11,7 +11,7 @@
 
 body {
     background-color: var(--background);
-    background-image: linear-gradient(135deg, #010011 0%, #17010d 48%, #130301 100%);
+    background-image: var(--site-gradient);
 }
 
 @theme inline {
@@ -200,6 +200,34 @@ html body[data-scroll-locked] {
     --header-height: 4rem;
     --footer-height: 5rem;
     --min-body-height: calc(100svh - (var(--header-height)) - (var(--footer-height)));
+}
+
+:root,
+[data-theme="default"] {
+    --raidhub: #ffc7b4;
+    --logo: #f0802f;
+    --site-gradient: linear-gradient(135deg, #010011 0%, #17010d 48%, #130301 100%);
+}
+/* theme presets: set by AppearanceSettings via data-theme on the root element */
+[data-theme="midnight"] {
+    --site-gradient: linear-gradient(135deg, #01031a 0%, #020b24 48%, #010a1c 100%);
+    --raidhub: #a5d8ff;
+    --logo: #4aa3ff;
+}
+[data-theme="forest"] {
+    --site-gradient: linear-gradient(135deg, #010a05 0%, #03140a 48%, #020d06 100%);
+    --raidhub: #b8f0c8;
+    --logo: #3fc47a;
+}
+[data-theme="crimson"] {
+    --site-gradient: linear-gradient(135deg, #14010a 0%, #240108 48%, #170205 100%);
+    --raidhub: #ffb4bf;
+    --logo: #f0475f;
+}
+[data-theme="mono"] {
+    --site-gradient: linear-gradient(135deg, #050505 0%, #111111 48%, #0a0a0a 100%);
+    --raidhub: #e4e4e7;
+    --logo: #d4d4d8;
 }
 
 /* colors for profile ranks */

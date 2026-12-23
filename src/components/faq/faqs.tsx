@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import Link from "next/link"
 import { type ReactNode } from "react"
+import { AppearanceSettings, type DotKind } from "~/lib/storage/appearanceSettings"
 import { LeaderboardUpdateAnswer } from "./leaderboard-update"
 import { WFRAnswer } from "./wfr"
 
@@ -9,12 +10,12 @@ export type FAQ = {
     answer: ReactNode
 }
 
-const DotColors = [
-    { title: "Green", className: "text-green-600", description: "Complete" },
-    { title: "Red", className: "text-red-600", description: "Incomplete" },
-    { title: "Teal", className: "text-teal-500", description: "Flawless completion" },
-    { title: "Orange", className: "text-orange-600", description: "Completed without this player" },
-    { title: "Gray", className: "text-subtle", description: "Blacklisted" },
+const DotColors: { title: string; dot?: DotKind; className?: string; description: string }[] = [
+    { title: "Green", dot: "success", description: "Complete" },
+    { title: "Red", dot: "fail", description: "Incomplete" },
+    { title: "Teal", dot: "flawless", description: "Flawless completion" },
+    { title: "Orange", dot: "taxi", description: "Completed without this player" },
+    { title: "Gray", dot: "blacklisted", description: "Blacklisted" },
     {
         title: "White Outline",
         className: "text-foreground border-line-strong rounded-full border",
@@ -30,10 +31,14 @@ export const faqs: FAQ[] = [
         question: "What do the various dot colors and symbols mean?",
         answer: (
             <ul className="list-disc space-y-1 pl-5">
-                {DotColors.map(({ title, className, description }) => (
+                {DotColors.map(({ title, dot, className, description }) => (
                     <li key={title}>
-                        <span className={`font-semibold ${className}`}>{title}</span> -{" "}
-                        {description}
+                        <span
+                            className={`font-semibold ${className ?? ""}`}
+                            style={dot ? { color: AppearanceSettings.dotPaint(dot) } : undefined}>
+                            {title}
+                        </span>{" "}
+                        - {description}
                     </li>
                 ))}
             </ul>

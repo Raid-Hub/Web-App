@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Suspense } from "react"
 import QuestionMark from "~/components/icons/QuestionMark"
+import { AppearanceButton } from "./AppearanceButton"
 import { HeaderLogo } from "./HeaderLogo"
 import { HeaderSearchButtonNoSsr } from "./HeaderSearchButtonNoSsr"
 import { AccountIcon } from "./account-button/AccountIcon"
@@ -14,6 +15,7 @@ export function HeaderContent() {
             </Link>
             <div className="flex items-center justify-center gap-4 p-1">
                 <HeaderSearchButtonNoSsr />
+                <AppearanceButton />
                 <AccountIcon>
                     <Suspense fallback={<QuestionMark color="white" className="size-8" />}>
                         <AccountIconContent />
