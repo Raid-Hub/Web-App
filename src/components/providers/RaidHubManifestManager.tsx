@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
+import { ELEVATED_DIFFICULTIES } from "~/lib/manifest/elevatedDifficulties"
 import {
     findPantheonVersionByPath as findPantheonVersionByPathInManifest,
     getActivePantheonIds,
@@ -72,7 +73,7 @@ export function RaidHubManifestManager(props: {
             pantheonVersions,
             activePantheonVersions,
             pantheonSunsetVersions,
-            elevatedDifficulties: [3, 4],
+            elevatedDifficulties: ELEVATED_DIFFICULTIES,
             milestoneHashes: new Map(
                 Object.entries(data.activityDefinitions)
                     .filter(([, value]) => !!value.milestoneHash)

@@ -5,10 +5,12 @@ import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { basicActivityFilter, useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useRaidTagRules, useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
+import { RaidTags } from "~/lib/profile/RaidTags"
 import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
@@ -20,6 +22,7 @@ import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
 import RaceTagLabel from "./RaceTagLabel"
 import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
+import { RaidTagPicker } from "./RaidTagPicker"
 
 export default function RaidCard({
     leaderboardEntry
@@ -49,7 +52,10 @@ export default function RaidCard({
         [activities]
     )
 
-    const tags = useRaidTags(activities ?? new Collection())
+    const tagChoices = useTagInstanceChoices(raidId)
+    const tags = useRaidTags(activities ?? new Collection(), tagChoices.choices)
+    const tagRules = useRaidTagRules()
+    const canChooseTags = tagChoices.isOwner && versionId === undefined
 
     const firstContestClear = useMemo(() => {
         if (!activityDefinition) {
@@ -100,7 +106,7 @@ export default function RaidCard({
     }, [activities, isReprisedRaid, isChallengeMode, leaderboardEntry, activityDefinition])
 
     const { fastestFullClear, averageClear } = useMemo(() => {
-        const freshFulls = activities?.filter(basicActivityFilter).filter(a => a.fresh)
+        const freshFulls = activities?.filter(RaidTags.isEligible).filter(a => a.fresh)
         const fastestFullClear = freshFulls?.size
             ? freshFulls.reduce<RaidHubInstanceForPlayer>((curr, nxt) =>
                   nxt.duration < curr.duration ? nxt : curr
@@ -148,19 +154,35 @@ export default function RaidCard({
                 <div className="absolute bottom-4 px-4">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {tags?.map(tag => (
-                            <RaidTagLabel
-                                completed={tag.activity.completed}
-                                key={tag.activity.instanceId}
-                                activityId={tag.activity.activityId}
-                                versionId={tag.activity.versionId}
-                                setActiveId={setHoveredTag}
-                                instanceId={tag.activity.instanceId}
-                                isBestPossible={tag.bestPossible}
-                                playerCount={tag.activity.playerCount}
-                                fresh={tag.activity.fresh}
-                                flawless={tag.activity.flawless}
-                                isContest={tag.activity.isContest}
-                            />
+                            <div key={tag.activity.instanceId} className="flex items-stretch">
+                                <RaidTagLabel
+                                    completed={tag.activity.completed}
+                                    activityId={tag.activity.activityId}
+                                    versionId={tag.activity.versionId}
+                                    setActiveId={setHoveredTag}
+                                    instanceId={tag.activity.instanceId}
+                                    isBestPossible={tag.bestPossible}
+                                    playerCount={tag.activity.playerCount}
+                                    fresh={tag.activity.fresh}
+                                    flawless={tag.activity.flawless}
+                                    isContest={tag.activity.isContest}
+                                />
+                                {canChooseTags && (
+                                    <RaidTagPicker
+                                        current={tag.activity}
+                                        candidates={tagRules.candidates(
+                                            Array.from(activities?.values() ?? []),
+                                            tag.category
+                                        )}
+                                        isOverridden={tag.isOverridden}
+                                        isSaving={tagChoices.isSaving}
+                                        error={tagChoices.error}
+                                        onChoose={instanceId =>
+                                            tagChoices.choose(tag.category, instanceId)
+                                        }
+                                    />
+                                )}
+                            </div>
                         ))}
                     </div>
                     <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">

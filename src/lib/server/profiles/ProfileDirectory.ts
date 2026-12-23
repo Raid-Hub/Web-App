@@ -1,3 +1,4 @@
+import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 
 export type ProfileLookup = { destinyMembershipId: string } | { vanity: string }
@@ -45,11 +46,13 @@ export class ProfileDirectory {
         if (!data) return null
 
         const preferredEmblemHash = ProfileDirectory.parseEmblemHash(data.preferredEmblemHash)
+        const tagInstanceOverrides = RaidTagOverrides.parse(data.tagInstanceOverrides)
 
         if (!data.user)
             return {
                 ...data,
                 preferredEmblemHash,
+                tagInstanceOverrides,
                 connections: null
             }
 
@@ -61,6 +64,7 @@ export class ProfileDirectory {
         return {
             ...profile,
             preferredEmblemHash,
+            tagInstanceOverrides,
             user,
             connections
         }

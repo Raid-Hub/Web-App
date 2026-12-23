@@ -1,0 +1,100 @@
+import { describe, expect, test } from "bun:test"
+import { InstanceFactory } from "~/test/factories"
+import { RaidTags } from "./RaidTags"
+
+const startedAt = (dateStarted: string) => InstanceFactory.forPlayer({ dateStarted })
+
+describe("RaidTags.isEligible", () => {
+    test("a clear during the shattershafts event week is excluded from tags", () => {
+        expect(RaidTags.isEligible(startedAt("2026-01-29T12:00:00Z"))).toBe(false)
+    })
+
+    test("clears just before and just after the shattershafts event stay eligible", () => {
+        expect(RaidTags.isEligible(startedAt("2026-01-27T16:59:59Z"))).toBe(true)
+        expect(RaidTags.isEligible(startedAt("2026-02-03T17:00:01Z"))).toBe(true)
+    })
+
+    test("a clear during the quickfang event week is excluded from tags", () => {
+        expect(RaidTags.isEligible(startedAt("2025-09-18T12:00:00Z"))).toBe(false)
+    })
+})
+
+const rules = new RaidTags([3, 4])
+
+const trio = (instanceId: string, dateCompleted: string, overrides = {}) =>
+    InstanceFactory.forPlayer({
+        instanceId,
+        activityId: 7,
+        playerCount: 3,
+        flawless: false,
+        fresh: false,
+        dateCompleted,
+        ...overrides
+    })
+
+const TRIO = 0b10
+
+describe("RaidTags.select", () => {
+    const early = trio("early", "2024-01-01T00:00:00Z")
+    const late = trio("late", "2024-06-01T00:00:00Z")
+
+    test("without a choice the earliest clear is picked, as before choices existed", () => {
+        const [tag] = rules.select([late, early])
+
+        expect(tag?.activity.instanceId).toBe("early")
+        expect(tag?.isOverridden).toBe(false)
+    })
+
+    test("a chosen clear of the same tag replaces the automatic pick", () => {
+        const tags = rules.select([early, late], { [TRIO]: "late" })
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["late"])
+        expect(tags[0]?.isOverridden).toBe(true)
+    })
+
+    test("a choice for a clear that is gone falls back to the automatic pick", () => {
+        const tags = rules.select([early, late], { [TRIO]: "deleted" })
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
+        expect(tags[0]?.isOverridden).toBe(false)
+    })
+
+    test("a chosen clear that was blacklisted since falls back instead of linking to it", () => {
+        const blacklisted = trio("late", "2024-06-01T00:00:00Z", { isBlacklisted: true })
+
+        const tags = rules.select([early, blacklisted], { [TRIO]: "late" })
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
+    })
+
+    test("a clear of a heavier tag cannot be chosen for a lighter one", () => {
+        const flawlessSixPlayer = trio("flawless", "2024-06-01T00:00:00Z", {
+            playerCount: 6,
+            flawless: true
+        })
+
+        const tags = rules.select([early, flawlessSixPlayer], { [TRIO]: "flawless" })
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["early", "flawless"])
+        expect(tags[0]?.isOverridden).toBe(false)
+    })
+
+    test("a choice for a different tag does not change this one", () => {
+        const tags = rules.select([early, late], { [0b1010]: "late" })
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
+    })
+})
+
+describe("RaidTags.candidates", () => {
+    test("lists every clear carrying the tag, automatic pick first, and nothing of another tag", () => {
+        const early = trio("early", "2024-01-01T00:00:00Z")
+        const late = trio("late", "2024-06-01T00:00:00Z")
+        const duo = trio("duo", "2024-02-01T00:00:00Z", { playerCount: 2 })
+
+        expect(rules.candidates([late, duo, early], TRIO).map(a => a.instanceId)).toEqual([
+            "early",
+            "late"
+        ])
+    })
+})

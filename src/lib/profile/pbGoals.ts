@@ -71,7 +71,7 @@ export class PbGoals {
         return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${ss}` : `${minutes}:${ss}`
     }
 
-    /** Fastest fresh clear at exactly this fireteam size and tier. The caller passes clears already narrowed by basicActivityFilter, as the card's "Fastest" stat does. */
+    /** Fastest fresh clear at exactly this fireteam size and tier. The caller passes clears already narrowed by RaidTags.isEligible, as the card's "Fastest" stat does. */
     static bestMatching(
         activities: Iterable<RaidHubInstanceForPlayer>,
         goal: Pick<PbGoal, "tier" | "size">,
