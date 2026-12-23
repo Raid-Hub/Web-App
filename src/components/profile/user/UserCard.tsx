@@ -65,6 +65,11 @@ export function UserCard() {
         }
     )
 
+    const { data: preferredEmblemHash } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: props.destinyMembershipId },
+        { select: data => data?.preferredEmblemHash ?? null, enabled: props.ready }
+    )
+
     const { data: playerData, isError, error } = useRaidHubPlayer(props.destinyMembershipId)
     const { data: resolvedPlayer } = useRaidHubResolvePlayer(props.destinyMembershipId, {
         // We can use this data if cached, or fetch it if the player is private
@@ -76,8 +81,8 @@ export function UserCard() {
             ? Object.values(destinyProfileQuery.data.characters.data)[0]
             : undefined
 
-        return emblems?.emblemHash
-    }, [destinyProfileQuery])
+        return preferredEmblemHash ?? emblems?.emblemHash
+    }, [destinyProfileQuery, preferredEmblemHash])
 
     const emblemDefinition = useItemDefinition(emblemHash ?? -1)
     const emblemBannerUrl = bungieBannerEmblemUrl(emblemDefinition)
@@ -98,7 +103,10 @@ export function UserCard() {
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
         raidHubUser?.image ||
         bungieProfileIconUrl(
-            Object.values(destinyProfileQuery?.data?.characters.data ?? {})[0]?.emblemPath ??
+            (preferredEmblemHash === null || preferredEmblemHash === undefined
+                ? undefined
+                : emblemDefinition?.displayProperties.icon) ??
+                Object.values(destinyProfileQuery?.data?.characters.data ?? {})[0]?.emblemPath ??
                 playerData?.playerInfo.iconPath ??
                 resolvedPlayer?.iconPath
         )
