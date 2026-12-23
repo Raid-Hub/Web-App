@@ -212,6 +212,14 @@ export class RaidTags {
                 }
                 return false
             case 102:
+                // Morgeth Surpassing and Insurrection Prime Revolutionary — a full clear by two players is not possible
+                if (
+                    RaidTags.matches(weight, Duo | Fresh) &&
+                    (versionId === PANTHEON_V2_MORGETH_VERSION_ID ||
+                        versionId === PANTHEON_V2_INSURRECTION_VERSION_ID)
+                ) {
+                    return true
+                }
                 if (!RaidTags.matches(weight, Solo)) {
                     return false
                 }
