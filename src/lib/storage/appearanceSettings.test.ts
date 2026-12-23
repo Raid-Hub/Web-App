@@ -1,0 +1,99 @@
+import { describe, expect, test } from "bun:test"
+import { AppearanceSettings } from "./appearanceSettings"
+
+describe("AppearanceSettings.parse", () => {
+    test("returns the shipped defaults for missing, non-JSON and non-object values instead of throwing", () => {
+        for (const raw of [null, "", "{not json", "null", "42", '"dark"']) {
+            expect(AppearanceSettings.parse(raw)).toEqual(AppearanceSettings.defaults)
+        }
+    })
+
+    test("keeps a saved color and theme", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ dotColors: { success: "#00ff88" }, theme: "forest" })
+        )
+        expect(parsed.dotColors.success).toBe("#00ff88")
+        expect(parsed.theme).toBe("forest")
+    })
+
+    test("drops a color that is not a hex value so it cannot reach a CSS variable", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                dotColors: {
+                    success: "red;background:url(x)",
+                    fail: 123,
+                    taxi: "#abc",
+                    flawless: "#0A1b2C"
+                }
+            })
+        )
+        expect(parsed.dotColors).toEqual({ flawless: "#0A1b2C" })
+    })
+
+    test("falls back to the default theme for an unknown preset but keeps valid colors", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ dotColors: { fail: "#112233" }, theme: "neon" })
+        )
+        expect(parsed.theme).toBe("default")
+        expect(parsed.dotColors.fail).toBe("#112233")
+    })
+})
+
+describe("AppearanceSettings dot colors", () => {
+    test("paints a dot with the shipped color until an override is applied", () => {
+        expect(AppearanceSettings.dotPaint("success")).toBe("var(--dot-success, #4CAF50)")
+    })
+
+    test("rejects an invalid color instead of storing it", () => {
+        expect(
+            AppearanceSettings.withDotColor(AppearanceSettings.defaults, "fail", "blue").dotColors
+        ).toEqual({})
+    })
+
+    test("removing one override leaves the others in place", () => {
+        let settings = AppearanceSettings.withDotColor(
+            AppearanceSettings.defaults,
+            "fail",
+            "#111111"
+        )
+        settings = AppearanceSettings.withDotColor(settings, "taxi", "#222222")
+        expect(AppearanceSettings.withoutDotColor(settings, "fail").dotColors).toEqual({
+            taxi: "#222222"
+        })
+    })
+})
+
+describe("AppearanceSettings.parse manifestLanguage", () => {
+    test("keeps a supported Destiny language", () => {
+        expect(
+            AppearanceSettings.parse(JSON.stringify({ manifestLanguage: "zh-cht" }))
+                .manifestLanguage
+        ).toBe("zh-cht")
+    })
+
+    test("an unsupported or non-string language falls back to the browser match instead of requesting a manifest Bungie does not ship", () => {
+        for (const manifestLanguage of ["xx", "EN", 7, {}, ""]) {
+            expect(
+                AppearanceSettings.parse(JSON.stringify({ manifestLanguage })).manifestLanguage
+            ).toBeNull()
+        }
+    })
+
+    test("a bad language does not discard a valid theme and dot color saved beside it", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                manifestLanguage: "xx",
+                theme: "mono",
+                dotColors: { fail: "#112233" }
+            })
+        )
+        expect(parsed.theme).toBe("mono")
+        expect(parsed.dotColors.fail).toBe("#112233")
+    })
+
+    test("a value saved before the language existed reads as following the browser", () => {
+        expect(
+            AppearanceSettings.parse(JSON.stringify({ theme: "forest" })).manifestLanguage
+        ).toBeNull()
+    })
+})

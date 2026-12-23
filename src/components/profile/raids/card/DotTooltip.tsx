@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { compactTimeSince } from "~/lib/presentation/dates"
 import { secondsToHMS, wrapText } from "~/lib/presentation/formatting"
-import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
+import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { Tag } from "~/models/tag"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { FULL_HEIGHT } from "./DotGraph"
@@ -46,15 +46,17 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                 top: `${(offset.y / FULL_HEIGHT) * 100}%`,
                 left: `${offset.x}px`,
                 opacity: isShowing ? 1 : 0,
-                borderColor: activity.isBlacklisted
-                    ? DotBlacklisted
-                    : activity.player.completed
-                      ? activity.flawless
-                          ? DotFlawless
-                          : DotSuccess
-                      : activity.completed
-                        ? DotTaxi
-                        : DotFail
+                borderColor: AppearanceSettings.dotPaint(
+                    activity.isBlacklisted
+                        ? "blacklisted"
+                        : activity.player.completed
+                          ? activity.flawless
+                              ? "flawless"
+                              : "success"
+                          : activity.completed
+                            ? "taxi"
+                            : "fail"
+                )
             }}>
             <div>{secondsToHMS(activity.duration, false)}</div>
             <div className="text-muted-foreground">{dateString}</div>
