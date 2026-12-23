@@ -1,0 +1,14 @@
+{
+    "attach": "Attach loadout",
+    "edit": "Edit loadout",
+    "description": "Everyone who opens this raid sees a Loadout link by your name that opens your DIM loadout in a new tab. Use a share link from dim.gg or app.destinyitemmanager.com.",
+    "player": "Player",
+    "link": "DIM loadout link",
+    "note": "Note (optional)",
+    "notePlaceholder": "Which build this is for",
+    "remove": "Remove loadout",
+    "save": "Save loadout",
+    "saving": "Saving...",
+    "saved": "Loadout saved",
+    "removed": "Loadout removed"
+}

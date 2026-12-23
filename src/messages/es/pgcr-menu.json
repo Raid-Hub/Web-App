@@ -1,0 +1,13 @@
+{
+    "share": "Compartir",
+    "options": "Opciones de la actividad",
+    "attachLoadout": "Adjuntar equipo",
+    "editLoadout": "Editar equipo",
+    "report": "Reportar",
+    "removeBlacklist": "Quitar de la lista negra",
+    "blacklist": "Añadir a la lista negra",
+    "linkCopied": "Enlace copiado al portapapeles",
+    "unblacklisted": "La instancia {instanceId} se quitó de la lista negra",
+    "unblacklistFailed": "No se pudo quitar la instancia {instanceId} de la lista negra",
+    "blacklisted": "La instancia {instanceId} se añadió a la lista negra"
+}

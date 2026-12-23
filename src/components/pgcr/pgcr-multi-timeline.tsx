@@ -2,11 +2,14 @@
 
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import timeline from "~/messages/en/pgcr-timeline.json"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
+    const { t } = useTranslations("pgcr-timeline", timeline)
     const { overallStart, overallEnd } = useMemo(() => {
         if (!segments.length) {
             return { overallStart: new Date(0), overallEnd: new Date(0) }
@@ -43,11 +46,13 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
         <div className="space-y-3 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                    Session timeline
+                    {t("title")}
                 </span>
                 <span className="text-muted-foreground text-sm tabular-nums">
-                    {secondsToHMS(totalDurationSeconds, false)} in activity,{" "}
-                    {secondsToHMS(totalElapsedSeconds, false)} elapsed
+                    {t("summary", {
+                        duration: secondsToHMS(totalDurationSeconds, false),
+                        elapsed: secondsToHMS(totalElapsedSeconds, false)
+                    })}
                 </span>
             </div>
             <div>
@@ -61,11 +66,11 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                             <Link
                                 key={d.instanceId}
                                 title={[
-                                    `Instance #${i + 1}: ${d.instanceId}`,
+                                    t("instance", { number: i + 1, instanceId: d.instanceId }),
                                     `${d.activityName}: ${d.versionName}`,
-                                    `Started: ${d.start.toLocaleString()}`,
-                                    `Ended: ${d.end.toLocaleString()}`,
-                                    `Duration: ${secondsToHMS(d.duration, false)}`
+                                    t("started", { time: d.start.toLocaleString() }),
+                                    t("ended", { time: d.end.toLocaleString() }),
+                                    t("duration", { duration: secondsToHMS(d.duration, false) })
                                 ].join("\n")}
                                 className={cn(
                                     "bg-foreground/60 border-background absolute top-0 h-full border-x",

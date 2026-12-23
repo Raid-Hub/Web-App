@@ -1,10 +1,13 @@
 "use client"
 
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
-import { formatTimeRangeTitle } from "~/lib/pgcr/time-range-title"
+import { formatTimeRangeParts } from "~/lib/pgcr/time-range-title"
+import header from "~/messages/en/pgcr-header.json"
 
 export const PGCRDate = () => {
     const { data } = usePGCRContext()
+    const { t } = useTranslations("pgcr-header", header)
 
     const startDate = new Date(data.dateStarted)
     const endDate = new Date(data.dateCompleted)
@@ -15,5 +18,7 @@ export const PGCRDate = () => {
         day: "numeric"
     })
 
-    return <span title={formatTimeRangeTitle(startDate, endDate)}>{dateString}</span>
+    return (
+        <span title={t("timeRange", formatTimeRangeParts(startDate, endDate))}>{dateString}</span>
+    )
 }

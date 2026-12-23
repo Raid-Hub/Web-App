@@ -1,0 +1,5 @@
+{
+    "label": "PGCR Multi-View",
+    "loading": "Loading data: {percent}%",
+    "loadFailed": "Could not load instance data."
+}

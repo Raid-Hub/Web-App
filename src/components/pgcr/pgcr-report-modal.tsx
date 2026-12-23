@@ -3,10 +3,13 @@ import { AlertTriangle, Check } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import type z from "zod"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getBungieDisplayName } from "~/lib/destiny"
-import { pgcrReportHeuristics, pgcrReportReasons, zPgcrReport } from "~/lib/reporting"
+import { PgcrReportSchema, pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
+import common from "~/messages/en/common.json"
+import report from "~/messages/en/pgcr-report.json"
 import { Button } from "~/shad/button"
 import {
     Dialog,
@@ -28,7 +31,7 @@ import {
 import { MultiSelect } from "~/shad/multi-select"
 import { Textarea } from "~/shad/textarea"
 
-type ReportFormValues = z.infer<typeof zPgcrReport>
+type ReportFormValues = z.infer<ReturnType<typeof PgcrReportSchema.create>>
 
 interface ReportModalProps {
     open: boolean
@@ -38,9 +41,19 @@ interface ReportModalProps {
 
 export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModalProps) => {
     const { data } = usePGCRContext()
+    const { t } = useTranslations("pgcr-report", report)
+    const { t: tCommon } = useTranslations("common", common)
 
     const form = useForm<ReportFormValues>({
-        resolver: zodResolver(zPgcrReport),
+        resolver: zodResolver(
+            PgcrReportSchema.create({
+                categories: t("validation.categories"),
+                explanationRequired: t("validation.explanationRequired"),
+                explanationMax: t("validation.explanationMax"),
+                suspectedMin: t("validation.suspectedMin"),
+                suspectedMax: t("validation.suspectedMax")
+            })
+        ),
         defaultValues: {
             categories: [],
             explanation: "",
@@ -73,44 +86,45 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
                 {isSuccess ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                         <Check className="text-status-success mb-4 size-8" />
-                        <h2 className="mb-2 text-xl font-semibold">Report Submitted</h2>
-                        <p className="text-muted-foreground mb-6">Thank you for your report.</p>
-                        <Button onClick={() => onOpenChange(false)}>Close</Button>
+                        <h2 className="mb-2 text-xl font-semibold">{t("submitted")}</h2>
+                        <p className="text-muted-foreground mb-6">{t("thanks")}</p>
+                        <Button onClick={() => onOpenChange(false)}>{tCommon("close")}</Button>
                     </div>
                 ) : (
                     <>
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
                                 <AlertTriangle className="text-destructive h-5 w-5" />
-                                Report Raid
+                                {t("title")}
                             </DialogTitle>
-                            <DialogDescription>
-                                Submit a report for this raid to the RaidHub administrators if you
-                                believe it was completed using cheats or should be invalidated
-                                across any leaderboards.
-                            </DialogDescription>
+                            <DialogDescription>{t("description")}</DialogDescription>
                         </DialogHeader>
 
                         <Form {...form}>
                             <form onSubmit={submitHandler} className="space-y-6">
                                 <MultiSelect
-                                    options={pgcrReportReasons.map(r => ({ ...r, value: r.id }))}
+                                    options={pgcrReportReasons.map(r => ({
+                                        ...r,
+                                        label: t(`reason.${r.id}`),
+                                        value: r.id
+                                    }))}
                                     control={form.control}
                                     name="categories"
-                                    label="Reason for reporting"
-                                    description="Select all that apply"
+                                    label={t("reasons.label")}
+                                    description={t("reasons.description")}
                                 />
 
                                 {reportReasons.includes("cheating") && (
                                     <MultiSelect
                                         options={pgcrReportHeuristics.map(r => ({
                                             ...r,
+                                            label: t(`heuristic.${r.id}`),
                                             value: r.id
                                         }))}
                                         control={form.control}
                                         name="heuristics"
-                                        label="Cheating Heuristics"
-                                        description="Select all that apply, or leave blank if none apply"
+                                        label={t("heuristics.label")}
+                                        description={t("heuristics.description")}
                                     />
                                 )}
 
@@ -119,17 +133,16 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
                                     name="explanation"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Explanation</FormLabel>
+                                            <FormLabel>{t("explanation.label")}</FormLabel>
                                             <FormControl>
                                                 <Textarea
-                                                    placeholder="Please provide details about what you observed..."
+                                                    placeholder={t("explanation.placeholder")}
                                                     className="h-24 resize-none"
                                                     {...field}
                                                 />
                                             </FormControl>
                                             <FormDescription>
-                                                Please be as specific as possible with comparisons,
-                                                stats, or analysis
+                                                {t("explanation.description")}
                                             </FormDescription>
                                             <FormMessage />
                                         </FormItem>
@@ -144,8 +157,10 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
                                     }))}
                                     control={form.control}
                                     name="suspectedPlayers"
-                                    label="Suspected Players"
-                                    description="Selected all players involved in the reported behavior"
+                                    label={t("suspected.label")}
+                                    description={t("suspected.description")}
+                                    selectAllLabel={t("selectAll")}
+                                    unselectAllLabel={t("unselectAll")}
                                     showSelectAllButton
                                     showUnselectAllButton
                                 />
@@ -156,10 +171,10 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
                                         variant="outline"
                                         onClick={() => onOpenChange(false)}
                                         disabled={isLoading}>
-                                        Cancel
+                                        {t("cancel")}
                                     </Button>
                                     <Button type="submit" disabled={isLoading}>
-                                        {isLoading ? "Submitting..." : "Submit Report"}
+                                        {isLoading ? t("submitting") : t("submit")}
                                     </Button>
                                 </DialogFooter>
                             </form>
