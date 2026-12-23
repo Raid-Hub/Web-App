@@ -1,0 +1,20 @@
+{
+    "title": "Weekly Weapon Meta",
+    "sortBy": "Sort by",
+    "sortKills": "Kills",
+    "sortUsage": "Usage",
+    "jumpToSlot": "Jump to slot",
+    "slotKinetic": "Kinetic",
+    "slotEnergy": "Energy",
+    "slotPower": "Power",
+    "kineticWeapons": "Kinetic Weapons",
+    "energyWeapons": "Energy Weapons",
+    "powerWeapons": "Power Weapons",
+    "columnRank": "#",
+    "columnWeapon": "Weapon",
+    "columnKills": "Kills",
+    "columnUses": "Uses",
+    "unknownWeapon": "Unknown",
+    "loading": "Loading...",
+    "error": "Error: {message}"
+}

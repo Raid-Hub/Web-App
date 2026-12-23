@@ -1,0 +1,20 @@
+{
+    "title": "Meta semanal de armas",
+    "sortBy": "Ordenar por",
+    "sortKills": "Bajas",
+    "sortUsage": "Uso",
+    "jumpToSlot": "Ir a la ranura",
+    "slotKinetic": "Cinéticas",
+    "slotEnergy": "Energía",
+    "slotPower": "Poder",
+    "kineticWeapons": "Armas cinéticas",
+    "energyWeapons": "Armas de energía",
+    "powerWeapons": "Armas de poder",
+    "columnRank": "#",
+    "columnWeapon": "Arma",
+    "columnKills": "Bajas",
+    "columnUses": "Usos",
+    "unknownWeapon": "Desconocida",
+    "loading": "Cargando...",
+    "error": "Error: {message}"
+}
