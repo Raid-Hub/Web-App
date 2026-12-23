@@ -6,8 +6,12 @@ import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSeasons } from "~/hooks/dexie"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { toCustomDateTimeString } from "~/lib/presentation/dates"
+import profileFinder from "~/messages/en/profile-finder.json"
+import { Tag } from "~/models/tag"
 import { type RaidHubInstanceWithPlayers } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { Checkbox } from "~/shad/checkbox"
@@ -15,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~
 import { MultiConfirmationModal } from "./MultiConfirmationModal"
 
 export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPlayers[] }) => {
+    const { t } = useTranslations("profile-finder", profileFinder)
     const [selectedInstances, setSelectedInstances] = useState<Array<string>>([])
     const [isSelectAll, setIsSelectAll] = useState(false)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -25,7 +30,7 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
                 disabled={!selectedInstances.length}
                 className="mb-2"
                 onClick={() => setIsModalOpen(true)}>
-                Create multi-view for {selectedInstances.length} instances
+                {t("table.createMulti", { count: selectedInstances.length })}
             </Button>
             <MultiConfirmationModal
                 open={isModalOpen}
@@ -53,13 +58,13 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
                                 }}
                             />
                         </TableHead>
-                        <TableHead>Instance ID</TableHead>
-                        <TableHead>Complete</TableHead>
-                        <TableHead>Activity</TableHead>
-                        <TableHead>Date Completed</TableHead>
-                        <TableHead>Season</TableHead>
-                        <TableHead>Attributes</TableHead>
-                        <TableHead>Players</TableHead>
+                        <TableHead>{t("table.instanceId")}</TableHead>
+                        <TableHead>{t("table.complete")}</TableHead>
+                        <TableHead>{t("table.activity")}</TableHead>
+                        <TableHead>{t("table.dateCompleted")}</TableHead>
+                        <TableHead>{t("table.season")}</TableHead>
+                        <TableHead>{t("table.attributes")}</TableHead>
+                        <TableHead>{t("table.players")}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -86,20 +91,22 @@ export const InstanceTable = (props: { instances: readonly RaidHubInstanceWithPl
 }
 
 const useAtttributes = (instance: RaidHubInstanceWithPlayers) => {
+    const { t } = useTranslations("profile-finder", profileFinder)
+    const tagLabels = useActivityTagLabels()
     const attributes: string[] = []
     if (instance.flawless) {
-        attributes.push("Flawless")
+        attributes.push(tagLabels.label(Tag.FLAWLESS))
     }
     if (instance.fresh) {
-        attributes.push("Fresh")
+        attributes.push(t("table.fresh"))
     }
     if (instance.completed) {
         if (instance.playerCount === 1) {
-            attributes.push("Solo")
+            attributes.push(tagLabels.label(Tag.SOLO))
         } else if (instance.playerCount === 2) {
-            attributes.push("Duo")
+            attributes.push(tagLabels.label(Tag.DUO))
         } else if (instance.playerCount === 3) {
-            attributes.push("Trio")
+            attributes.push(tagLabels.label(Tag.TRIO))
         }
     }
 
@@ -119,6 +126,7 @@ const InstanceTableRow = memo(
         const { getActivityString, getVersionString } = useRaidHubManifest()
         const { locale } = useLocale()
         const seasons = useSeasons()
+        const { t } = useTranslations("profile-finder", profileFinder)
         const seasonName = seasons?.[instance.season - 1]?.displayProperties.name
 
         const attrs = useAtttributes(instance)
@@ -146,7 +154,7 @@ const InstanceTableRow = memo(
                 <TableCell>
                     {toCustomDateTimeString(new Date(instance.dateCompleted), locale)}
                 </TableCell>
-                <TableCell>{seasonName ?? "Loading..."}</TableCell>
+                <TableCell>{seasonName ?? t("loading")}</TableCell>
                 <TableCell>
                     {attrs.map(attribute => (
                         <div key={attribute}>{attribute}</div>
