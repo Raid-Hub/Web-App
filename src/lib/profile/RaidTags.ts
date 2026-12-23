@@ -36,6 +36,9 @@ const soloTaniksFirst = new Date("2024-09-12T17:00:00Z")
 const trioFreshSalvationsEdgeAllowed = new Date("2025-01-01T00:00:00Z")
 const patch970Reset = new Date("2026-06-09T17:00:00Z")
 const duoGardenOfSalvationFirstEncounter = new Date("2026-09-21T09:35:00Z")
+const soloVaultOfGlassFirst = new Date("2024-07-14T00:00:00Z")
+const soloMasterVaultOfGlassFirst = new Date("2025-10-07T00:00:00Z")
+const soloFreshVaultOfGlassReturned = new Date("2026-11-28T00:00:00Z")
 
 export type RaidTag = {
     activity: RaidHubInstanceForPlayer
@@ -267,11 +270,20 @@ export class RaidTags {
                         new Date(dateCompleted) < duoGardenOfSalvationFirstEncounter)
                 )
             case 9:
-                // solo fresh vog stopped being possible with patch 9.7.0
-                return (
-                    RaidTags.matches(weight, Solo | Fresh) &&
-                    new Date(dateCompleted) >= patch970Reset
-                )
+                // solo fresh vog: from the first solo clear (master: napainter) until patch 9.7.0, and again from 2026-11-28
+                if (!RaidTags.matches(weight, Solo | Fresh)) {
+                    return false
+                }
+                {
+                    const completed = new Date(dateCompleted)
+                    const first = RaidTags.matches(weight, Tier2Difficulty)
+                        ? soloMasterVaultOfGlassFirst
+                        : soloVaultOfGlassFirst
+                    return (
+                        completed < first ||
+                        (completed >= patch970Reset && completed < soloFreshVaultOfGlassReturned)
+                    )
+                }
             case 6:
                 // solo crown
                 return RaidTags.matches(weight, Solo)
