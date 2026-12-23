@@ -3,22 +3,27 @@
 import Image from "next/image"
 import { useState, type ChangeEventHandler } from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { trpc } from "~/lib/trpc"
+import account from "~/messages/en/account.json"
 import { uploadProfileIcon } from "~/services/s3/uploadProfileIcon"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Input } from "~/shad/input"
 import { Label } from "~/shad/label"
 
+type IconErrorKey = "iconTryAgain" | "iconUploadFailed" | "iconTooLarge"
+
 type FormValues = {
     image: File
 }
 
 const IconUploadForm = () => {
+    const { t } = useTranslations("account", account)
     const { data: session, update: updateSession } = useSession()
     const [imageSrc, setImageSrc] = useState<string | null>(null)
-    const [err, setErr] = useState<Error | null>(null)
+    const [err, setErr] = useState<IconErrorKey | null>(null)
     const { mutateAsync: createPresignedURL } = trpc.user.generatePresignedIconURL.useMutation()
     const {
         mutate: optimisticProfileUpdate,
@@ -27,7 +32,7 @@ const IconUploadForm = () => {
     } = trpc.user.update.useMutation({
         onSuccess: () => {
             void updateSession()
-            alert("Icon updated")
+            alert(t("iconUpdated"))
         }
     })
 
@@ -43,7 +48,7 @@ const IconUploadForm = () => {
             if (data && primaryProfile) {
                 const fileType = data.image.type
                 if (!fileType) {
-                    setErr(new Error("Please try again"))
+                    setErr("iconTryAgain")
                     return
                 }
 
@@ -51,7 +56,7 @@ const IconUploadForm = () => {
 
                 const successfulUpload = await uploadProfileIcon(data.image, signedURL)
                 if (!successfulUpload) {
-                    setErr(new Error("Failed to upload Image"))
+                    setErr("iconUploadFailed")
                     return
                 }
 
@@ -64,7 +69,7 @@ const IconUploadForm = () => {
                     destinyMembershipId: primaryProfile.destinyMembershipId
                 })
             } else {
-                setErr(new Error("Please try again"))
+                setErr("iconTryAgain")
             }
         } catch (e) {
             console.error(e)
@@ -75,7 +80,7 @@ const IconUploadForm = () => {
         const file = event.target.files?.[0]
         if (file) {
             if (file.size > 256_000 /** 250 KB */) {
-                setErr(new Error("File too large. Max: 256kb"))
+                setErr("iconTooLarge")
                 resetField("image")
                 setImageSrc(null)
                 return
@@ -87,15 +92,15 @@ const IconUploadForm = () => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap items-end gap-4">
-            {imageSrc && <Image src={imageSrc} alt="selected icon" width={50} height={50} />}
+            {imageSrc && <Image src={imageSrc} alt={t("iconSelectedAlt")} width={50} height={50} />}
             <div className="flex w-full max-w-sm flex-col gap-2">
-                <Label htmlFor="account-icon">Icon</Label>
+                <Label htmlFor="account-icon">{t("iconLabel")}</Label>
                 <Input id="account-icon" type="file" accept="image/*" onChange={handleFileChange} />
             </div>
             <Button type="submit" size="sm" disabled={isLoading}>
-                Save
+                {t("iconSave")}
             </Button>
-            {err && <Alert variant="error">{err.message}</Alert>}
+            {err && <Alert variant="error">{t(err)}</Alert>}
             {error && <Alert variant="error">{error.message}</Alert>}
         </form>
     )

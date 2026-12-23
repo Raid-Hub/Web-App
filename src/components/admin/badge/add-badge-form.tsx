@@ -1,9 +1,12 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import adminBadges from "~/messages/en/admin-badges.json"
 
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -12,16 +15,23 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "~/shad/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 
-const formSchema = z.object({
-    destinyMembershipId: z.string().min(1, { message: "Membership ID is required" }),
-    badgeId: z.string().min(1, { message: "Badge is required" })
-})
-
-type FormValues = z.infer<typeof formSchema>
+type FormValues = {
+    destinyMembershipId: string
+    badgeId: string
+}
 
 export function AddBadgeForm() {
     const { mutate, isLoading, isError, error, isSuccess, data } = trpc.admin.addBadge.useMutation()
     const { data: allBadges } = trpc.admin.listBadges.useQuery()
+    const { t } = useTranslations("admin-badges", adminBadges)
+    const formSchema = useMemo(
+        () =>
+            z.object({
+                destinyMembershipId: z.string().min(1, { message: t("membershipIdRequired") }),
+                badgeId: z.string().min(1, { message: t("badgeRequired") })
+            }),
+        [t]
+    )
 
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -38,10 +48,8 @@ export function AddBadgeForm() {
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>Add a Badge</CardTitle>
-                <CardDescription>
-                    Assign a badge to a user by their Destiny Membership ID
-                </CardDescription>
+                <CardTitle>{t("addTitle")}</CardTitle>
+                <CardDescription>{t("addDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -51,11 +59,11 @@ export function AddBadgeForm() {
                             name="destinyMembershipId"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Destiny Membership ID</FormLabel>
+                                    <FormLabel>{t("membershipIdLabel")}</FormLabel>
                                     <FormControl>
                                         <Input
                                             type="number"
-                                            placeholder="Enter membership ID"
+                                            placeholder={t("membershipIdPlaceholder")}
                                             {...field}
                                         />
                                     </FormControl>
@@ -68,13 +76,13 @@ export function AddBadgeForm() {
                             name="badgeId"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Badge</FormLabel>
+                                    <FormLabel>{t("badgeLabel")}</FormLabel>
                                     <Select
                                         onValueChange={field.onChange}
                                         defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select a badge" />
+                                                <SelectValue placeholder={t("badgePlaceholder")} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
@@ -90,7 +98,7 @@ export function AddBadgeForm() {
                             )}
                         />
                         <Button type="submit" disabled={isLoading} className="w-full">
-                            {isLoading ? "Adding..." : "Add Badge"}
+                            {isLoading ? t("addSubmitting") : t("addSubmit")}
                         </Button>
 
                         {isError && (
@@ -103,7 +111,9 @@ export function AddBadgeForm() {
 
                         {isSuccess && (
                             <Alert variant="info" className="mt-4 flex-col gap-1">
-                                <div className="font-medium">Badges for {data.name}:</div>
+                                <div className="font-medium">
+                                    {t("addSuccessTitle", { name: data.name ?? "" })}
+                                </div>
                                 <ul className="mt-2 list-inside list-disc">
                                     {data.badges.map(badge => (
                                         <li key={badge.id}>{badge.name}</li>

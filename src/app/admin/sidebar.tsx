@@ -11,7 +11,9 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
+import admin from "~/messages/en/admin.json"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import {
     Sidebar,
@@ -24,44 +26,45 @@ import {
 } from "~/shad/sidebar"
 
 interface AdminRoute {
-    name: string
+    nameKey: "navReporting" | "navPlayers" | "navBadges" | "navVanity" | "navQuery" | "navCache"
     path: string
     Icon: React.ComponentType<LucideProps>
 }
 const adminRoutes: AdminRoute[] = [
     {
-        name: "Reporting",
+        nameKey: "navReporting",
         path: "/reporting",
         Icon: FileWarning
     },
     {
-        name: "Player Standing",
+        nameKey: "navPlayers",
         path: "/players",
         Icon: UserSearch
     },
     {
-        name: "Badges",
+        nameKey: "navBadges",
         path: "/badges",
         Icon: Badge
     },
     {
-        name: "Vanity",
+        nameKey: "navVanity",
         path: "/vanity",
         Icon: BadgeCheck
     },
     {
-        name: "Query Tool",
+        nameKey: "navQuery",
         path: "/query",
         Icon: Database
     },
     {
-        name: "Cache",
+        nameKey: "navCache",
         path: "/cache",
         Icon: Settings
     }
 ]
 
 export function AdminSidebar() {
+    const { t } = useTranslations("admin", admin)
     const pathname = usePathname()
     const session = useSession()
 
@@ -73,7 +76,7 @@ export function AdminSidebar() {
         <Sidebar>
             <SidebarHeader className="border-line border-b py-4">
                 <Link href="/admin">
-                    <span className="px-2 text-lg font-semibold">Admin Dashboard</span>
+                    <span className="px-2 text-lg font-semibold">{t("dashboardTitle")}</span>
                 </Link>
             </SidebarHeader>
             <SidebarContent className="px-2 py-4 lg:px-4">
@@ -83,7 +86,7 @@ export function AdminSidebar() {
                             <SidebarMenuButton asChild isActive={isActive(route.path)}>
                                 <Link href={`/admin${route.path}`}>
                                     <route.Icon className="size-4" />
-                                    <span className="xl:text-lg">{route.name}</span>
+                                    <span className="xl:text-lg">{t(route.nameKey)}</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>

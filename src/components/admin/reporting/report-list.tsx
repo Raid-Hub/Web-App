@@ -1,10 +1,12 @@
 import { FileWarning, Flag, Pencil, User } from "lucide-react"
 import { ReportStatus } from "~/components/admin/reporting/report-status"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useDebounce } from "~/hooks/util/useDebounce"
 import { compactTimeSince } from "~/lib/presentation/dates"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { Alert } from "~/shad/alert"
 
 interface ReportListProps {
@@ -24,6 +26,7 @@ export function ReportList({
     selectedReportId,
     onSelectReport
 }: ReportListProps) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const [debouncedQuery] = useDebounce(searchQuery, 250)
     const {
         data: recentReports,
@@ -42,13 +45,13 @@ export function ReportList({
     )
 
     if (isLoading) {
-        return <div className="p-4">Loading...</div>
+        return <div className="p-4">{t("loading")}</div>
     } else if (isError) {
         return (
             <div className="p-4">
                 <Alert variant="error" className="items-center">
                     <FileWarning className="size-4 shrink-0" />
-                    <p>Failed to load reports. Please try again.</p>
+                    <p>{t("loadError")}</p>
                 </Alert>
             </div>
         )
@@ -57,7 +60,7 @@ export function ReportList({
     if (recentReports.length === 0) {
         return (
             <div className="text-muted-foreground py-4 text-center text-sm">
-                <p>No reports match your criteria</p>
+                <p>{t("empty")}</p>
             </div>
         )
     }
@@ -73,7 +76,9 @@ export function ReportList({
                     )}
                     onClick={() => onSelectReport(report.reportId, report.instanceId)}>
                     <div className="mb-1 flex items-start justify-between">
-                        <div className="font-semibold">Report #{report.reportId}</div>
+                        <div className="font-semibold">
+                            {t("reportNumber", { id: report.reportId })}
+                        </div>
                         <ReportStatus status={report.status} />
                     </div>
                     <div className="text-muted-foreground mb-1 text-sm">
@@ -102,7 +107,7 @@ export function ReportList({
                         </span>
                     </div>
                     <div className="text-subtle flex justify-between text-xs tabular-nums">
-                        <span>Instance: #{report.instanceId}</span>
+                        <span>{t("instanceNumber", { id: report.instanceId })}</span>
                         <span>{compactTimeSince(report.createdAt)}</span>
                     </div>
                 </div>

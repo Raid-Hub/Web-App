@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorageObject } from "~/hooks/util/useLocalStorage"
+import adminQuery from "~/messages/en/admin-query.json"
 import { Input } from "~/shad/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { TableHead } from "~/shad/table"
@@ -14,6 +16,7 @@ export const ColumnLabel = ({
     isEditing: boolean
     setColumnFn: (label: string, fn: (typeof ColumnFormats)[keyof typeof ColumnFormats]) => void
 }) => {
+    const { t } = useTranslations("admin-query", adminQuery)
     const [isMounted, setIsMounted] = useState(false)
     const [customLabel, saveLabel] = useLocalStorageObject<string>({
         storageKey: "admin-query-table-column-label",
@@ -61,7 +64,7 @@ export const ColumnLabel = ({
                         type="text"
                         value={editingLabel}
                         onChange={e => setEditingLabel(e.target.value)}
-                        placeholder="Enter column name"
+                        placeholder={t("columnNamePlaceholder")}
                     />
                     <Select
                         value={editingDataType}

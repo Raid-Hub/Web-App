@@ -1,0 +1,13 @@
+{
+    "description": "Pick which clear each raid tag on your profile links to.",
+    "choose": "Choose tags",
+    "loading": "Loading your clears…",
+    "none": "None of your raid tags has more than one clear to choose from.",
+    "useAutomatic": "Use the automatic pick",
+    "playersOne": "{count} player",
+    "playersOther": "{count} players",
+    "clearSummary": "{date} · {players}",
+    "clearSummaryAutomatic": "{date} · {players} · automatic pick",
+    "inUse": "Used on your profile",
+    "use": "Use this clear"
+}

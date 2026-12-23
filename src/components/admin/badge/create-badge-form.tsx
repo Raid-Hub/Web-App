@@ -2,9 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import Image from "next/image"
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import adminBadges from "~/messages/en/admin-badges.json"
 
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -13,17 +16,26 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "~/shad/input"
 import { Textarea } from "~/shad/textarea"
 
-const formSchema = z.object({
-    id: z.string().min(1, { message: "Badge ID is required" }),
-    name: z.string().min(1, { message: "Badge name is required" }),
-    description: z.string().min(1, { message: "Description is required" }),
-    iconFileName: z.string().min(1, { message: "Icon filename is required" })
-})
-
-type FormValues = z.infer<typeof formSchema>
+type FormValues = {
+    id: string
+    name: string
+    description: string
+    iconFileName: string
+}
 
 export function CreateBadgeForm() {
     const utils = trpc.useUtils()
+    const { t } = useTranslations("admin-badges", adminBadges)
+    const formSchema = useMemo(
+        () =>
+            z.object({
+                id: z.string().min(1, { message: t("badgeIdRequired") }),
+                name: z.string().min(1, { message: t("badgeNameRequired") }),
+                description: z.string().min(1, { message: t("descriptionRequired") }),
+                iconFileName: z.string().min(1, { message: t("iconFilenameRequired") })
+            }),
+        [t]
+    )
     const { mutate, isLoading, isError, error, isSuccess, data } =
         trpc.admin.createBadge.useMutation({
             onSuccess: () => {
@@ -48,8 +60,8 @@ export function CreateBadgeForm() {
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>Badge Creation</CardTitle>
-                <CardDescription>Create a new badge in the system</CardDescription>
+                <CardTitle>{t("createTitle")}</CardTitle>
+                <CardDescription>{t("createDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -59,9 +71,9 @@ export function CreateBadgeForm() {
                             name="id"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Badge ID</FormLabel>
+                                    <FormLabel>{t("createIdLabel")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Enter badge ID" {...field} />
+                                        <Input placeholder={t("createIdPlaceholder")} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -72,9 +84,12 @@ export function CreateBadgeForm() {
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Badge Name</FormLabel>
+                                    <FormLabel>{t("createNameLabel")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Enter badge name" {...field} />
+                                        <Input
+                                            placeholder={t("createNamePlaceholder")}
+                                            {...field}
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -85,10 +100,10 @@ export function CreateBadgeForm() {
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Badge Description</FormLabel>
+                                    <FormLabel>{t("createDescriptionLabel")}</FormLabel>
                                     <FormControl>
                                         <Textarea
-                                            placeholder="Enter badge description"
+                                            placeholder={t("createDescriptionPlaceholder")}
                                             {...field}
                                         />
                                     </FormControl>
@@ -101,16 +116,19 @@ export function CreateBadgeForm() {
                             name="iconFileName"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Icon Filename</FormLabel>
+                                    <FormLabel>{t("createIconLabel")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Enter icon filename" {...field} />
+                                        <Input
+                                            placeholder={t("createIconPlaceholder")}
+                                            {...field}
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
                         <Button type="submit" disabled={isLoading} className="w-full">
-                            {isLoading ? "Creating..." : "Create Badge"}
+                            {isLoading ? t("createSubmitting") : t("createSubmit")}
                         </Button>
 
                         {isError && (
@@ -125,8 +143,11 @@ export function CreateBadgeForm() {
                             <Alert variant="info" className="mt-4 flex-col gap-1">
                                 <div className="flex items-center gap-2">
                                     <span>
-                                        Created badge {data.id}: {data.name} with description:{" "}
-                                        {data.description}
+                                        {t("createSuccess", {
+                                            id: data.id,
+                                            name: data.name,
+                                            description: data.description
+                                        })}
                                     </span>
                                     <div className="relative h-6 w-6">
                                         <Image

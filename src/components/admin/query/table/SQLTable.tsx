@@ -3,6 +3,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import adminQuery from "~/messages/en/admin-query.json"
 import { Button } from "~/shad/button"
 import { Table, TableBody, TableHeader, TableRow } from "~/shad/table"
 import { Cell } from "./Cell"
@@ -18,6 +20,7 @@ export function SQLTable<T extends string[]>({
     columnLabels: T
     rows: readonly Record<T[number], unknown>[]
 }) {
+    const { t } = useTranslations("admin-query", adminQuery)
     const ref = useRef<HTMLDivElement>(null)
     const [isEditing, setIsEditing] = useState(false)
     const [fns, setFns] = useState<
@@ -42,13 +45,13 @@ export function SQLTable<T extends string[]>({
                 className="mb-2"
                 onClick={() => setIsEditing(isEditing => !isEditing)}
                 type={isEditing ? "submit" : "button"}>
-                {isEditing ? "Save" : "Edit"}
+                {isEditing ? t("tableSave") : t("tableEdit")}
             </Button>
 
             <div ref={ref} className="border-line bg-panel relative w-full max-w-full border p-4">
                 <Image
                     src="/logo.png"
-                    alt="logo"
+                    alt={t("tableLogoAlt")}
                     width={30}
                     height={30}
                     className="absolute top-3 left-3"
@@ -82,7 +85,7 @@ export function SQLTable<T extends string[]>({
                     </TableBody>
                 </Table>
                 <div className="text-subtle mt-3 text-left text-xs">
-                    <span>Source: </span>
+                    <span>{t("tableSource")}</span>
                     <Link href="https://raidhub.io" className="text-raidhub">
                         raidhub.io
                     </Link>

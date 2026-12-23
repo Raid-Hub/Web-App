@@ -2,8 +2,10 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { o } from "~/lib/o"
 import { secondsToHMS } from "~/lib/presentation/formatting"
+import adminQuery from "~/messages/en/admin-query.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import {
     type RaidHubAdminQueryBody,
@@ -22,25 +24,27 @@ export const DataView = ({
     title: string
     mutation: UseMutationResult<RaidHubAdminQueryResponse, unknown, RaidHubAdminQueryBody>
 }) => {
+    const { t, rich } = useTranslations("admin-query", adminQuery)
+
     if (mutation.isLoading) {
-        return <div>Loading...</div>
+        return <div>{t("loading")}</div>
     }
     if (mutation.isError) {
         if (mutation.error instanceof Error && mutation.error.name === "AbortError") {
-            return <Alert variant="neutral">Query cancelled.</Alert>
+            return <Alert variant="neutral">{t("queryCancelled")}</Alert>
         }
         if (mutation.error instanceof RaidHubError) {
             if (mutation.error.errorCode === "AdminQuerySyntaxError") {
                 const cause = mutation.error.cause as RaidHubErrorSchema<"AdminQuerySyntaxError">
                 return (
                     <Alert variant="error" className="flex-col gap-1">
-                        <h3 className="text-lg font-semibold">SQL Error</h3>
+                        <h3 className="text-lg font-semibold">{t("sqlErrorTitle")}</h3>
                         <p>
-                            <strong>Name:</strong> {cause.name}
+                            <strong>{t("sqlErrorNameLabel")}</strong> {cause.name}
                         </p>
                         {cause.code && (
                             <p>
-                                <strong>Code: </strong>
+                                <strong>{t("sqlErrorCodeLabel")}</strong>
                                 <Link
                                     href={`https://www.postgresql.org/docs/current/errcodes-appendix.html#:~:text=${cause.code}`}
                                     target="_blank"
@@ -51,8 +55,8 @@ export const DataView = ({
                         )}
                         {cause.position && (
                             <p>
-                                <strong>Position:</strong> character {cause.position} of the
-                                statement the API ran
+                                <strong>{t("sqlErrorPositionLabel")}</strong>{" "}
+                                {t("sqlErrorPositionValue", { position: cause.position })}
                             </p>
                         )}
                     </Alert>
@@ -63,7 +67,7 @@ export const DataView = ({
         }
         return (
             <Alert variant="error">
-                {"An error occurred"} {(mutation.error as Error).message}
+                {t("errorOccurred")} {(mutation.error as Error).message}
             </Alert>
         )
     }
@@ -71,10 +75,11 @@ export const DataView = ({
         if (mutation.data.type === "HIGH COST") {
             return (
                 <Alert variant="warning" className="flex-col gap-0">
-                    <div>Warning: High Query Cost</div>
+                    <div>{t("highCostWarning")}</div>
                     <div>
-                        Estimated Query duration:{" "}
-                        <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
+                        {rich("estimatedDuration", {
+                            duration: <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
+                        })}
                     </div>
                 </Alert>
             )
@@ -88,17 +93,21 @@ export const DataView = ({
         } else if (!mutation.data.data.length) {
             return (
                 <div className="border-line bg-panel relative w-full max-w-full overflow-auto border p-3 text-sm">
-                    {"No rows :("}
+                    {t("noRows")}
                 </div>
             )
         } else {
             return (
                 <>
                     <p className="text-subtle mb-2 text-xs tabular-nums">
-                        {mutation.data.data.length}{" "}
-                        {mutation.data.data.length === 1 ? "row" : "rows"}
-                        {mutation.data.data.length >= API_ROW_LIMIT &&
-                            `, the API returns at most ${API_ROW_LIMIT}`}
+                        {mutation.data.data.length === 1
+                            ? t("rowCountOne", { count: 1 })
+                            : mutation.data.data.length >= API_ROW_LIMIT
+                              ? t("rowCountManyLimited", {
+                                    count: mutation.data.data.length,
+                                    limit: API_ROW_LIMIT
+                                })
+                              : t("rowCountMany", { count: mutation.data.data.length })}
                     </p>
                     <SQLTable
                         title={title}
