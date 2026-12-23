@@ -108,6 +108,8 @@ describe("RaidTags.isIllegal", () => {
             flawless: false,
             dateCompleted
         })
+    const illegal = (instance: ReturnType<typeof clear>) =>
+        RaidTags.isIllegal(instance, rules.weight(instance))
 
     test("a duo fresh Garden of Salvation clear is legal from the first duo encounter clip and not before", () => {
         const before = clear(7, 2, "2026-09-21T09:34:59Z")
@@ -127,10 +129,26 @@ describe("RaidTags.isIllegal", () => {
         expect(RaidTags.isIllegal(flawless, rules.weight(flawless))).toBe(true)
     })
 
-    test("a solo fresh Vault of Glass clear is legal before patch 9.7.0 and illegal from it", () => {
-        const before = clear(9, 1, "2026-06-09T16:59:59Z")
-        const after = clear(9, 1, "2026-06-09T17:00:00Z")
-        expect(RaidTags.isIllegal(before, rules.weight(before))).toBe(false)
-        expect(RaidTags.isIllegal(after, rules.weight(after))).toBe(true)
+    test("a solo fresh Master Vault of Glass clear is legal from the first solo clear until 9.7.0, and again from 2026-11-28", () => {
+        const master = (dateCompleted: string) =>
+            InstanceFactory.forPlayer({
+                activityId: 9,
+                versionId: 3,
+                playerCount: 1,
+                fresh: true,
+                flawless: false,
+                dateCompleted
+            })
+        expect(illegal(master("2025-10-06T23:59:59Z"))).toBe(true)
+        expect(illegal(master("2025-10-07T00:00:00Z"))).toBe(false)
+        expect(illegal(master("2026-06-09T16:59:59Z"))).toBe(false)
+        expect(illegal(master("2026-06-09T17:00:00Z"))).toBe(true)
+        expect(illegal(master("2026-11-27T23:59:59Z"))).toBe(true)
+        expect(illegal(master("2026-11-28T00:00:00Z"))).toBe(false)
+    })
+
+    test("a solo fresh standard Vault of Glass clear is illegal before 2024-07-14", () => {
+        expect(illegal(clear(9, 1, "2024-07-13T23:59:59Z"))).toBe(true)
+        expect(illegal(clear(9, 1, "2024-07-14T00:00:00Z"))).toBe(false)
     })
 })
