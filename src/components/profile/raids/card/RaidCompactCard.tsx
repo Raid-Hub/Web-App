@@ -5,6 +5,7 @@ import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import RaidTagLabel from "./RaidTagLabel"
@@ -14,7 +15,8 @@ const IGNORE_HOVER = () => undefined
 export const RaidCompactCard = () => {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
     const { getActivityDefinition, getVersionString } = useRaidHubManifest()
-    const tags = useRaidTags(activities ?? new Collection())
+    const { choices } = useTagInstanceChoices(raidId)
+    const tags = useRaidTags(activities ?? new Collection(), choices)
 
     const activityDefinition = getActivityDefinition(raidId)
     const clears = activities?.filter(a => a.player.completed).size ?? 0
