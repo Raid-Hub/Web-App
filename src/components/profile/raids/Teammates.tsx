@@ -1,10 +1,10 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useSession } from "next-auth/react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePageProps } from "~/components/PageWrapper"
+import { useSession } from "~/hooks/app/useSession"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
