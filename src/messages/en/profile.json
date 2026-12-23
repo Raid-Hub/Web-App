@@ -1,6 +1,5 @@
 {
     "linkedAccount.lastPlayed": "This account last played {date}.",
     "linkedAccount.newer": "This player has played more recently on {platform}.",
-    "linkedAccount.view": "View that account",
-    "linkedAccount.included": "Includes raid history from linked accounts: {platforms}"
+    "linkedAccount.view": "View that account"
 }
