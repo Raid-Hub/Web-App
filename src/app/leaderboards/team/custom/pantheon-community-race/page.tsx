@@ -9,8 +9,8 @@ import {
     type RaidHubManifestResponse,
     type RaidHubVersionDefinition
 } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
+import { LeaderboardHeading } from "../../../LeaderboardHeading"
 
 export const revalidate = 900
 export const dynamic = "force-static"
@@ -76,10 +76,10 @@ export default async function Page(props: {
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label={activity.name}
-                    title={version.name}
-                    description="Gauntlet Race Leaderboard"
+                <LeaderboardHeading
+                    kind="gauntletRace"
+                    activityName={activity.name}
+                    versionName={version.name}
                     actions={actions}
                 />
             )}

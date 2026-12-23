@@ -1,4 +1,6 @@
 import { type SVGComponent } from "~/components/SVG"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import account from "~/messages/en/account.json"
 import { Button } from "~/shad/button"
 import { TableCell, TableRow } from "~/shad/table"
 
@@ -15,6 +17,7 @@ export default function Connection({
     unlink: () => void
     Icon: SVGComponent
 }) {
+    const { t } = useTranslations("account", account)
     const canLink = !username
 
     return (
@@ -25,14 +28,14 @@ export default function Connection({
                     {serviceName}
                 </span>
             </TableCell>
-            <TableCell className="text-muted-foreground">{username ?? "Not linked"}</TableCell>
+            <TableCell className="text-muted-foreground">{username ?? t("notLinked")}</TableCell>
             <TableCell>
                 <span className="flex justify-end gap-2">
                     <Button variant="outline" size="sm" onClick={link} disabled={!canLink}>
-                        Add {serviceName}
+                        {t("addService", { service: serviceName })}
                     </Button>
                     <Button variant="destructive" size="sm" onClick={unlink} disabled={canLink}>
-                        Unlink {serviceName}
+                        {t("unlinkService", { service: serviceName })}
                     </Button>
                 </span>
             </TableCell>

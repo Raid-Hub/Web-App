@@ -1,17 +1,23 @@
+"use client"
+
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { SpeedrunComError } from "~/services/speedrun-com/SpeedrunComError"
 import { Alert } from "~/shad/alert"
 
 export const SpeedrunComErrorState = (props: { error: Error; boardUrl: string }) => {
+    const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
     const speedrunError = props.error instanceof SpeedrunComError ? props.error : null
 
     return (
         <Alert variant="error" className="mx-auto max-w-xl p-4 text-sm">
-            <p className="font-semibold">Could not load this Speedrun.com board.</p>
+            <p className="font-semibold">{t("error.title")}</p>
             {speedrunError ? (
                 <p className="mt-2">
-                    Status {speedrunError.status}
-                    {speedrunError.statusText ? ` ${speedrunError.statusText}` : ""}:{" "}
-                    {speedrunError.speedrunMessage}
+                    {t("error.status", {
+                        status: `${speedrunError.status}${speedrunError.statusText ? ` ${speedrunError.statusText}` : ""}`,
+                        message: speedrunError.speedrunMessage
+                    })}
                 </p>
             ) : (
                 <p className="mt-2">{props.error.message}</p>
@@ -22,7 +28,7 @@ export const SpeedrunComErrorState = (props: { error: Error; boardUrl: string })
                     href={speedrunError?.boardUrl ?? props.boardUrl}
                     target="_blank"
                     rel="noreferrer">
-                    Open this board on speedrun.com
+                    {t("error.openBoard")}
                 </a>
             </p>
         </Alert>

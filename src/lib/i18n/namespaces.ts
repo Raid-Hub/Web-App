@@ -4,14 +4,27 @@
  * file exists that is not listed here or a listed namespace lacks a file.
  */
 export const MESSAGE_NAMESPACES = [
+    "account",
+    "account-api-keys",
+    "account-emblems",
     "account-menu",
+    "account-tags",
+    "admin",
+    "admin-badges",
+    "admin-players",
+    "admin-query",
+    "admin-reporting",
     "appearance",
+    "auth",
     "banners",
+    "clan",
+    "clans",
     "common",
     "errors",
     "footer",
     "header",
     "home",
+    "leaderboards",
     "multi",
     "pgcr-blacklist",
     "pgcr-header",
@@ -23,7 +36,8 @@ export const MESSAGE_NAMESPACES = [
     "pgcr-timeline",
     "recently-visited",
     "search",
-    "shortcuts"
+    "shortcuts",
+    "speedrun-leaderboards"
 ] as const
 
 export type MessageNamespace = (typeof MESSAGE_NAMESPACES)[number]

@@ -1,0 +1,13 @@
+{
+    "description": "Elige a qué clear enlaza cada etiqueta de raid de tu perfil.",
+    "choose": "Elegir etiquetas",
+    "loading": "Cargando tus clears…",
+    "none": "Ninguna de tus etiquetas de raid tiene más de un clear para elegir.",
+    "useAutomatic": "Usar la selección automática",
+    "playersOne": "{count} jugador",
+    "playersOther": "{count} jugadores",
+    "clearSummary": "{date} · {players}",
+    "clearSummaryAutomatic": "{date} · {players} · selección automática",
+    "inUse": "Usado en tu perfil",
+    "use": "Usar este clear"
+}
