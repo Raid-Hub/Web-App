@@ -4,10 +4,6 @@
     "loading": "Cargando tus clears…",
     "none": "Ninguno de tus clears califica todavía para una etiqueta de raid.",
     "useAutomatic": "Usar la selección automática",
-    "playersOne": "{count} jugador",
-    "playersOther": "{count} jugadores",
-    "clearSummary": "{duration} · {date} · {players}",
-    "clearSummaryAutomatic": "{duration} · {date} · {players} · selección automática",
     "inUse": "Usado en tu perfil",
     "use": "Usar este clear",
     "onlyClear": "Único clear que califica",
@@ -20,5 +16,8 @@
     "tagsOther": "{count} etiquetas",
     "searchClears": "Buscar por compañero o clase",
     "noMatches": "Ningún clear coincide con tu búsqueda.",
-    "searchingTeams": "Buscando equipos… {loaded} de {total}"
+    "searchingTeams": "Buscando equipos… {loaded} de {total}",
+    "duration": "Tiempo",
+    "completed": "Completado",
+    "automatic": "Automático"
 }

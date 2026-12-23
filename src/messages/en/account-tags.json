@@ -4,10 +4,6 @@
     "loading": "Loading your clears…",
     "none": "None of your clears qualify for a raid tag yet.",
     "useAutomatic": "Use the automatic pick",
-    "playersOne": "{count} player",
-    "playersOther": "{count} players",
-    "clearSummary": "{duration} · {date} · {players}",
-    "clearSummaryAutomatic": "{duration} · {date} · {players} · automatic pick",
     "inUse": "Used on your profile",
     "use": "Use this clear",
     "onlyClear": "Only qualifying clear",
@@ -20,5 +16,8 @@
     "tagsOther": "{count} tags",
     "searchClears": "Search by teammate or class",
     "noMatches": "No clear matches your search.",
-    "searchingTeams": "Searching teams… {loaded} of {total}"
+    "searchingTeams": "Searching teams… {loaded} of {total}",
+    "duration": "Time",
+    "completed": "Completed",
+    "automatic": "Automatic"
 }
