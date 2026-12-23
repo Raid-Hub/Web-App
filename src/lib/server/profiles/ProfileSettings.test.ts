@@ -244,11 +244,13 @@ afterAll(async () => {
 
 beforeEach(async () => {
     await prisma.profile.deleteMany()
-    for (const id of ["100", "200", SOLO_PLAYER, LOWMAN_FLAWLESS_PLAYER]) {
-        await prisma.profile.create({
-            data: { destinyMembershipId: id, destinyMembershipType: 3, isPrimary: true }
-        })
-    }
+    await prisma.profile.createMany({
+        data: ["100", "200", SOLO_PLAYER, LOWMAN_FLAWLESS_PLAYER].map(destinyMembershipId => ({
+            destinyMembershipId,
+            destinyMembershipType: 3,
+            isPrimary: true
+        }))
+    })
 })
 
 const rejection = (promise: Promise<unknown>) =>
