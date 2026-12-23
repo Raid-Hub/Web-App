@@ -11,6 +11,13 @@ import {
     DialogTitle
 } from "~/components/ui/dialog"
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
+} from "~/components/ui/select"
+import {
     AppearanceSettings,
     DOT_KINDS,
     MANIFEST_LANGUAGES,
@@ -20,7 +27,6 @@ import {
     type DotKind
 } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
-import PbGoalsEditor from "./PbGoalsEditor"
 
 const DOT_LABELS: Record<DotKind, string> = {
     success: "Complete",
@@ -29,6 +35,8 @@ const DOT_LABELS: Record<DotKind, string> = {
     taxi: "Completed without this player",
     blacklisted: "Blacklisted"
 }
+
+const BROWSER_LANGUAGE = "browser"
 
 export default function AppearanceDialog(props: {
     open: boolean
@@ -166,34 +174,38 @@ export default function AppearanceDialog(props: {
                     </label>
                 </section>
 
-                <PbGoalsEditor settings={settings} onChange={update} />
-
                 <section aria-labelledby="appearance-language" className="space-y-2">
                     <h3
                         id="appearance-language"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
                         Destiny language
                     </h3>
-                    <select
-                        aria-labelledby="appearance-language"
-                        className="border-line bg-background w-full border p-2 text-sm"
-                        value={settings.manifestLanguage ?? ""}
-                        onChange={event =>
+                    <Select
+                        value={settings.manifestLanguage ?? BROWSER_LANGUAGE}
+                        onValueChange={value =>
                             update({
                                 ...settings,
                                 manifestLanguage:
-                                    MANIFEST_LANGUAGES.find(id => id === event.target.value) ?? null
+                                    MANIFEST_LANGUAGES.find(id => id === value) ?? null
                             })
                         }>
-                        <option value="">
-                            Match my browser ({MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]})
-                        </option>
-                        {MANIFEST_LANGUAGES.map(id => (
-                            <option key={id} value={id}>
-                                {MANIFEST_LANGUAGE_LABELS[id]}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger
+                            aria-labelledby="appearance-language"
+                            className="border-line w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={BROWSER_LANGUAGE}>
+                                Match my browser (
+                                {MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]})
+                            </SelectItem>
+                            {MANIFEST_LANGUAGES.map(id => (
+                                <SelectItem key={id} value={id}>
+                                    {MANIFEST_LANGUAGE_LABELS[id]}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                     <p className="text-subtle text-xs">
                         Language of weapon, activity and item names from Destiny.
                     </p>
