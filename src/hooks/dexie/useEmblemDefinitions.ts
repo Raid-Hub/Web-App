@@ -6,7 +6,7 @@ import { isIndexedDBAvailable } from "~/lib/dexie/isIndexedDBAvailable"
 
 const EMBLEM_ITEM_TYPE = 14
 
-/** Every emblem in the manifest, or null until it has loaded. */
+/** Every emblem in the manifest, or null until the manifest has loaded. */
 export function useEmblemDefinitions() {
     const dexieDB = useDexie()
     const idbAvailable = isIndexedDBAvailable()
@@ -21,11 +21,11 @@ export function useEmblemDefinitions() {
         [dexieDB]
     )
 
-    return useMemo(
-        () =>
-            idbAvailable
-                ? (stored ?? null)
-                : Array.from(cache.filter(item => item.itemType === EMBLEM_ITEM_TYPE).values()),
-        [idbAvailable, stored, cache]
-    )
+    return useMemo(() => {
+        const emblems = idbAvailable
+            ? stored
+            : Array.from(cache.filter(item => item.itemType === EMBLEM_ITEM_TYPE).values())
+        // An empty table means the manifest has not been stored yet, not that no emblems exist.
+        return emblems?.length ? emblems : null
+    }, [idbAvailable, stored, cache])
 }

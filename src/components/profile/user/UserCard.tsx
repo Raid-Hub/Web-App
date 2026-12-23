@@ -13,6 +13,7 @@ import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
+import { ProfileEmblem } from "~/lib/profile/ProfileEmblem"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
 import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bungie/hooks"
@@ -76,13 +77,16 @@ export function UserCard() {
         enabled: isError && error.errorCode === "PlayerPrivateProfileError"
     })
 
-    const emblemHash = useMemo(() => {
-        const emblems = destinyProfileQuery?.data?.characters?.data
-            ? Object.values(destinyProfileQuery.data.characters.data)[0]
-            : undefined
+    const equippedCharacter = destinyProfileQuery?.data?.characters?.data
+        ? Object.values(destinyProfileQuery.data.characters.data)[0]
+        : undefined
 
-        return preferredEmblemHash ?? emblems?.emblemHash
-    }, [destinyProfileQuery, preferredEmblemHash])
+    const { bannerHash: emblemHash, iconPath: emblemIconPath } = ProfileEmblem.resolve({
+        preferredHash: preferredEmblemHash,
+        equippedHash: equippedCharacter?.emblemHash,
+        equippedIconPath: equippedCharacter?.emblemPath,
+        fallbackIconPath: playerData?.playerInfo.iconPath ?? resolvedPlayer?.iconPath
+    })
 
     const emblemDefinition = useItemDefinition(emblemHash ?? -1)
     const emblemBannerUrl = bungieBannerEmblemUrl(emblemDefinition)
@@ -101,15 +105,7 @@ export function UserCard() {
 
     const icon =
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-        raidHubUser?.image ||
-        bungieProfileIconUrl(
-            (preferredEmblemHash === null || preferredEmblemHash === undefined
-                ? undefined
-                : emblemDefinition?.displayProperties.icon) ??
-                Object.values(destinyProfileQuery?.data?.characters.data ?? {})[0]?.emblemPath ??
-                playerData?.playerInfo.iconPath ??
-                resolvedPlayer?.iconPath
-        )
+        raidHubUser?.image || bungieProfileIconUrl(emblemIconPath)
 
     const { data: clan } = useClansForMember(
         { membershipId: props.destinyMembershipId, membershipType: clanMembershipType },
