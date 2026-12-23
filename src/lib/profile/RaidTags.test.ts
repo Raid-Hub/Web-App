@@ -101,7 +101,13 @@ describe("RaidTags.candidates", () => {
 
 describe("RaidTags.isIllegal", () => {
     const clear = (activityId: number, playerCount: number, dateCompleted: string) =>
-        InstanceFactory.forPlayer({ activityId, playerCount, fresh: true, flawless: false, dateCompleted })
+        InstanceFactory.forPlayer({
+            activityId,
+            playerCount,
+            fresh: true,
+            flawless: false,
+            dateCompleted
+        })
 
     test("a duo fresh Garden of Salvation clear is legal from the first duo encounter clip and not before", () => {
         const before = clear(7, 2, "2026-09-21T09:34:59Z")

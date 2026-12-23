@@ -269,7 +269,8 @@ export class RaidTags {
             case 9:
                 // solo fresh vog stopped being possible with patch 9.7.0
                 return (
-                    RaidTags.matches(weight, Solo | Fresh) && new Date(dateCompleted) >= patch970Reset
+                    RaidTags.matches(weight, Solo | Fresh) &&
+                    new Date(dateCompleted) >= patch970Reset
                 )
             case 6:
                 // solo crown
