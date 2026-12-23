@@ -18,15 +18,6 @@ export type VisitedPage = {
     visitedAt: string
 }
 
-export const RECENTLY_VISITED_LABELS: Record<VisitedKind, string> = {
-    player: "Player",
-    activity: "Activity",
-    clan: "Clan",
-    multi: "Multi-activity report",
-    board: "Leaderboard",
-    stats: "Stats"
-}
-
 const STORAGE_KEY = "recentlyVisitedV1"
 const VISUALS_KEY = "recentlyVisitedVisualsV1"
 const MAX_VISUALS = 20

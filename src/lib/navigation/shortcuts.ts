@@ -1,3 +1,5 @@
+import type shortcuts from "~/messages/en/shortcuts.json"
+
 export type ProfileTab = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
 const RESERVED_TOP_LEVEL_SEGMENTS = new Set([
@@ -81,13 +83,13 @@ export function shouldIgnoreKeyboardShortcut(event: KeyboardEvent): boolean {
 }
 
 export const KEYBOARD_SHORTCUTS = [
-    { label: "Search", keys: ["mod", "K"] },
-    { label: "Home", keys: ["mod", "shift", "H"] },
-    { label: "My profile", keys: ["mod", "shift", "M"] },
-    { label: "Teammates", keys: ["mod", "shift", "T"] },
-    { label: "Instance Finder", keys: ["mod", "shift", "I"] },
-    { label: "Keyboard shortcuts", keys: ["mod", "/"] },
-    { label: "Previous player (or ↑)", keys: ["←"] },
-    { label: "Next player (or ↓)", keys: ["→"] },
-    { label: "Close player panel", keys: ["Esc"] }
-] as const
+    { labelKey: "search", keys: ["mod", "K"] },
+    { labelKey: "home", keys: ["mod", "shift", "H"] },
+    { labelKey: "myProfile", keys: ["mod", "shift", "M"] },
+    { labelKey: "teammates", keys: ["mod", "shift", "T"] },
+    { labelKey: "instanceFinder", keys: ["mod", "shift", "I"] },
+    { labelKey: "keyboardShortcuts", keys: ["mod", "/"] },
+    { labelKey: "previousPlayer", keys: ["←"] },
+    { labelKey: "nextPlayer", keys: ["→"] },
+    { labelKey: "closePlayerPanel", keys: ["Esc"] }
+] as const satisfies readonly { labelKey: keyof typeof shortcuts; keys: readonly string[] }[]

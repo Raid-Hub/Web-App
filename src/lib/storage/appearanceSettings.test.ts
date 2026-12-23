@@ -39,6 +39,45 @@ describe("AppearanceSettings.parse", () => {
     })
 })
 
+describe("AppearanceSettings site language", () => {
+    test("keeps a supported site language and leaves the Destiny language alone", () => {
+        const parsed = AppearanceSettings.parse(JSON.stringify({ siteLanguage: "es" }))
+        expect(parsed.siteLanguage).toBe("es")
+        expect(parsed.manifestLanguage).toBeNull()
+    })
+
+    test("keeps the Destiny language when the site language differs", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ siteLanguage: "es", manifestLanguage: "de" })
+        )
+        expect(parsed.siteLanguage).toBe("es")
+        expect(parsed.manifestLanguage).toBe("de")
+    })
+
+    test("an unsupported stored site language becomes English without dropping other fields", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                siteLanguage: "klingon",
+                theme: "forest",
+                manifestLanguage: "fr",
+                profileCompact: true,
+                dotColors: { fail: "#112233" }
+            })
+        )
+        expect(parsed.siteLanguage).toBeNull()
+        expect(parsed.theme).toBe("forest")
+        expect(parsed.manifestLanguage).toBe("fr")
+        expect(parsed.profileCompact).toBe(true)
+        expect(parsed.dotColors).toEqual({ fail: "#112233" })
+    })
+
+    test("a non-string stored site language becomes English", () => {
+        expect(
+            AppearanceSettings.parse(JSON.stringify({ siteLanguage: 7 })).siteLanguage
+        ).toBeNull()
+    })
+})
+
 describe("AppearanceSettings dot colors", () => {
     test("paints a dot with the shipped color until an override is applied", () => {
         expect(AppearanceSettings.dotPaint("success")).toBe("var(--dot-success, #4CAF50)")
