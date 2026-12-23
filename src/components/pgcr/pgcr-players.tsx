@@ -1,7 +1,7 @@
 "use client"
 
 import { type Collection } from "@discordjs/collection"
-import { PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
+import { FirstClearBanner, PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
 import PlayerRow from "~/components/pgcr/player-row"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import {
@@ -210,6 +210,8 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             {data.playerCount > 1 && (
                 <PGCRTeamSummary mvp={mvpPlayer ?? undefined} columns={teamSummaryColumns} />
             )}
+
+            <FirstClearBanner players={data.players.filter(p => p.isFirstClear)} />
 
             <AllPgcrWeaponsWrapper {...totals} />
         </>
