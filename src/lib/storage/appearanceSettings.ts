@@ -54,6 +54,10 @@ export type Appearance = {
     raidOrder: readonly number[]
     /** null follows the browser's language. */
     manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
+    /** Classic tab shows one condensed card per raid instead of the full cards. */
+    profileCompact: boolean
+    /** Profile pages use nearly the whole viewport width instead of the centered column. */
+    profileFullWidth: boolean
 }
 
 export const APPEARANCE_CHANGED_EVENT = "raidhub:appearance-changed"
@@ -76,7 +80,9 @@ export class AppearanceSettings {
         dotColors: {},
         theme: "default",
         manifestLanguage: null,
-        raidOrder: []
+        raidOrder: [],
+        profileCompact: false,
+        profileFullWidth: false
     }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
@@ -100,7 +106,8 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme, manifestLanguage, raidOrder } = parsed as Record<string, unknown>
+        const { dotColors, theme, manifestLanguage, raidOrder, profileCompact, profileFullWidth } =
+            parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -115,7 +122,9 @@ export class AppearanceSettings {
             manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null,
             raidOrder: Array.isArray(raidOrder)
                 ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
-                : []
+                : [],
+            profileCompact: profileCompact === true,
+            profileFullWidth: profileFullWidth === true
         }
     }
 
@@ -141,6 +150,8 @@ export class AppearanceSettings {
             else root.style.removeProperty(`--dot-${kind}`)
         }
         root.dataset.theme = settings.theme
+        if (settings.profileFullWidth) root.dataset.profileWidth = "full"
+        else delete root.dataset.profileWidth
     }
 
     static withDotColor(settings: Appearance, kind: DotKind, color: string): Appearance {

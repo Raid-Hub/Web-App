@@ -137,6 +137,34 @@ export default function AppearanceDialog(props: {
                     </ul>
                 </section>
 
+                <section aria-labelledby="appearance-layout" className="space-y-2">
+                    <h3
+                        id="appearance-layout"
+                        className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                        Profile layout
+                    </h3>
+                    <label className="flex items-center gap-3 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={settings.profileCompact}
+                            onChange={event =>
+                                update({ ...settings, profileCompact: event.target.checked })
+                            }
+                        />
+                        <span>Compact raid cards (four per row on wide screens)</span>
+                    </label>
+                    <label className="flex items-center gap-3 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={settings.profileFullWidth}
+                            onChange={event =>
+                                update({ ...settings, profileFullWidth: event.target.checked })
+                            }
+                        />
+                        <span>Use the full screen width</span>
+                    </label>
+                </section>
+
                 <section aria-labelledby="appearance-language" className="space-y-2">
                     <h3
                         id="appearance-language"

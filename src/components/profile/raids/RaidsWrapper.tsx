@@ -10,7 +10,7 @@ import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
-import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
@@ -30,6 +30,7 @@ import { RaidCardContext } from "./RaidCardContext"
 import { RaidReorderBar } from "./RaidReorderBar"
 import { Teammates } from "./Teammates"
 import RaidCard from "./card/RaidCard"
+import { RaidCompactCard } from "./card/RaidCompactCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
 
 type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
@@ -84,8 +85,14 @@ export const RaidsWrapper = () => {
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
 
+    const [isCompact, setIsCompact] = useState(false)
+
     useEffect(() => {
         setStoredRaidOrder(AppearanceSettings.read().raidOrder)
+        const syncCompact = () => setIsCompact(AppearanceSettings.read().profileCompact)
+        syncCompact()
+        window.addEventListener(APPEARANCE_CHANGED_EVENT, syncCompact)
+        return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, syncCompact)
     }, [])
 
     const orderedRaidIds = useMemo(
@@ -176,7 +183,12 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+                    <section
+                        className={
+                            isCompact
+                                ? "relative grid w-full grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                                : "relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]"
+                        }>
                         {orderedRaidIds.map((raidId, index) => {
                             const card = (
                                 <RaidCardContext
@@ -185,11 +197,15 @@ export const RaidsWrapper = () => {
                                         isLoadingActivities || !areMembershipsFetched
                                     }
                                     raidId={raidId}>
-                                    <RaidCard
-                                        leaderboardEntry={
-                                            leaderboardEntriesByRaid?.get(raidId) ?? null
-                                        }
-                                    />
+                                    {isCompact ? (
+                                        <RaidCompactCard />
+                                    ) : (
+                                        <RaidCard
+                                            leaderboardEntry={
+                                                leaderboardEntriesByRaid?.get(raidId) ?? null
+                                            }
+                                        />
+                                    )}
                                 </RaidCardContext>
                             )
                             if (!isReordering) return <Fragment key={raidId}>{card}</Fragment>
@@ -244,6 +260,7 @@ export const RaidsWrapper = () => {
         }
     }, [
         tab,
+        isCompact,
         orderedRaidIds,
         isReordering,
         storedRaidOrder,
@@ -294,6 +311,18 @@ export const RaidsWrapper = () => {
                                         Reset order
                                     </Button>
                                 )}
+                                <Button
+                                    variant={isCompact ? "secondary" : "ghost"}
+                                    size="sm"
+                                    aria-pressed={isCompact}
+                                    onClick={() =>
+                                        AppearanceSettings.write({
+                                            ...AppearanceSettings.read(),
+                                            profileCompact: !isCompact
+                                        })
+                                    }>
+                                    Compact
+                                </Button>
                                 <Button
                                     variant={isReordering ? "secondary" : "ghost"}
                                     size="sm"
