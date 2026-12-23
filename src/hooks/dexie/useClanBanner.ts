@@ -1,6 +1,6 @@
 import type { ClanBanner } from "bungie-net-core/models"
-import { RGBAToHex } from "~/util/destiny/rgba"
-import { useDexieGetQuery } from "~/util/dexie/useDexieGetQuery"
+import { RGBAToHex } from "~/lib/destiny/rgba"
+import { useDexieGetQuery } from "~/lib/dexie/useDexieGetQuery"
 
 export function useClanBanner(banner: ClanBanner) {
     const decalPath = useDexieGetQuery("clanBannerDecals", banner.decalId)

@@ -1,19 +1,19 @@
 "use client"
 
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { cn } from "~/lib/tw"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/util/destiny"
 
-export interface ColumnLeaderEntry {
+interface ColumnLeaderEntry {
     player: RaidHubInstancePlayerExtended
     value: string
     shareLabel?: string
     caption?: string
 }
 
-export interface TeamSummaryColumn {
+interface TeamSummaryColumn {
     label: string
     teamValue: string
     leaders: ColumnLeaderEntry[]
@@ -26,10 +26,10 @@ interface PGCRTeamSummaryProps {
 
 export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
     return (
-        <div className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
+        <div>
             <div className="overflow-x-auto">
                 <div
-                    className="grid min-w-max divide-x divide-zinc-800"
+                    className="divide-rule grid min-w-max divide-x"
                     style={{
                         gridTemplateColumns: `repeat(${columns.length}, minmax(7.5rem, 1fr))`
                     }}>
@@ -52,23 +52,21 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
         <button
             type="button"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
-            className="group flex w-full items-center gap-2 border-t border-zinc-800 bg-yellow-500/[0.04] px-3 py-2 text-left transition-colors hover:bg-yellow-500/[0.07] md:gap-3 md:px-4 md:py-2.5">
-            <Avatar className="size-7 flex-shrink-0 rounded-sm md:size-8">
+            className="group border-rule bg-tag-yellow/10 hover:bg-tag-yellow/15 flex w-full cursor-pointer items-center gap-3 border-t px-4 py-2 text-left transition-colors">
+            <Avatar className="size-8 shrink-0 rounded-sm">
                 <AvatarImage
                     src={bungieProfileIconUrl(player.playerInfo.iconPath)}
                     alt={displayName}
                 />
-                <AvatarFallback className="rounded-sm bg-zinc-800 text-xs">
+                <AvatarFallback className="bg-raise rounded-sm text-xs">
                     {displayName.charAt(0).toLocaleUpperCase()}
                 </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-                <div className="text-[10px] font-medium tracking-wider text-yellow-500/80 uppercase">
+                <div className="text-tag-yellow text-xs font-semibold tracking-wider uppercase">
                     MVP
                 </div>
-                <div className="truncate text-sm font-medium group-hover:text-white">
-                    {displayName}
-                </div>
+                <div className="truncate text-sm font-medium">{displayName}</div>
             </div>
         </button>
     )
@@ -76,15 +74,13 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
 
 const SummaryColumn = ({ label, teamValue, leaders }: TeamSummaryColumn) => (
     <div className="flex min-w-[7.5rem] flex-col">
-        <div className="border-b border-zinc-800 px-3 py-3 text-center md:px-4 md:py-4">
-            <div className="text-primary/90 text-xl font-semibold tabular-nums md:text-2xl">
-                {teamValue}
-            </div>
-            <div className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+        <div className="px-3 pt-3.5 pb-2">
+            <div className="text-foreground/85 text-2xl font-medium tabular-nums">{teamValue}</div>
+            <div className="text-subtle mt-0.5 text-xs font-semibold tracking-wider uppercase">
                 {label}
             </div>
         </div>
-        <div className="flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col pb-2">
             {leaders.map((leader, index) => (
                 <ColumnLeader
                     key={`${leader.player.playerInfo.membershipId}-${leader.caption ?? index}`}
@@ -111,34 +107,28 @@ const ColumnLeader = ({
             type="button"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             className={cn(
-                "group flex flex-1 flex-col items-center gap-1.5 px-2 py-2.5 text-center transition-colors hover:bg-zinc-900/80 md:gap-2 md:px-3 md:py-3",
-                bordered && "border-t border-zinc-800"
+                "hover:bg-raise/60 flex cursor-pointer flex-col gap-1 px-3 py-1.5 text-left transition-colors",
+                bordered && "border-rule border-t"
             )}>
-            <Avatar className="size-6 flex-shrink-0 rounded-sm md:size-7">
-                <AvatarImage
-                    src={bungieProfileIconUrl(player.playerInfo.iconPath)}
-                    alt={displayName}
-                />
-                <AvatarFallback className="rounded-sm bg-zinc-800 text-[10px]">
-                    {displayName.charAt(0).toLocaleUpperCase()}
-                </AvatarFallback>
-            </Avatar>
-            <div className="w-full min-w-0">
-                <div className="truncate text-xs font-medium group-hover:text-white">
+            <span className="flex min-w-0 items-center gap-1.5">
+                <Avatar className="size-5 shrink-0 rounded-sm">
+                    <AvatarImage
+                        src={bungieProfileIconUrl(player.playerInfo.iconPath)}
+                        alt={displayName}
+                    />
+                    <AvatarFallback className="bg-raise rounded-sm text-xs">
+                        {displayName.charAt(0).toLocaleUpperCase()}
+                    </AvatarFallback>
+                </Avatar>
+                <span className="text-muted-foreground min-w-0 truncate text-sm">
                     {displayName}
-                </div>
-                {caption && (
-                    <div className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
-                        {caption}
-                    </div>
-                )}
-                <div className="text-primary/90 mt-0.5 text-lg font-semibold tabular-nums md:text-xl">
-                    {value}
-                </div>
-                {shareLabel && (
-                    <div className="text-[10px] text-zinc-500 tabular-nums">{shareLabel}</div>
-                )}
-            </div>
+                </span>
+            </span>
+            <span className="text-subtle text-xs tabular-nums">
+                <span className="text-foreground/85 font-medium">{value}</span>
+                {caption && ` ${caption}`}
+                {shareLabel && ` / ${shareLabel}`}
+            </span>
         </button>
     )
 }

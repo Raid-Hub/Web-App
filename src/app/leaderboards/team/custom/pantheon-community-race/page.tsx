@@ -1,7 +1,6 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
-import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { getActivePantheonIds, PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -10,8 +9,8 @@ import {
     type RaidHubManifestResponse,
     type RaidHubVersionDefinition
 } from "~/services/raidhub/types"
+import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
-import { Splash } from "../../../LeaderboardSplashComponents"
 
 export const revalidate = 900
 export const dynamic = "force-static"
@@ -40,8 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
     const { activity, version } = definitions
 
-    const title = `${activity.name}: ${version.name} Community Race Leaderboard`
-    const description = `View community race placements for ${version.name} in ${activity.name}`
+    const title = `${activity.name}: ${version.name} Gauntlet Race Leaderboard`
+    const description = `View gauntlet race placements for ${version.name} in ${activity.name}`
 
     return {
         title,
@@ -49,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
         keywords: [
             activity.name,
             version.name,
-            "community race",
+            "gauntlet race",
             "pantheon",
             ...baseMetadata.keywords
         ],
@@ -61,7 +60,10 @@ export async function generateMetadata(): Promise<Metadata> {
     }
 }
 
-export default async function Page({ searchParams }: { searchParams: Record<string, string> }) {
+export default async function Page(props: {
+    searchParams: Promise<Record<string, string | undefined>>
+}) {
+    const searchParams = await props.searchParams
     const manifest = await prefetchManifest()
     const definitions = tryGetCommunityRaceDefinitions(manifest)
 
@@ -73,19 +75,14 @@ export default async function Page({ searchParams }: { searchParams: Record<stri
 
     return (
         <Leaderboard
-            heading={
-                <Splash
-                    tertiaryTitle={activity.name}
+            heading={actions => (
+                <PageHeader
+                    label={activity.name}
                     title={version.name}
-                    subtitle="Community Race Leaderboard">
-                    <CloudflareActivitySplash
-                        activityId={version.associatedActivityId!}
-                        versionId={version.id}
-                        fill
-                        className="z-[-1]"
-                    />
-                </Splash>
-            }
+                    description="Gauntlet Race Leaderboard"
+                    actions={actions}
+                />
+            )}
             hasPages
             hasSearch
             external={false}

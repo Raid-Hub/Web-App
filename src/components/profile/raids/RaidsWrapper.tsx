@@ -1,16 +1,9 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
-import { useCallback, useMemo } from "react"
-import styled from "styled-components"
+import { RefreshCw } from "lucide-react"
+import { useCallback, useMemo, type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
-import { TabSelector } from "~/components/TabSelector"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import RaidCard from "~/components/__deprecated__/profile/raids/RaidCard"
-import ToggleSwitch from "~/components/__deprecated__/reusable/ToggleSwitch"
-import { H4 } from "~/components/__deprecated__/typography/H4"
-import ReloadArrow from "~/components/icons/ReloadArrow"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
@@ -20,15 +13,20 @@ import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
 import {
+    type RaidHubGauntletRaceEntry,
     type RaidHubInstanceForPlayer,
+    type RaidHubPantheonVersionFirstEntry,
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
+import { Button } from "~/shad/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
 import { RaidCardContext } from "./RaidCardContext"
 import { Teammates } from "./Teammates"
+import RaidCard from "./card/RaidCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
 
 type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
@@ -58,12 +56,13 @@ export const RaidsWrapper = () => {
     // Memoize the membership IDs for the players queries, otherwise the queries will re-render
     // every time the component re-renders
     const membershipIds = useMemo(
-        () => destinyMemberships?.map(dm => dm.destinyMembershipId) ?? [],
+        () => destinyMemberships.map(dm => dm.destinyMembershipId),
         [destinyMemberships]
     )
 
     const {
         players,
+        notFound: playersNotFound,
         refetch: refetchPlayers,
         isLoading: isLoadingPlayers,
         errors: playerErrors
@@ -96,6 +95,36 @@ export const RaidsWrapper = () => {
         return raidToData
     }, [listedRaidIds, players])
 
+    const gauntletRaceEntry = useMemo(() => {
+        let best: RaidHubGauntletRaceEntry | null = null
+
+        players.forEach(p => {
+            const entry = p.gauntletRaceEntry
+            if (!entry) return
+            if (!best || entry.rank < best.rank) {
+                best = entry
+            }
+        })
+
+        return best
+    }, [players])
+
+    const pantheonVersionFirstEntries = useMemo(() => {
+        const entries = new Collection<number, RaidHubPantheonVersionFirstEntry>()
+
+        players.forEach(p => {
+            Object.values(p.pantheonVersionFirstEntries ?? {}).forEach(entry => {
+                if (!entry) return
+                const curr = entries.get(entry.versionId)
+                if (!curr || entry.rank < curr.rank) {
+                    entries.set(entry.versionId, entry)
+                }
+            })
+        })
+
+        return entries
+    }, [players])
+
     const activitiesByRaid = useMemo(() => {
         if (isLoadingActivities) return null
 
@@ -111,7 +140,6 @@ export const RaidsWrapper = () => {
         tab: TabTitle
     }>()
 
-    const [isExpanded, setIsExpanded] = useLocalStorage<boolean>("raid-cards-expanded", false)
     const [tabLocal, setTabLocal] = useLocalStorage<TabTitle>("player-profile-tab", "classic")
 
     const setTab = useCallback(
@@ -128,12 +156,7 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <Grid
-                        as="section"
-                        $minCardWidth={325}
-                        $minCardWidthMobile={300}
-                        $fullWidth
-                        $relative>
+                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
                         {listedRaidIds.map(raidId => (
                             <RaidCardContext
                                 key={raidId}
@@ -142,11 +165,10 @@ export const RaidsWrapper = () => {
                                 raidId={raidId}>
                                 <RaidCard
                                     leaderboardEntry={leaderboardEntriesByRaid?.get(raidId) ?? null}
-                                    isExpanded={isExpanded}
                                 />
                             </RaidCardContext>
                         ))}
-                    </Grid>
+                    </section>
                 )
             case "pantheon":
                 return (
@@ -155,7 +177,8 @@ export const RaidsWrapper = () => {
                             id => activitiesByRaid?.get(id) ?? new Collection()
                         )}
                         isLoading={isLoadingActivities || !areMembershipsFetched}
-                        isExpanded={isExpanded}
+                        gauntletRaceEntry={gauntletRaceEntry}
+                        pantheonVersionFirstEntries={pantheonVersionFirstEntries}
                     />
                 )
             case "history":
@@ -182,7 +205,8 @@ export const RaidsWrapper = () => {
         activities,
         activitiesByRaid,
         leaderboardEntriesByRaid,
-        isExpanded,
+        gauntletRaceEntry,
+        pantheonVersionFirstEntries,
         membershipIds
     ])
 
@@ -190,97 +214,57 @@ export const RaidsWrapper = () => {
 
     return (
         <FilterContextProvider>
-            <ProfileError error={playerErrors.find(e => e instanceof RaidHubError)} />
-            <Flex
-                $direction="row"
-                $padding={0}
-                $align="space-between"
-                $fullWidth
-                $wrap
-                style={{
-                    maxWidth: "100%"
-                }}>
-                <TabSelector>
-                    <Tab aria-selected={tab === "classic"} onClick={() => setTab("classic")}>
-                        Classic
-                    </Tab>
-                    <Tab aria-selected={tab === "pantheon"} onClick={() => setTab("pantheon")}>
-                        Pantheon
-                    </Tab>
-                    <Tab aria-selected={tab === "history"} onClick={() => setTab("history")}>
-                        History
-                    </Tab>
-                    <Tab aria-selected={tab === "teammates"} onClick={() => setTab("teammates")}>
-                        Teammates
-                    </Tab>
-                    <Tab aria-selected={tab === "finder"} onClick={() => setTab("finder")}>
-                        Finder
-                    </Tab>
-                </TabSelector>
-                <Flex $padding={0}>
-                    {(tab === "classic" || tab === "pantheon") && (
-                        <>
-                            <Flex $padding={0.2} $gap={0.4} $direction="column">
-                                <H4
-                                    style={{
-                                        margin: 0,
-                                        fontSize: "0.75rem"
-                                    }}>
-                                    Filter
-                                </H4>
-                                <FilterSelect />
-                            </Flex>
-                            <Flex $padding={0.2} $gap={0.4} $direction="column">
-                                <H4
-                                    style={{
-                                        margin: 0,
-                                        fontSize: "0.75rem"
-                                    }}>
-                                    Expanded
-                                </H4>
-                                <ToggleSwitch
-                                    id="expand-cards"
-                                    value={isExpanded}
-                                    onToggle={setIsExpanded}
-                                    size={20}
-                                />
-                            </Flex>
-                        </>
-                    )}
-                    {tab !== "teammates" && (
-                        <Flex $padding={0.2} $gap={0.4} $direction="column">
-                            <H4
-                                style={{
-                                    margin: 0,
-                                    fontSize: "0.75rem"
-                                }}>
-                                Refresh
-                            </H4>
-                            <ReloadArrow
+            <ProfileError
+                code={
+                    players.length === 0
+                        ? (playerErrors.find((e): e is RaidHubError => e instanceof RaidHubError)
+                              ?.errorCode ??
+                          (playersNotFound.length > 0 ? "PlayerNotFoundError" : undefined))
+                        : undefined
+                }
+            />
+            <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
+                <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
+                    <TabsList className="w-auto border-b-0">
+                        <TabsTrigger value="classic">Classic</TabsTrigger>
+                        <TabsTrigger value="pantheon">Pantheon</TabsTrigger>
+                        <TabsTrigger value="history">History</TabsTrigger>
+                        <TabsTrigger value="teammates">Teammates</TabsTrigger>
+                        <TabsTrigger value="finder">Finder</TabsTrigger>
+                    </TabsList>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                        {(tab === "classic" || tab === "pantheon") && (
+                            <>
+                                <ToolbarItem label="Filter">
+                                    <FilterSelect />
+                                </ToolbarItem>
+                            </>
+                        )}
+                        {tab !== "teammates" && (
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Refresh"
+                                title="Refresh"
+                                disabled={isLoadingMainData}
                                 onClick={() => {
-                                    if (!isLoadingMainData) {
-                                        refetchPlayers()
-                                        refreshActivities()
-                                    }
-                                }}
-                                sx={20}
-                                color={isLoadingMainData ? "lightGray" : "white"}
-                                hoverColor={isLoadingMainData ? undefined : "orange"}
-                                cursor={isLoadingMainData ? "not-allowed" : "pointer"}
-                            />
-                        </Flex>
-                    )}
-                </Flex>
-            </Flex>
-            {TabView}
+                                    refetchPlayers()
+                                    refreshActivities()
+                                }}>
+                                <RefreshCw />
+                            </Button>
+                        )}
+                    </div>
+                </div>
+                <TabsContent value={tab}>{TabView}</TabsContent>
+            </Tabs>
         </FilterContextProvider>
     )
 }
 
-const Tab = styled(H4)`
-    padding: 0.5rem;
-`
-
-Tab.defaultProps = {
-    $mBlock: 0.2
-}
+const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
+    <div className="flex items-center gap-2">
+        <span className="text-subtle text-xs font-semibold tracking-wider uppercase">{label}</span>
+        {children}
+    </div>
+)

@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { ProfileDirectory } from "~/lib/server/profiles/ProfileDirectory"
 import { publicProcedure } from "../.."
 
 export const getProfile = publicProcedure
@@ -12,51 +13,4 @@ export const getProfile = publicProcedure
             })
         ])
     )
-    .query(async ({ input, ctx }) => {
-        const data = await ctx.prisma.profile.findUnique({
-            where: input,
-            include: {
-                user: {
-                    select: {
-                        badges: true,
-                        name: true,
-                        image: true,
-                        accounts: {
-                            select: {
-                                provider: true,
-                                displayName: true,
-                                url: true
-                            },
-                            where: {
-                                provider: {
-                                    in: ["discord", "twitch", "twitter", "youtube", "speedrun"]
-                                },
-                                displayName: {
-                                    not: null
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        })
-
-        if (!data) return null
-
-        if (!data.user)
-            return {
-                ...data,
-                connections: null
-            }
-
-        const {
-            user: { accounts: connections, ...user },
-            ...profile
-        } = data
-
-        return {
-            ...profile,
-            user,
-            connections
-        }
-    })
+    .query(({ input, ctx }) => new ProfileDirectory(ctx.prisma).findUnique(input))

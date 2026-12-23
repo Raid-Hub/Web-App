@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useClusterGuardianFetchBudget } from "~/components/profile/raids/history/ClusterGuardianFetchBudget"
 import { getActivityClusterInstanceIds, mergeClusterGuardians } from "~/lib/activity/guardians"
 import { type ActivityCluster } from "~/lib/activity/sessions"
@@ -23,6 +23,7 @@ export const useActivityClusterGuardians = (
 
     const leadInstanceId = instanceIds[0]
     const [mayFetch, setMayFetch] = useState(false)
+    const releaseSlot = useRef<(() => void) | null>(null)
 
     useEffect(() => {
         if (skip || !enabled || !leadInstanceId) {
@@ -35,18 +36,23 @@ export const useActivityClusterGuardians = (
             return
         }
 
-        if (fetchBudget.tryClaim(leadInstanceId)) {
-            setMayFetch(true)
-            return () => {
-                fetchBudget.release(leadInstanceId)
-                setMayFetch(false)
-            }
+        const release = fetchBudget.request(() => setMayFetch(true))
+        releaseSlot.current = release
+        return () => {
+            release()
+            releaseSlot.current = null
+            setMayFetch(false)
         }
-
-        setMayFetch(false)
-    }, [skip, enabled, leadInstanceId, fetchBudget, fetchBudget?.revision])
+    }, [skip, enabled, leadInstanceId, fetchBudget])
 
     const queries = useRaidHubInstanceList(mayFetch ? instanceIds : [])
+
+    const fetchSettled = mayFetch && queries.length > 0 && queries.every(q => !q.isFetching)
+    useEffect(() => {
+        if (fetchSettled) {
+            releaseSlot.current?.()
+        }
+    }, [fetchSettled])
 
     return useMemo(() => {
         if (skip) {

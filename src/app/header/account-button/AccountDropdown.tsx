@@ -2,9 +2,6 @@
 
 import { m, type Variants } from "framer-motion"
 import { signIn, signOut } from "next-auth/react"
-import styled from "styled-components"
-import { BackdropBlur } from "~/components/__deprecated__/BackdropBlur"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useSession } from "~/hooks/app/useSession"
 import { DropdownButton, DropdownLink } from "./DropdownItem"
 
@@ -31,21 +28,27 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     const animate: keyof typeof variants = props.isDropdownOpen ? "open" : "closed"
 
-    const primaryProfile = sessionData?.user?.profiles?.find(
+    const primaryProfile = sessionData?.user.profiles.find(
         p => p.destinyMembershipId === sessionData.primaryDestinyMembershipId
     )
 
     return (
-        <Container initial={"closed"} animate={animate} variants={variants}>
-            <Content $direction="column" $crossAxis="flex-start" $gap={0.25} $padding={0.85}>
+        <m.div
+            className="bg-panel border-line [&_a]:text-foreground fixed top-16 right-2 z-[101] w-[250px] origin-top border"
+            initial={"closed"}
+            animate={animate}
+            variants={variants}>
+            <div className="[&_hr]:border-line flex w-full flex-col items-start justify-center gap-1 overflow-hidden p-3 [&_hr]:w-full">
                 {status === "authenticated" ? (
                     <>
                         <div>
-                            {sessionData?.user.name && <Username>{sessionData.user.name}</Username>}
-                            <MembershipId>
+                            {sessionData.user.name && (
+                                <div className="text-lg font-semibold">{sessionData.user.name}</div>
+                            )}
+                            <div className="text-muted-foreground text-sm">
                                 {primaryProfile?.destinyMembershipId ??
                                     "No linked Destiny Accounts"}
-                            </MembershipId>
+                            </div>
                         </div>
                         <hr />
                         {primaryProfile && (
@@ -70,56 +73,7 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                 ) : (
                     <DropdownButton title="Log In" onClick={() => signIn("bungie")} />
                 )}
-            </Content>
-            <BackdropBlur $radius={4} />
-        </Container>
+            </div>
+        </m.div>
     )
 }
-
-const Container = styled(m.div)`
-    position: fixed;
-    z-index: 101;
-
-    top: 4em;
-
-    right: 0.5em;
-    width: 250px;
-
-    border-radius: 6px;
-    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-    background-color: color-mix(
-        in srgb,
-        ${({ theme }) => theme.colors.background.medium},
-        #0000 55%
-    );
-
-    transform-origin: top;
-
-    & a {
-        color: ${({ theme }) => theme.colors.text.primary};
-    }
-`
-
-const Content = styled(Flex)`
-    overflow: hidden;
-    border-radius: inherit;
-
-    width: 100%;
-    border: 1px solid color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 60%);
-
-    & hr {
-        border-width: 2px;
-        width: 100%;
-        border-color: color-mix(in srgb, ${({ theme }) => theme.colors.border.dark}, #0000 60%);
-    }
-`
-
-const Username = styled.div`
-    font-size: 1.2rem;
-    font-weight: 600;
-`
-
-const MembershipId = styled.div`
-    font-size: 0.875rem;
-    color: ${({ theme }) => theme.colors.text.secondary};
-`

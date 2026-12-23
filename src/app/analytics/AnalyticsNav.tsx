@@ -2,43 +2,26 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import styled, { css } from "styled-components"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-
-const StyledAnalyticsNav = styled(Flex).attrs({
-    $padding: 0.5,
-    $gap: 0,
-    $align: "flex-start"
-})`
-    a {
-        padding: 0.5rem 1rem;
-        color: ${({ theme }) => theme.colors.text.primary};
-
-        border: 1px solid ${({ theme }) => theme.colors.border.medium};
-    }
-`
-
-const StyledLink = styled(Link)<{
-    $pathname: string
-}>`
-    ${({ $pathname, href, theme }) =>
-        $pathname === href
-            ? css`
-                  background-color: ${theme.colors.background.brandDim};
-              `
-            : css``}
-`
+import { cn } from "~/lib/tw"
 
 export const AnalyticsNav = () => {
     const pathname = usePathname()
+    const linkClass = (href: string) =>
+        cn(
+            "text-subtle hover:text-foreground -mb-px border-b-2 border-transparent pb-2.5 text-sm font-semibold transition-colors",
+            pathname === href && "border-foreground text-foreground"
+        )
+
     return (
-        <StyledAnalyticsNav as="nav">
-            <StyledLink href="/analytics/weapon-meta" $pathname={pathname}>
+        <nav className="border-line mb-6 flex items-center justify-start gap-6 border-b">
+            <Link href="/analytics/weapon-meta" className={linkClass("/analytics/weapon-meta")}>
                 Weapon Meta
-            </StyledLink>
-            <StyledLink href="/analytics/player-population" $pathname={pathname}>
+            </Link>
+            <Link
+                href="/analytics/player-population"
+                className={linkClass("/analytics/player-population")}>
                 Player Population
-            </StyledLink>
-        </StyledAnalyticsNav>
+            </Link>
+        </nav>
     )
 }

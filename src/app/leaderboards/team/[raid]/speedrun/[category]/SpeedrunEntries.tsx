@@ -2,24 +2,32 @@
 
 import { type QueryKey } from "@tanstack/react-query"
 import Image from "next/image"
-import { LeaderboardEntriesLoadingWrapper } from "~/app/leaderboards/LeaderboardEntriesLoadingWrapper"
+import { LeaderboardEntries } from "~/app/leaderboards/LeaderboardEntries"
+import { LeaderboardEntriesLoading } from "~/app/leaderboards/LeaderboardEntriesLoading"
 import { useLeaderboard } from "~/app/leaderboards/useLeaderboard"
+import { o } from "~/lib/o"
+import { buildSpeedrunComPageUrl } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunPlacementIcons, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
 import { getSpeedrunComLeaderboard } from "~/services/speedrun-com/getSpeedrunComLeaderboard"
-import { o } from "~/util/o"
 import { type LeaderboardEntry } from "../../../../LeaderboardEntries"
+import { SpeedrunComErrorState } from "./SpeedrunComErrorState"
+import { useSpeedrunBoardSelection } from "./useSpeedrunBoardSelection"
 
 export const SpeedrunEntries = (props: {
     raidPath: string
     category?: RTABoardCategory
     queryKey: QueryKey
 }) => {
+    const { selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
+    const boardUrl = buildSpeedrunComPageUrl(props.raidPath, props.category, selection).toString()
     const query = useLeaderboard({
-        queryKey: [...props.queryKey, 1],
+        queryKey: [...props.queryKey, selection, 1],
+        suspense: false,
         queryFn: () =>
             getSpeedrunComLeaderboard({
                 raid: props.raidPath,
-                category: props.category
+                category: props.category,
+                selection
             }),
         select: (
             data
@@ -59,18 +67,29 @@ export const SpeedrunEntries = (props: {
         }
     })
 
-    return (
-        <LeaderboardEntriesLoadingWrapper
-            {...query}
-            icons={o.mapValues(SpeedrunPlacementIcons.variants, (place, path) => (
-                <Image
-                    alt={place}
-                    src={SpeedrunPlacementIcons.base + path}
-                    unoptimized
-                    width={30}
-                    height={30}
-                />
-            ))}
+    const icons = o.mapValues(SpeedrunPlacementIcons.variants, (place, path) => (
+        <Image
+            alt={place}
+            src={SpeedrunPlacementIcons.base + path}
+            unoptimized
+            width={30}
+            height={30}
         />
-    )
+    ))
+
+    if (query.isError) {
+        return <SpeedrunComErrorState error={query.error} boardUrl={boardUrl} />
+    }
+
+    if (query.isFetching || query.isLoading) {
+        return <LeaderboardEntriesLoading />
+    }
+
+    if (!query.data?.length) {
+        return (
+            <p className="text-muted-foreground py-2 text-center text-sm">No runs on this board.</p>
+        )
+    }
+
+    return <LeaderboardEntries entries={query.data} icons={icons} />
 }

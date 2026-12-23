@@ -1,4 +1,4 @@
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
+import { Prisma } from "@prisma/client"
 import { z } from "zod"
 import { protectedProcedure } from "../../.."
 
@@ -23,7 +23,7 @@ export const removeProvider = protectedProcedure
                 }
             })
         } catch (e) {
-            if (e instanceof PrismaClientKnownRequestError && e.code === "P2025") {
+            if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
                 return
             }
 

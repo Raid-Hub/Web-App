@@ -2,11 +2,17 @@
 
 import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
+import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
+import { decodeHtmlEntities } from "~/lib/presentation/formatting"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
 import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bungie/hooks"
@@ -14,13 +20,9 @@ import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/ho
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/util/destiny"
-import { fixClanName } from "~/util/destiny/fixClanName"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
-import { decodeHtmlEntities } from "~/util/presentation/formatting"
-import { CommunityProfiles } from "./CommunityProfiles."
+import { PageHeader } from "~/shad/page-header"
 import { ProfileBadge } from "./ProfileBadge"
-import { UserCardSocials } from "./UserCardSocials"
+import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
 
 export function UserCard() {
@@ -77,7 +79,8 @@ export function UserCard() {
         return emblems?.emblemHash
     }, [destinyProfileQuery])
 
-    const emblemBannerUrl = bungieBannerEmblemUrl(useItemDefinition(emblemHash ?? -1))
+    const emblemDefinition = useItemDefinition(emblemHash ?? -1)
+    const emblemBannerUrl = bungieBannerEmblemUrl(emblemDefinition)
 
     const userInfo:
         | RaidHubPlayerInfo
@@ -115,6 +118,7 @@ export function UserCard() {
                 : null,
         [clan]
     )
+    const badges = raidHubUser?.badges.slice(0, 5) ?? []
     const isPrivate = "isPrivate" in userInfo && userInfo.isPrivate
 
     const [displayName, displayNameCode] = getBungieDisplayName(userInfo).split("#")
@@ -127,63 +131,84 @@ export function UserCard() {
             : Lock
 
     return (
-        <Card className="w-full">
+        <Card className="w-full gap-0">
+            <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
-                className="relative h-16 overflow-hidden bg-center object-cover p-0 md:h-24"
+                className="relative h-24 overflow-hidden bg-center object-cover p-0 md:h-30"
                 style={{
                     backgroundImage: `url(${emblemBannerUrl})`
                 }}>
-                {!!raidHubUser?.badges.length && (
-                    <div className="top-1/2 left-40 z-20 flex gap-4 border-1 bg-zinc-700/30 p-2 max-sm:h-16 md:absolute md:-translate-y-1/2 md:bg-zinc-700/50">
-                        {raidHubUser?.badges
-                            ?.slice(0, 5)
-                            .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
+                {emblemDefinition?.secondaryOverlay && (
+                    <Image
+                        src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
+                        alt=""
+                        aria-hidden
+                        width={96}
+                        height={96}
+                        unoptimized
+                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain brightness-0 drop-shadow-lg invert max-md:hidden"
+                    />
+                )}
+                {!!badges.length && (
+                    <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
+                        {badges.map(badge => (
+                            <ProfileBadge key={badge.id} {...badge} size={32} />
+                        ))}
                     </div>
                 )}
             </CardHeader>
 
-            <div className="flex w-full flex-col flex-wrap gap-x-6 gap-y-4 p-3 md:flex-row md:items-center">
-                {/* Profile Picture */}
+            <div className="flex w-full flex-col gap-4 p-4">
                 <div className="flex gap-4">
-                    <Avatar className="size-20 border-1 md:-mt-16 md:size-28">
+                    <Avatar className="border-line relative z-10 size-20 border md:-mt-12 md:size-28">
                         <AvatarImage src={icon} alt="profile picture" className="object-cover" />
                     </Avatar>
-
-                    {/* Name and clan */}
-                    <div className="flex flex-col items-start gap-1 p-1">
-                        <h1 className="flex items-center gap-2 text-2xl">
-                            {isPrivate && (
-                                <span
-                                    title="The owner of this profile has chosen to keep their activity history private."
-                                    aria-label="Private profile"
-                                    className="inline-flex">
-                                    <PrivacyLockIcon className="text-raidhub" />
+                    <PageHeader
+                        className="mb-0 min-w-0 flex-1 items-start"
+                        label={
+                            clan && (
+                                <Link
+                                    href={`/clan/${clan.groupId}`}
+                                    className="hover:text-foreground">
+                                    {clanTitle}
+                                </Link>
+                            )
+                        }
+                        title={
+                            <span className="flex items-center gap-2">
+                                {isPrivate && (
+                                    <span
+                                        title="The owner of this profile has chosen to keep their activity history private."
+                                        aria-label="Private profile"
+                                        className="inline-flex">
+                                        <PrivacyLockIcon className="text-raidhub size-5" />
+                                    </span>
+                                )}
+                                <span className="min-w-0 break-words">
+                                    {displayName}
+                                    {displayNameCode && (
+                                        <span className="text-subtle font-normal">
+                                            #{displayNameCode}
+                                        </span>
+                                    )}
                                 </span>
-                            )}
-                            <span>
-                                {displayName}
-                                {displayNameCode && (
-                                    <span className="text-secondary font-normal">
-                                        #{displayNameCode}
+                                {!!badges.length && (
+                                    <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
+                                        {badges.map(badge => (
+                                            <ProfileBadge key={badge.id} {...badge} size={28} />
+                                        ))}
                                     </span>
                                 )}
                             </span>
-                        </h1>
-                        {clan && (
-                            <div className="m-0.5 text-lg">
-                                <Link href={`/clan/${clan.groupId}`} className="text-secondary">
-                                    {clanTitle}
-                                </Link>
-                            </div>
-                        )}
-                    </div>
+                        }
+                        actions={<ProfileLinks className="max-md:hidden" />}
+                    />
                 </div>
 
+                <ProfileLinks className="md:hidden" />
+
                 <UserRanks />
-                <div className="space-y-4">
-                    <CommunityProfiles />
-                    <UserCardSocials />
-                </div>
             </div>
         </Card>
     )
