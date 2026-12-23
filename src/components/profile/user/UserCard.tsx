@@ -4,13 +4,13 @@ import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { useMemo } from "react"
+import { useMemo, type CSSProperties } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { bungieBannerEmblemUrl, bungieEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
@@ -148,10 +148,13 @@ export function UserCard() {
         <Card className="w-full gap-0">
             <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
-                className="relative h-24 overflow-hidden bg-center object-cover p-0 md:h-30"
-                style={{
-                    backgroundImage: `url(${emblemBannerUrl})`
-                }}>
+                className="relative aspect-[474/96] overflow-hidden bg-(image:--emblem-nameplate) bg-cover bg-center p-0 md:aspect-auto md:h-30 md:bg-(image:--emblem-banner) md:bg-auto"
+                style={
+                    {
+                        "--emblem-nameplate": `url(${bungieEmblemUrl(emblemDefinition)})`,
+                        "--emblem-banner": `url(${emblemBannerUrl})`
+                    } as CSSProperties
+                }>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
                 {emblemDefinition?.secondaryOverlay && (
                     <Image
