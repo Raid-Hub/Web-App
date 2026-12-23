@@ -128,7 +128,9 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
                 {
                     player: bestKDPlayer,
                     value: bestKd.toFixed(2),
-                    shareLabel: formatKdRelativeToAveragePercentage(bestKd, totalKd) ?? undefined
+                    shareLabel:
+                        formatKdRelativeToAveragePercentage(bestKd, playerMergedStats.values()) ??
+                        undefined
                 }
             ]
         },
