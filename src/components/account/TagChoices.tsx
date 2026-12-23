@@ -222,15 +222,17 @@ function TagChoiceRow({
 
     return (
         <li className="border-line flex flex-col gap-2 border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-3">
                 <h4>
                     <Badge variant="orange" className="uppercase">
                         {label}
                     </Badge>
                 </h4>
-                {choice.isOnlyClear && (
-                    <span className="text-muted-foreground text-xs">{t("onlyClear")}</span>
-                )}
+                <span className="text-muted-foreground text-sm tabular-nums">
+                    {t(choice.candidates.length === 1 ? "optionsOne" : "optionsOther", {
+                        count: choice.candidates.length
+                    })}
+                </span>
             </div>
             <ul>
                 <CandidateRow

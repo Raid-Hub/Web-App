@@ -6,7 +6,6 @@
     "useFirst": "Use the first clear",
     "inUse": "Used on your profile",
     "use": "Use this clear",
-    "onlyClear": "Only qualifying clear",
     "loadingTeam": "Loading team…",
     "teamError": "Could not load this team.",
     "yourCharacters": "You",
@@ -19,5 +18,7 @@
     "completed": "Completed",
     "first": "First",
     "manual": "Your choice",
-    "viewClear": "View clear"
+    "viewClear": "View clear",
+    "optionsOne": "{count} clear",
+    "optionsOther": "{count} clears to choose from"
 }
