@@ -4,6 +4,7 @@ import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { useRaidNames } from "~/hooks/useRaidNames"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
 import { formatTimeRangeParts } from "~/lib/pgcr/time-range-title"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -36,6 +37,7 @@ const StatusIcon = ({
 
 export const PGCRHeader = () => {
     const { data } = usePGCRContext()
+    const raidNames = useRaidNames()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-header", header)
     const startDate = new Date(data.dateStarted)
@@ -62,7 +64,10 @@ export const PGCRHeader = () => {
                     label={<PGCRDate />}
                     title={
                         <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-                            {getPgcrDisplayTitle(data.metadata)}
+                            {getPgcrDisplayTitle({
+                                ...data.metadata,
+                                activityName: raidNames.localize(data.metadata.activityName)
+                            })}
                             {data.completed ? (
                                 <StatusIcon
                                     note={t("status.cleared")}

@@ -11,6 +11,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
+import { useRaidNames } from "~/hooks/useRaidNames"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -51,6 +52,7 @@ const LatestRaidCard = ({
 }) => {
     const { locale } = useLocale()
     const { t } = useTranslations("profile-activity", profileActivity)
+    const raidNames = useRaidNames()
     const { pantheonVersions } = useRaidHubManifest()
     const { data: latestActivity } = useRaidHubInstance(instanceId, {
         suspense: true
@@ -89,7 +91,7 @@ const LatestRaidCard = ({
     }
 
     const isPantheon = pantheonVersions.includes(latestActivity.versionId)
-    const activityName = latestActivity.metadata.activityName
+    const activityName = raidNames.localize(latestActivity.metadata.activityName)
     const profilePlayer = latestActivity.players.find(
         p => p.playerInfo.membershipId === destinyMembershipId
     )

@@ -1,6 +1,8 @@
 import { getPantheonDisplayName } from "~/lib/pgcr/formatting"
 import { Tag } from "~/models/tag"
 
+const LAST_WISH_ACTIVITY_ID = 4
+
 export type ActivityDisplayInput = {
     activityId: number
     playerCount: number
@@ -57,7 +59,7 @@ export const getActivityDisplayParts = (
     const tags: string[] = []
 
     const wishWall =
-        activityName === "Last Wish" &&
+        activity.activityId === LAST_WISH_ACTIVITY_ID &&
         activity.playerCount <= 2 &&
         activity.fresh &&
         activity.completed
