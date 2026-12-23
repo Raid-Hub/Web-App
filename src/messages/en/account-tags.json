@@ -12,12 +12,12 @@
     "yourCharacters": "You",
     "flawless": "Flawless",
     "fresh": "Fresh",
-    "tagsOne": "{count} tag",
-    "tagsOther": "{count} tags",
     "searchClears": "Search by teammate or class",
     "noMatches": "No clear matches your search.",
     "searchingTeams": "Searching teams… {loaded} of {total}",
     "duration": "Time",
     "completed": "Completed",
-    "automatic": "Automatic"
+    "automatic": "Automatic",
+    "manual": "Your choice",
+    "viewClear": "View clear"
 }

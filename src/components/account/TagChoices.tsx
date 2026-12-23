@@ -89,7 +89,7 @@ export function TagChoices({ destinyMembershipId }: Props) {
                         name={getActivityDefinition(raidId)?.name}
                         activityId={raidId}
                         versionId={tags[0].selected.versionId}
-                        tagCount={tags.length}>
+                        tags={tags}>
                         {tags.map(choice => (
                             <TagChoiceRow
                                 key={`${choice.raidId}-${choice.category}`}
@@ -121,16 +121,15 @@ function RaidGroup({
     name,
     activityId,
     versionId,
-    tagCount,
+    tags,
     children
 }: {
     name: string | undefined
     activityId: number
     versionId: number
-    tagCount: number
+    tags: readonly TagChoice[]
     children: ReactNode
 }) {
-    const { t } = useTranslations("account-tags", accountTags)
     const [open, setOpen] = useState(false)
 
     return (
@@ -140,7 +139,7 @@ function RaidGroup({
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpen(v => !v)}
-                    className="border-line relative flex h-16 w-full items-center justify-between gap-2 overflow-hidden border px-3 text-left">
+                    className="border-line relative flex min-h-20 w-full items-center justify-between gap-2 overflow-hidden border px-3 py-2 text-left">
                     <CloudflareActivitySplash
                         activityId={activityId}
                         versionId={versionId}
@@ -150,19 +149,41 @@ function RaidGroup({
                         className="object-cover object-[center_30%] opacity-80"
                     />
                     <span className="from-background/95 via-background/60 absolute inset-0 bg-gradient-to-r to-transparent" />
-                    <span className="relative text-base font-semibold">{name}</span>
-                    <span className="text-muted-foreground relative flex items-center gap-2 text-xs">
-                        {t(tagCount === 1 ? "tagsOne" : "tagsOther", { count: tagCount })}
-                        <ChevronDown
-                            className={cn("size-4 transition-transform", open && "rotate-180")}
-                            aria-hidden
-                        />
+                    <span className="relative flex min-w-0 flex-col gap-1">
+                        <span className="text-lg font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
+                            {name}
+                        </span>
+                        <span className="flex flex-wrap gap-1">
+                            {tags.map(choice => (
+                                <TagPill key={choice.category} choice={choice} />
+                            ))}
+                        </span>
                     </span>
+                    <ChevronDown
+                        className={cn(
+                            "relative size-5 shrink-0 transition-transform",
+                            open && "rotate-180"
+                        )}
+                        aria-hidden
+                    />
                 </button>
             </h3>
             {open && <ul className="flex flex-col gap-3">{children}</ul>}
         </li>
     )
+}
+
+function TagPill({ choice }: { choice: TagChoice }) {
+    const label = useAttributedRaidName(choice.selected, {
+        excludeRaidName: true,
+        includeFresh: true
+    })
+
+    return label ? (
+        <span className="border-line flex items-center border bg-black/50 px-1.5 py-0.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
+            {label}
+        </span>
+    ) : null
 }
 
 function TagChoiceRow({
@@ -181,15 +202,19 @@ function TagChoiceRow({
     const [debouncedQuery] = useDebounce(query, 300)
     const getCharacterClass = useGetCharacterClass()
     const isSearching = debouncedQuery.trim() !== ""
+    const others = useMemo(
+        () => choice.candidates.filter(c => c.instanceId !== choice.selected.instanceId),
+        [choice.candidates, choice.selected.instanceId]
+    )
     const teams = useTagCandidateTeams(
-        useMemo(() => choice.candidates.map(c => c.instanceId), [choice.candidates]),
+        useMemo(() => others.map(c => c.instanceId), [others]),
         isSearching
     )
     const search = useMemo(
         () => new TagClearSearch(destinyMembershipId, hash => getCharacterClass(hash)[1]),
         [destinyMembershipId, getCharacterClass]
     )
-    const found = search.search(choice.candidates, teams, debouncedQuery)
+    const found = search.search(others, teams, debouncedQuery)
     const label = useAttributedRaidName(choice.selected, {
         excludeRaidName: true,
         includeFresh: true
@@ -203,20 +228,20 @@ function TagChoiceRow({
                         {label}
                     </Badge>
                 </h4>
-                {choice.isOnlyClear ? (
+                {choice.isOnlyClear && (
                     <span className="text-muted-foreground text-xs">{t("onlyClear")}</span>
-                ) : (
-                    choice.isOverridden && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={isSaving}
-                            onClick={() => onChoose(null)}>
-                            {t("useAutomatic")}
-                        </Button>
-                    )
                 )}
             </div>
+            <ul>
+                <CandidateRow
+                    primary
+                    candidate={choice.selected}
+                    destinyMembershipId={destinyMembershipId}
+                    isAutomatic={!choice.isOverridden}
+                    isSaving={isSaving}
+                    onChoose={() => onChoose(null)}
+                />
+            </ul>
             {!choice.isOnlyClear && (
                 <Input
                     type="search"
@@ -238,9 +263,7 @@ function TagChoiceRow({
                         key={candidate.instanceId}
                         candidate={candidate}
                         destinyMembershipId={destinyMembershipId}
-                        isSelected={candidate.instanceId === choice.selected.instanceId}
                         isAutomatic={candidate.instanceId === choice.automatic.instanceId}
-                        canChoose={!choice.isOnlyClear}
                         isSaving={isSaving}
                         onChoose={() => onChoose(candidate.instanceId)}
                     />
@@ -251,24 +274,22 @@ function TagChoiceRow({
 }
 
 function CandidateRow({
+    primary = false,
     candidate,
     destinyMembershipId,
-    isSelected,
     isAutomatic,
-    canChoose,
     isSaving,
     onChoose
 }: {
+    primary?: boolean
     candidate: RaidHubInstanceForPlayer
     destinyMembershipId: string
-    isSelected: boolean
     isAutomatic: boolean
-    canChoose: boolean
     isSaving: boolean
     onChoose: () => void
 }) {
     const { t } = useTranslations("account-tags", accountTags)
-    const [seen, setSeen] = useState(false)
+    const [seen, setSeen] = useState(primary)
     const rowRef = useRef<HTMLLIElement>(null)
     const completed = new Date(candidate.dateCompleted)
 
@@ -287,7 +308,7 @@ function CandidateRow({
             ref={rowRef}
             className={cn(
                 "border-line flex flex-col gap-2 border p-2",
-                isSelected && "border-foreground bg-white/5"
+                primary && "border-foreground bg-white/5 p-3"
             )}>
             <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1">
                 <div className="flex flex-col">
@@ -316,16 +337,32 @@ function CandidateRow({
                         {candidate.flawless && <Badge variant="yellow">{t("flawless")}</Badge>}
                         {candidate.fresh && <Badge variant="green">{t("fresh")}</Badge>}
                         {isAutomatic && <Badge variant="grey">{t("automatic")}</Badge>}
+                        {primary && !isAutomatic && <Badge variant="grey">{t("manual")}</Badge>}
                     </div>
                 </div>
-                {canChoose &&
-                    (isSelected ? (
+                {primary ? (
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <Badge variant="secondary">{t("inUse")}</Badge>
-                    ) : (
-                        <Button size="sm" variant="outline" disabled={isSaving} onClick={onChoose}>
-                            {t("use")}
-                        </Button>
-                    ))}
+                        {!isAutomatic && (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={isSaving}
+                                onClick={onChoose}>
+                                {t("useAutomatic")}
+                            </Button>
+                        )}
+                        <Link
+                            href={`/pgcr/${candidate.instanceId}`}
+                            className="text-hyperlink text-xs hover:underline">
+                            {t("viewClear")}
+                        </Link>
+                    </div>
+                ) : (
+                    <Button size="sm" variant="outline" disabled={isSaving} onClick={onChoose}>
+                        {t("use")}
+                    </Button>
+                )}
             </div>
             {seen && (
                 <CandidateTeam

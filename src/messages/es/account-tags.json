@@ -12,12 +12,12 @@
     "yourCharacters": "Tú",
     "flawless": "Flawless",
     "fresh": "Fresh",
-    "tagsOne": "{count} etiqueta",
-    "tagsOther": "{count} etiquetas",
     "searchClears": "Buscar por compañero o clase",
     "noMatches": "Ningún clear coincide con tu búsqueda.",
     "searchingTeams": "Buscando equipos… {loaded} de {total}",
     "duration": "Tiempo",
     "completed": "Completado",
-    "automatic": "Automático"
+    "automatic": "Automático",
+    "manual": "Tu elección",
+    "viewClear": "Ver clear"
 }
