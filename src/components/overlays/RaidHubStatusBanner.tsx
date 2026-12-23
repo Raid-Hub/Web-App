@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidHubStatus } from "~/services/raidhub/useRaidHubStatus"
 import {
     RaidHubAtlasBannerInner,
@@ -10,6 +11,7 @@ import {
 } from "./RaidHubStatusBannerContent"
 
 export const RaidHubStatusBanner = () => {
+    const { t } = useTranslations()
     const statusQuery = useRaidHubStatus()
 
     const atlasStatus = useMemo((): AtlasState => {
@@ -23,7 +25,7 @@ export const RaidHubStatusBanner = () => {
                 if (!atlas.medianSecondsBehindNow) {
                     return {
                         status: "error",
-                        reason: "Invalid API response"
+                        reason: t("raidhubStatus.invalidApiResponse")
                     }
                 } else if (atlas.medianSecondsBehindNow < 100) {
                     return {
@@ -49,15 +51,15 @@ export const RaidHubStatusBanner = () => {
                 return {
                     status: "alert",
                     lastCompletedDate: new Date(atlas.latestResolvedInstance.dateCompleted),
-                    reason: "Crawler Offline"
+                    reason: t("raidhubStatus.crawlerOffline")
                 }
             default:
                 return {
                     status: "error",
-                    reason: "Unknown Atlas state"
+                    reason: t("raidhubStatus.unknownAtlasState")
                 }
         }
-    }, [statusQuery])
+    }, [statusQuery, t])
 
     const floodgatesStatus = useMemo((): FloodgatesState => {
         if (statusQuery.isLoading) return { status: "loading" }
@@ -109,10 +111,10 @@ export const RaidHubStatusBanner = () => {
             default:
                 return {
                     status: "error",
-                    reason: "Unknown Floodgates state"
+                    reason: t("raidhubStatus.unknownFloodgatesState")
                 }
         }
-    }, [statusQuery])
+    }, [statusQuery, t])
 
     return (
         <div className="relative w-full">

@@ -3,10 +3,12 @@
 import { AnimatePresence, m } from "framer-motion"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { Button } from "~/shad/button"
 
 export const DonationBanner = () => {
+    const { t, rich } = useTranslations()
     const [isMounted, setIsMounted] = useState(false)
     useEffect(() => setIsMounted(true), [])
 
@@ -44,17 +46,16 @@ export const DonationBanner = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 50 }}
                     transition={{ duration: 0.5, delay: 1 }}>
-                    <h3 className="mb-2 text-lg font-semibold">Support RaidHub</h3>
+                    <h3 className="mb-2 text-lg font-semibold">{t("donationBanner.title")}</h3>
                     <p className="text-muted-foreground mb-4">
-                        RaidHub is committed to operating <u>ad-free</u> and remaining free to use.
-                        If you enjoy using RaidHub and would like to see it continue to be
-                        maintained, please consider supporting us by becoming a member or tipping us
-                        on Ko-fi.
+                        {rich("donationBanner.body", {
+                            adFree: <u>{t("donationBanner.adFree")}</u>
+                        })}
                     </p>
                     <div className="flex items-stretch gap-2">
                         <Button size="sm" className="flex-1" asChild>
                             <Link href="https://ko-fi.com/raidhub" target="_blank">
-                                Support RaidHub
+                                {t("donationBanner.support")}
                             </Link>
                         </Button>
                         <Button
@@ -65,7 +66,7 @@ export const DonationBanner = () => {
                                 setKofiBannerDismissDate(new Date().toISOString())
                                 setKofiBannerNotShown(0)
                             }}>
-                            Not Today
+                            {t("donationBanner.dismiss")}
                         </Button>
                     </div>
                 </m.div>

@@ -48,6 +48,10 @@ Gotchas outside those scripts:
 - Secrets live in the host's env store, never in source or `next.config.js` defaults.
 - Required environment variables are declared in `src/lib/server/env.ts`; `bun run build` checks them first (`scripts/check-env.ts`) and the server checks them at startup (`src/instrumentation.ts`). Add a new required variable to that schema.
 
+## Adding translated text
+
+User-visible text in shared chrome comes from message keys, not string literals. English is the source: add the key to `src/messages/en.json` (named by place and meaning, such as `footer.privacy`; use `{name}` placeholders), then the same key with the same placeholders to every other file in `src/messages/`. Read it with `useTranslations()` (`t` for strings, `rich` when a placeholder holds an element); server components use `<Translated messageKey=... />`. `bun run test` fails if a catalog is missing or has an extra key, or if a message's placeholders differ from English. Destiny item, activity and raid names are not catalog text; they come from the manifest language.
+
 ## Adding a profile setting
 
 Follow #577; the emblem selector (#244) is the reference. A nullable column on `Profile` (own migration, `bun migrate:drift` clean), a new optional field on `user.updateProfile`, validation and the write in `ProfileSettings` (`src/lib/server/profiles`), parsing into a typed value in `ProfileDirectory.findUnique`, and the editor in `src/components/account`. Null means today's behavior.

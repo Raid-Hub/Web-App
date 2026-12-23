@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
+import { SiteLanguageProvider, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { captureClientException } from "~/lib/sentry/capture"
 import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
@@ -28,18 +29,28 @@ export default function GlobalError({
     return (
         <html className="dark">
             <body className="bg-background text-foreground m-0 font-[Manrope,sans-serif]">
-                <PageWrapper>
-                    <PageHeader
-                        label="Error"
-                        title="Something went wrong!"
-                        actions={
-                            <Button variant="outline" size="sm" onClick={() => reset()}>
-                                Try again
-                            </Button>
-                        }
-                    />
-                </PageWrapper>
+                <SiteLanguageProvider>
+                    <GlobalErrorContent reset={reset} />
+                </SiteLanguageProvider>
             </body>
         </html>
+    )
+}
+
+function GlobalErrorContent({ reset }: { reset: () => void }) {
+    const { t } = useTranslations()
+
+    return (
+        <PageWrapper>
+            <PageHeader
+                label={t("errorPage.label")}
+                title={t("errorPage.title")}
+                actions={
+                    <Button variant="outline" size="sm" onClick={() => reset()}>
+                        {t("errorPage.tryAgain")}
+                    </Button>
+                }
+            />
+        </PageWrapper>
     )
 }

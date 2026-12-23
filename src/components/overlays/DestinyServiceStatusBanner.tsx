@@ -3,6 +3,7 @@
 import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
@@ -73,13 +74,17 @@ export const DestinyServiceStatusBanner = () => {
     )
 }
 
-const Destiny2OfflineBanner = () => (
-    <Alert variant="info" className="w-full max-w-full overflow-auto">
-        Destiny 2 game servers are currently offline.
-    </Alert>
-)
+const Destiny2OfflineBanner = () => {
+    const { t } = useTranslations()
+    return (
+        <Alert variant="info" className="w-full max-w-full overflow-auto">
+            {t("destinyStatus.offline")}
+        </Alert>
+    )
+}
 
 const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
+    const { t } = useTranslations()
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
         <Alert
@@ -89,7 +94,9 @@ const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
             className="w-full max-w-full overflow-auto">
             <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />
-                <div className="mt-1 text-sm">Posted {formattedTimeSince(timestamp)}</div>
+                <div className="mt-1 text-sm">
+                    {t("destinyStatus.posted", { time: formattedTimeSince(timestamp) })}
+                </div>
             </Link>
         </Alert>
     )

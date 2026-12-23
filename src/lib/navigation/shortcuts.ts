@@ -1,3 +1,5 @@
+import { type MessageKey } from "~/lib/i18n/translator"
+
 export type ProfileTab = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
 const RESERVED_TOP_LEVEL_SEGMENTS = new Set([
@@ -81,13 +83,13 @@ export function shouldIgnoreKeyboardShortcut(event: KeyboardEvent): boolean {
 }
 
 export const KEYBOARD_SHORTCUTS = [
-    { label: "Search", keys: ["mod", "K"] },
-    { label: "Home", keys: ["mod", "shift", "H"] },
-    { label: "My profile", keys: ["mod", "shift", "M"] },
-    { label: "Teammates", keys: ["mod", "shift", "T"] },
-    { label: "Instance Finder", keys: ["mod", "shift", "I"] },
-    { label: "Keyboard shortcuts", keys: ["mod", "/"] },
-    { label: "Previous player (or ↑)", keys: ["←"] },
-    { label: "Next player (or ↓)", keys: ["→"] },
-    { label: "Close player panel", keys: ["Esc"] }
-] as const
+    { labelKey: "shortcuts.search", keys: ["mod", "K"] },
+    { labelKey: "shortcuts.home", keys: ["mod", "shift", "H"] },
+    { labelKey: "shortcuts.myProfile", keys: ["mod", "shift", "M"] },
+    { labelKey: "shortcuts.teammates", keys: ["mod", "shift", "T"] },
+    { labelKey: "shortcuts.instanceFinder", keys: ["mod", "shift", "I"] },
+    { labelKey: "shortcuts.keyboardShortcuts", keys: ["mod", "/"] },
+    { labelKey: "shortcuts.previousPlayer", keys: ["←"] },
+    { labelKey: "shortcuts.nextPlayer", keys: ["→"] },
+    { labelKey: "shortcuts.closePlayerPanel", keys: ["Esc"] }
+] as const satisfies readonly { labelKey: MessageKey; keys: readonly string[] }[]

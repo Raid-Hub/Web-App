@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { Button } from "~/components/ui/button"
 import {
     Dialog,
@@ -17,23 +18,32 @@ import {
     SelectTrigger,
     SelectValue
 } from "~/components/ui/select"
+import { SITE_LANGUAGES, SiteLanguages, type SiteLanguage } from "~/lib/i18n/siteLanguages"
+import { type MessageKey } from "~/lib/i18n/translator"
 import {
     AppearanceSettings,
     DOT_KINDS,
     MANIFEST_LANGUAGES,
     MANIFEST_LANGUAGE_LABELS,
     THEME_IDS,
-    THEME_LABELS,
-    type DotKind
+    type DotKind,
+    type ThemeId
 } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
 
-const DOT_LABELS: Record<DotKind, string> = {
-    success: "Complete",
-    fail: "Incomplete",
-    flawless: "Flawless completion",
-    taxi: "Completed without this player",
-    blacklisted: "Blacklisted"
+const DOT_LABEL_KEYS: Record<DotKind, MessageKey> = {
+    success: "appearance.dots.success",
+    fail: "appearance.dots.fail",
+    flawless: "appearance.dots.flawless",
+    taxi: "appearance.dots.taxi",
+    blacklisted: "appearance.dots.blacklisted"
+}
+
+const THEME_LABEL_KEYS: Record<Exclude<ThemeId, "default">, MessageKey> = {
+    midnight: "appearance.theme.midnight",
+    forest: "appearance.theme.forest",
+    crimson: "appearance.theme.crimson",
+    mono: "appearance.theme.mono"
 }
 
 const BROWSER_LANGUAGE = "browser"
@@ -44,10 +54,16 @@ export default function AppearanceDialog(props: {
 }) {
     const [settings, setSettings] = useState(() => AppearanceSettings.read())
     const { browserManifestLanguage } = useLocale()
+    const { t } = useTranslations()
 
     useEffect(() => {
         if (props.open) setSettings(AppearanceSettings.read())
     }, [props.open])
+
+    const siteLanguageOption = (id: SiteLanguage) =>
+        SiteLanguages.machineTranslated[id]
+            ? `${SiteLanguages.labels[id]} (${t("appearance.siteLanguage.machineTranslated")})`
+            : SiteLanguages.labels[id]
 
     const update = (next: typeof settings) => {
         setSettings(next)
@@ -58,17 +74,15 @@ export default function AppearanceDialog(props: {
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
             <DialogContent className="max-h-[90svh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Appearance</DialogTitle>
-                    <DialogDescription>
-                        Saved in this browser only. Nobody else sees these choices.
-                    </DialogDescription>
+                    <DialogTitle>{t("appearance.title")}</DialogTitle>
+                    <DialogDescription>{t("appearance.description")}</DialogDescription>
                 </DialogHeader>
 
                 <section aria-labelledby="appearance-theme" className="space-y-2">
                     <h3
                         id="appearance-theme"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        Theme
+                        {t("appearance.theme.heading")}
                     </h3>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                         {THEME_IDS.map(id => (
@@ -87,7 +101,7 @@ export default function AppearanceDialog(props: {
                                     style={{ backgroundImage: "var(--site-gradient)" }}>
                                     <span className="bg-logo h-1 w-full" />
                                 </span>
-                                {THEME_LABELS[id]}
+                                {id === "default" ? "RaidHub" : t(THEME_LABEL_KEYS[id])}
                             </button>
                         ))}
                     </div>
@@ -98,7 +112,7 @@ export default function AppearanceDialog(props: {
                         <h3
                             id="appearance-dots"
                             className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                            Dot colors
+                            {t("appearance.dots.heading")}
                         </h3>
                         <Button
                             type="button"
@@ -106,7 +120,7 @@ export default function AppearanceDialog(props: {
                             size="sm"
                             disabled={!Object.keys(settings.dotColors).length}
                             onClick={() => update({ ...settings, dotColors: {} })}>
-                            Reset all
+                            {t("appearance.dots.resetAll")}
                         </Button>
                     </div>
                     <ul className="space-y-2">
@@ -114,7 +128,9 @@ export default function AppearanceDialog(props: {
                             <li key={kind} className="flex items-center gap-3 text-sm">
                                 <input
                                     type="color"
-                                    aria-label={`${DOT_LABELS[kind]} dot color`}
+                                    aria-label={t("appearance.dots.colorLabel", {
+                                        kind: t(DOT_LABEL_KEYS[kind])
+                                    })}
                                     className="h-8 w-10 cursor-pointer border-0 bg-transparent p-0"
                                     value={
                                         settings.dotColors[kind] ??
@@ -130,7 +146,7 @@ export default function AppearanceDialog(props: {
                                         )
                                     }
                                 />
-                                <span className="flex-1">{DOT_LABELS[kind]}</span>
+                                <span className="flex-1">{t(DOT_LABEL_KEYS[kind])}</span>
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -139,7 +155,7 @@ export default function AppearanceDialog(props: {
                                     onClick={() =>
                                         update(AppearanceSettings.withoutDotColor(settings, kind))
                                     }>
-                                    Reset
+                                    {t("appearance.dots.reset")}
                                 </Button>
                             </li>
                         ))}
@@ -150,7 +166,7 @@ export default function AppearanceDialog(props: {
                     <h3
                         id="appearance-layout"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        Profile layout
+                        {t("appearance.layout.heading")}
                     </h3>
                     <label className="flex items-center gap-3 text-sm">
                         <input
@@ -160,7 +176,7 @@ export default function AppearanceDialog(props: {
                                 update({ ...settings, profileCompact: event.target.checked })
                             }
                         />
-                        <span>Compact raid cards (four per row on wide screens)</span>
+                        <span>{t("appearance.layout.compact")}</span>
                     </label>
                     <label className="flex items-center gap-3 text-sm">
                         <input
@@ -170,15 +186,42 @@ export default function AppearanceDialog(props: {
                                 update({ ...settings, profileFullWidth: event.target.checked })
                             }
                         />
-                        <span>Use the full screen width</span>
+                        <span>{t("appearance.layout.fullWidth")}</span>
                     </label>
+                </section>
+
+                <section aria-labelledby="appearance-site-language" className="space-y-2">
+                    <h3
+                        id="appearance-site-language"
+                        className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                        {t("appearance.siteLanguage.heading")}
+                    </h3>
+                    <Select
+                        value={settings.siteLanguage ?? "en"}
+                        onValueChange={value =>
+                            update({ ...settings, siteLanguage: SiteLanguages.parse(value) })
+                        }>
+                        <SelectTrigger
+                            aria-labelledby="appearance-site-language"
+                            className="border-line w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {SITE_LANGUAGES.map(id => (
+                                <SelectItem key={id} value={id}>
+                                    {siteLanguageOption(id)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <p className="text-subtle text-xs">{t("appearance.siteLanguage.note")}</p>
                 </section>
 
                 <section aria-labelledby="appearance-language" className="space-y-2">
                     <h3
                         id="appearance-language"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        Destiny language
+                        {t("appearance.destinyLanguage.heading")}
                     </h3>
                     <Select
                         value={settings.manifestLanguage ?? BROWSER_LANGUAGE}
@@ -196,8 +239,9 @@ export default function AppearanceDialog(props: {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={BROWSER_LANGUAGE}>
-                                Match my browser (
-                                {MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]})
+                                {t("appearance.destinyLanguage.matchBrowser", {
+                                    language: MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]
+                                })}
                             </SelectItem>
                             {MANIFEST_LANGUAGES.map(id => (
                                 <SelectItem key={id} value={id}>
@@ -206,9 +250,7 @@ export default function AppearanceDialog(props: {
                             ))}
                         </SelectContent>
                     </Select>
-                    <p className="text-subtle text-xs">
-                        Language of weapon, activity and item names from Destiny.
-                    </p>
+                    <p className="text-subtle text-xs">{t("appearance.destinyLanguage.note")}</p>
                 </section>
             </DialogContent>
         </Dialog>

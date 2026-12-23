@@ -1,10 +1,12 @@
 "use client"
 
 import { Search } from "lucide-react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { Button } from "~/shad/button"
 import { useSearchContext } from "../search/search-provider"
 
 export const HomeSearchButton = () => {
+    const { t } = useTranslations()
     const [, setOpen] = useSearchContext()
     return (
         <Button
@@ -16,7 +18,7 @@ export const HomeSearchButton = () => {
                 setOpen(true)
             }}>
             <Search className="size-5" />
-            Search for a Guardian
+            {t("home.searchButton")}
         </Button>
     )
 }

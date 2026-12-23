@@ -1,6 +1,7 @@
 "use client"
 
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { KEYBOARD_SHORTCUTS } from "~/lib/navigation/shortcuts"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/shad/dialog"
 
@@ -31,25 +32,22 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
 
 export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
     const { device } = useLocale()
+    const { t } = useTranslations()
     const modKey = device.isApple ? "⌘" : "Ctrl"
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Keyboard shortcuts</DialogTitle>
-                    <DialogDescription>
-                        On a profile page, Teammates and Instance Finder switch tabs. Elsewhere,
-                        they open your profile on that tab. With a player open on a PGCR, the arrow
-                        keys switch players in list order.
-                    </DialogDescription>
+                    <DialogTitle>{t("shortcuts.title")}</DialogTitle>
+                    <DialogDescription>{t("shortcuts.description")}</DialogDescription>
                 </DialogHeader>
                 <ul className="space-y-2">
                     {KEYBOARD_SHORTCUTS.map(shortcut => (
                         <li
-                            key={shortcut.label}
+                            key={shortcut.labelKey}
                             className="flex items-center justify-between gap-4 text-sm">
-                            <span>{shortcut.label}</span>
+                            <span>{t(shortcut.labelKey)}</span>
                             <ShortcutKeys keys={shortcut.keys} modKey={modKey} />
                         </li>
                     ))}

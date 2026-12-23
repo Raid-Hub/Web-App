@@ -10,48 +10,58 @@ import {
     type LucideIcon
 } from "lucide-react"
 import Link from "next/link"
+import { Translated } from "~/components/providers/Translated"
+import { type MessageKey } from "~/lib/i18n/translator"
 import { cn } from "~/lib/tw"
 import { Button } from "~/shad/button"
 
-type QuickLink = { title: string; href: string; icon: LucideIcon }
+type QuickLink = { title: MessageKey; href: string; icon: LucideIcon }
 
-const navGroups: { label: string; links: QuickLink[] }[] = [
+const navGroups: { label: MessageKey; links: QuickLink[] }[] = [
     {
-        label: "Global leaderboards",
+        label: "home.quickLinks.globalLeaderboards",
         links: [
             {
-                title: "World First Rankings",
+                title: "home.quickLinks.worldFirstRankings",
                 href: "/leaderboards/individual/global/world-first-rankings",
                 icon: ChartNoAxesColumnDecreasing
             },
             {
-                title: "Full Clears",
+                title: "home.quickLinks.fullClears",
                 href: "/leaderboards/individual/global/full-clears",
                 icon: ChartBarBig
             },
             {
-                title: "Clears",
+                title: "home.quickLinks.clears",
                 href: "/leaderboards/individual/global/clears",
                 icon: ChartBarDecreasing
             },
             {
-                title: "Sherpas",
+                title: "home.quickLinks.sherpas",
                 href: "/leaderboards/individual/global/sherpas",
                 icon: HeartHandshake
             },
             {
-                title: "In Raid Time",
+                title: "home.quickLinks.inRaidTime",
                 href: "/leaderboards/individual/global/in-raid-time",
                 icon: Hourglass
             }
         ]
     },
     {
-        label: "Community and stats",
+        label: "home.quickLinks.communityAndStats",
         links: [
-            { title: "Clans", href: "/clans", icon: Users },
-            { title: "Weapon Meta", href: "/analytics/weapon-meta", icon: ChartNoAxesCombined },
-            { title: "Player Population", href: "/analytics/player-population", icon: ChartSpline }
+            { title: "home.quickLinks.clans", href: "/clans", icon: Users },
+            {
+                title: "home.quickLinks.weaponMeta",
+                href: "/analytics/weapon-meta",
+                icon: ChartNoAxesCombined
+            },
+            {
+                title: "home.quickLinks.playerPopulation",
+                href: "/analytics/player-population",
+                icon: ChartSpline
+            }
         ]
     }
 ]
@@ -59,14 +69,17 @@ const navGroups: { label: string; links: QuickLink[] }[] = [
 export const HomeQuickLinks = ({ className }: { className?: string }) => {
     return (
         <nav
-            aria-label="Quick access"
+            aria-labelledby="home-quick-links"
             className={cn("border-line divide-line flex flex-col divide-y border-t", className)}>
+            <span id="home-quick-links" className="sr-only">
+                <Translated messageKey="home.quickLinks.label" />
+            </span>
             {navGroups.map(group => (
                 <div
                     key={group.label}
                     className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:gap-4">
                     <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
-                        {group.label}
+                        <Translated messageKey={group.label} />
                     </span>
                     <ul className="flex flex-wrap gap-2">
                         {group.links.map(link => (
@@ -74,7 +87,7 @@ export const HomeQuickLinks = ({ className }: { className?: string }) => {
                                 <Button variant="outline" size="sm" asChild>
                                     <Link href={link.href}>
                                         <link.icon />
-                                        {link.title}
+                                        <Translated messageKey={link.title} />
                                     </Link>
                                 </Button>
                             </li>

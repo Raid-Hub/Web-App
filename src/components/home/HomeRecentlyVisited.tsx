@@ -4,6 +4,7 @@ import { History } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import {
     RecentlyVisited,
@@ -14,6 +15,7 @@ import { VisitedEntryIcon } from "./VisitedEntryIcon"
 
 export const HomeRecentlyVisited = () => {
     const { locale } = useLocale()
+    const { t } = useTranslations()
     const [pages, setPages] = useState<VisitedPage[]>([])
     const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
 
@@ -31,7 +33,7 @@ export const HomeRecentlyVisited = () => {
                     id="home-recent"
                     className="text-subtle flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
                     <History className="size-3.5" />
-                    Recently visited
+                    {t("home.recentlyVisited.heading")}
                 </h2>
                 <button
                     type="button"
@@ -40,7 +42,7 @@ export const HomeRecentlyVisited = () => {
                         RecentlyVisited.clear()
                         setPages([])
                     }}>
-                    Clear
+                    {t("home.recentlyVisited.clear")}
                 </button>
             </div>
             <ul>

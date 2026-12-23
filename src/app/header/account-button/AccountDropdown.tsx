@@ -2,6 +2,7 @@
 
 import { m, type Variants } from "framer-motion"
 import { signIn, signOut } from "next-auth/react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { DropdownButton, DropdownLink } from "./DropdownItem"
 
@@ -24,6 +25,7 @@ const variants = {
 } satisfies Variants
 
 export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
+    const { t } = useTranslations()
     const { data: sessionData, status } = useSession()
 
     const animate: keyof typeof variants = props.isDropdownOpen ? "open" : "closed"
@@ -47,13 +49,13 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                             )}
                             <div className="text-muted-foreground text-sm">
                                 {primaryProfile?.destinyMembershipId ??
-                                    "No linked Destiny Accounts"}
+                                    t("accountMenu.noLinkedAccounts")}
                             </div>
                         </div>
                         <hr />
                         {primaryProfile && (
                             <DropdownLink
-                                title="View Profile"
+                                title={t("accountMenu.viewProfile")}
                                 href={
                                     primaryProfile.vanity
                                         ? `/${primaryProfile.vanity}`
@@ -61,17 +63,20 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                                 }
                             />
                         )}
-                        <DropdownLink title="Manage Account" href="/account" />
+                        <DropdownLink title={t("accountMenu.manageAccount")} href="/account" />
                         {sessionData.user.role === "ADMIN" && (
-                            <DropdownLink title="Admin Panel" href="/admin" />
+                            <DropdownLink title={t("accountMenu.adminPanel")} href="/admin" />
                         )}
                         <DropdownButton
-                            title="Log Out"
+                            title={t("accountMenu.logOut")}
                             onClick={() => signOut({ callbackUrl: "/" })}
                         />
                     </>
                 ) : (
-                    <DropdownButton title="Log In" onClick={() => signIn("bungie")} />
+                    <DropdownButton
+                        title={t("accountMenu.logIn")}
+                        onClick={() => signIn("bungie")}
+                    />
                 )}
             </div>
         </m.div>
