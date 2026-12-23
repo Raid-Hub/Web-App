@@ -100,7 +100,7 @@ export const RaidHubAtlasBannerInner = (state: AtlasState) => {
                                             {toTimeOfDayString(state.estimatedCatchupDate, locale)}
                                         </b>
                                     ),
-                                    relative: formattedTimeSince(state.estimatedCatchupDate)
+                                    relative: formattedTimeSince(state.estimatedCatchupDate, locale)
                                 })}{" "}
                             </>
                         )}
@@ -144,7 +144,7 @@ export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
                 {" "}
                 {rich("raidhubStatus.floodgatesCatchUp", {
                     time: <b>{toTimeOfDayString(estimatedCatchupDate, locale)}</b>,
-                    relative: formattedTimeSince(estimatedCatchupDate)
+                    relative: formattedTimeSince(estimatedCatchupDate, locale)
                 })}
             </>
         )

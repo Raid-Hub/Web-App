@@ -1,9 +1,10 @@
 export function formatTimeRangeParts(
     startDate: Date,
-    endDate: Date
+    endDate: Date,
+    locale: string
 ): { started: string; ended: string } {
     return {
-        started: startDate.toLocaleString(undefined, { timeZoneName: "short" }),
-        ended: endDate.toLocaleString(undefined, { timeZoneName: "short" })
+        started: startDate.toLocaleString(locale, { timeZoneName: "short" }),
+        ended: endDate.toLocaleString(locale, { timeZoneName: "short" })
     }
 }

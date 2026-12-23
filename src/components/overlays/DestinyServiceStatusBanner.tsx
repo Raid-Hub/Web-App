@@ -3,6 +3,7 @@
 import type { GlobalAlert } from "bungie-net-core/models"
 import Link from "next/link"
 import { useMemo } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import banners from "~/messages/en/banners.json"
@@ -85,6 +86,7 @@ const Destiny2OfflineBanner = () => {
 }
 
 const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
+    const { locale } = useLocale()
     const { t } = useTranslations("banners", banners)
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
@@ -96,7 +98,7 @@ const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
             <Link target="_blank" href={props.alert.AlertLink} className="[color:unset]">
                 <div dangerouslySetInnerHTML={{ __html: props.alert.AlertHtml }} />
                 <div className="mt-1 text-sm">
-                    {t("destinyStatus.posted", { time: formattedTimeSince(timestamp) })}
+                    {t("destinyStatus.posted", { time: formattedTimeSince(timestamp, locale) })}
                 </div>
             </Link>
         </Alert>

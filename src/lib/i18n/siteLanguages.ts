@@ -22,6 +22,12 @@ export class SiteLanguages {
         return note === null ? SiteLanguages.labels[id] : `${SiteLanguages.labels[id]} (${note})`
     }
 
+    /** Dates follow the chosen language, keeping the browser's region when both speak it. */
+    static formattingLocale(browserLocale: string, chosen: TranslatedSiteLanguage | null): string {
+        if (chosen === null || browserLocale.split("-")[0] === chosen) return browserLocale
+        return chosen
+    }
+
     /** Maps a stored value to an opted-in language; English, unknown and malformed values give null. */
     static parse(value: unknown): TranslatedSiteLanguage | null {
         const language = SITE_LANGUAGES.find(id => id === value)

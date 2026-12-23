@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
@@ -294,6 +295,7 @@ function CandidateRow({
     isSaving: boolean
     onChoose: () => void
 }) {
+    const { locale } = useLocale()
     const { t } = useTranslations("account-tags", accountTags)
     const [seen, setSeen] = useState(primary)
     const rowRef = useRef<HTMLLIElement>(null)
@@ -334,9 +336,9 @@ function CandidateRow({
                         </span>
                         <time
                             dateTime={candidate.dateCompleted}
-                            title={completed.toLocaleString()}
+                            title={completed.toLocaleString(locale)}
                             className="text-muted-foreground text-sm tabular-nums">
-                            {completed.toLocaleDateString()}
+                            {completed.toLocaleDateString(locale)}
                         </time>
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
