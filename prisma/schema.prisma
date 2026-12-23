@@ -16,6 +16,7 @@ model Profile {
   pinnedActivityId      String? @map("pinned_activity_id")
   preferredEmblemHash   String? @map("preferred_emblem_hash")
   tagInstanceOverrides  String? @map("tag_instance_overrides")
+  tagLoadouts           String? @map("tag_loadouts")
   vanity                String? @unique
   user                  User?   @relation("UserToProfile", fields: [bungieMembershipId], references: [id], onDelete: NoAction)
 
