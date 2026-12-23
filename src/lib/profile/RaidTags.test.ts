@@ -7,7 +7,8 @@ import {
 import { InstanceFactory } from "~/test/factories"
 import { RaidTags } from "./RaidTags"
 
-const startedAt = (dateStarted: string) => InstanceFactory.forPlayer({ dateStarted })
+const startedAt = (dateStarted: string, activityId = 4) =>
+    InstanceFactory.forPlayer({ dateStarted, activityId })
 
 describe("RaidTags.isEligible", () => {
     test("a clear during the shattershafts event week is excluded from tags", () => {
@@ -19,8 +20,18 @@ describe("RaidTags.isEligible", () => {
         expect(RaidTags.isEligible(startedAt("2026-02-03T17:00:01Z"))).toBe(true)
     })
 
-    test("a clear during the quickfang event week is excluded from tags", () => {
-        expect(RaidTags.isEligible(startedAt("2025-09-18T12:00:00Z"))).toBe(false)
+    test("a Vault of Glass clear during the shattershafts week keeps its tag", () => {
+        expect(RaidTags.isEligible(startedAt("2026-01-28T02:31:00Z", 9))).toBe(true)
+    })
+
+    test("a clear in each raid the shattershafts made easier is excluded", () => {
+        for (const activityId of [4, 10, 12, 13, 15]) {
+            expect(RaidTags.isEligible(startedAt("2026-01-29T12:00:00Z", activityId))).toBe(false)
+        }
+    })
+
+    test("a clear during the quickfang event week is excluded from tags in every raid", () => {
+        expect(RaidTags.isEligible(startedAt("2025-09-18T12:00:00Z", 9))).toBe(false)
     })
 })
 
