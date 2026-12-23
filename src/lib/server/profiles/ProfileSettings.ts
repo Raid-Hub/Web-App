@@ -1,9 +1,12 @@
 import { TRPCError } from "@trpc/server"
+import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
+import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type RaidTags } from "~/lib/profile/RaidTags"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { type EmblemCatalog } from "./EmblemCatalog"
+import { type RaidCatalog } from "./RaidCatalog"
 import { type RaidInstanceCatalog } from "./RaidInstanceCatalog"
 
 export type TagInstanceOverrideInput = {
@@ -14,12 +17,22 @@ export type TagInstanceOverrideInput = {
     instanceId: string | null
 }
 
+export type TagLoadoutInput = {
+    raidId: number
+    /** The weight bitfield of the tag, as RaidTags reports it. */
+    category: number
+    /** null clears the loadout attached to this tag. */
+    loadout: { url: string; note?: string } | null
+}
+
 export type ProfileSettingsInput = {
     pinnedActivityId?: string | null
     /** null clears the choice; undefined leaves it unchanged. */
     preferredEmblemHash?: number | null
     /** Changes one tag's chosen instance; undefined leaves every choice unchanged. */
     tagInstanceOverride?: TagInstanceOverrideInput
+    /** Changes one tag's attached DIM loadout; undefined leaves every loadout unchanged. */
+    tagLoadout?: TagLoadoutInput
 }
 
 /** The one place a signed-in owner's choices about their own profile are validated and written. */
@@ -28,7 +41,8 @@ export class ProfileSettings {
         private readonly prisma: PrismaClientWithExtensions,
         private readonly emblems: EmblemCatalog,
         private readonly instances: RaidInstanceCatalog,
-        private readonly tags: RaidTags
+        private readonly tags: RaidTags,
+        private readonly raids: RaidCatalog
     ) {}
 
     async update(
@@ -52,6 +66,11 @@ export class ProfileSettings {
                 ? undefined
                 : await this.nextTagInstanceOverrides(destinyMembershipId, data.tagInstanceOverride)
 
+        const tagLoadouts =
+            data.tagLoadout === undefined
+                ? undefined
+                : await this.nextTagLoadouts(destinyMembershipId, data.tagLoadout)
+
         return this.prisma.profile.update({
             where: { destinyMembershipId },
             data: {
@@ -60,7 +79,8 @@ export class ProfileSettings {
                     data.preferredEmblemHash === undefined || data.preferredEmblemHash === null
                         ? data.preferredEmblemHash
                         : String(data.preferredEmblemHash),
-                tagInstanceOverrides
+                tagInstanceOverrides,
+                tagLoadouts
             }
         })
     }
@@ -87,6 +107,47 @@ export class ProfileSettings {
             RaidTagOverrides.parse(stored.tagInstanceOverrides),
             change
         )
+    }
+
+    private async nextTagLoadouts(destinyMembershipId: string, change: TagLoadoutInput) {
+        const loadout = change.loadout === null ? null : this.validLoadout(change.loadout)
+        if (loadout !== null) {
+            await this.raids.assertExists(change.raidId)
+            if (!this.tags.isCategory(change.category)) {
+                throw new TRPCError({ code: "BAD_REQUEST", message: "That is not a raid tag." })
+            }
+        }
+
+        const stored = await this.prisma.profile.findUniqueOrThrow({
+            where: { destinyMembershipId },
+            select: { tagLoadouts: true }
+        })
+
+        return RaidTagLoadouts.serializeWith(RaidTagLoadouts.parse(stored.tagLoadouts), {
+            raidId: change.raidId,
+            category: change.category,
+            loadout
+        })
+    }
+
+    private validLoadout(input: { url: string; note?: string }) {
+        const url = DimLoadoutLink.normalize(input.url)
+        if (url === null) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Use a DIM loadout share link from dim.gg or app.destinyitemmanager.com."
+            })
+        }
+
+        const note = RaidTagLoadouts.normalizeNote(input.note)
+        if (note === null) {
+            throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: `A note is at most ${RaidTagLoadouts.MAX_NOTE_LENGTH} characters of plain text.`
+            })
+        }
+
+        return note === undefined ? { url } : { url, note }
     }
 
     private async assertQualifies(

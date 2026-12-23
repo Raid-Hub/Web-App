@@ -98,3 +98,21 @@ describe("RaidTags.candidates", () => {
         ])
     })
 })
+
+describe("RaidTags.isCategory", () => {
+    const rules = new RaidTags([3, 4])
+
+    test.each([0b000010, 0b001010, 0b101010, 0b010100, 0b010101, 0b101111])(
+        "%p is a weight some clear can have",
+        category => {
+            expect(rules.isCategory(category)).toBe(true)
+        }
+    )
+
+    test.each([0, 0b1, 0b000100, 0b100001, 0b110000, 0b1000000, -2, 1.5])(
+        "%p is not a tag category, so a loadout cannot be stored under it",
+        category => {
+            expect(rules.isCategory(category)).toBe(false)
+        }
+    )
+})
