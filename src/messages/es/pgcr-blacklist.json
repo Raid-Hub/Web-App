@@ -1,0 +1,10 @@
+{
+    "title": "Añadir instancia a la lista negra",
+    "description": "Añade esta instancia a la lista negra. Se quitará de las tablas de clasificación y no aparecerá como etiqueta en los perfiles de los participantes.",
+    "reason.label": "Motivo",
+    "reason.placeholder": "Escribe el motivo para añadir esta instancia a la lista negra...",
+    "reason.required": "Se requiere un motivo",
+    "cancel": "Cancelar",
+    "submit": "Añadir a la lista negra",
+    "submitting": "Añadiendo..."
+}

@@ -1,28 +1,23 @@
+"use client"
+
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { cn } from "~/lib/tw"
+import players from "~/messages/en/pgcr-players.json"
 import { Badge } from "~/shad/badge"
 
 const variants = {
-    mvp: {
-        title: "MVP",
-        description: "Most Valuable Player",
-        tone: "yellow"
-    },
-    sherpa: {
-        title: "Sherpa",
-        description: "Guided other players through this activity",
-        tone: "grey"
-    },
+    mvp: { title: "badge.mvp", description: "badge.mvpDescription", tone: "yellow" },
+    sherpa: { title: "badge.sherpa", description: "badge.sherpaDescription", tone: "grey" },
     firstClear: {
-        title: "First Clear",
-        description: "First time completing this activity",
+        title: "badge.firstClear",
+        description: "badge.firstClearDescription",
         tone: "green"
     },
-    dnf: {
-        title: "DNF",
-        description: "Did not finish the activity",
-        tone: "grey"
-    }
-} as const
+    dnf: { title: "badge.dnf", description: "badge.dnfDescription", tone: "grey" }
+} as const satisfies Record<
+    string,
+    { title: keyof typeof players; description: keyof typeof players; tone: string }
+>
 
 interface PlayerBadgeProps {
     variant: keyof typeof variants
@@ -30,10 +25,11 @@ interface PlayerBadgeProps {
     className?: string
 }
 export const PlayerBadge = ({ variant, className, titleOverride }: PlayerBadgeProps) => {
+    const { t } = useTranslations("pgcr-players", players)
     const { title, description, tone } = variants[variant]
     return (
-        <Badge variant={tone} title={description} className={cn(className)}>
-            {titleOverride ?? title}
+        <Badge variant={tone} title={t(description)} className={cn(className)}>
+            {titleOverride ?? t(title)}
         </Badge>
     )
 }
