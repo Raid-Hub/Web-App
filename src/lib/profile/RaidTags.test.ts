@@ -1,4 +1,9 @@
 import { describe, expect, test } from "bun:test"
+import {
+    PANTHEON_V2_CALUS_VERSION_ID,
+    PANTHEON_V2_INSURRECTION_VERSION_ID,
+    PANTHEON_V2_MORGETH_VERSION_ID
+} from "~/lib/manifest/pantheon"
 import { InstanceFactory } from "~/test/factories"
 import { RaidTags } from "./RaidTags"
 
@@ -96,5 +101,93 @@ describe("RaidTags.candidates", () => {
             "early",
             "late"
         ])
+    })
+})
+
+describe("RaidTags.isIllegal", () => {
+    const clear = (activityId: number, playerCount: number, dateCompleted: string) =>
+        InstanceFactory.forPlayer({
+            activityId,
+            playerCount,
+            fresh: true,
+            flawless: false,
+            dateCompleted
+        })
+    const illegal = (instance: ReturnType<typeof clear>) =>
+        RaidTags.isIllegal(instance, rules.weight(instance))
+
+    test("a duo fresh Garden of Salvation clear is legal from the first duo encounter clip and not before", () => {
+        const before = clear(7, 2, "2026-09-21T09:34:59Z")
+        const after = clear(7, 2, "2026-09-28T18:44:24Z")
+        expect(RaidTags.isIllegal(before, rules.weight(before))).toBe(true)
+        expect(RaidTags.isIllegal(after, rules.weight(after))).toBe(false)
+    })
+
+    test("a duo flawless Garden of Salvation clear is still illegal", () => {
+        const flawless = InstanceFactory.forPlayer({
+            activityId: 7,
+            playerCount: 2,
+            fresh: true,
+            flawless: true,
+            dateCompleted: "2026-10-01T00:00:00Z"
+        })
+        expect(RaidTags.isIllegal(flawless, rules.weight(flawless))).toBe(true)
+    })
+
+    test("a solo fresh Master Vault of Glass clear is legal from the first solo clear until 9.7.0, and again from 2026-11-28", () => {
+        const master = (dateCompleted: string) =>
+            InstanceFactory.forPlayer({
+                activityId: 9,
+                versionId: 3,
+                playerCount: 1,
+                fresh: true,
+                flawless: false,
+                dateCompleted
+            })
+        expect(illegal(master("2025-10-06T23:59:59Z"))).toBe(true)
+        expect(illegal(master("2025-10-07T00:00:00Z"))).toBe(false)
+        expect(illegal(master("2026-06-09T16:59:59Z"))).toBe(false)
+        expect(illegal(master("2026-06-09T17:00:00Z"))).toBe(true)
+        expect(illegal(master("2026-11-27T23:59:59Z"))).toBe(true)
+        expect(illegal(master("2026-11-28T00:00:00Z"))).toBe(false)
+    })
+
+    test("a solo fresh standard Vault of Glass clear is illegal before 2024-07-14", () => {
+        expect(illegal(clear(9, 1, "2024-07-13T23:59:59Z"))).toBe(true)
+        expect(illegal(clear(9, 1, "2024-07-14T00:00:00Z"))).toBe(false)
+    })
+
+    test("a duo full Pantheon 2 clear is legal for Calus Resplendent and illegal for Morgeth Surpassing and Insurrection Prime Revolutionary", () => {
+        const duo = (versionId: number, fresh: boolean) =>
+            InstanceFactory.forPlayer({
+                activityId: 102,
+                versionId,
+                playerCount: 2,
+                fresh,
+                flawless: false,
+                dateCompleted: "2026-10-01T00:00:00Z"
+            })
+        expect(illegal(duo(PANTHEON_V2_CALUS_VERSION_ID, true))).toBe(false)
+        expect(illegal(duo(PANTHEON_V2_MORGETH_VERSION_ID, true))).toBe(true)
+        expect(illegal(duo(PANTHEON_V2_INSURRECTION_VERSION_ID, true))).toBe(true)
+        expect(illegal(duo(PANTHEON_V2_INSURRECTION_VERSION_ID, false))).toBe(false)
+    })
+
+    test("a solo Pantheon 2 clear stays illegal for every boss", () => {
+        for (const versionId of [
+            PANTHEON_V2_CALUS_VERSION_ID,
+            PANTHEON_V2_MORGETH_VERSION_ID,
+            PANTHEON_V2_INSURRECTION_VERSION_ID
+        ]) {
+            const solo = InstanceFactory.forPlayer({
+                activityId: 102,
+                versionId,
+                playerCount: 1,
+                fresh: true,
+                flawless: false,
+                dateCompleted: "2026-10-01T00:00:00Z"
+            })
+            expect(illegal(solo)).toBe(true)
+        }
     })
 })

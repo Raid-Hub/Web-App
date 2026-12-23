@@ -34,6 +34,7 @@ export const MESSAGE_NAMESPACES = [
     "pgcr-players",
     "pgcr-report",
     "pgcr-timeline",
+    "profile",
     "recently-visited",
     "search",
     "shortcuts",

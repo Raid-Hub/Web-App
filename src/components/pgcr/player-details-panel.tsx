@@ -201,10 +201,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             totals.precisionKills += stats.precisionKills
         })
 
-        return {
-            ...totals,
-            kd: totals.kills / Math.max(totals.deaths, 1)
-        }
+        return totals
     }, [playerStatsMerged])
 
     const activityPercentage = getActivityParticipationPercentage(
@@ -244,7 +241,8 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             value: kdRatio.toLocaleString(),
             detail:
                 selectedStats.kills + selectedStats.deaths > 0
-                    ? (formatKdRelativeToAveragePercentage(kdRatio, teamTotals.kd) ?? undefined)
+                    ? (formatKdRelativeToAveragePercentage(kdRatio, playerStatsMerged.values()) ??
+                      undefined)
                     : undefined
         },
         {

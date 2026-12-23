@@ -34,6 +34,11 @@ const Tier2Difficulty = 0b000001
 
 const soloTaniksFirst = new Date("2024-09-12T17:00:00Z")
 const trioFreshSalvationsEdgeAllowed = new Date("2025-01-01T00:00:00Z")
+const patch970Reset = new Date("2026-06-09T17:00:00Z")
+const duoGardenOfSalvationFirstEncounter = new Date("2026-09-21T09:35:00Z")
+const soloVaultOfGlassFirst = new Date("2024-07-14T00:00:00Z")
+const soloMasterVaultOfGlassFirst = new Date("2025-10-07T00:00:00Z")
+const soloFreshVaultOfGlassReturned = new Date("2026-11-28T00:00:00Z")
 
 export type RaidTag = {
     activity: RaidHubInstanceForPlayer
@@ -207,6 +212,14 @@ export class RaidTags {
                 }
                 return false
             case 102:
+                // Morgeth Surpassing and Insurrection Prime Revolutionary — a full clear by two players is not possible
+                if (
+                    RaidTags.matches(weight, Duo | Fresh) &&
+                    (versionId === PANTHEON_V2_MORGETH_VERSION_ID ||
+                        versionId === PANTHEON_V2_INSURRECTION_VERSION_ID)
+                ) {
+                    return true
+                }
                 if (!RaidTags.matches(weight, Solo)) {
                     return false
                 }
@@ -258,8 +271,27 @@ export class RaidTags {
                 // solo taniks before first clear
                 return RaidTags.matches(weight, Solo) && new Date(dateCompleted) < soloTaniksFirst
             case 7:
-                // duo fresh gos
-                return RaidTags.matches(weight, Duo | Fresh)
+                // duo fresh gos needs the 2026-09-21 first-encounter glitches, and flawless is not possible
+                return (
+                    RaidTags.matches(weight, Duo | Flawless) ||
+                    (RaidTags.matches(weight, Duo | Fresh) &&
+                        new Date(dateCompleted) < duoGardenOfSalvationFirstEncounter)
+                )
+            case 9:
+                // solo fresh vog: from the first solo clear (master: napainter) until patch 9.7.0, and again from 2026-11-28
+                if (!RaidTags.matches(weight, Solo | Fresh)) {
+                    return false
+                }
+                {
+                    const completed = new Date(dateCompleted)
+                    const first = RaidTags.matches(weight, Tier2Difficulty)
+                        ? soloMasterVaultOfGlassFirst
+                        : soloVaultOfGlassFirst
+                    return (
+                        completed < first ||
+                        (completed >= patch970Reset && completed < soloFreshVaultOfGlassReturned)
+                    )
+                }
             case 6:
                 // solo crown
                 return RaidTags.matches(weight, Solo)
