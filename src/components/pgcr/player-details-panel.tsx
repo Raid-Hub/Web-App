@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
+import { PlayerLoadoutLink } from "./player-loadout-link"
 
 interface PlayerDetailsPanelProps {
     player: RaidHubInstancePlayerExtended
@@ -384,6 +385,12 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                                     </span>
                                 )}
                             </h2>
+                            {get("player") && (
+                                <PlayerLoadoutLink
+                                    membershipId={player.playerInfo.membershipId}
+                                    instanceId={data.instanceId}
+                                />
+                            )}
                         </div>
                         <Button variant="outline" size="sm" className="mt-2 h-7" asChild>
                             <Link href={`/profile/${player.playerInfo.membershipId}`}>
