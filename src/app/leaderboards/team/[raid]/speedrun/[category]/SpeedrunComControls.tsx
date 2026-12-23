@@ -7,9 +7,11 @@ import RulesIcon from "~/components/icons/Rules"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import UploadIcon from "~/components/icons/Upload"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { includedIn } from "~/lib/helpers"
 import { buildSpeedrunComPageUrl } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
+import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { useSpeedrunComRules } from "~/services/speedrun-com/useSpeedrunComRules"
 import { Button } from "~/shad/button"
 import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents"
@@ -21,6 +23,7 @@ export const SpeedrunComControls = (props: {
     raidPath: string
     category?: RTABoardCategory
 }) => {
+    const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
     const { sunsetRaidIds, getActivityString } = useRaidHubManifest()
     const { Dialog: RulesDialog, open: openRules } = useDialog()
 
@@ -44,20 +47,20 @@ export const SpeedrunComControls = (props: {
         <>
             <SpeedrunComFilters raidPath={props.raidPath} category={props.category} />
             <nav className="flex items-center gap-1">
-                <TooltipWrapper id="src-page" title="Speedrun.com Page">
+                <TooltipWrapper id="src-page" title={t("link.page")}>
                     <Button variant="ghost" size="icon" asChild>
                         <ExtLink href={getURL().toString()}>
                             <SpeedrunIcon className="size-5" />
                         </ExtLink>
                     </Button>
                 </TooltipWrapper>
-                <TooltipWrapper id="src-rules" title="Category Rules">
+                <TooltipWrapper id="src-rules" title={t("link.rules")}>
                     <Button variant="ghost" size="icon" onClick={openRules}>
                         <RulesIcon color="none" className="size-5 fill-current" />
                     </Button>
                 </TooltipWrapper>
                 {!includedIn(sunsetRaidIds, props.raidId) && (
-                    <TooltipWrapper id="src-submit" title="Submit Run">
+                    <TooltipWrapper id="src-submit" title={t("link.submit")}>
                         <Button variant="ghost" size="icon" asChild>
                             <ExtLink href={getSubmitRunURL().toString()}>
                                 <UploadIcon color="none" className="size-5 fill-current" />
@@ -65,7 +68,7 @@ export const SpeedrunComControls = (props: {
                         </Button>
                     </TooltipWrapper>
                 )}
-                <TooltipWrapper id="src-discord" title="Speedrun Community Discord">
+                <TooltipWrapper id="src-discord" title={t("link.discord")}>
                     <Button variant="ghost" size="icon" asChild>
                         <ExtLink href="https://discord.gg/d2speedrun">
                             <DiscordIconOld color="none" className="size-5 fill-current" />
@@ -75,12 +78,13 @@ export const SpeedrunComControls = (props: {
             </nav>
             <RulesDialog className="max-w-200">
                 <h2 className="text-lg font-semibold">
-                    Submission Rules - {getActivityString(props.raidId)}
+                    {t("rules.title", { raid: getActivityString(props.raidId) })}
                 </h2>
                 {rulesError ? (
                     <p>
-                        Could not load category rules
-                        {rulesError instanceof Error ? `: ${rulesError.message}` : "."}
+                        {rulesError instanceof Error
+                            ? t("rules.errorWithMessage", { message: rulesError.message })
+                            : t("rules.error")}
                     </p>
                 ) : (
                     <Markdown
