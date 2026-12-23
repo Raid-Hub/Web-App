@@ -1,22 +1,33 @@
+import { type MessageNamespace } from "./namespaces"
 import { type TranslatedSiteLanguage } from "./siteLanguages"
-import { type Messages } from "./translator"
-
-type Catalog = Partial<Messages>
+import { type MessageCatalog } from "./translator"
 
 export class SiteCatalogs {
-    private static readonly loaders: Record<TranslatedSiteLanguage, () => Promise<Catalog>> = {
-        es: () => import("../../messages/es.json").then(module => module.default)
+    private static readonly loaders: Record<
+        TranslatedSiteLanguage,
+        (namespace: MessageNamespace) => Promise<MessageCatalog>
+    > = {
+        es: async namespace => {
+            const loaded = (await import(`../../messages/es/${namespace}.json`)) as {
+                default: MessageCatalog
+            }
+            return loaded.default
+        }
     }
 
-    private static readonly loaded = new Map<TranslatedSiteLanguage, Promise<Catalog>>()
+    private static readonly loaded = new Map<string, Promise<MessageCatalog>>()
 
-    /** Fetches a language's message file once; a failed fetch is not remembered so a later switch can retry. */
-    static load(language: TranslatedSiteLanguage): Promise<Catalog> {
-        const cached = SiteCatalogs.loaded.get(language)
+    /** Fetches one namespace file once; a failed fetch is not remembered so a later request can retry. */
+    static load(
+        language: TranslatedSiteLanguage,
+        namespace: MessageNamespace
+    ): Promise<MessageCatalog> {
+        const id = `${language}:${namespace}`
+        const cached = SiteCatalogs.loaded.get(id)
         if (cached) return cached
-        const pending = SiteCatalogs.loaders[language]()
-        pending.catch(() => SiteCatalogs.loaded.delete(language))
-        SiteCatalogs.loaded.set(language, pending)
+        const pending = SiteCatalogs.loaders[language](namespace)
+        pending.catch(() => SiteCatalogs.loaded.delete(id))
+        SiteCatalogs.loaded.set(id, pending)
         return pending
     }
 }

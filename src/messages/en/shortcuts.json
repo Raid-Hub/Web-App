@@ -1,0 +1,13 @@
+{
+    "title": "Keyboard shortcuts",
+    "description": "On a profile page, Teammates and Instance Finder switch tabs. Elsewhere, they open your profile on that tab. With a player open on a PGCR, the arrow keys switch players in list order.",
+    "search": "Search",
+    "home": "Home",
+    "myProfile": "My profile",
+    "teammates": "Teammates",
+    "instanceFinder": "Instance Finder",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "previousPlayer": "Previous player (or ↑)",
+    "nextPlayer": "Next player (or ↓)",
+    "closePlayerPanel": "Close player panel"
+}

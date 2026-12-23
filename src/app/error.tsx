@@ -5,12 +5,13 @@ import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import errors from "~/messages/en/errors.json"
 import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { type ErrorBoundaryProps } from "~/types/generic"
 
 export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
-    const { t } = useTranslations()
+    const { t } = useTranslations("errors", errors)
     const pathname = usePathname()
     const params = useParams()
     const searchParams = useSearchParams()

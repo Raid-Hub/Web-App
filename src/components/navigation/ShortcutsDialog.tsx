@@ -3,6 +3,7 @@
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { KEYBOARD_SHORTCUTS } from "~/lib/navigation/shortcuts"
+import shortcuts from "~/messages/en/shortcuts.json"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/shad/dialog"
 
 function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: string }) {
@@ -32,15 +33,15 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
 
 export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
     const { device } = useLocale()
-    const { t } = useTranslations()
+    const { t } = useTranslations("shortcuts", shortcuts)
     const modKey = device.isApple ? "⌘" : "Ctrl"
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{t("shortcuts.title")}</DialogTitle>
-                    <DialogDescription>{t("shortcuts.description")}</DialogDescription>
+                    <DialogTitle>{t("title")}</DialogTitle>
+                    <DialogDescription>{t("description")}</DialogDescription>
                 </DialogHeader>
                 <ul className="space-y-2">
                     {KEYBOARD_SHORTCUTS.map(shortcut => (

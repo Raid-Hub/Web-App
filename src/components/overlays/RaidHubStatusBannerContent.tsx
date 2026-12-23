@@ -6,6 +6,7 @@ import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince, toTimeOfDayString, toTimestampString } from "~/lib/presentation/dates"
 import { formattedNumber, secondsToString } from "~/lib/presentation/formatting"
+import banners from "~/messages/en/banners.json"
 import { Alert } from "~/shad/alert"
 
 export type AtlasState =
@@ -71,7 +72,7 @@ export type FloodgatesState =
 
 export const RaidHubAtlasBannerInner = (state: AtlasState) => {
     const { locale } = useLocale()
-    const { t, rich } = useTranslations()
+    const { t, rich } = useTranslations("banners", banners)
     switch (state.status) {
         case "ok":
         case "loading":
@@ -135,7 +136,7 @@ export const RaidHubAtlasBannerInner = (state: AtlasState) => {
 
 export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
     const { locale } = useLocale()
-    const { t, rich } = useTranslations()
+    const { t, rich } = useTranslations("banners", banners)
 
     const catchUp = (estimatedCatchupDate: Date | null) =>
         estimatedCatchupDate && (

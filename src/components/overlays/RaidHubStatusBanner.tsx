@@ -2,6 +2,7 @@
 
 import { useMemo } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import banners from "~/messages/en/banners.json"
 import { useRaidHubStatus } from "~/services/raidhub/useRaidHubStatus"
 import {
     RaidHubAtlasBannerInner,
@@ -11,7 +12,7 @@ import {
 } from "./RaidHubStatusBannerContent"
 
 export const RaidHubStatusBanner = () => {
-    const { t } = useTranslations()
+    const { t } = useTranslations("banners", banners)
     const statusQuery = useRaidHubStatus()
 
     const atlasStatus = useMemo((): AtlasState => {

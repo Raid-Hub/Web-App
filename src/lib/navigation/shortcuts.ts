@@ -1,4 +1,4 @@
-import { type MessageKey } from "~/lib/i18n/translator"
+import type shortcuts from "~/messages/en/shortcuts.json"
 
 export type ProfileTab = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
@@ -83,13 +83,13 @@ export function shouldIgnoreKeyboardShortcut(event: KeyboardEvent): boolean {
 }
 
 export const KEYBOARD_SHORTCUTS = [
-    { labelKey: "shortcuts.search", keys: ["mod", "K"] },
-    { labelKey: "shortcuts.home", keys: ["mod", "shift", "H"] },
-    { labelKey: "shortcuts.myProfile", keys: ["mod", "shift", "M"] },
-    { labelKey: "shortcuts.teammates", keys: ["mod", "shift", "T"] },
-    { labelKey: "shortcuts.instanceFinder", keys: ["mod", "shift", "I"] },
-    { labelKey: "shortcuts.keyboardShortcuts", keys: ["mod", "/"] },
-    { labelKey: "shortcuts.previousPlayer", keys: ["←"] },
-    { labelKey: "shortcuts.nextPlayer", keys: ["→"] },
-    { labelKey: "shortcuts.closePlayerPanel", keys: ["Esc"] }
-] as const satisfies readonly { labelKey: MessageKey; keys: readonly string[] }[]
+    { labelKey: "search", keys: ["mod", "K"] },
+    { labelKey: "home", keys: ["mod", "shift", "H"] },
+    { labelKey: "myProfile", keys: ["mod", "shift", "M"] },
+    { labelKey: "teammates", keys: ["mod", "shift", "T"] },
+    { labelKey: "instanceFinder", keys: ["mod", "shift", "I"] },
+    { labelKey: "keyboardShortcuts", keys: ["mod", "/"] },
+    { labelKey: "previousPlayer", keys: ["←"] },
+    { labelKey: "nextPlayer", keys: ["→"] },
+    { labelKey: "closePlayerPanel", keys: ["Esc"] }
+] as const satisfies readonly { labelKey: keyof typeof shortcuts; keys: readonly string[] }[]

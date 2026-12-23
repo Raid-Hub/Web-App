@@ -11,11 +11,12 @@ import {
     type VisitedPage,
     type VisitedVisual
 } from "~/lib/storage/recentlyVisited"
+import recentlyVisited from "~/messages/en/recently-visited.json"
 import { VisitedEntryIcon } from "./VisitedEntryIcon"
 
 export const HomeRecentlyVisited = () => {
     const { locale } = useLocale()
-    const { t } = useTranslations()
+    const { t } = useTranslations("recently-visited", recentlyVisited)
     const [pages, setPages] = useState<VisitedPage[]>([])
     const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
 
@@ -33,7 +34,7 @@ export const HomeRecentlyVisited = () => {
                     id="home-recent"
                     className="text-subtle flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
                     <History className="size-3.5" />
-                    {t("home.recentlyVisited.heading")}
+                    {t("heading")}
                 </h2>
                 <button
                     type="button"
@@ -42,7 +43,7 @@ export const HomeRecentlyVisited = () => {
                         RecentlyVisited.clear()
                         setPages([])
                     }}>
-                    {t("home.recentlyVisited.clear")}
+                    {t("clear")}
                 </button>
             </div>
             <ul>

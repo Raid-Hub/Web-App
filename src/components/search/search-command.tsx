@@ -16,6 +16,7 @@ import {
     type VisitedPage,
     type VisitedVisual
 } from "~/lib/storage/recentlyVisited"
+import search from "~/messages/en/search.json"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -35,7 +36,7 @@ type SearchStore = {
 const defaultRecentSearchValue: SearchStore[] = []
 
 export function SearchCommand() {
-    const { t } = useTranslations()
+    const { t } = useTranslations("search", search)
     const [open, setOpen] = useSearchContext()
     const { value, setValue, clearQuery, results, isLoading, debouncedQuery } = usePlayerSearch()
     const [recentResults, setRecentResults] = useLocalStorage(
@@ -82,23 +83,23 @@ export function SearchCommand() {
 
     return (
         <CommandDialog
-            title={t("search.title")}
-            description={t("search.description")}
+            title={t("title")}
+            description={t("description")}
             open={open}
             onOpenChange={setOpen}
             className="md:min-w-[450px]"
             shouldFilter={false}>
             <CommandInput
-                placeholder={t("search.placeholder")}
+                placeholder={t("placeholder")}
                 value={value}
                 onValueChange={setValue}
                 loading={isLoading}
             />
             <CommandList className="h-100 max-h-100">
-                {!isLoading && !!debouncedQuery && <CommandEmpty>{t("search.empty")}</CommandEmpty>}
+                {!isLoading && !!debouncedQuery && <CommandEmpty>{t("empty")}</CommandEmpty>}
                 {!value && !!recentResults.length && (
                     <>
-                        <CommandGroup heading={t("search.recentSearches")}>
+                        <CommandGroup heading={t("recentSearches")}>
                             {recentResults.map(player => (
                                 <PlayerCommandItem
                                     key={player.membershipId}
@@ -113,7 +114,7 @@ export function SearchCommand() {
                 )}
 
                 {!value && !!visitedPages.length && (
-                    <CommandGroup heading={t("search.recentlyVisited")}>
+                    <CommandGroup heading={t("recentlyVisited")}>
                         {visitedPages.map(page => (
                             <CommandItem
                                 key={page.path}
@@ -135,7 +136,7 @@ export function SearchCommand() {
                 )}
 
                 {!!results.size && (
-                    <CommandGroup heading={t("search.results")}>
+                    <CommandGroup heading={t("results")}>
                         {results.map(player => {
                             return (
                                 <PlayerCommandItem

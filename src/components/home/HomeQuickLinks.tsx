@@ -1,3 +1,5 @@
+"use client"
+
 import {
     ChartBarBig,
     ChartBarDecreasing,
@@ -10,55 +12,57 @@ import {
     type LucideIcon
 } from "lucide-react"
 import Link from "next/link"
-import { Translated } from "~/components/providers/Translated"
-import { type MessageKey } from "~/lib/i18n/translator"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { cn } from "~/lib/tw"
+import home from "~/messages/en/home.json"
 import { Button } from "~/shad/button"
 
-type QuickLink = { title: MessageKey; href: string; icon: LucideIcon }
+type HomeKey = keyof typeof home
 
-const navGroups: { label: MessageKey; links: QuickLink[] }[] = [
+type QuickLink = { title: HomeKey; href: string; icon: LucideIcon }
+
+const navGroups: { label: HomeKey; links: QuickLink[] }[] = [
     {
-        label: "home.quickLinks.globalLeaderboards",
+        label: "quickLinks.globalLeaderboards",
         links: [
             {
-                title: "home.quickLinks.worldFirstRankings",
+                title: "quickLinks.worldFirstRankings",
                 href: "/leaderboards/individual/global/world-first-rankings",
                 icon: ChartNoAxesColumnDecreasing
             },
             {
-                title: "home.quickLinks.fullClears",
+                title: "quickLinks.fullClears",
                 href: "/leaderboards/individual/global/full-clears",
                 icon: ChartBarBig
             },
             {
-                title: "home.quickLinks.clears",
+                title: "quickLinks.clears",
                 href: "/leaderboards/individual/global/clears",
                 icon: ChartBarDecreasing
             },
             {
-                title: "home.quickLinks.sherpas",
+                title: "quickLinks.sherpas",
                 href: "/leaderboards/individual/global/sherpas",
                 icon: HeartHandshake
             },
             {
-                title: "home.quickLinks.inRaidTime",
+                title: "quickLinks.inRaidTime",
                 href: "/leaderboards/individual/global/in-raid-time",
                 icon: Hourglass
             }
         ]
     },
     {
-        label: "home.quickLinks.communityAndStats",
+        label: "quickLinks.communityAndStats",
         links: [
-            { title: "home.quickLinks.clans", href: "/clans", icon: Users },
+            { title: "quickLinks.clans", href: "/clans", icon: Users },
             {
-                title: "home.quickLinks.weaponMeta",
+                title: "quickLinks.weaponMeta",
                 href: "/analytics/weapon-meta",
                 icon: ChartNoAxesCombined
             },
             {
-                title: "home.quickLinks.playerPopulation",
+                title: "quickLinks.playerPopulation",
                 href: "/analytics/player-population",
                 icon: ChartSpline
             }
@@ -67,19 +71,21 @@ const navGroups: { label: MessageKey; links: QuickLink[] }[] = [
 ]
 
 export const HomeQuickLinks = ({ className }: { className?: string }) => {
+    const { t } = useTranslations("home", home)
+
     return (
         <nav
             aria-labelledby="home-quick-links"
             className={cn("border-line divide-line flex flex-col divide-y border-t", className)}>
             <span id="home-quick-links" className="sr-only">
-                <Translated messageKey="home.quickLinks.label" />
+                {t("quickLinks.label")}
             </span>
             {navGroups.map(group => (
                 <div
                     key={group.label}
                     className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:gap-4">
                     <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
-                        <Translated messageKey={group.label} />
+                        {t(group.label)}
                     </span>
                     <ul className="flex flex-wrap gap-2">
                         {group.links.map(link => (
@@ -87,7 +93,7 @@ export const HomeQuickLinks = ({ className }: { className?: string }) => {
                                 <Button variant="outline" size="sm" asChild>
                                     <Link href={link.href}>
                                         <link.icon />
-                                        <Translated messageKey={link.title} />
+                                        {t(link.title)}
                                     </Link>
                                 </Button>
                             </li>

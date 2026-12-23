@@ -1,0 +1,9 @@
+{
+    "notFound.title": "No encontrado",
+    "notFound.description": "Esta página no existe o se movió.",
+    "notFound.home": "Inicio",
+    "errorPage.label": "Error",
+    "errorPage.title": "¡Algo salió mal!",
+    "errorPage.tryAgain": "Reintentar",
+    "errorPage.hardReload": "Recargar por completo"
+}

@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
-import en from "../../messages/en.json"
-import es from "../../messages/es.json"
+import accountMenuEn from "../../messages/en/account-menu.json"
+import bannersEn from "../../messages/en/banners.json"
+import footerEn from "../../messages/en/footer.json"
+import accountMenuEs from "../../messages/es/account-menu.json"
+import bannersEs from "../../messages/es/banners.json"
 import { MessageFormat } from "./messageFormat"
 import { SiteLanguages } from "./siteLanguages"
 import { Translator } from "./translator"
@@ -20,28 +23,33 @@ describe("MessageFormat", () => {
 
 describe("Translator", () => {
     test("uses the translation when the catalog has the key", () => {
-        expect(new Translator(es).text("accountMenu.logOut")).toBe("Cerrar sesión")
+        expect(new Translator(accountMenuEn, accountMenuEs).text("logOut")).toBe("Cerrar sesión")
     })
 
     test("falls back to English text, not the raw key, when a catalog lacks a key", () => {
-        const partial = new Translator({ "accountMenu.logOut": "Cerrar sesión" })
-        expect(partial.text("accountMenu.logIn")).toBe(en["accountMenu.logIn"])
+        const partial = new Translator(accountMenuEn, { logOut: "Cerrar sesión" })
+        expect(partial.text("logIn")).toBe(accountMenuEn.logIn)
+    })
+
+    test("falls back to English text for every key while a namespace has not loaded", () => {
+        expect(new Translator(accountMenuEn, {}).text("viewProfile")).toBe("View Profile")
     })
 
     test("falls back to English when a translation is blank", () => {
-        const blank = new Translator({ "accountMenu.logIn": "" })
-        expect(blank.text("accountMenu.logIn")).toBe("Log In")
+        expect(new Translator(accountMenuEn, { logIn: "" }).text("logIn")).toBe("Log In")
     })
 
     test("fills placeholders in a translated message", () => {
-        expect(new Translator(es).text("destinyStatus.posted", { time: "hace 5 minutos" })).toBe(
-            "Publicado hace 5 minutos"
-        )
+        expect(
+            new Translator(bannersEn, bannersEs).text("destinyStatus.posted", {
+                time: "hace 5 minutos"
+            })
+        ).toBe("Publicado hace 5 minutos")
     })
 
     test("rich messages put the given elements where the placeholders are", () => {
         const html = renderToStaticMarkup(
-            <>{Translator.english.rich("footer.developedBy", { author: <b>Newo</b> })}</>
+            <>{new Translator(footerEn, {}).rich("developedBy", { author: <b>Newo</b> })}</>
         )
         expect(html).toBe("Developed by <b>Newo</b>")
     })

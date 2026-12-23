@@ -1,8 +1,8 @@
 import { ChartSpline, Layers, Swords, Trophy, User, Users, type LucideIcon } from "lucide-react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { type MessageKey } from "~/lib/i18n/translator"
 import { type VisitedKind } from "~/lib/storage/recentlyVisited"
 import { cn } from "~/lib/tw"
+import recentlyVisited from "~/messages/en/recently-visited.json"
 
 const ICONS: Record<VisitedKind, LucideIcon> = {
     player: User,
@@ -13,17 +13,17 @@ const ICONS: Record<VisitedKind, LucideIcon> = {
     stats: ChartSpline
 }
 
-const LABEL_KEYS: Record<VisitedKind, MessageKey> = {
-    player: "home.recentlyVisited.kindPlayer",
-    activity: "home.recentlyVisited.kindActivity",
-    clan: "home.recentlyVisited.kindClan",
-    multi: "home.recentlyVisited.kindMulti",
-    board: "home.recentlyVisited.kindBoard",
-    stats: "home.recentlyVisited.kindStats"
+const LABEL_KEYS: Record<VisitedKind, keyof typeof recentlyVisited> = {
+    player: "kindPlayer",
+    activity: "kindActivity",
+    clan: "kindClan",
+    multi: "kindMulti",
+    board: "kindBoard",
+    stats: "kindStats"
 }
 
 export const VisitedKindIcon = ({ kind, className }: { kind: VisitedKind; className?: string }) => {
-    const { t } = useTranslations()
+    const { t } = useTranslations("recently-visited", recentlyVisited)
     const Icon = ICONS[kind]
     return (
         <>

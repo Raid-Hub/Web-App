@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"
+import banners from "~/messages/en/banners.json"
 import { useCommonSettings, useGlobalAlerts } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
 
@@ -75,7 +76,7 @@ export const DestinyServiceStatusBanner = () => {
 }
 
 const Destiny2OfflineBanner = () => {
-    const { t } = useTranslations()
+    const { t } = useTranslations("banners", banners)
     return (
         <Alert variant="info" className="w-full max-w-full overflow-auto">
             {t("destinyStatus.offline")}
@@ -84,7 +85,7 @@ const Destiny2OfflineBanner = () => {
 }
 
 const Destiny2AlertBanner = (props: { alert: GlobalAlert }) => {
-    const { t } = useTranslations()
+    const { t } = useTranslations("banners", banners)
     const timestamp = new Date(props.alert.AlertTimestamp)
     return (
         <Alert

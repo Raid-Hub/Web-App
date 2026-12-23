@@ -5,10 +5,11 @@ import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import banners from "~/messages/en/banners.json"
 import { Button } from "~/shad/button"
 
 export const DonationBanner = () => {
-    const { t, rich } = useTranslations()
+    const { t, rich } = useTranslations("banners", banners)
     const [isMounted, setIsMounted] = useState(false)
     useEffect(() => setIsMounted(true), [])
 

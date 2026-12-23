@@ -2,6 +2,7 @@ import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useTimeout } from "~/hooks/util/useTimeout"
+import banners from "~/messages/en/banners.json"
 import { Alert } from "~/shad/alert"
 
 export const ManifestStatusOverlay = (
@@ -18,7 +19,7 @@ export const ManifestStatusOverlay = (
               error: Error | Error[] | AggregateError
           }
 ) => {
-    const { t, rich } = useTranslations()
+    const { t, rich } = useTranslations("banners", banners)
     const [isErrorHidden, setIsErrorHidden] = useState(false)
 
     useEffect(() => {

@@ -19,7 +19,6 @@ import {
     SelectValue
 } from "~/components/ui/select"
 import { SITE_LANGUAGES, SiteLanguages, type SiteLanguage } from "~/lib/i18n/siteLanguages"
-import { type MessageKey } from "~/lib/i18n/translator"
 import {
     AppearanceSettings,
     DOT_KINDS,
@@ -30,20 +29,23 @@ import {
     type ThemeId
 } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
+import appearance from "~/messages/en/appearance.json"
 
-const DOT_LABEL_KEYS: Record<DotKind, MessageKey> = {
-    success: "appearance.dots.success",
-    fail: "appearance.dots.fail",
-    flawless: "appearance.dots.flawless",
-    taxi: "appearance.dots.taxi",
-    blacklisted: "appearance.dots.blacklisted"
+type AppearanceKey = keyof typeof appearance
+
+const DOT_LABEL_KEYS: Record<DotKind, AppearanceKey> = {
+    success: "dots.success",
+    fail: "dots.fail",
+    flawless: "dots.flawless",
+    taxi: "dots.taxi",
+    blacklisted: "dots.blacklisted"
 }
 
-const THEME_LABEL_KEYS: Record<Exclude<ThemeId, "default">, MessageKey> = {
-    midnight: "appearance.theme.midnight",
-    forest: "appearance.theme.forest",
-    crimson: "appearance.theme.crimson",
-    mono: "appearance.theme.mono"
+const THEME_LABEL_KEYS: Record<Exclude<ThemeId, "default">, AppearanceKey> = {
+    midnight: "theme.midnight",
+    forest: "theme.forest",
+    crimson: "theme.crimson",
+    mono: "theme.mono"
 }
 
 const BROWSER_LANGUAGE = "browser"
@@ -54,7 +56,7 @@ export default function AppearanceDialog(props: {
 }) {
     const [settings, setSettings] = useState(() => AppearanceSettings.read())
     const { browserManifestLanguage } = useLocale()
-    const { t } = useTranslations()
+    const { t } = useTranslations("appearance", appearance)
 
     useEffect(() => {
         if (props.open) setSettings(AppearanceSettings.read())
@@ -62,7 +64,7 @@ export default function AppearanceDialog(props: {
 
     const siteLanguageOption = (id: SiteLanguage) =>
         SiteLanguages.machineTranslated[id]
-            ? `${SiteLanguages.labels[id]} (${t("appearance.siteLanguage.machineTranslated")})`
+            ? `${SiteLanguages.labels[id]} (${t("siteLanguage.machineTranslated")})`
             : SiteLanguages.labels[id]
 
     const update = (next: typeof settings) => {
@@ -74,15 +76,15 @@ export default function AppearanceDialog(props: {
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
             <DialogContent className="max-h-[90svh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{t("appearance.title")}</DialogTitle>
-                    <DialogDescription>{t("appearance.description")}</DialogDescription>
+                    <DialogTitle>{t("title")}</DialogTitle>
+                    <DialogDescription>{t("description")}</DialogDescription>
                 </DialogHeader>
 
                 <section aria-labelledby="appearance-theme" className="space-y-2">
                     <h3
                         id="appearance-theme"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        {t("appearance.theme.heading")}
+                        {t("theme.heading")}
                     </h3>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                         {THEME_IDS.map(id => (
@@ -112,7 +114,7 @@ export default function AppearanceDialog(props: {
                         <h3
                             id="appearance-dots"
                             className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                            {t("appearance.dots.heading")}
+                            {t("dots.heading")}
                         </h3>
                         <Button
                             type="button"
@@ -120,7 +122,7 @@ export default function AppearanceDialog(props: {
                             size="sm"
                             disabled={!Object.keys(settings.dotColors).length}
                             onClick={() => update({ ...settings, dotColors: {} })}>
-                            {t("appearance.dots.resetAll")}
+                            {t("dots.resetAll")}
                         </Button>
                     </div>
                     <ul className="space-y-2">
@@ -128,7 +130,7 @@ export default function AppearanceDialog(props: {
                             <li key={kind} className="flex items-center gap-3 text-sm">
                                 <input
                                     type="color"
-                                    aria-label={t("appearance.dots.colorLabel", {
+                                    aria-label={t("dots.colorLabel", {
                                         kind: t(DOT_LABEL_KEYS[kind])
                                     })}
                                     className="h-8 w-10 cursor-pointer border-0 bg-transparent p-0"
@@ -155,7 +157,7 @@ export default function AppearanceDialog(props: {
                                     onClick={() =>
                                         update(AppearanceSettings.withoutDotColor(settings, kind))
                                     }>
-                                    {t("appearance.dots.reset")}
+                                    {t("dots.reset")}
                                 </Button>
                             </li>
                         ))}
@@ -166,7 +168,7 @@ export default function AppearanceDialog(props: {
                     <h3
                         id="appearance-layout"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        {t("appearance.layout.heading")}
+                        {t("layout.heading")}
                     </h3>
                     <label className="flex items-center gap-3 text-sm">
                         <input
@@ -176,7 +178,7 @@ export default function AppearanceDialog(props: {
                                 update({ ...settings, profileCompact: event.target.checked })
                             }
                         />
-                        <span>{t("appearance.layout.compact")}</span>
+                        <span>{t("layout.compact")}</span>
                     </label>
                     <label className="flex items-center gap-3 text-sm">
                         <input
@@ -186,7 +188,7 @@ export default function AppearanceDialog(props: {
                                 update({ ...settings, profileFullWidth: event.target.checked })
                             }
                         />
-                        <span>{t("appearance.layout.fullWidth")}</span>
+                        <span>{t("layout.fullWidth")}</span>
                     </label>
                 </section>
 
@@ -194,7 +196,7 @@ export default function AppearanceDialog(props: {
                     <h3
                         id="appearance-site-language"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        {t("appearance.siteLanguage.heading")}
+                        {t("siteLanguage.heading")}
                     </h3>
                     <Select
                         value={settings.siteLanguage ?? "en"}
@@ -214,14 +216,14 @@ export default function AppearanceDialog(props: {
                             ))}
                         </SelectContent>
                     </Select>
-                    <p className="text-subtle text-xs">{t("appearance.siteLanguage.note")}</p>
+                    <p className="text-subtle text-xs">{t("siteLanguage.note")}</p>
                 </section>
 
                 <section aria-labelledby="appearance-language" className="space-y-2">
                     <h3
                         id="appearance-language"
                         className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                        {t("appearance.destinyLanguage.heading")}
+                        {t("destinyLanguage.heading")}
                     </h3>
                     <Select
                         value={settings.manifestLanguage ?? BROWSER_LANGUAGE}
@@ -239,7 +241,7 @@ export default function AppearanceDialog(props: {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={BROWSER_LANGUAGE}>
-                                {t("appearance.destinyLanguage.matchBrowser", {
+                                {t("destinyLanguage.matchBrowser", {
                                     language: MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]
                                 })}
                             </SelectItem>
@@ -250,7 +252,7 @@ export default function AppearanceDialog(props: {
                             ))}
                         </SelectContent>
                     </Select>
-                    <p className="text-subtle text-xs">{t("appearance.destinyLanguage.note")}</p>
+                    <p className="text-subtle text-xs">{t("destinyLanguage.note")}</p>
                 </section>
             </DialogContent>
         </Dialog>

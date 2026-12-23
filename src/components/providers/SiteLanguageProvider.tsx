@@ -2,72 +2,81 @@
 
 import {
     createContext,
+    useCallback,
     useContext,
     useEffect,
     useMemo,
-    useRef,
     useState,
     type ReactNode
 } from "react"
+import { type MessageNamespace } from "~/lib/i18n/namespaces"
 import { SiteCatalogs } from "~/lib/i18n/siteCatalogs"
 import { type SiteLanguage } from "~/lib/i18n/siteLanguages"
-import { Translator, type Messages } from "~/lib/i18n/translator"
+import { Translator, type MessageCatalog } from "~/lib/i18n/translator"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 
-type SiteLanguageState = { language: SiteLanguage; catalog: Partial<Messages> }
-
-const english: SiteLanguageState = { language: "en", catalog: {} }
-
-const SiteLanguageContext = createContext<{ language: SiteLanguage; translator: Translator }>({
+const SiteLanguageContext = createContext<{
+    language: SiteLanguage
+    catalogs: Record<string, MessageCatalog>
+    request: (namespace: MessageNamespace) => void
+}>({
     language: "en",
-    translator: Translator.english
+    catalogs: {},
+    request: () => undefined
 })
 
 export function SiteLanguageProvider(props: { children: ReactNode }) {
-    const [state, setState] = useState<SiteLanguageState>(english)
-    const latestRequest = useRef(0)
+    const [language, setLanguage] = useState<SiteLanguage>("en")
+    const [catalogs, setCatalogs] = useState<Record<string, MessageCatalog>>({})
 
     useEffect(() => {
-        const sync = () => {
-            const request = ++latestRequest.current
-            const wanted = AppearanceSettings.read().siteLanguage
-            if (wanted === null) {
-                setState(english)
-                return
-            }
-            SiteCatalogs.load(wanted)
-                .then(catalog => {
-                    if (request === latestRequest.current) setState({ language: wanted, catalog })
-                })
-                .catch(() => {
-                    if (request === latestRequest.current) setState(english)
-                })
-        }
+        const sync = () => setLanguage(AppearanceSettings.read().siteLanguage ?? "en")
         sync()
         window.addEventListener(APPEARANCE_CHANGED_EVENT, sync)
         return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, sync)
     }, [])
 
     useEffect(() => {
-        if (state.language === "en") return
+        if (language === "en") return
         const previous = document.documentElement.lang
-        document.documentElement.lang = state.language
+        document.documentElement.lang = language
         return () => {
             document.documentElement.lang = previous
         }
-    }, [state.language])
+    }, [language])
 
-    const value = useMemo(
-        () => ({ language: state.language, translator: new Translator(state.catalog) }),
-        [state]
+    const request = useCallback(
+        (namespace: MessageNamespace) => {
+            if (language === "en") return
+            const id = `${language}:${namespace}`
+            SiteCatalogs.load(language, namespace)
+                .then(catalog =>
+                    setCatalogs(prev => (id in prev ? prev : { ...prev, [id]: catalog }))
+                )
+                .catch(() => undefined)
+        },
+        [language]
     )
+
+    const value = useMemo(() => ({ language, catalogs, request }), [language, catalogs, request])
 
     return (
         <SiteLanguageContext.Provider value={value}>{props.children}</SiteLanguageContext.Provider>
     )
 }
 
-export const useTranslations = () => {
-    const { language, translator } = useContext(SiteLanguageContext)
+/** The viewer's translation of one namespace, requested on demand; null until it has loaded. */
+const useNamespaceCatalog = (namespace: MessageNamespace) => {
+    const { language, catalogs, request } = useContext(SiteLanguageContext)
+    useEffect(() => request(namespace), [request, namespace])
+    return { language, catalog: catalogs[`${language}:${namespace}`] ?? null }
+}
+
+export const useTranslations = <English extends MessageCatalog>(
+    namespace: MessageNamespace,
+    english: English
+) => {
+    const { language, catalog } = useNamespaceCatalog(namespace)
+    const translator = useMemo(() => new Translator(english, catalog ?? {}), [english, catalog])
     return { t: translator.text, rich: translator.rich, language }
 }
