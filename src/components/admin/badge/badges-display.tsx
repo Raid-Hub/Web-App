@@ -1,33 +1,36 @@
 "use client"
 
 import { CloudflareIcon } from "~/components/CloudflareImage"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import adminBadges from "~/messages/en/admin-badges.json"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
 export function BadgesDisplay() {
     const { data: allBadges, isLoading } = trpc.admin.listBadges.useQuery()
+    const { t } = useTranslations("admin-badges", adminBadges)
 
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>All Badges</CardTitle>
-                <CardDescription>List of all available badges in the system</CardDescription>
+                <CardTitle>{t("listTitle")}</CardTitle>
+                <CardDescription>{t("listDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
                 {isLoading ? (
                     <div className="flex h-24 items-center justify-center">
-                        <div className="text-muted-foreground text-sm">Loading badges...</div>
+                        <div className="text-muted-foreground text-sm">{t("listLoading")}</div>
                     </div>
                 ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[100px]">ID</TableHead>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Description</TableHead>
-                                <TableHead className="w-[80px]">Icon</TableHead>
+                                <TableHead className="w-[100px]">{t("columnId")}</TableHead>
+                                <TableHead>{t("columnName")}</TableHead>
+                                <TableHead>{t("columnDescription")}</TableHead>
+                                <TableHead className="w-[80px]">{t("columnIcon")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>

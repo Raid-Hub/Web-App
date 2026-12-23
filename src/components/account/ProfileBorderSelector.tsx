@@ -1,9 +1,11 @@
 "use client"
 
 import { ProfileBorderFrame } from "~/components/profile/user/ProfileBorderFrame"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { ProfileBorders, type ProfileBorder } from "~/lib/profile/ProfileBorders"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
+import account from "~/messages/en/account.json"
 import { Alert } from "~/shad/alert"
 
 type Props = {
@@ -11,6 +13,7 @@ type Props = {
 }
 
 export function ProfileBorderSelector({ destinyMembershipId }: Props) {
+    const { t } = useTranslations("account", account)
     const utils = trpc.useUtils()
 
     const { data: chosenId = null } = trpc.profile.getUnique.useQuery(
@@ -28,16 +31,18 @@ export function ProfileBorderSelector({ destinyMembershipId }: Props) {
             {unlocked.isError ? (
                 <Alert variant="error">{unlocked.error.message}</Alert>
             ) : !unlocked.data ? (
-                <p className="text-muted-foreground text-sm">Checking your clears…</p>
+                <p className="text-muted-foreground text-sm">{t("borderChecking")}</p>
             ) : (
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2">
                     {ProfileBorders.CATALOG.map(border => {
                         const available = border.id === null || unlocked.data.includes(border.id)
+                        const key = border.id ?? "none"
+                        const rule = t(`borderRule.${key}`)
                         return (
                             <li key={border.id ?? "none"}>
                                 <button
                                     type="button"
-                                    title={available ? border.rule : `Locked: ${border.rule}`}
+                                    title={available ? rule : t("borderLockedTitle", { rule })}
                                     aria-pressed={border.id === chosenId}
                                     disabled={!available || save.isLoading}
                                     onClick={() =>
@@ -56,10 +61,10 @@ export function ProfileBorderSelector({ destinyMembershipId }: Props) {
                                     <BorderPreview border={border} />
                                     <span className="min-w-0">
                                         <span className="block text-sm font-medium">
-                                            {border.name}
+                                            {t(`borderName.${key}`)}
                                         </span>
                                         <span className="text-muted-foreground block text-xs">
-                                            {available ? "Unlocked" : "Locked"}
+                                            {available ? t("borderUnlocked") : t("borderLocked")}
                                         </span>
                                     </span>
                                 </button>
@@ -69,9 +74,14 @@ export function ProfileBorderSelector({ destinyMembershipId }: Props) {
                 </ul>
             )}
             <ul className="text-muted-foreground list-disc pl-5 text-xs">
-                {ProfileBorders.CATALOG.filter(border => border.id !== null).map(border => (
-                    <li key={border.id}>
-                        {border.name}: {border.rule}
+                {ProfileBorders.CATALOG.flatMap(border =>
+                    border.id === null ? [] : [border.id]
+                ).map(id => (
+                    <li key={id}>
+                        {t("borderRuleLine", {
+                            name: t(`borderName.${id}`),
+                            rule: t(`borderRule.${id}`)
+                        })}
                     </li>
                 ))}
             </ul>

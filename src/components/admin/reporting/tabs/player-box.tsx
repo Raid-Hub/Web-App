@@ -4,9 +4,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { compactTimeSince } from "~/lib/presentation/dates"
 import { cn } from "~/lib/tw"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import type { InstancePlayerFlag, InstancePlayerStanding } from "~/services/raidhub/types"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
@@ -23,13 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~
 import { getCheatCheckReasonsFromBitmask } from "./cheat-flags"
 import { InstanceFlagArea } from "./instance-flag-area"
 
-const cheatLevelStrings = {
-    0: "None",
-    1: "Suspicious",
-    2: "Moderate",
-    3: "Extreme",
-    4: "Blacklisted"
-}
+const cheatLevels = [0, 1, 2, 3, 4] as const
 
 export function PlayerBox({
     player,
@@ -38,13 +34,16 @@ export function PlayerBox({
     player: InstancePlayerStanding
     instanceId: string
 }) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const [selectedCheatLevel, setSelectedCheatLevel] = useState(player.playerInfo.cheatLevel)
 
     const queryClient = useQueryClient()
     const updatePlayer = useRaidHubUpdatePlayer(player.playerInfo.membershipId, {
         onSuccess: () => {
-            toast.success("Player updated successfully", {
-                description: `Player ${getBungieDisplayName(player.playerInfo)} updated`
+            toast.success(t("toastPlayerUpdated"), {
+                description: t("toastPlayerUpdatedDescription", {
+                    name: getBungieDisplayName(player.playerInfo)
+                })
             })
             queryClient.setQueryData<RaidHubInstanceStandingResponse>(
                 ["raidhub", "reports", instanceId],
@@ -68,7 +67,7 @@ export function PlayerBox({
             )
         },
         onError: error => {
-            toast.error("Failed to update player", {
+            toast.error(t("toastPlayerUpdateFailed"), {
                 description: error.message
             })
         }
@@ -88,7 +87,7 @@ export function PlayerBox({
                         <Image
                             unoptimized
                             src={bungieIconUrl(player.playerInfo.iconPath)}
-                            alt="icon"
+                            alt={t("iconAlt")}
                             width={24}
                             height={24}
                             className="h-6 w-6 rounded-sm"
@@ -98,7 +97,7 @@ export function PlayerBox({
                     <Select
                         onValueChange={value =>
                             setSelectedCheatLevel(
-                                parseInt(value, 10) as keyof typeof cheatLevelStrings
+                                parseInt(value, 10) as (typeof cheatLevels)[number]
                             )
                         }
                         defaultValue={player.playerInfo.cheatLevel.toString()}>
@@ -120,14 +119,16 @@ export function PlayerBox({
                                 "text-yellow-400": selectedCheatLevel == 1,
                                 "text-green-400": selectedCheatLevel == 0
                             })}>
-                            Cheat Level: {cheatLevelStrings[selectedCheatLevel]}
+                            {t("cheatLevelTrigger", {
+                                level: t(`cheatLevel${selectedCheatLevel}`)
+                            })}
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectLabel>Cheat Level</SelectLabel>
-                                {Object.entries(cheatLevelStrings).map(([key, label]) => (
-                                    <SelectItem key={key} value={key}>
-                                        {label}
+                                <SelectLabel>{t("cheatLevel")}</SelectLabel>
+                                {cheatLevels.map(level => (
+                                    <SelectItem key={level} value={String(level)}>
+                                        {t(`cheatLevel${level}`)}
                                     </SelectItem>
                                 ))}
                             </SelectGroup>
@@ -141,7 +142,7 @@ export function PlayerBox({
                             className="h-8 text-sm"
                             disabled={updatePlayer.isLoading}>
                             <TriangleAlert className="size-4" />
-                            Save Cheat Level
+                            {t("saveCheatLevel")}
                         </Button>
                     )}
                 </div>
@@ -157,7 +158,7 @@ export function PlayerBox({
                         className="text-hyperlink">
                         {player.playerInfo.membershipId}
                     </Link>{" "}
-                    • {player.clears.toLocaleString()} clears
+                    {t("playerClears", { count: player.clears.toLocaleString() })}
                 </p>
             </div>
 
@@ -171,9 +172,10 @@ export function PlayerBox({
 }
 
 function CurrentFlag({ flags }: { flags: readonly InstancePlayerFlag[] }) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     return (
         <div>
-            <h4 className="mb-2 text-sm font-medium">Flags in this Instance</h4>
+            <h4 className="mb-2 text-sm font-medium">{t("flagsInInstance")}</h4>
             {flags.length > 0 ? (
                 <div className="space-y-2">
                     {flags.map((flag, flagIndex) => (
@@ -181,7 +183,7 @@ function CurrentFlag({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                     ))}
                 </div>
             ) : (
-                <p className="text-sm text-white/60">No flags detected for this player</p>
+                <p className="text-sm text-white/60">{t("noPlayerFlags")}</p>
             )}
         </div>
     )
@@ -198,17 +200,20 @@ function PlayerBlacklistedInstances({
         readonly createdAt: string
     }[]
 }) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     return (
         <div>
-            <h4 className="mb-2 text-sm font-medium">Other Blacklisted Instances</h4>
+            <h4 className="mb-2 text-sm font-medium">{t("otherBlacklisted")}</h4>
             {instances.length > 0 ? (
                 <div className="overflow-hidden rounded-sm bg-black/20">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Date</TableHead>
-                                <TableHead className="text-white/60">Reason</TableHead>
+                                <TableHead className="text-white/60">
+                                    {t("headerInstanceId")}
+                                </TableHead>
+                                <TableHead className="text-white/60">{t("headerDate")}</TableHead>
+                                <TableHead className="text-white/60">{t("headerReason")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -234,28 +239,35 @@ function PlayerBlacklistedInstances({
                     </Table>
                 </div>
             ) : (
-                <p className="text-sm text-white/60">
-                    No other blacklisted instances for this player
-                </p>
+                <p className="text-sm text-white/60">{t("noOtherBlacklisted")}</p>
             )}
         </div>
     )
 }
 
 function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     return (
         <div>
-            <h4 className="mb-2 text-sm font-medium">Other Recent Flags</h4>
+            <h4 className="mb-2 text-sm font-medium">{t("otherRecentFlags")}</h4>
             {flags.length > 0 ? (
                 <div className="overflow-hidden rounded-sm bg-black/20">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-white/10">
-                                <TableHead className="text-white/60">Instance ID</TableHead>
-                                <TableHead className="text-white/60">Date</TableHead>
-                                <TableHead className="text-white/60">Probability</TableHead>
-                                <TableHead className="text-white/60">Detection</TableHead>
-                                <TableHead className="text-white/60">Cheat Check Version</TableHead>
+                                <TableHead className="text-white/60">
+                                    {t("headerInstanceId")}
+                                </TableHead>
+                                <TableHead className="text-white/60">{t("headerDate")}</TableHead>
+                                <TableHead className="text-white/60">
+                                    {t("headerProbability")}
+                                </TableHead>
+                                <TableHead className="text-white/60">
+                                    {t("headerDetection")}
+                                </TableHead>
+                                <TableHead className="text-white/60">
+                                    {t("headerCheatCheckVersion")}
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -300,7 +312,7 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                     </Table>
                 </div>
             ) : (
-                <p className="text-sm text-white/60">No other recent flags for this player</p>
+                <p className="text-sm text-white/60">{t("noOtherRecentFlags")}</p>
             )}
         </div>
     )
