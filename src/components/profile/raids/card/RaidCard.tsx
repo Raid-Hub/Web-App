@@ -18,6 +18,7 @@ import { Skeleton } from "~/shad/skeleton"
 import BigNumberStatItem from "./BigNumberStatItem"
 import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
 import RaceTagLabel from "./RaceTagLabel"
+import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
 
 export default function RaidCard({
@@ -217,6 +218,7 @@ export default function RaidCard({
                         href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
                     />
                 </div>
+                {versionId === undefined && <RaidGoals />}
             </div>
         </Card>
     )
