@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useState } from "react"
+import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import accountTags from "~/messages/en/account-tags.json"
 import { Button } from "~/shad/button"
@@ -22,7 +23,9 @@ export function TagSelector({ destinyMembershipId }: { destinyMembershipId: stri
     const [open, setOpen] = useState(false)
 
     return open ? (
-        <TagChoices destinyMembershipId={destinyMembershipId} />
+        <DestinyManifestManager>
+            <TagChoices destinyMembershipId={destinyMembershipId} />
+        </DestinyManifestManager>
     ) : (
         <div className="flex flex-col items-start gap-2">
             <p className="text-muted-foreground text-sm">{t("description")}</p>
