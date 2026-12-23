@@ -7,6 +7,7 @@ import {
     useEffect,
     useMemo,
     useState,
+    useSyncExternalStore,
     type ReactNode
 } from "react"
 import { type MessageNamespace } from "~/lib/i18n/namespaces"
@@ -72,11 +73,22 @@ const useNamespaceCatalog = (namespace: MessageNamespace) => {
     return { language, catalog: catalogs[`${language}:${namespace}`] ?? null }
 }
 
+const subscribeNever = () => () => undefined
+
 export const useTranslations = <English extends MessageCatalog>(
     namespace: MessageNamespace,
     english: English
 ) => {
     const { language, catalog } = useNamespaceCatalog(namespace)
-    const translator = useMemo(() => new Translator(english, catalog ?? {}), [english, catalog])
+    // A boundary that hydrates after its catalog arrived must still render English first: React does not repair attribute mismatches against the English server HTML.
+    const hydrated = useSyncExternalStore(
+        subscribeNever,
+        () => true,
+        () => false
+    )
+    const translator = useMemo(
+        () => new Translator(english, hydrated ? (catalog ?? {}) : {}),
+        [english, catalog, hydrated]
+    )
     return { t: translator.text, rich: translator.rich, language }
 }
