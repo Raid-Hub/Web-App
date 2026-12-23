@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { PANTHEON_V2_CALUS_VERSION_ID } from "~/lib/manifest/pantheon"
 import { InstanceFactory } from "~/test/factories"
 import { RaidTags } from "./RaidTags"
 
@@ -108,6 +109,16 @@ describe("RaidTags.isIllegal", () => {
             flawless: false,
             dateCompleted
         })
+    const checkpoint = (activityId: number, playerCount: number, dateCompleted: string) =>
+        InstanceFactory.forPlayer({
+            activityId,
+            playerCount,
+            fresh: false,
+            flawless: false,
+            dateCompleted
+        })
+    const illegal = (instance: ReturnType<typeof clear>) =>
+        RaidTags.isIllegal(instance, rules.weight(instance))
 
     test("a duo fresh Garden of Salvation clear is legal from the first duo encounter clip and not before", () => {
         const before = clear(7, 2, "2026-09-21T09:34:59Z")
@@ -127,10 +138,63 @@ describe("RaidTags.isIllegal", () => {
         expect(RaidTags.isIllegal(flawless, rules.weight(flawless))).toBe(true)
     })
 
-    test("a solo fresh Vault of Glass clear is legal before patch 9.7.0 and illegal from it", () => {
-        const before = clear(9, 1, "2026-06-09T16:59:59Z")
-        const after = clear(9, 1, "2026-06-09T17:00:00Z")
-        expect(RaidTags.isIllegal(before, rules.weight(before))).toBe(false)
-        expect(RaidTags.isIllegal(after, rules.weight(after))).toBe(true)
+    test("a solo fresh Vault of Glass clear is illegal only between patch 9.7.0 and 2026-11-28", () => {
+        expect(illegal(clear(9, 1, "2026-06-09T16:59:59Z"))).toBe(false)
+        expect(illegal(clear(9, 1, "2026-06-09T17:00:00Z"))).toBe(true)
+        expect(illegal(clear(9, 1, "2026-11-27T23:59:59Z"))).toBe(true)
+        expect(illegal(clear(9, 1, "2026-11-28T00:00:00Z"))).toBe(false)
+    })
+
+    test("a solo King's Fall checkpoint is legal only after the 9.7.0 reset, and a solo fresh one never", () => {
+        expect(illegal(checkpoint(11, 1, "2026-06-01T00:00:00Z"))).toBe(true)
+        expect(illegal(checkpoint(11, 1, "2026-06-10T00:00:00Z"))).toBe(false)
+        expect(illegal(clear(11, 1, "2026-06-10T00:00:00Z"))).toBe(true)
+    })
+
+    test("a duo Vow of the Disciple checkpoint is legal after the reset and a duo fresh one is not", () => {
+        expect(illegal(checkpoint(10, 2, "2026-06-10T00:00:00Z"))).toBe(false)
+        expect(illegal(clear(10, 2, "2026-06-10T00:00:00Z"))).toBe(true)
+    })
+
+    test("a solo Scourge of the Past or Crown of Sorrow checkpoint is legal after the reset", () => {
+        for (const raid of [5, 6]) {
+            expect(illegal(checkpoint(raid, 1, "2026-05-01T00:00:00Z"))).toBe(true)
+            expect(illegal(checkpoint(raid, 1, "2026-06-10T00:00:00Z"))).toBe(false)
+            expect(illegal(clear(raid, 1, "2026-06-10T00:00:00Z"))).toBe(true)
+        }
+    })
+
+    test("a duo Crota's End checkpoint is legal after the reset and a solo fresh one is not", () => {
+        expect(illegal(checkpoint(13, 2, "2026-05-01T00:00:00Z"))).toBe(true)
+        expect(illegal(checkpoint(13, 2, "2026-06-10T00:00:00Z"))).toBe(false)
+        expect(illegal(clear(13, 1, "2026-06-10T00:00:00Z"))).toBe(true)
+    })
+
+    test("a duo flawless Last Wish clear is legal after the reset and not before", () => {
+        const flawless = (dateCompleted: string) =>
+            InstanceFactory.forPlayer({
+                activityId: 4,
+                playerCount: 2,
+                fresh: true,
+                flawless: true,
+                dateCompleted
+            })
+        expect(illegal(flawless("2026-06-01T00:00:00Z"))).toBe(true)
+        expect(illegal(flawless("2026-06-10T00:00:00Z"))).toBe(false)
+    })
+
+    test("a solo Pantheon 2 checkpoint is legal after the reset and a solo fresh one is not", () => {
+        const calus = (fresh: boolean, dateCompleted: string) =>
+            InstanceFactory.forPlayer({
+                activityId: 102,
+                versionId: PANTHEON_V2_CALUS_VERSION_ID,
+                playerCount: 1,
+                fresh,
+                flawless: false,
+                dateCompleted
+            })
+        expect(illegal(calus(false, "2026-06-01T00:00:00Z"))).toBe(true)
+        expect(illegal(calus(false, "2026-06-10T00:00:00Z"))).toBe(false)
+        expect(illegal(calus(true, "2026-06-10T00:00:00Z"))).toBe(true)
     })
 })
