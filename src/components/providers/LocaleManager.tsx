@@ -4,6 +4,7 @@ import { match } from "@formatjs/intl-localematcher"
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { parseDevice, unknownDevice, type Device } from "~/lib/device"
+import { SiteLanguages, type TranslatedSiteLanguage } from "~/lib/i18n/siteLanguages"
 import {
     APPEARANCE_CHANGED_EVENT,
     AppearanceSettings,
@@ -32,19 +33,21 @@ const LanguageContext = createContext<
 
 export function LocaleManager(props: { children: ReactNode } | null) {
     const children = props?.children ?? null
-    const [locale, setLocale] = useState<string>("en-US")
+    const [browserLocale, setBrowserLocale] = useState<string>("en-US")
+    const [siteLanguage, setSiteLanguage] = useState<TranslatedSiteLanguage | null>(null)
     const [device, setDevice] = useState<Device>(unknownDevice)
     const [browserManifestLanguage, setBrowserManifestLanguage] =
         useState<DestinyManifestLanguage>("en")
     const [override, setOverride] = useState<DestinyManifestLanguage | null>(null)
     const [isManifestLanguageResolved, setIsManifestLanguageResolved] = useState(false)
     const manifestLanguage = override ?? browserManifestLanguage
+    const locale = SiteLanguages.formattingLocale(browserLocale, siteLanguage)
 
     useEffect(() => {
         const sanitizedLanguages = sanitizeNavigatorLocales(navigator.languages)
         const preferredLocale = sanitizeNavigatorLocales([navigator.language])[0] ?? "en-US"
 
-        setLocale(preferredLocale)
+        setBrowserLocale(preferredLocale)
         const matchedLanguage = match(
             sanitizedLanguages.length > 0 ? sanitizedLanguages : [preferredLocale],
             MANIFEST_LANGUAGES.map(locale => {
@@ -64,6 +67,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
         )
 
         setOverride(AppearanceSettings.read().manifestLanguage)
+        setSiteLanguage(AppearanceSettings.read().siteLanguage)
         setIsManifestLanguageResolved(true)
         setDevice(parseDevice(navigator.userAgent))
 
@@ -71,7 +75,10 @@ export function LocaleManager(props: { children: ReactNode } | null) {
     }, [])
 
     useEffect(() => {
-        const onChange = () => setOverride(AppearanceSettings.read().manifestLanguage)
+        const onChange = () => {
+            setOverride(AppearanceSettings.read().manifestLanguage)
+            setSiteLanguage(AppearanceSettings.read().siteLanguage)
+        }
         window.addEventListener(APPEARANCE_CHANGED_EVENT, onChange)
         return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, onChange)
     }, [])
