@@ -1,10 +1,12 @@
 "use client"
 
-import { AlertTriangle, Ban, MoreVertical, Share2, ShieldCheck } from "lucide-react"
-import { useState } from "react"
+import { AlertTriangle, Backpack, Ban, MoreVertical, Share2, ShieldCheck } from "lucide-react"
+import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { useSession } from "~/hooks/app/useSession"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { isValidInstanceId } from "~/lib/destiny/routeParams"
+import { trpc } from "~/lib/trpc"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
 import { Button } from "~/shad/button"
 import {
@@ -14,6 +16,7 @@ import {
     DropdownMenuTrigger
 } from "~/shad/dropdown-menu"
 import { BlacklistModal } from "./pgcr-blacklist-modal"
+import { LoadoutModal } from "./pgcr-loadout-modal"
 import { ReportModal } from "./pgcr-report-modal"
 
 export const PGCRMenu = () => {
@@ -22,6 +25,7 @@ export const PGCRMenu = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isReportModalOpen, setIsReportModalOpen] = useState(false)
     const [isBlacklistModalOpen, setIsBlacklistModalOpen] = useState(false)
+    const [isLoadoutModalOpen, setIsLoadoutModalOpen] = useState(false)
 
     const isAdmin = session.data?.user.role === "ADMIN"
 
@@ -52,7 +56,33 @@ export const PGCRMenu = () => {
         toast.success("Link copied to clipboard")
     }
 
-    const hasMenuActions = session.status === "authenticated" && allowsReporting
+    const isSignedIn = session.status === "authenticated"
+
+    const ownedMembershipIds = useMemo(() => {
+        const profiles = session.data?.user.profiles ?? []
+        return data.players
+            .filter(p => profiles.some(o => o.destinyMembershipId === p.playerInfo.membershipId))
+            .map(p => p.playerInfo.membershipId)
+            .sort(
+                (a, b) =>
+                    Number(profiles.find(o => o.destinyMembershipId === b)?.isPrimary) -
+                    Number(profiles.find(o => o.destinyMembershipId === a)?.isPrimary)
+            )
+    }, [session.data, data.players])
+
+    const canEditLoadout =
+        isSignedIn && isValidInstanceId(data.instanceId) && ownedMembershipIds.length > 0
+
+    const { data: hasLoadout } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: ownedMembershipIds[0] },
+        {
+            select: profile => !!profile?.instanceLoadouts[data.instanceId],
+            enabled: canEditLoadout
+        }
+    )
+
+    const canReport = isSignedIn && allowsReporting
+    const hasMenuActions = canReport || canEditLoadout
 
     return (
         <div className="flex items-center gap-2">
@@ -77,17 +107,32 @@ export const PGCRMenu = () => {
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem
-                            className="text-destructive cursor-pointer"
-                            onClick={() => {
-                                setIsMenuOpen(false)
-                                setIsReportModalOpen(true)
-                            }}>
-                            <AlertTriangle className="mr-2 h-4 w-4" />
-                            <span>Report</span>
-                        </DropdownMenuItem>
+                        {canEditLoadout && (
+                            <DropdownMenuItem
+                                className="cursor-pointer"
+                                onClick={() => {
+                                    setIsMenuOpen(false)
+                                    setIsLoadoutModalOpen(true)
+                                }}>
+                                <Backpack className="mr-2 h-4 w-4" />
+                                <span>{hasLoadout ? "Edit loadout" : "Attach loadout"}</span>
+                            </DropdownMenuItem>
+                        )}
 
-                        {isAdmin &&
+                        {canReport && (
+                            <DropdownMenuItem
+                                className="text-destructive cursor-pointer"
+                                onClick={() => {
+                                    setIsMenuOpen(false)
+                                    setIsReportModalOpen(true)
+                                }}>
+                                <AlertTriangle className="mr-2 h-4 w-4" />
+                                <span>Report</span>
+                            </DropdownMenuItem>
+                        )}
+
+                        {canReport &&
+                            isAdmin &&
                             (data.isBlacklisted ? (
                                 <DropdownMenuItem
                                     className="cursor-pointer"
@@ -120,6 +165,11 @@ export const PGCRMenu = () => {
                 reporterProfiles={session.data?.user.profiles.map(p => p.destinyMembershipId) ?? []}
                 open={isReportModalOpen}
                 onOpenChange={setIsReportModalOpen}
+            />
+            <LoadoutModal
+                open={isLoadoutModalOpen}
+                onOpenChange={setIsLoadoutModalOpen}
+                ownedMembershipIds={ownedMembershipIds}
             />
             <BlacklistModal
                 open={isBlacklistModalOpen}

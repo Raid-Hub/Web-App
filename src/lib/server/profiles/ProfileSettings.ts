@@ -1,14 +1,13 @@
 import { TRPCError } from "@trpc/server"
 import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
+import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { type ProfileBorderId } from "~/lib/profile/ProfileBorders"
-import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type RaidTags } from "~/lib/profile/RaidTags"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { type EmblemCatalog } from "./EmblemCatalog"
 import { type ProfileBorderUnlocks } from "./ProfileBorderUnlocks"
-import { type RaidCatalog } from "./RaidCatalog"
 import { type RaidInstanceCatalog } from "./RaidInstanceCatalog"
 
 export type TagInstanceOverrideInput = {
@@ -19,11 +18,9 @@ export type TagInstanceOverrideInput = {
     instanceId: string | null
 }
 
-export type TagLoadoutInput = {
-    raidId: number
-    /** The weight bitfield of the tag, as RaidTags reports it. */
-    category: number
-    /** null clears the loadout attached to this tag. */
+export type InstanceLoadoutInput = {
+    instanceId: string
+    /** null clears the loadout attached to this instance. */
     loadout: { url: string; note?: string } | null
 }
 
@@ -35,8 +32,8 @@ export type ProfileSettingsInput = {
     profileBorder?: ProfileBorderId | null
     /** Changes one tag's chosen instance; undefined leaves every choice unchanged. */
     tagInstanceOverride?: TagInstanceOverrideInput
-    /** Changes one tag's attached DIM loadout; undefined leaves every loadout unchanged. */
-    tagLoadout?: TagLoadoutInput
+    /** Changes the DIM loadout attached to one instance the profile's player was in; undefined leaves every loadout unchanged. */
+    instanceLoadout?: InstanceLoadoutInput
 }
 
 /** The one place a signed-in owner's choices about their own profile are validated and written. */
@@ -46,7 +43,6 @@ export class ProfileSettings {
         private readonly emblems: EmblemCatalog,
         private readonly instances: RaidInstanceCatalog,
         private readonly tags: RaidTags,
-        private readonly raids: RaidCatalog,
         private readonly borderUnlocks: ProfileBorderUnlocks
     ) {}
 
@@ -88,9 +84,9 @@ export class ProfileSettings {
                 : await this.nextTagInstanceOverrides(destinyMembershipId, data.tagInstanceOverride)
 
         const tagLoadouts =
-            data.tagLoadout === undefined
+            data.instanceLoadout === undefined
                 ? undefined
-                : await this.nextTagLoadouts(destinyMembershipId, data.tagLoadout)
+                : await this.nextInstanceLoadouts(destinyMembershipId, data.instanceLoadout)
 
         return this.prisma.profile.update({
             where: { destinyMembershipId },
@@ -143,23 +139,29 @@ export class ProfileSettings {
         )
     }
 
-    private async nextTagLoadouts(destinyMembershipId: string, change: TagLoadoutInput) {
-        const loadout = change.loadout === null ? null : this.validLoadout(change.loadout)
-        if (loadout !== null) {
-            await this.raids.assertExists(change.raidId)
-            if (!this.tags.isCategory(change.category)) {
-                throw new TRPCError({ code: "BAD_REQUEST", message: "That is not a raid tag." })
-            }
-        }
-
+    private async nextInstanceLoadouts(destinyMembershipId: string, change: InstanceLoadoutInput) {
         const stored = await this.prisma.profile.findUniqueOrThrow({
             where: { destinyMembershipId },
             select: { tagLoadouts: true }
         })
+        const current = InstanceLoadouts.parse(stored.tagLoadouts)
 
-        return RaidTagLoadouts.serializeWith(RaidTagLoadouts.parse(stored.tagLoadouts), {
-            raidId: change.raidId,
-            category: change.category,
+        const loadout = change.loadout === null ? null : this.validLoadout(change.loadout)
+        if (loadout !== null) {
+            if (
+                !(change.instanceId in current) &&
+                Object.keys(current).length >= InstanceLoadouts.MAX_PER_PROFILE
+            ) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: `A profile can hold at most ${InstanceLoadouts.MAX_PER_PROFILE} loadouts. Remove one first.`
+                })
+            }
+            await this.findWithPlayer(destinyMembershipId, change.instanceId)
+        }
+
+        return InstanceLoadouts.serializeWith(current, {
+            instanceId: change.instanceId,
             loadout
         })
     }
@@ -173,23 +175,18 @@ export class ProfileSettings {
             })
         }
 
-        const note = RaidTagLoadouts.normalizeNote(input.note)
+        const note = InstanceLoadouts.normalizeNote(input.note)
         if (note === null) {
             throw new TRPCError({
                 code: "BAD_REQUEST",
-                message: `A note is at most ${RaidTagLoadouts.MAX_NOTE_LENGTH} characters of plain text.`
+                message: `A note is at most ${InstanceLoadouts.MAX_NOTE_LENGTH} characters of plain text.`
             })
         }
 
         return note === undefined ? { url } : { url, note }
     }
 
-    private async assertQualifies(
-        destinyMembershipId: string,
-        raidId: number,
-        category: number,
-        instanceId: string
-    ) {
+    private async findWithPlayer(destinyMembershipId: string, instanceId: string) {
         const instance = await this.instances.find(instanceId)
         if (!instance) {
             throw new TRPCError({ code: "BAD_REQUEST", message: "That instance does not exist." })
@@ -202,6 +199,16 @@ export class ProfileSettings {
                 message: "This player is not in that instance."
             })
         }
+        return { instance, player }
+    }
+
+    private async assertQualifies(
+        destinyMembershipId: string,
+        raidId: number,
+        category: number,
+        instanceId: string
+    ) {
+        const { instance, player } = await this.findWithPlayer(destinyMembershipId, instanceId)
 
         if (instance.isBlacklisted) {
             throw new TRPCError({

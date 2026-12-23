@@ -4,9 +4,9 @@ import { Collection } from "@discordjs/collection"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
-import { useTagLoadouts } from "~/hooks/profile/useTagLoadouts"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import RaidTagLabel from "./RaidTagLabel"
@@ -17,9 +17,9 @@ const IGNORE_HOVER = () => undefined
 export const RaidCompactCard = () => {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
     const { getActivityDefinition, getVersionString } = useRaidHubManifest()
-    const { choices } = useTagInstanceChoices(raidId)
+    const choices = useTagInstanceChoices(raidId)
     const tags = useRaidTags(activities ?? new Collection(), choices)
-    const { loadouts } = useTagLoadouts(raidId)
+    const loadouts = useInstanceLoadouts()
 
     const activityDefinition = getActivityDefinition(raidId)
     const clears = activities?.filter(a => a.player.completed).size ?? 0
@@ -52,8 +52,10 @@ export const RaidCompactCard = () => {
                                     flawless={tag.activity.flawless}
                                     isContest={tag.activity.isContest}
                                 />
-                                {loadouts?.[tag.category] && (
-                                    <RaidTagLoadoutLink loadout={loadouts[tag.category]} />
+                                {loadouts?.[tag.activity.instanceId] && (
+                                    <RaidTagLoadoutLink
+                                        loadout={loadouts[tag.activity.instanceId]}
+                                    />
                                 )}
                             </div>
                         ))}

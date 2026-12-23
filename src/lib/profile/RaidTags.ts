@@ -136,25 +136,6 @@ export class RaidTags {
         return includedIn(this.elevatedDifficulties, activity.versionId)
     }
 
-    /** Whether some clear can carry a tag of this category. */
-    isCategory(category: number) {
-        const elevated = this.elevatedDifficulties[0] ?? 0
-        for (const playerCount of [1, 2, 3, 6]) {
-            for (const flags of [0, 1, 2, 3, 4, 5, 6, 7]) {
-                const weight = this.weight({
-                    completed: true,
-                    isBlacklisted: false,
-                    playerCount,
-                    flawless: !!(flags & 1),
-                    fresh: !!(flags & 2),
-                    versionId: flags & 4 ? elevated : -1
-                } as RaidHubInstance)
-                if (weight > 0 && weight === category) return true
-            }
-        }
-        return false
-    }
-
     weight(activity: RaidHubInstance) {
         if (
             !activity.completed ||
