@@ -1,5 +1,6 @@
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
+import { PbGoals, type GoalFireteamSize, type GoalTier } from "~/lib/profile/pbGoals"
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
 export const DOT_KINDS = ["success", "fail", "flawless", "taxi", "blacklisted"] as const
@@ -58,6 +59,8 @@ export type Appearance = {
     profileCompact: boolean
     /** Profile pages use nearly the whole viewport width instead of the centered column. */
     profileFullWidth: boolean
+    /** Target clear times in seconds, keyed by PbGoals.key(raidId, tier, fireteam size). */
+    pbGoals: Readonly<Record<string, number>>
 }
 
 export const APPEARANCE_CHANGED_EVENT = "raidhub:appearance-changed"
@@ -82,7 +85,8 @@ export class AppearanceSettings {
         manifestLanguage: null,
         raidOrder: [],
         profileCompact: false,
-        profileFullWidth: false
+        profileFullWidth: false,
+        pbGoals: {}
     }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
@@ -106,8 +110,15 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme, manifestLanguage, raidOrder, profileCompact, profileFullWidth } =
-            parsed as Record<string, unknown>
+        const {
+            dotColors,
+            theme,
+            manifestLanguage,
+            raidOrder,
+            profileCompact,
+            profileFullWidth,
+            pbGoals
+        } = parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -124,7 +135,8 @@ export class AppearanceSettings {
                 ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
                 : [],
             profileCompact: profileCompact === true,
-            profileFullWidth: profileFullWidth === true
+            profileFullWidth: profileFullWidth === true,
+            pbGoals: PbGoals.parse(pbGoals)
         }
     }
 
@@ -166,5 +178,30 @@ export class AppearanceSettings {
 
     static withRaidOrder(settings: Appearance, raidOrder: readonly number[]): Appearance {
         return { ...settings, raidOrder }
+    }
+
+    static withPbGoal(
+        settings: Appearance,
+        raidId: number,
+        tier: GoalTier,
+        size: GoalFireteamSize,
+        seconds: number
+    ): Appearance {
+        const pbGoals = PbGoals.parse({
+            ...settings.pbGoals,
+            [PbGoals.key(raidId, tier, size)]: seconds
+        })
+        return { ...settings, pbGoals }
+    }
+
+    static withoutPbGoal(
+        settings: Appearance,
+        raidId: number,
+        tier: GoalTier,
+        size: GoalFireteamSize
+    ): Appearance {
+        const key = PbGoals.key(raidId, tier, size)
+        const rest = Object.entries(settings.pbGoals).filter(([existing]) => existing !== key)
+        return { ...settings, pbGoals: Object.fromEntries(rest) }
     }
 }

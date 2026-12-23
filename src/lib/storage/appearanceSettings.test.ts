@@ -167,3 +167,33 @@ describe("AppearanceSettings profile layout", () => {
         expect(parsed.profileFullWidth).toBe(false)
     })
 })
+
+describe("AppearanceSettings pb goals", () => {
+    test("a corrupt goal field falls back to no goals without touching the other saved settings", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ theme: "forest", profileCompact: true, pbGoals: "fast" })
+        )
+        expect(parsed.pbGoals).toEqual({})
+        expect(parsed.theme).toBe("forest")
+        expect(parsed.profileCompact).toBe(true)
+    })
+
+    test("settings saved before goals existed load with no goals", () => {
+        expect(AppearanceSettings.parse(JSON.stringify({ theme: "mono" })).pbGoals).toEqual({})
+    })
+
+    test("setting a goal for one raid and tier leaves the others, and removing it deletes only that one", () => {
+        const first = AppearanceSettings.withPbGoal(
+            AppearanceSettings.defaults,
+            4,
+            "master",
+            6,
+            1500
+        )
+        const both = AppearanceSettings.withPbGoal(first, 4, "normal", 3, 1800)
+        expect(both.pbGoals).toEqual({ "4:master:6": 1500, "4:normal:3": 1800 })
+        expect(AppearanceSettings.withoutPbGoal(both, 4, "master", 6).pbGoals).toEqual({
+            "4:normal:3": 1800
+        })
+    })
+})

@@ -20,6 +20,7 @@ import {
     type DotKind
 } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
+import PbGoalsEditor from "./PbGoalsEditor"
 
 const DOT_LABELS: Record<DotKind, string> = {
     success: "Complete",
@@ -164,6 +165,8 @@ export default function AppearanceDialog(props: {
                         <span>Use the full screen width</span>
                     </label>
                 </section>
+
+                <PbGoalsEditor settings={settings} onChange={update} />
 
                 <section aria-labelledby="appearance-language" className="space-y-2">
                     <h3
