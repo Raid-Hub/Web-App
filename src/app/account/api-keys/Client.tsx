@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ForceClientSideBungieSignIn } from "~/components/ForceClientSideBungieSignIn"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { Button } from "~/components/ui/button"
 import { Card } from "~/components/ui/card"
@@ -43,9 +44,10 @@ const NewKeyCard = ({ apiKey, onDone }: { apiKey: string; onDone: () => void }) 
 }
 
 const ApiKeys = () => {
+    const { locale } = useLocale()
     const { t, rich } = useTranslations("account-api-keys", accountApiKeys)
     const formatDate = (iso: string | null) =>
-        iso ? new Date(iso).toLocaleDateString() : t("never")
+        iso ? new Date(iso).toLocaleDateString(locale) : t("never")
     const utils = trpc.useUtils()
     const [name, setName] = useState("")
     const [newKey, setNewKey] = useState<string | null>(null)

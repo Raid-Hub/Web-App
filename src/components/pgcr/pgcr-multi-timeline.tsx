@@ -2,13 +2,17 @@
 
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidNames } from "~/hooks/useRaidNames"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import timeline from "~/messages/en/pgcr-timeline.json"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
+    const raidNames = useRaidNames()
+    const { locale } = useLocale()
     const { t } = useTranslations("pgcr-timeline", timeline)
     const { overallStart, overallEnd } = useMemo(() => {
         if (!segments.length) {
@@ -67,9 +71,9 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                                 key={d.instanceId}
                                 title={[
                                     t("instance", { number: i + 1, instanceId: d.instanceId }),
-                                    `${d.activityName}: ${d.versionName}`,
-                                    t("started", { time: d.start.toLocaleString() }),
-                                    t("ended", { time: d.end.toLocaleString() }),
+                                    `${raidNames.localize(d.activityName)}: ${d.versionName}`,
+                                    t("started", { time: d.start.toLocaleString(locale) }),
+                                    t("ended", { time: d.end.toLocaleString(locale) }),
                                     t("duration", { duration: secondsToHMS(d.duration, false) })
                                 ].join("\n")}
                                 className={cn(
@@ -87,8 +91,8 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                     })}
                 </div>
                 <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                    <span>{overallStart.toLocaleString()}</span>
-                    <span>{overallEnd.toLocaleString()}</span>
+                    <span>{overallStart.toLocaleString(locale)}</span>
+                    <span>{overallEnd.toLocaleString(locale)}</span>
                 </div>
             </div>
         </div>

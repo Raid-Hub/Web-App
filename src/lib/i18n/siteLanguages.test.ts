@@ -18,3 +18,19 @@ describe("SiteLanguages.optionLabel", () => {
         }
     })
 })
+
+describe("SiteLanguages.formattingLocale", () => {
+    // Without this, an English browser shows "6 months ago" beside Spanish text.
+    test("follows the chosen language over the browser", () => {
+        expect(SiteLanguages.formattingLocale("en-US", "es")).toBe("es")
+    })
+
+    // Dropping the region would turn a Mexican viewer's dates into Spain's.
+    test("keeps the browser's region when it speaks the chosen language", () => {
+        expect(SiteLanguages.formattingLocale("es-MX", "es")).toBe("es-MX")
+    })
+
+    test("leaves the browser locale alone when no language is chosen", () => {
+        expect(SiteLanguages.formattingLocale("de-DE", null)).toBe("de-DE")
+    })
+})
