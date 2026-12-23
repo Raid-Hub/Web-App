@@ -1,4 +1,9 @@
 import { describe, expect, test } from "bun:test"
+import {
+    PANTHEON_V2_CALUS_VERSION_ID,
+    PANTHEON_V2_INSURRECTION_VERSION_ID,
+    PANTHEON_V2_MORGETH_VERSION_ID
+} from "~/lib/manifest/pantheon"
 import { InstanceFactory } from "~/test/factories"
 import { RaidTags } from "./RaidTags"
 
@@ -108,6 +113,8 @@ describe("RaidTags.isIllegal", () => {
             flawless: false,
             dateCompleted
         })
+    const illegal = (instance: ReturnType<typeof clear>) =>
+        RaidTags.isIllegal(instance, rules.weight(instance))
 
     test("a duo fresh Garden of Salvation clear is legal from the first duo encounter clip and not before", () => {
         const before = clear(7, 2, "2026-09-21T09:34:59Z")
@@ -132,5 +139,39 @@ describe("RaidTags.isIllegal", () => {
         const after = clear(9, 1, "2026-06-09T17:00:00Z")
         expect(RaidTags.isIllegal(before, rules.weight(before))).toBe(false)
         expect(RaidTags.isIllegal(after, rules.weight(after))).toBe(true)
+    })
+
+    test("a duo full Pantheon 2 clear is legal for Calus Resplendent and illegal for Morgeth Surpassing and Insurrection Prime Revolutionary", () => {
+        const duo = (versionId: number, fresh: boolean) =>
+            InstanceFactory.forPlayer({
+                activityId: 102,
+                versionId,
+                playerCount: 2,
+                fresh,
+                flawless: false,
+                dateCompleted: "2026-10-01T00:00:00Z"
+            })
+        expect(illegal(duo(PANTHEON_V2_CALUS_VERSION_ID, true))).toBe(false)
+        expect(illegal(duo(PANTHEON_V2_MORGETH_VERSION_ID, true))).toBe(true)
+        expect(illegal(duo(PANTHEON_V2_INSURRECTION_VERSION_ID, true))).toBe(true)
+        expect(illegal(duo(PANTHEON_V2_INSURRECTION_VERSION_ID, false))).toBe(false)
+    })
+
+    test("a solo Pantheon 2 clear stays illegal for every boss", () => {
+        for (const versionId of [
+            PANTHEON_V2_CALUS_VERSION_ID,
+            PANTHEON_V2_MORGETH_VERSION_ID,
+            PANTHEON_V2_INSURRECTION_VERSION_ID
+        ]) {
+            const solo = InstanceFactory.forPlayer({
+                activityId: 102,
+                versionId,
+                playerCount: 1,
+                fresh: true,
+                flawless: false,
+                dateCompleted: "2026-10-01T00:00:00Z"
+            })
+            expect(illegal(solo)).toBe(true)
+        }
     })
 })
