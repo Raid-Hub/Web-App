@@ -1,3 +1,4 @@
+import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
@@ -15,11 +16,47 @@ export const THEME_LABELS: Record<ThemeId, string> = {
     mono: "Mono"
 }
 
+export const MANIFEST_LANGUAGES = [
+    "en",
+    "fr",
+    "de",
+    "es",
+    "es-mx",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-br",
+    "ru",
+    "zh-chs",
+    "zh-cht"
+] as const satisfies DestinyManifestLanguage[]
+
+export const MANIFEST_LANGUAGE_LABELS: Record<(typeof MANIFEST_LANGUAGES)[number], string> = {
+    en: "English",
+    fr: "Français",
+    de: "Deutsch",
+    es: "Español",
+    "es-mx": "Español (México)",
+    it: "Italiano",
+    ja: "日本語",
+    ko: "한국어",
+    pl: "Polski",
+    "pt-br": "Português (Brasil)",
+    ru: "Русский",
+    "zh-chs": "简体中文",
+    "zh-cht": "繁體中文"
+}
+
 export type Appearance = {
     dotColors: Partial<Record<DotKind, string>>
     theme: ThemeId
     raidOrder: readonly number[]
+    /** null follows the browser's language. */
+    manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
 }
+
+export const APPEARANCE_CHANGED_EVENT = "raidhub:appearance-changed"
 
 const STORAGE_KEY = "appearanceSettingsV1"
 const THEME_COOKIE = "rh-theme"
@@ -35,7 +72,12 @@ const DEFAULT_DOT_COLORS: Record<DotKind, string> = {
 }
 
 export class AppearanceSettings {
-    static readonly defaults: Appearance = { dotColors: {}, theme: "default", raidOrder: [] }
+    static readonly defaults: Appearance = {
+        dotColors: {},
+        theme: "default",
+        manifestLanguage: null,
+        raidOrder: []
+    }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
     static readonly themeBootScript = `try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([a-z]+)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}`
@@ -58,7 +100,7 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme, raidOrder } = parsed as Record<string, unknown>
+        const { dotColors, theme, manifestLanguage, raidOrder } = parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -70,6 +112,7 @@ export class AppearanceSettings {
         return {
             dotColors: colors,
             theme: THEME_IDS.find(id => id === theme) ?? "default",
+            manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null,
             raidOrder: Array.isArray(raidOrder)
                 ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
                 : []
@@ -88,6 +131,7 @@ export class AppearanceSettings {
             // Cookies disabled: the theme still applies after hydration.
         }
         AppearanceSettings.apply(settings)
+        window.dispatchEvent(new Event(APPEARANCE_CHANGED_EVENT))
     }
 
     static apply(settings: Appearance, root: HTMLElement = document.documentElement): void {
