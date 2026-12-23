@@ -1,6 +1,6 @@
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
-export const GOAL_TIERS = ["normal", "master"] as const
+const GOAL_TIERS = ["normal", "master"] as const
 export type GoalTier = (typeof GOAL_TIERS)[number]
 
 export const GOAL_TIER_LABELS: Record<GoalTier, string> = {
@@ -8,7 +8,7 @@ export const GOAL_TIER_LABELS: Record<GoalTier, string> = {
     master: "Master"
 }
 
-export const GOAL_FIRETEAM_SIZES = [6, 3, 2, 1] as const
+const GOAL_FIRETEAM_SIZES = [6, 3, 2, 1] as const
 export type GoalFireteamSize = (typeof GOAL_FIRETEAM_SIZES)[number]
 
 export type PbGoalKey = `${number}:${GoalTier}:${GoalFireteamSize}`
