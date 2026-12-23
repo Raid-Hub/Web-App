@@ -14,7 +14,6 @@ import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { CardBanner } from "~/shad/card"
-import { PlayerBadge } from "./player-badge"
 
 const statClassName = "text-right text-sm font-semibold tabular-nums md:text-base"
 
@@ -23,7 +22,7 @@ interface PlayerRowProps {
 }
 
 export default function PlayerRow({ player }: PlayerRowProps) {
-    const { data, playerStatsMerged, mvp, query } = usePGCRContext()
+    const { data, playerStatsMerged, query } = usePGCRContext()
     const { t } = useTranslations("pgcr-players", players)
 
     const stats = playerStatsMerged.get(player.playerInfo.membershipId)!
@@ -117,12 +116,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                     )}>
                     {displayName}
                 </Link>
-
-                <span className="hidden shrink-0 items-center gap-2 md:flex">
-                    {mvp === player.playerInfo.membershipId && <PlayerBadge variant="mvp" />}
-                    {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                    {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
-                </span>
             </div>
             <span className={cn(statClassName, !player.completed && "text-subtle")}>
                 {stats.kills.toLocaleString()}
