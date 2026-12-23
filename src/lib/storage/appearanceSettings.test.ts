@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { AppearanceSettings } from "./appearanceSettings"
+import { readFileSync } from "node:fs"
+import path from "node:path"
+import { AppearanceSettings, THEME_IDS } from "./appearanceSettings"
 
 describe("AppearanceSettings.parse", () => {
     test("returns the shipped defaults for missing, non-JSON and non-object values instead of throwing", () => {
@@ -234,5 +236,17 @@ describe("AppearanceSettings pb goals", () => {
         expect(AppearanceSettings.withoutPbGoal(both, 4, "master", 6).pbGoals).toEqual({
             "4:normal:3": 1800
         })
+    })
+})
+
+describe("theme presets in global.css", () => {
+    const css = readFileSync(path.join(__dirname, "../../app/global.css"), "utf8")
+
+    test("every non-default theme sets its own tag pill colors so pills do not stay orange after a theme swap", () => {
+        for (const id of THEME_IDS.filter(theme => theme !== "default")) {
+            const block = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`))?.[1]
+            expect(block).toContain("--tag-orange:")
+            expect(block).toContain("--tag-orange-foreground:")
+        }
     })
 })
