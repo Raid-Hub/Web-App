@@ -158,7 +158,7 @@ export function UserCard() {
                         width={96}
                         height={96}
                         unoptimized
-                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain brightness-0 drop-shadow-lg invert max-md:hidden"
+                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain drop-shadow-lg max-md:hidden"
                     />
                 )}
                 {!!badges.length && (
