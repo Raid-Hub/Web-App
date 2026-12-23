@@ -1,3 +1,4 @@
+import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
 
@@ -47,12 +48,14 @@ export class ProfileDirectory {
 
         const preferredEmblemHash = ProfileDirectory.parseEmblemHash(data.preferredEmblemHash)
         const tagInstanceOverrides = RaidTagOverrides.parse(data.tagInstanceOverrides)
+        const tagLoadouts = RaidTagLoadouts.parse(data.tagLoadouts)
 
         if (!data.user)
             return {
                 ...data,
                 preferredEmblemHash,
                 tagInstanceOverrides,
+                tagLoadouts,
                 connections: null
             }
 
@@ -65,6 +68,7 @@ export class ProfileDirectory {
             ...profile,
             preferredEmblemHash,
             tagInstanceOverrides,
+            tagLoadouts,
             user,
             connections
         }

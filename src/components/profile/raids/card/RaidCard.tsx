@@ -7,6 +7,7 @@ import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useRaidTagRules, useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
+import { useTagLoadouts } from "~/hooks/profile/useTagLoadouts"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -22,6 +23,8 @@ import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
 import RaceTagLabel from "./RaceTagLabel"
 import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
+import { RaidTagLoadoutEditor } from "./RaidTagLoadoutEditor"
+import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 import { RaidTagPicker } from "./RaidTagPicker"
 
 export default function RaidCard({
@@ -55,6 +58,7 @@ export default function RaidCard({
     const tagChoices = useTagInstanceChoices(raidId)
     const tags = useRaidTags(activities ?? new Collection(), tagChoices.choices)
     const tagRules = useRaidTagRules()
+    const tagLoadouts = useTagLoadouts(raidId)
     const canChooseTags = tagChoices.isOwner && versionId === undefined
 
     const firstContestClear = useMemo(() => {
@@ -167,6 +171,11 @@ export default function RaidCard({
                                     flawless={tag.activity.flawless}
                                     isContest={tag.activity.isContest}
                                 />
+                                {tagLoadouts.loadouts?.[tag.category] && (
+                                    <RaidTagLoadoutLink
+                                        loadout={tagLoadouts.loadouts[tag.category]}
+                                    />
+                                )}
                                 {canChooseTags && (
                                     <RaidTagPicker
                                         current={tag.activity}
@@ -180,6 +189,15 @@ export default function RaidCard({
                                         onChoose={instanceId =>
                                             tagChoices.choose(tag.category, instanceId)
                                         }
+                                    />
+                                )}
+                                {canChooseTags && (
+                                    <RaidTagLoadoutEditor
+                                        tagActivity={tag.activity}
+                                        current={tagLoadouts.loadouts?.[tag.category]}
+                                        isSaving={tagLoadouts.isSaving}
+                                        error={tagLoadouts.error}
+                                        onSave={loadout => tagLoadouts.set(tag.category, loadout)}
                                     />
                                 )}
                             </div>
