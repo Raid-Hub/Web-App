@@ -12,7 +12,7 @@ import {
 import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
+import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RADIUS, SKULL_FACTOR, SPACING, STAR_OFFSETS } from "./DotGraph"
 import { type DotTooltipProps } from "./DotTooltip"
@@ -85,17 +85,19 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
             onMouseLeave={handleMouseLeave}
             className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">
             <circle
-                fill={
-                    activity.player.completed
-                        ? activity.isBlacklisted
-                            ? DotBlacklisted
-                            : activity.flawless
-                              ? DotFlawless
-                              : DotSuccess
-                        : activity.completed
-                          ? DotTaxi
-                          : DotFail
-                }
+                style={{
+                    fill: AppearanceSettings.dotPaint(
+                        activity.player.completed
+                            ? activity.isBlacklisted
+                                ? "blacklisted"
+                                : activity.flawless
+                                  ? "flawless"
+                                  : "success"
+                            : activity.completed
+                              ? "taxi"
+                              : "fail"
+                    )
+                }}
                 fillOpacity={0.978}
                 r={RADIUS}
                 cx={centerX}
