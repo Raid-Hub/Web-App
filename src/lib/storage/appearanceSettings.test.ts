@@ -62,3 +62,38 @@ describe("AppearanceSettings dot colors", () => {
         })
     })
 })
+
+describe("AppearanceSettings.parse manifestLanguage", () => {
+    test("keeps a supported Destiny language", () => {
+        expect(
+            AppearanceSettings.parse(JSON.stringify({ manifestLanguage: "zh-cht" }))
+                .manifestLanguage
+        ).toBe("zh-cht")
+    })
+
+    test("an unsupported or non-string language falls back to the browser match instead of requesting a manifest Bungie does not ship", () => {
+        for (const manifestLanguage of ["xx", "EN", 7, {}, ""]) {
+            expect(
+                AppearanceSettings.parse(JSON.stringify({ manifestLanguage })).manifestLanguage
+            ).toBeNull()
+        }
+    })
+
+    test("a bad language does not discard a valid theme and dot color saved beside it", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                manifestLanguage: "xx",
+                theme: "mono",
+                dotColors: { fail: "#112233" }
+            })
+        )
+        expect(parsed.theme).toBe("mono")
+        expect(parsed.dotColors.fail).toBe("#112233")
+    })
+
+    test("a value saved before the language existed reads as following the browser", () => {
+        expect(
+            AppearanceSettings.parse(JSON.stringify({ theme: "forest" })).manifestLanguage
+        ).toBeNull()
+    })
+})
