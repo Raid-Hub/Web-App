@@ -98,3 +98,20 @@ describe("RaidTags.candidates", () => {
         ])
     })
 })
+
+describe("RaidTags.isIllegal", () => {
+    const clear = (activityId: number, playerCount: number, dateCompleted: string) =>
+        InstanceFactory.forPlayer({ activityId, playerCount, fresh: true, flawless: false, dateCompleted })
+
+    test("a duo fresh Garden of Salvation clear can carry a tag", () => {
+        const duo = clear(7, 2, "2026-09-28T12:00:00Z")
+        expect(RaidTags.isIllegal(duo, rules.weight(duo))).toBe(false)
+    })
+
+    test("a solo fresh Vault of Glass clear is legal before patch 9.7.0 and illegal from it", () => {
+        const before = clear(9, 1, "2026-06-09T16:59:59Z")
+        const after = clear(9, 1, "2026-06-09T17:00:00Z")
+        expect(RaidTags.isIllegal(before, rules.weight(before))).toBe(false)
+        expect(RaidTags.isIllegal(after, rules.weight(after))).toBe(true)
+    })
+})

@@ -34,6 +34,7 @@ const Tier2Difficulty = 0b000001
 
 const soloTaniksFirst = new Date("2024-09-12T17:00:00Z")
 const trioFreshSalvationsEdgeAllowed = new Date("2025-01-01T00:00:00Z")
+const patch970Reset = new Date("2026-06-09T17:00:00Z")
 
 export type RaidTag = {
     activity: RaidHubInstanceForPlayer
@@ -257,9 +258,11 @@ export class RaidTags {
             case 8:
                 // solo taniks before first clear
                 return RaidTags.matches(weight, Solo) && new Date(dateCompleted) < soloTaniksFirst
-            case 7:
-                // duo fresh gos
-                return RaidTags.matches(weight, Duo | Fresh)
+            case 9:
+                // solo fresh vog stopped being possible with patch 9.7.0
+                return (
+                    RaidTags.matches(weight, Solo | Fresh) && new Date(dateCompleted) >= patch970Reset
+                )
             case 6:
                 // solo crown
                 return RaidTags.matches(weight, Solo)
