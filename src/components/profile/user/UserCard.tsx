@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
@@ -17,6 +18,7 @@ import { ProfileBorders } from "~/lib/profile/ProfileBorders"
 import { ProfileEmblem } from "~/lib/profile/ProfileEmblem"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
+import profileHeader from "~/messages/en/profile-header.json"
 import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bungie/hooks"
 import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/hooks"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
@@ -30,6 +32,7 @@ import { UserRanks } from "./UserRanks"
 
 export function UserCard() {
     const props = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-header", profileHeader)
 
     const destinyProfileQuery = useProfile(
         {
@@ -176,11 +179,7 @@ export function UserCard() {
                         border={ProfileBorders.find(profileBorderId ?? null)}
                         className="z-10 size-20 md:-mt-12 md:size-28">
                         <Avatar className="border-line size-full border">
-                            <AvatarImage
-                                src={icon}
-                                alt="profile picture"
-                                className="object-cover"
-                            />
+                            <AvatarImage src={icon} alt={t("avatarAlt")} className="object-cover" />
                         </Avatar>
                     </ProfileBorderFrame>
                     <PageHeader
@@ -198,8 +197,8 @@ export function UserCard() {
                             <span className="flex items-center gap-2">
                                 {isPrivate && (
                                     <span
-                                        title="The owner of this profile has chosen to keep their activity history private."
-                                        aria-label="Private profile"
+                                        title={t("privateTitle")}
+                                        aria-label={t("privateLabel")}
                                         className="inline-flex">
                                         <PrivacyLockIcon className="text-raidhub size-5" />
                                     </span>

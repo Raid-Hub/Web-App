@@ -6,11 +6,13 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import profileRaids from "~/messages/en/profile-raids.json"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
@@ -37,6 +39,7 @@ type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, destinyMembershipType, ready } = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-raids", profileRaids)
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
         membershipId: destinyMembershipId
@@ -294,11 +297,11 @@ export const RaidsWrapper = () => {
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto border-b-0">
-                        <TabsTrigger value="classic">Classic</TabsTrigger>
-                        <TabsTrigger value="pantheon">Pantheon</TabsTrigger>
-                        <TabsTrigger value="history">History</TabsTrigger>
-                        <TabsTrigger value="teammates">Teammates</TabsTrigger>
-                        <TabsTrigger value="finder">Finder</TabsTrigger>
+                        <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
+                        <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
+                        <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
+                        <TabsTrigger value="teammates">{t("tabs.teammates")}</TabsTrigger>
+                        <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
                     </TabsList>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
                         {tab === "classic" && (
@@ -308,7 +311,7 @@ export const RaidsWrapper = () => {
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => saveRaidOrder([])}>
-                                        Reset order
+                                        {t("toolbar.resetOrder")}
                                     </Button>
                                 )}
                                 <Button
@@ -321,20 +324,20 @@ export const RaidsWrapper = () => {
                                             profileCompact: !isCompact
                                         })
                                     }>
-                                    Compact
+                                    {t("toolbar.compact")}
                                 </Button>
                                 <Button
                                     variant={isReordering ? "secondary" : "ghost"}
                                     size="sm"
                                     aria-pressed={isReordering}
                                     onClick={() => setIsReordering(value => !value)}>
-                                    {isReordering ? "Done" : "Reorder"}
+                                    {isReordering ? t("toolbar.done") : t("toolbar.reorder")}
                                 </Button>
                             </>
                         )}
                         {(tab === "classic" || tab === "pantheon") && (
                             <>
-                                <ToolbarItem label="Filter">
+                                <ToolbarItem label={t("toolbar.filter")}>
                                     <FilterSelect />
                                 </ToolbarItem>
                             </>
@@ -343,8 +346,8 @@ export const RaidsWrapper = () => {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Refresh"
-                                title="Refresh"
+                                aria-label={t("toolbar.refresh")}
+                                title={t("toolbar.refresh")}
                                 disabled={isLoadingMainData}
                                 onClick={() => {
                                     refetchPlayers()

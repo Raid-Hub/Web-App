@@ -1,0 +1,8 @@
+{
+    "loading": "Cargando compañeros... Esto puede tardar un par de segundos",
+    "error": "Error al cargar los compañeros: {code}",
+    "player": "Jugador",
+    "clears": "Completadas",
+    "instances": "Instancias",
+    "duration": "Duración"
+}

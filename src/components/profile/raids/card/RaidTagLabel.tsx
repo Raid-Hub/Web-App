@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useCallback } from "react"
 import BasicDiamond from "~/components/icons/BasicDiamond"
-import { useAttributedRaidName } from "~/hooks/useAttributedRaidName"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
+import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
 
 const RaidTagLabel = ({
@@ -29,10 +30,13 @@ const RaidTagLabel = ({
 
     const { handleHover, handleLeave } = useDebouncedHover({ action: hoverAction, debounce: 750 })
 
-    const label = useAttributedRaidName(tagProps, {
-        excludeRaidName: true,
-        includeFresh: true
+    const tagLabels = useActivityTagLabels()
+    const parts = useActivityDisplayParts(tagProps, {
+        excludeTitle: true,
+        includeFresh: true,
+        pantheonTitleStyle: "full"
     })
+    const label = parts ? tagLabels.labels(parts.tags) : null
 
     function InnerTag() {
         return (
