@@ -396,6 +396,10 @@ export function shouldDropClientEvent(event: ErrorEvent): boolean {
         return true
     }
 
+    if (!hasAppStackFrame && text.includes("Cannot read properties of undefined (reading 'env')")) {
+        return true
+    }
+
     if (!hasAppStackFrame && text.includes("Connection closed")) {
         return true
     }
