@@ -9,13 +9,11 @@ import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManage
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
-import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
 import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import profileRaids from "~/messages/en/profile-raids.json"
-import profileMessages from "~/messages/en/profile.json"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
@@ -71,19 +69,6 @@ export const RaidsWrapper = () => {
     } = useRaidHubActivities(membershipIds)
 
     const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
-    const { t: tLinked } = useTranslations("profile", profileMessages)
-
-    const includedPlatforms = [
-        ...new Set(
-            membershipsData?.profiles
-                .filter(
-                    p =>
-                        p.membershipId !== destinyMembershipId &&
-                        players.some(player => player.playerInfo.membershipId === p.membershipId)
-                )
-                .map(p => PLATFORM_NAMES[p.membershipType])
-        )
-    ].join(", ")
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
@@ -358,17 +343,7 @@ export const RaidsWrapper = () => {
                         )}
                     </div>
                 </div>
-                <TabsContent value={tab}>
-                    {includedPlatforms &&
-                        (tab === "classic" || tab === "pantheon" || tab === "history") && (
-                            <p className="text-subtle mb-3 text-sm">
-                                {tLinked("linkedAccount.included", {
-                                    platforms: includedPlatforms
-                                })}
-                            </p>
-                        )}
-                    {TabView}
-                </TabsContent>
+                <TabsContent value={tab}>{TabView}</TabsContent>
             </Tabs>
         </FilterContextProvider>
     )
