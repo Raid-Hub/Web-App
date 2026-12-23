@@ -38,6 +38,7 @@ const nextConfig = {
         return config
     },
     reactStrictMode: false,
+    // Every value here is inlined into the client bundle wherever client code references it, so only add values that are safe to publish. BUNGIE_API_KEY and RAIDHUB_API_KEY are browser keys bound to the site origin; real secrets must never be listed.
     env: {
         APP_ENV: process.env.APP_ENV,
         APP_VERSION: process.env.APP_VERSION,
@@ -46,7 +47,6 @@ const nextConfig = {
         RAIDHUB_API_URL: process.env.RAIDHUB_API_URL ?? "https://api.raidhub.io",
         RAIDHUB_API_KEY: process.env.RAIDHUB_API_KEY,
         SENTRY_DSN: process.env.SENTRY_DSN,
-        NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
         SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
         SENTRY_RELEASE: process.env.SENTRY_RELEASE
     },
