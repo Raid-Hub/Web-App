@@ -1,0 +1,9 @@
+{
+    "title": "Search for a Guardian",
+    "description": "Enter a Guardian's Bungie Name",
+    "placeholder": "Enter a Guardian's Bungie Name",
+    "empty": "No players found",
+    "recentSearches": "Recent Searches",
+    "recentlyVisited": "Recently Visited",
+    "results": "Results"
+}

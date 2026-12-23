@@ -13,6 +13,7 @@ import { ClientComponentManager } from "~/components/providers/ClientComponentMa
 import { LocaleManager } from "~/components/providers/LocaleManager"
 import { QueryManager } from "~/components/providers/QueryManager"
 import { RaidHubManifestManager } from "~/components/providers/RaidHubManifestManager"
+import { SiteLanguageProvider } from "~/components/providers/SiteLanguageProvider"
 import { BungieClientProvider } from "~/components/providers/session/BungieClientProvider"
 import { ClientSessionManager } from "~/components/providers/session/ClientSessionManager"
 import { SearchCommand } from "~/components/search/search-command"
@@ -51,42 +52,44 @@ export default async function RootLayout(params: { children: ReactNode }) {
                 dangerouslySetInnerHTML={{ __html: AppearanceSettings.themeBootScript }}
             />
             <body className={`relative m-0 flex min-h-[100svh] flex-col ${manrope.className}`}>
-                <QueryManager>
-                    <BungieClientProvider>
-                        <TooltipProvider delayDuration={400} disableHoverableContent>
-                            <ClientSessionManager>
-                                <LocaleManager>
-                                    <ClientComponentManager>
-                                        <RaidHubManifestManager serverManifest={manifest}>
-                                            <SearchProvider>
-                                                <Header>
-                                                    <NextTopLoader
-                                                        showSpinner={false}
-                                                        speed={700}
-                                                        height={3}
-                                                        color="var(--foreground)"
-                                                    />
-                                                    <HeaderContent />
-                                                </Header>
-                                                <DonationBanner />
-                                                {/* <BungieFoundationBanner /> */}
-                                                <DestinyServiceStatusBanner />
-                                                <RaidHubStatusBanner />
-                                                {params.children}
-                                                <Footer />
-                                                <SearchCommand />
-                                                <GlobalHotkeys />
-                                                <RecentlyVisitedTracker />
-                                                <AppearanceApplier />
-                                                <Toaster />
-                                            </SearchProvider>
-                                        </RaidHubManifestManager>
-                                    </ClientComponentManager>
-                                </LocaleManager>
-                            </ClientSessionManager>
-                        </TooltipProvider>
-                    </BungieClientProvider>
-                </QueryManager>
+                <SiteLanguageProvider>
+                    <QueryManager>
+                        <BungieClientProvider>
+                            <TooltipProvider delayDuration={400} disableHoverableContent>
+                                <ClientSessionManager>
+                                    <LocaleManager>
+                                        <ClientComponentManager>
+                                            <RaidHubManifestManager serverManifest={manifest}>
+                                                <SearchProvider>
+                                                    <Header>
+                                                        <NextTopLoader
+                                                            showSpinner={false}
+                                                            speed={700}
+                                                            height={3}
+                                                            color="var(--foreground)"
+                                                        />
+                                                        <HeaderContent />
+                                                    </Header>
+                                                    <DonationBanner />
+                                                    {/* <BungieFoundationBanner /> */}
+                                                    <DestinyServiceStatusBanner />
+                                                    <RaidHubStatusBanner />
+                                                    {params.children}
+                                                    <Footer />
+                                                    <SearchCommand />
+                                                    <GlobalHotkeys />
+                                                    <RecentlyVisitedTracker />
+                                                    <AppearanceApplier />
+                                                    <Toaster />
+                                                </SearchProvider>
+                                            </RaidHubManifestManager>
+                                        </ClientComponentManager>
+                                    </LocaleManager>
+                                </ClientSessionManager>
+                            </TooltipProvider>
+                        </BungieClientProvider>
+                    </QueryManager>
+                </SiteLanguageProvider>
             </body>
         </html>
     )

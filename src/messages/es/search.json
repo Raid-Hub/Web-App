@@ -1,0 +1,9 @@
+{
+    "title": "Buscar a un Guardián",
+    "description": "Escribe el nombre de Bungie de un Guardián",
+    "placeholder": "Escribe el nombre de Bungie de un Guardián",
+    "empty": "No se encontraron jugadores",
+    "recentSearches": "Búsquedas recientes",
+    "recentlyVisited": "Visitado recientemente",
+    "results": "Resultados"
+}

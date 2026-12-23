@@ -1,4 +1,5 @@
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
+import { SiteLanguages, type TranslatedSiteLanguage } from "~/lib/i18n/siteLanguages"
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
 import { PbGoals, type GoalFireteamSize, type GoalTier } from "~/lib/profile/pbGoals"
 import { safeGetItem, safeSetItem } from "./safeStorage"
@@ -8,14 +9,6 @@ export type DotKind = (typeof DOT_KINDS)[number]
 
 export const THEME_IDS = ["default", "midnight", "forest", "crimson", "mono"] as const
 export type ThemeId = (typeof THEME_IDS)[number]
-
-export const THEME_LABELS: Record<ThemeId, string> = {
-    default: "RaidHub",
-    midnight: "Midnight",
-    forest: "Forest",
-    crimson: "Crimson",
-    mono: "Mono"
-}
 
 export const MANIFEST_LANGUAGES = [
     "en",
@@ -55,6 +48,8 @@ export type Appearance = {
     raidOrder: readonly number[]
     /** null follows the browser's language. */
     manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
+    /** Language of the site's own text; null is English. Independent of manifestLanguage. */
+    siteLanguage: TranslatedSiteLanguage | null
     /** Classic tab shows one condensed card per raid instead of the full cards. */
     profileCompact: boolean
     /** Profile pages use nearly the whole viewport width instead of the centered column. */
@@ -83,6 +78,7 @@ export class AppearanceSettings {
         dotColors: {},
         theme: "default",
         manifestLanguage: null,
+        siteLanguage: null,
         raidOrder: [],
         profileCompact: false,
         profileFullWidth: false,
@@ -114,6 +110,7 @@ export class AppearanceSettings {
             dotColors,
             theme,
             manifestLanguage,
+            siteLanguage,
             raidOrder,
             profileCompact,
             profileFullWidth,
@@ -131,6 +128,7 @@ export class AppearanceSettings {
             dotColors: colors,
             theme: THEME_IDS.find(id => id === theme) ?? "default",
             manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null,
+            siteLanguage: SiteLanguages.parse(siteLanguage),
             raidOrder: Array.isArray(raidOrder)
                 ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
                 : [],

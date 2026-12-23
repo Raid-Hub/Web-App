@@ -24,6 +24,7 @@
             "~/components/*": ["./components/*"],
             "~/hooks/*": ["./hooks/*"],
             "~/lib/*": ["./lib/*"],
+            "~/messages/*": ["./messages/*"],
             "~/models/*": ["./models/*"],
             "~/services/*": ["./services/*"],
             "~/test/*": ["./test/*"],

@@ -3,8 +3,10 @@
 import Link from "next/link"
 import { type ReactNode } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince, toTimeOfDayString, toTimestampString } from "~/lib/presentation/dates"
 import { formattedNumber, secondsToString } from "~/lib/presentation/formatting"
+import banners from "~/messages/en/banners.json"
 import { Alert } from "~/shad/alert"
 
 export type AtlasState =
@@ -70,6 +72,7 @@ export type FloodgatesState =
 
 export const RaidHubAtlasBannerInner = (state: AtlasState) => {
     const { locale } = useLocale()
+    const { t, rich } = useTranslations("banners", banners)
     switch (state.status) {
         case "ok":
         case "loading":
@@ -77,44 +80,55 @@ export const RaidHubAtlasBannerInner = (state: AtlasState) => {
         case "paused":
             return (
                 <RaidHubStatsBanner alertLevel="warn">
-                    {`RaidHub activity crawling is currently paused. Latest activity crawled at: `}
-                    <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
+                    {rich("raidhubStatus.atlasPaused", {
+                        time: <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
+                    })}
                 </RaidHubStatsBanner>
             )
         case "warn":
             return (
                 <RaidHubStatsBanner alertLevel="warn">
-                    {`Warning: RaidHub activity crawling has fallen behind. Activites are currently delayed by `}
-                    <b>{secondsToString(state.lagSeconds)}</b>
-                    {`. `}
+                    {rich("raidhubStatus.atlasBehind", {
+                        delay: <b>{secondsToString(state.lagSeconds)}</b>
+                    })}{" "}
                     {state.estimatedCatchupDate &&
                         state.estimatedCatchupDate.getTime() > Date.now() && (
                             <>
-                                {`We expect this issue to be resolved by `}
-                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b>
-                                {` (${formattedTimeSince(state.estimatedCatchupDate)}).`}
+                                {rich("raidhubStatus.atlasEstimate", {
+                                    time: (
+                                        <b>
+                                            {toTimeOfDayString(state.estimatedCatchupDate, locale)}
+                                        </b>
+                                    ),
+                                    relative: formattedTimeSince(state.estimatedCatchupDate)
+                                })}{" "}
                             </>
                         )}
-
-                    {`We apologize for the inconvenience.`}
+                    {t("raidhubStatus.apology")}
                 </RaidHubStatsBanner>
             )
         case "alert":
             return (
                 <RaidHubStatsBanner alertLevel="alert">
-                    {`Alert: No new activities are currently being added (${state.reason}). Latest activity crawled at: `}
-                    <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
-                    {`. We apologize for the inconvenience and are working to resolve the issue.`}
+                    {rich("raidhubStatus.atlasOffline", {
+                        reason: state.reason,
+                        time: <b>{toTimestampString(state.lastCompletedDate, locale)}</b>
+                    })}
                 </RaidHubStatsBanner>
             )
         case "error":
             return (
                 <RaidHubStatsBanner alertLevel="error">
-                    {`An error occurred while checking RaidHub's status: ${state.reason}. Activity crawling may be paused. Please let us know in our `}
-                    <Link href="https://discord.raidhub.io" className="[color:unset] underline">
-                        Discord server
-                    </Link>
-                    {` if you continue to experience issues.`}
+                    {rich("raidhubStatus.atlasError", {
+                        reason: state.reason,
+                        discord: (
+                            <Link
+                                href="https://discord.raidhub.io"
+                                className="[color:unset] underline">
+                                {t("raidhubStatus.discordServer")}
+                            </Link>
+                        )
+                    })}
                 </RaidHubStatsBanner>
             )
     }
@@ -122,6 +136,37 @@ export const RaidHubAtlasBannerInner = (state: AtlasState) => {
 
 export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
     const { locale } = useLocale()
+    const { t, rich } = useTranslations("banners", banners)
+
+    const catchUp = (estimatedCatchupDate: Date | null) =>
+        estimatedCatchupDate && (
+            <>
+                {" "}
+                {rich("raidhubStatus.floodgatesCatchUp", {
+                    time: <b>{toTimeOfDayString(estimatedCatchupDate, locale)}</b>,
+                    relative: formattedTimeSince(estimatedCatchupDate)
+                })}
+            </>
+        )
+
+    const unredacted = (backlogSize: number, resolveRate: number) =>
+        rich("raidhubStatus.floodgatesUnredacted", {
+            backlog: (
+                <strong>
+                    {t("raidhubStatus.floodgatesInstances", {
+                        count: formattedNumber(backlogSize, locale, 0)
+                    })}
+                </strong>
+            ),
+            rate: (
+                <strong>
+                    {t("raidhubStatus.floodgatesRate", {
+                        count: formattedNumber(resolveRate * 60, locale, 0)
+                    })}
+                </strong>
+            )
+        })
+
     switch (state.status) {
         case "ok":
         case "loading":
@@ -129,19 +174,20 @@ export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
         case "closed":
             return (
                 <RaidHubStatsBanner alertLevel="warn">
-                    <p className="mb-2">
-                        Warning: Some PGCRs are currently being withheld/redacted by Bungie. This is
-                        normal and expected. They will become available when Bungie unblocks them in
-                        the API.
-                    </p>
+                    <p className="mb-2">{t("raidhubStatus.floodgatesWithheld")}</p>
                     <p>
-                        The backlog size is currently{" "}
-                        <strong>{formattedNumber(state.backlogSize, locale, 0)}</strong> with an
-                        additional{" "}
-                        <strong>
-                            {formattedNumber(state.incomingRate * 60, locale, 0)} instances coming
-                            in every minute.
-                        </strong>
+                        {rich("raidhubStatus.floodgatesBacklog", {
+                            backlog: (
+                                <strong>{formattedNumber(state.backlogSize, locale, 0)}</strong>
+                            ),
+                            incoming: (
+                                <strong>
+                                    {t("raidhubStatus.floodgatesIncoming", {
+                                        count: formattedNumber(state.incomingRate * 60, locale, 0)
+                                    })}
+                                </strong>
+                            )
+                        })}
                     </p>
                 </RaidHubStatsBanner>
             )
@@ -149,22 +195,8 @@ export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
             return (
                 <RaidHubStatsBanner alertLevel="warn">
                     <p>
-                        Warning: Bungie recently unredacted a batch of PGCRs. We are currently
-                        processing a backlog of{" "}
-                        <strong>{formattedNumber(state.backlogSize, locale, 0)} instances</strong>{" "}
-                        at a rate of{" "}
-                        <strong>
-                            {formattedNumber(state.resolveRate * 60, locale, 0)} instances per
-                            minute.
-                        </strong>
-                        {state.estimatedCatchupDate && (
-                            <>
-                                {" "}
-                                We expect to be fully caught up by{" "}
-                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b> (
-                                {formattedTimeSince(state.estimatedCatchupDate)})
-                            </>
-                        )}
+                        {unredacted(state.backlogSize, state.resolveRate)}
+                        {catchUp(state.estimatedCatchupDate)}
                     </p>
                 </RaidHubStatsBanner>
             )
@@ -172,29 +204,17 @@ export const RaidHubFloodgatesBannerInner = (state: FloodgatesState) => {
             return (
                 <RaidHubStatsBanner alertLevel="warn">
                     <p>
-                        Warning: Bungie recently unredacted a batch of PGCRs. We are currently
-                        processing a backlog of{" "}
-                        <strong>{formattedNumber(state.backlogSize, locale, 0)} instances</strong>{" "}
-                        at a rate of{" "}
-                        <strong>
-                            {formattedNumber(state.resolveRate * 60, locale, 0)} instances per
-                            minute.
-                        </strong>{" "}
-                        The most recent activity crawled was terminated at{" "}
-                        <strong>
-                            {state.lastCompletedDate.toLocaleTimeString(locale, {
-                                timeZoneName: "short"
-                            })}
-                            .
-                        </strong>
-                        {state.estimatedCatchupDate && (
-                            <>
-                                {" "}
-                                We expect to be fully caught up by{" "}
-                                <b>{toTimeOfDayString(state.estimatedCatchupDate, locale)}</b> (
-                                {formattedTimeSince(state.estimatedCatchupDate)})
-                            </>
-                        )}
+                        {unredacted(state.backlogSize, state.resolveRate)}{" "}
+                        {rich("raidhubStatus.floodgatesTerminated", {
+                            time: (
+                                <strong>
+                                    {state.lastCompletedDate.toLocaleTimeString(locale, {
+                                        timeZoneName: "short"
+                                    })}
+                                </strong>
+                            )
+                        })}
+                        {catchUp(state.estimatedCatchupDate)}
                     </p>
                 </RaidHubStatsBanner>
             )

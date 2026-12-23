@@ -4,11 +4,14 @@ import * as Sentry from "@sentry/nextjs"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import errors from "~/messages/en/errors.json"
 import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { type ErrorBoundaryProps } from "~/types/generic"
 
 export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
+    const { t } = useTranslations("errors", errors)
     const pathname = usePathname()
     const params = useParams()
     const searchParams = useSearchParams()
@@ -39,8 +42,8 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
     return (
         <PageWrapper>
             <PageHeader
-                label="Error"
-                title="Something went wrong!"
+                label={t("errorPage.label")}
+                title={t("errorPage.title")}
                 actions={
                     <div className="flex items-center gap-2">
                         <Button
@@ -50,13 +53,13 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
                                 // Attempt to recover by trying to re-render the segment
                                 () => reset()
                             }>
-                            Try again
+                            {t("errorPage.tryAgain")}
                         </Button>
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => window.location.reload()}>
-                            Hard reload
+                            {t("errorPage.hardReload")}
                         </Button>
                     </div>
                 }
