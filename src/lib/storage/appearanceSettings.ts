@@ -51,6 +51,7 @@ export const MANIFEST_LANGUAGE_LABELS: Record<(typeof MANIFEST_LANGUAGES)[number
 export type Appearance = {
     dotColors: Partial<Record<DotKind, string>>
     theme: ThemeId
+    raidOrder: readonly number[]
     /** null follows the browser's language. */
     manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
 }
@@ -74,7 +75,8 @@ export class AppearanceSettings {
     static readonly defaults: Appearance = {
         dotColors: {},
         theme: "default",
-        manifestLanguage: null
+        manifestLanguage: null,
+        raidOrder: []
     }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
@@ -98,7 +100,7 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme, manifestLanguage } = parsed as Record<string, unknown>
+        const { dotColors, theme, manifestLanguage, raidOrder } = parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -110,7 +112,10 @@ export class AppearanceSettings {
         return {
             dotColors: colors,
             theme: THEME_IDS.find(id => id === theme) ?? "default",
-            manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null
+            manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null,
+            raidOrder: Array.isArray(raidOrder)
+                ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
+                : []
         }
     }
 
@@ -146,5 +151,9 @@ export class AppearanceSettings {
     static withoutDotColor(settings: Appearance, kind: DotKind): Appearance {
         const rest = Object.entries(settings.dotColors).filter(([key]) => key !== kind)
         return { ...settings, dotColors: Object.fromEntries(rest) }
+    }
+
+    static withRaidOrder(settings: Appearance, raidOrder: readonly number[]): Appearance {
+        return { ...settings, raidOrder }
     }
 }

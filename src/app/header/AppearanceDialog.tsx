@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { Button } from "~/components/ui/button"
 import {
@@ -35,6 +35,10 @@ export default function AppearanceDialog(props: {
 }) {
     const [settings, setSettings] = useState(() => AppearanceSettings.read())
     const { browserManifestLanguage } = useLocale()
+
+    useEffect(() => {
+        if (props.open) setSettings(AppearanceSettings.read())
+    }, [props.open])
 
     const update = (next: typeof settings) => {
         setSettings(next)
