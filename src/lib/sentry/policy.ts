@@ -160,6 +160,7 @@ function isExtensionInjectedError(error: unknown): boolean {
         /_0x[0-9a-f]+/i.test(message) ||
         message.includes("Can't find variable: CONFIG") ||
         message.includes("Can't find variable: currentInset") ||
+        message.includes("pageHiddenToOthersPage") ||
         message.includes("runtime.sendMessage()") ||
         message.includes("Tab not found") ||
         message === "CONFIG is not defined" ||
@@ -447,6 +448,7 @@ export function shouldDropClientEvent(event: ErrorEvent): boolean {
         !hasAppStackFrame &&
         (/_0x[0-9a-f]+/i.test(text) ||
             text.includes("Can't find variable: CONFIG") ||
+            text.includes("pageHiddenToOthersPage") ||
             text.includes("Can't find variable: currentInset") ||
             text.includes("CONFIG is not defined") ||
             text.includes("currentInset is not defined") ||
