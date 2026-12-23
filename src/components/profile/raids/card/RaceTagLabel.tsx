@@ -1,6 +1,9 @@
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
+import profileTags from "~/messages/en/profile-tags.json"
 import { Tag } from "~/models/tag"
 
 const RaceTagLabel = ({
@@ -60,23 +63,27 @@ const useRaceLabel = (props: {
     isContest: boolean
     isWeekOne: boolean
 }): string | null => {
-    const tag = useMemo(() => {
+    const tagLabels = useActivityTagLabels()
+    const { t } = useTranslations("profile-tags", profileTags)
+
+    const label = useMemo(() => {
         if (props.isGauntletRace) {
-            return Tag.GAUNTLET_RACE
+            return tagLabels.label(Tag.GAUNTLET_RACE)
         } else if (props.isChallenge) {
-            return Tag.CHALLENGE
+            return tagLabels.label(Tag.CHALLENGE)
         } else if (props.isDayOne) {
-            return Tag.DAY_ONE
+            return tagLabels.label(Tag.DAY_ONE)
         } else if (props.isContest) {
-            return Tag.CONTEST
+            return tagLabels.label(Tag.CONTEST)
         } else if (props.isWeekOne) {
-            return Tag.WEEK_ONE
+            return tagLabels.label(Tag.WEEK_ONE)
         } else if (props.versionLabel) {
             return props.versionLabel
         } else {
             return null
         }
     }, [
+        tagLabels,
         props.isGauntletRace,
         props.versionLabel,
         props.isChallenge,
@@ -85,8 +92,8 @@ const useRaceLabel = (props: {
         props.isWeekOne
     ])
 
-    if (tag) {
-        return `${tag}${props.rank ? ` #${props.rank}` : ""}`
+    if (label) {
+        return props.rank ? t("withRank", { label, rank: props.rank }) : label
     } else {
         return null
     }

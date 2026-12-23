@@ -89,7 +89,7 @@ export const getActivityDisplayParts = (
     }
 
     if (wishWall) {
-        tags.push("Wish Wall")
+        tags.push(Tag.WISH_WALL)
     } else if (!activity.fresh && !activity.flawless) {
         if (activity.completed && activity.playerCount <= 3) {
             const checkpointName = ctx.getCheckpointName(activity.activityId, activity.versionId)

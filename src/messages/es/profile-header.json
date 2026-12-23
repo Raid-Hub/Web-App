@@ -1,0 +1,14 @@
+{
+    "avatarAlt": "foto de perfil",
+    "privateTitle": "El dueño de este perfil decidió mantener su historial de actividad en privado.",
+    "privateLabel": "Perfil privado",
+    "links.label": "Enlaces del perfil",
+    "links.social": "{label}: {name}",
+    "ranks.wfrScore": "Puntaje WFR",
+    "ranks.fullClears": "Completadas",
+    "ranks.speedRank": "Rango de velocidad",
+    "ranks.sherpas": "Sherpas",
+    "ranks.inRaidTime": "Tiempo en incursión",
+    "ranks.unranked": "Sin rango",
+    "ranks.rank": "Rango {rank}"
+}

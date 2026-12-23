@@ -1,8 +1,25 @@
 "use client"
 
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import profileErrors from "~/messages/en/profile-errors.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { type RaidHubErrorCode } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
+
+export const useProfileErrorMessage = () => {
+    const { t } = useTranslations("profile-errors", profileErrors)
+
+    return (errorCode: RaidHubErrorCode) => {
+        switch (errorCode) {
+            case "PlayerPrivateProfileError":
+                return t("private")
+            case "PlayerNotFoundError":
+                return t("notFound")
+            default:
+                return t("generic")
+        }
+    }
+}
 
 export const ProfileError = ({
     error,
@@ -10,8 +27,10 @@ export const ProfileError = ({
 }: {
     error?: unknown
     code?: RaidHubErrorCode
-}) =>
-    code ? (
+}) => {
+    const getMessage = useProfileErrorMessage()
+
+    return code ? (
         <Alert variant="error" className="flex-col gap-0">
             <p>
                 <code>{code}</code>
@@ -19,14 +38,4 @@ export const ProfileError = ({
             <p>{getMessage(code)}</p>
         </Alert>
     ) : null
-
-const getMessage = (errorCode: RaidHubErrorCode) => {
-    switch (errorCode) {
-        case "PlayerPrivateProfileError":
-            return "The owner of this profile has chosen to keep their activity history private. No Peeking!"
-        case "PlayerNotFoundError":
-            return "This profile does not exist in RaidHub's database."
-        default:
-            return "An error occurred"
-    }
 }

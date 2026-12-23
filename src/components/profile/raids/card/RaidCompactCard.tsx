@@ -4,9 +4,11 @@ import { Collection } from "@discordjs/collection"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
+import profileRaids from "~/messages/en/profile-raids.json"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import RaidTagLabel from "./RaidTagLabel"
@@ -16,6 +18,7 @@ const IGNORE_HOVER = () => undefined
 
 export const RaidCompactCard = () => {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
+    const { t } = useTranslations("profile-raids", profileRaids)
     const { getActivityDefinition, getVersionString } = useRaidHubManifest()
     const choices = useTagInstanceChoices(raidId)
     const tags = useRaidTags(activities ?? new Collection(), choices)
@@ -75,7 +78,7 @@ export const RaidCompactCard = () => {
                         </span>
                     )}
                     <span className="text-subtle text-[10px] font-semibold tracking-wider uppercase">
-                        Clears
+                        {t("card.clears")}
                     </span>
                 </div>
             </div>

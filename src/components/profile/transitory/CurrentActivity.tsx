@@ -10,12 +10,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityDefinition, useActivityModeDefinition, useItemDefinition } from "~/hooks/dexie"
 import { useTimer } from "~/hooks/util/useTimer"
 import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/lib/destiny"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import type { ProfileProps } from "~/lib/profile/types"
 import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
+import profileActivity from "~/messages/en/profile-activity.json"
 import { useProfileLiveData, useProfileTransitory } from "~/services/bungie/hooks"
 import {
     fetchRaidHubPlayersBasic,
@@ -106,6 +108,7 @@ const CurrentActivityCard = (props: {
     startTime: Date
     partyMembers: DestinyProfileTransitoryPartyMember[]
 }) => {
+    const { t } = useTranslations("profile-activity", profileActivity)
     const elapsedTime = useTimer({
         since: props.startTime
     })
@@ -164,7 +167,7 @@ const CurrentActivityCard = (props: {
                         unoptimized
                         fill
                         priority
-                        alt="pgcr background image"
+                        alt={t("pgcrAlt")}
                         style={{ objectFit: "cover" }}
                     />
                 </div>
@@ -178,7 +181,7 @@ const CurrentActivityCard = (props: {
                         }).toString()}`}>
                         <h4 className="text-subtle my-1 text-base font-light tracking-[0.25cap] uppercase">
                             <div className="flex items-center justify-center gap-4">
-                                {"In Game"}
+                                {t("inGame")}
                                 <svg width={8} height={8}>
                                     <circle r={3} className="fill-status-error" cx="50%" cy="50%" />
                                 </svg>

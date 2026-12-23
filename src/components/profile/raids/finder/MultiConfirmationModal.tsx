@@ -1,6 +1,10 @@
+"use client"
+
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import profileFinder from "~/messages/en/profile-finder.json"
 import { Button } from "~/shad/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/shad/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel } from "~/shad/form"
@@ -17,6 +21,7 @@ export const MultiConfirmationModal = ({
     onClose,
     instances
 }: MultiConfirmationModalProps) => {
+    const { t } = useTranslations("profile-finder", profileFinder)
     const form = useForm<{ viewName: string }>({
         defaultValues: { viewName: "" }
     })
@@ -37,7 +42,7 @@ export const MultiConfirmationModal = ({
         <Dialog open={open} onOpenChange={onClose}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Create Multi-View</DialogTitle>
+                    <DialogTitle>{t("modal.title")}</DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={handleSubmit} className="space-y-4">
@@ -46,10 +51,10 @@ export const MultiConfirmationModal = ({
                             name="viewName"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>View Name</FormLabel>
+                                    <FormLabel>{t("modal.viewName")}</FormLabel>
                                     <FormControl>
                                         <Input
-                                            placeholder="Give your multi-view a name"
+                                            placeholder={t("modal.placeholder")}
                                             autoComplete="off"
                                             type="text"
                                             {...field}
@@ -63,10 +68,12 @@ export const MultiConfirmationModal = ({
                                 type="submit"
                                 variant="constructive"
                                 disabled={createMutation.isLoading}>
-                                {!createMutation.isLoading ? "Create Multi-View" : "Creating..."}
+                                {!createMutation.isLoading
+                                    ? t("modal.create")
+                                    : t("modal.creating")}
                             </Button>
                             <Button type="button" variant="outline" onClick={onClose}>
-                                Cancel
+                                {t("modal.cancel")}
                             </Button>
                         </DialogFooter>
                     </form>

@@ -1,0 +1,20 @@
+{
+    "checkpoint": "Punto de control",
+    "solo": "Solo",
+    "duo": "Dúo",
+    "trio": "Trío",
+    "challenge": "Desafío",
+    "dayOne": "Día uno",
+    "gauntletRace": "Carrera Gauntlet",
+    "contest": "Concurso",
+    "weekOne": "Semana uno",
+    "master": "Maestro",
+    "prestige": "Prestigio",
+    "flawless": "Impecable",
+    "abilitiesOnly": "Solo habilidades",
+    "fresh": "Completo",
+    "guidedGames": "Juegos guiados",
+    "allFeats": "Máx. hazañas",
+    "wishWall": "Muro de deseos",
+    "withRank": "{label} #{rank}"
+}

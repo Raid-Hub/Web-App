@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
@@ -12,6 +13,7 @@ import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { RaidTags } from "~/lib/profile/RaidTags"
+import profileRaids from "~/messages/en/profile-raids.json"
 import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
@@ -36,6 +38,7 @@ export default function RaidCard({
         | null
 }) {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
+    const { t } = useTranslations("profile-raids", profileRaids)
     const { getVersionString, resprisedRaidIds, isChallengeMode, getActivityDefinition } =
         useRaidHubManifest()
 
@@ -196,7 +199,7 @@ export default function RaidCard({
                         <BigNumberStatItem
                             displayValue={activities?.filter(a => a.player.completed).size ?? 0}
                             isLoading={isLoadingActivities}
-                            name={"Total\nClears"}
+                            name={t("card.totalClears")}
                             extraLarge={true}
                         />
                     </div>
@@ -205,28 +208,32 @@ export default function RaidCard({
                 <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
                     <BigNumberStatItem
                         displayValue={
-                            recentClear ? secondsToHMS(recentClear.duration, false) : "N/A"
+                            recentClear
+                                ? secondsToHMS(recentClear.duration, false)
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Recent"
+                        name={t("card.recent")}
                         href={recentClear ? `/pgcr/${recentClear.instanceId}` : undefined}
                     />
                     <BigNumberStatItem
                         displayValue={
                             fastestFullClear
                                 ? secondsToHMS(fastestFullClear.duration, false)
-                                : "N/A"
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Fastest"
+                        name={t("card.fastest")}
                         href={fastestFullClear ? `/pgcr/${fastestFullClear.instanceId}` : undefined}
                     />
                     <BigNumberStatItem
                         displayValue={
-                            averageClear ? secondsToHMS(averageClear.duration, false) : "N/A"
+                            averageClear
+                                ? secondsToHMS(averageClear.duration, false)
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Average"
+                        name={t("card.average")}
                         href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
                     />
                 </div>

@@ -1,8 +1,10 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { PANTHEON_V2_FULL_VERSION_IDS } from "~/lib/manifest/pantheon"
 import { suppressesDayOnePlacement } from "~/lib/pgcr/leaderboard-tag"
+import profileRaids from "~/messages/en/profile-raids.json"
 import {
     type RaidHubGauntletRaceEntry,
     type RaidHubInstanceForPlayer,
@@ -18,16 +20,20 @@ const getPantheonSectionTitle = (activityName: string) => {
     return activityName.startsWith(prefix) ? activityName.slice(prefix.length) : activityName
 }
 
-const PantheonSectionHeader = ({ title }: { title: string }) => (
-    <header className="border-line border-b pb-3">
-        {title !== "Pantheon" && (
-            <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
-                Pantheon
-            </span>
-        )}
-        <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
-    </header>
-)
+const PantheonSectionHeader = ({ title }: { title: string }) => {
+    const { t } = useTranslations("profile-raids", profileRaids)
+
+    return (
+        <header className="border-line border-b pb-3">
+            {title !== "Pantheon" && (
+                <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+                    {t("pantheon.heading")}
+                </span>
+            )}
+            <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
+        </header>
+    )
+}
 
 const toGauntletRaceLeaderboardEntry = (
     entry: RaidHubGauntletRaceEntry,

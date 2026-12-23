@@ -9,12 +9,14 @@ import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import type { ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
+import profileActivity from "~/messages/en/profile-activity.json"
 import { useRaidHubActivtiesFirstPage, useRaidHubInstance } from "~/services/raidhub/hooks"
 import { Badge } from "~/shad/badge"
 import { Card, CardContent } from "~/shad/card"
@@ -48,6 +50,7 @@ const LatestRaidCard = ({
     instanceId: string
 }) => {
     const { locale } = useLocale()
+    const { t } = useTranslations("profile-activity", profileActivity)
     const { pantheonVersions } = useRaidHubManifest()
     const { data: latestActivity } = useRaidHubInstance(instanceId, {
         suspense: true
@@ -103,7 +106,7 @@ const LatestRaidCard = ({
                             fill
                             priority
                             sizes="(min-width: 1024px) 800px, 100vw"
-                            alt="raid background image"
+                            alt={t("raidAlt")}
                             className="object-cover object-[center_30%] brightness-[0.8]"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15 backdrop-blur-[2px]" />
@@ -117,9 +120,7 @@ const LatestRaidCard = ({
                                     "shrink-0",
                                     profileCompleted ? "text-status-success" : "text-status-error"
                                 )}
-                                aria-label={
-                                    profileCompleted ? "Activity cleared" : "Activity not cleared"
-                                }>
+                                aria-label={profileCompleted ? t("cleared") : t("notCleared")}>
                                 {profileCompleted ? <Checkmark sx={18} /> : <Xmark sx={18} />}
                             </div>
                         </div>

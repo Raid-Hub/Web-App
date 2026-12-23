@@ -3,14 +3,22 @@
 import { useEffect, useMemo, useState } from "react"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { RaidTags } from "~/lib/profile/RaidTags"
-import { GOAL_TIER_LABELS, PbGoals } from "~/lib/profile/pbGoals"
+import { PbGoals, type GoalTier } from "~/lib/profile/pbGoals"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
+import profileRaids from "~/messages/en/profile-raids.json"
+
+const TIER_LABEL_KEYS = {
+    normal: "goals.tier.normal",
+    master: "goals.tier.master"
+} as const satisfies Record<GoalTier, keyof typeof profileRaids>
 
 export default function RaidGoals() {
     const { activities, raidId } = useRaidCardContext()
     const { elevatedDifficulties } = useRaidHubManifest()
+    const { t, rich } = useTranslations("profile-raids", profileRaids)
     const [goals, setGoals] = useState<Readonly<Record<string, number>>>({})
 
     useEffect(() => {
@@ -40,19 +48,27 @@ export default function RaidGoals() {
                     <li key={`${row.tier}:${row.size}`} className="space-y-1">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
                             <span className="text-subtle font-semibold tracking-wider uppercase">
-                                {GOAL_TIER_LABELS[row.tier]} ·{" "}
-                                {row.size === 1 ? "Solo" : `${row.size} players`}
+                                {t("goals.heading", {
+                                    tier: t(TIER_LABEL_KEYS[row.tier]),
+                                    size:
+                                        row.size === 1
+                                            ? t("goals.solo")
+                                            : t("goals.players", { count: row.size })
+                                })}
                             </span>
                             <span className={cn("font-semibold", met && "text-status-success")}>
-                                {met ? "Goal met" : "Your goal"}{" "}
-                                <span className="tabular-nums">
-                                    {PbGoals.formatTime(row.seconds)}
-                                </span>
+                                {rich(met ? "goals.met" : "goals.yours", {
+                                    time: (
+                                        <span className="tabular-nums">
+                                            {PbGoals.formatTime(row.seconds)}
+                                        </span>
+                                    )
+                                })}
                             </span>
                         </div>
                         <div
                             role="progressbar"
-                            aria-label="Best clear against your goal"
+                            aria-label={t("goals.progressLabel")}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={Math.round(fill)}
@@ -68,10 +84,13 @@ export default function RaidGoals() {
                         </div>
                         <p className="text-subtle text-xs tabular-nums">
                             {row.best === null
-                                ? "No matching clear yet"
+                                ? t("goals.noClear")
                                 : met
-                                  ? `Best ${PbGoals.formatTime(row.best)}`
-                                  : `Best ${PbGoals.formatTime(row.best)}, ${PbGoals.formatTime(row.best - row.seconds)} to go`}
+                                  ? t("goals.best", { time: PbGoals.formatTime(row.best) })
+                                  : t("goals.bestRemaining", {
+                                        time: PbGoals.formatTime(row.best),
+                                        remaining: PbGoals.formatTime(row.best - row.seconds)
+                                    })}
                         </p>
                     </li>
                 )

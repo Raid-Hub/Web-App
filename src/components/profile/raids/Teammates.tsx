@@ -4,19 +4,24 @@ import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
 import Link from "next/link"
 import { usePageProps } from "~/components/PageWrapper"
+import { useProfileErrorMessage } from "~/components/profile/ProfileError"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
+import profileTeammates from "~/messages/en/profile-teammates.json"
 import { type RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
-import { type RaidHubErrorCode, type RaidHubTeammatesResponse } from "~/services/raidhub/types"
+import { type RaidHubTeammatesResponse } from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
 export const Teammates = () => {
     const session = useSession()
     const { destinyMembershipId } = usePageProps<ProfileProps>()
+    const { t, rich } = useTranslations("profile-teammates", profileTeammates)
+    const getErrorMessage = useProfileErrorMessage()
 
     const teammates = useQuery<RaidHubTeammatesResponse, RaidHubError>({
         queryKey: ["raidhub", "player", destinyMembershipId, "teammates"] as const,
@@ -39,18 +44,14 @@ export const Teammates = () => {
     })
 
     if (teammates.isLoading) {
-        return (
-            <div className="relative">Loading Teammates... This might take a couple of seconds</div>
-        )
+        return <div className="relative">{t("loading")}</div>
     }
 
     if (teammates.isError) {
         return (
             <div className="relative w-full">
                 <Alert variant="error" className="flex-col gap-0">
-                    <p>
-                        Error loading Teammates: <code>{teammates.error.errorCode}</code>
-                    </p>
+                    <p>{rich("error", { code: <code>{teammates.error.errorCode}</code> })}</p>
                     <p>{getErrorMessage(teammates.error.errorCode)}</p>
                 </Alert>
             </div>
@@ -63,10 +64,10 @@ export const Teammates = () => {
                 <TableHeader>
                     <TableRow>
                         <TableHead numeric>#</TableHead>
-                        <TableHead>Player</TableHead>
-                        <TableHead numeric>Clears</TableHead>
-                        <TableHead numeric>Instances</TableHead>
-                        <TableHead numeric>Duration</TableHead>
+                        <TableHead>{t("player")}</TableHead>
+                        <TableHead numeric>{t("clears")}</TableHead>
+                        <TableHead numeric>{t("instances")}</TableHead>
+                        <TableHead numeric>{t("duration")}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -107,15 +108,4 @@ export const Teammates = () => {
             </Table>
         </div>
     )
-}
-
-const getErrorMessage = (errorCode: RaidHubErrorCode) => {
-    switch (errorCode) {
-        case "PlayerPrivateProfileError":
-            return "The owner of this profile has chosen to keep their activity history private. No Peeking!"
-        case "PlayerNotFoundError":
-            return "This profile does not exist in RaidHub's database."
-        default:
-            return "An error occurred"
-    }
 }

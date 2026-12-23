@@ -3,9 +3,11 @@
 import Image from "next/image"
 import { type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSocialConnections } from "~/hooks/profile/useSocialConnections"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
+import profileHeader from "~/messages/en/profile-header.json"
 import { Button } from "~/shad/button"
 
 const memTypeToString: Record<number, string> = {
@@ -40,6 +42,7 @@ const Logo = ({ src }: { src: string }) => (
 
 export const ProfileLinks = ({ className }: { className?: string }) => {
     const props = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-header", profileHeader)
     const socials = useSocialConnections() ?? []
 
     const membershipTypeS =
@@ -47,7 +50,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
 
     const socialItems: LinkItem[] = socials.map(({ Icon, displayName, url, label }) => ({
         label,
-        title: `${label}: ${displayName}`,
+        title: t("links.social", { label, name: displayName }),
         href: url,
         icon: <Icon className={iconClass} aria-hidden />,
         color: label
@@ -82,7 +85,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
 
     return (
         <nav
-            aria-label="Profile links"
+            aria-label={t("links.label")}
             className={cn(
                 "flex flex-wrap items-center gap-0.5 md:justify-end md:gap-1",
                 className
