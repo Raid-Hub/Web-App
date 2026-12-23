@@ -15,7 +15,7 @@ export const AccountIconContent = () => {
     else if (status === "unauthenticated") return <UserIcon color="white" className="size-8" />
     else if (status === "authenticated") {
         const icon = session.user.image
-        if (!icon) return <QuestionMark color="white" className="size-8" />
+        if (!icon) return <UserIcon color="white" className="size-8" />
 
         return <Image src={icon} alt={t("profileImageAlt")} unoptimized width={32} height={32} />
     } else {
