@@ -36,6 +36,7 @@ const soloTaniksFirst = new Date("2024-09-12T17:00:00Z")
 const trioFreshSalvationsEdgeAllowed = new Date("2025-01-01T00:00:00Z")
 const patch970Reset = new Date("2026-06-09T17:00:00Z")
 const duoGardenOfSalvationFirstEncounter = new Date("2026-09-21T09:35:00Z")
+const soloFreshVaultOfGlassReturned = new Date("2026-11-28T00:00:00Z")
 
 export type RaidTag = {
     activity: RaidHubInstanceForPlayer
@@ -212,6 +213,9 @@ export class RaidTags {
                 if (!RaidTags.matches(weight, Solo)) {
                     return false
                 }
+                if (RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted)) {
+                    return false
+                }
                 // Calus Resplendent — shadow realm plates require multiple players
                 if (versionId === PANTHEON_V2_CALUS_VERSION_ID) {
                     return true
@@ -245,17 +249,26 @@ export class RaidTags {
                     new Date(dateCompleted) < trioFreshSalvationsEdgeAllowed
                 )
             case 13:
-                // any crota lowman cp, or solo fresh
+                // any crota trio checkpoint, a solo or duo checkpoint before the reset, or solo fresh
                 return (
-                    (RaidTags.matches(weight, Trio) && !RaidTags.matches(weight, Fresh)) ||
+                    (RaidTags.matches(weight, Trio) &&
+                        !RaidTags.matches(weight, Fresh) &&
+                        !RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted)) ||
                     RaidTags.matches(weight, Solo | Fresh)
                 )
             case 11:
-                // duo fresh kf or solo oryx
-                return RaidTags.matches(weight, Duo | Fresh) || RaidTags.matches(weight, Solo)
+                // duo fresh kf, or a solo clear that is not a checkpoint after the reset
+                return (
+                    RaidTags.matches(weight, Duo | Fresh) ||
+                    (RaidTags.matches(weight, Solo) &&
+                        !RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted))
+                )
             case 10:
-                // duo rhulk
-                return RaidTags.matches(weight, Duo)
+                // duo rhulk fresh, or a lowman checkpoint before the reset
+                return (
+                    RaidTags.matches(weight, Duo) &&
+                    !RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted)
+                )
             case 8:
                 // solo taniks before first clear
                 return RaidTags.matches(weight, Solo) && new Date(dateCompleted) < soloTaniksFirst
@@ -267,20 +280,31 @@ export class RaidTags {
                         new Date(dateCompleted) < duoGardenOfSalvationFirstEncounter)
                 )
             case 9:
-                // solo fresh vog stopped being possible with patch 9.7.0
+                // solo fresh vog was impossible from patch 9.7.0 until community clips on 2026-11-28
                 return (
                     RaidTags.matches(weight, Solo | Fresh) &&
-                    new Date(dateCompleted) >= patch970Reset
+                    new Date(dateCompleted) >= patch970Reset &&
+                    new Date(dateCompleted) < soloFreshVaultOfGlassReturned
                 )
             case 6:
-                // solo crown
-                return RaidTags.matches(weight, Solo)
+                // solo crown fresh, or a solo checkpoint before the reset
+                return (
+                    RaidTags.matches(weight, Solo) &&
+                    !RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted)
+                )
             case 5:
-                // duo flawless or solo scourge
-                return RaidTags.matches(weight, Solo) || RaidTags.matches(weight, Duo | Flawless)
+                // duo flawless, or a solo clear that is not a checkpoint after the reset
+                return (
+                    (RaidTags.matches(weight, Solo) &&
+                        !RaidTags.isLowmanCheckpointAfterReset(weight, dateCompleted)) ||
+                    RaidTags.matches(weight, Duo | Flawless)
+                )
             case 4:
-                // duo flawless wish
-                return RaidTags.matches(weight, Duo | Flawless)
+                // duo flawless wish before the reset; after it solo and duo clears are the queenswalk strategy
+                return (
+                    RaidTags.matches(weight, Duo | Flawless) &&
+                    new Date(dateCompleted) < patch970Reset
+                )
             case 3:
                 // any spire lowman
                 return RaidTags.matches(weight, Trio)
@@ -293,6 +317,15 @@ export class RaidTags {
             default:
                 return false
         }
+    }
+
+    /** A clear by one or two players that is not fresh, completed after the 9.7.0 reset, which the backend no longer scores as impossible. */
+    private static isLowmanCheckpointAfterReset(weight: number, dateCompleted: string | Date) {
+        return (
+            RaidTags.matches(weight, Duo) &&
+            !RaidTags.matches(weight, Fresh) &&
+            new Date(dateCompleted) >= patch970Reset
+        )
     }
 
     static isBest(
