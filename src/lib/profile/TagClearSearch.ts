@@ -36,6 +36,18 @@ export class TagClearSearch {
         })
     }
 
+    /** A real teammate name and class from one clear's team, for hinting what the search finds; the owner is never used. */
+    example(team: RaidHubInstanceExtended | undefined) {
+        const teammate = team?.players.find(
+            p => p.playerInfo.membershipId !== this.ownerMembershipId
+        )
+        if (!teammate) return null
+        return {
+            name: getBungieDisplayName(teammate.playerInfo, { excludeCode: true }),
+            className: this.classNameOf(teammate.characters[0]?.classHash ?? null)
+        }
+    }
+
     search(
         candidates: readonly RaidHubInstanceForPlayer[],
         teams: ReadonlyMap<string, RaidHubInstanceExtended>,

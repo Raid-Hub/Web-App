@@ -215,6 +215,10 @@ function TagChoiceRow({
         [destinyMembershipId, getCharacterClass]
     )
     const found = search.search(others, teams, debouncedQuery)
+    const example = search.example(useTagCandidateTeam(choice.selected.instanceId, true).data)
+    const searchHint = example
+        ? t("searchClearsExample", { teammate: example.name, className: example.className })
+        : t("searchClearsPlain", { className: getCharacterClass(2271682572)[1] })
     const label = useAttributedRaidName(choice.selected, {
         excludeRaidName: true,
         includeFresh: true
@@ -249,8 +253,8 @@ function TagChoiceRow({
                     type="search"
                     value={query}
                     onChange={e => setQuery(e.target.value)}
-                    placeholder={t("searchClears")}
-                    aria-label={t("searchClears")}
+                    placeholder={searchHint}
+                    aria-label={searchHint}
                 />
             )}
             {isSearching && found.loaded < found.total && (

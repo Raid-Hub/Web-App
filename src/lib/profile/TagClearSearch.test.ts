@@ -84,4 +84,12 @@ describe("TagClearSearch.search", () => {
     test("an empty query shows every clear", () => {
         expect(search.search([a, b], new Map(), "  ").visible).toHaveLength(2)
     })
+
+    test("the search hint uses a teammate and never the owner, so it never suggests searching for yourself", () => {
+        expect(search.example(teams.get("a"))).toEqual({ name: "Splitz", className: "Warlock" })
+    })
+
+    test("the search hint is absent when no team has loaded, so the generic wording is used", () => {
+        expect(search.example(undefined)).toBeNull()
+    })
 })
