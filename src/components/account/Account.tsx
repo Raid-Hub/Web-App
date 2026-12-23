@@ -12,6 +12,7 @@ import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
 import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
 import { trpc } from "~/lib/trpc"
 import account from "~/messages/en/account.json"
 import { Button } from "~/shad/button"
@@ -33,19 +34,6 @@ type AccountProps = {
             type: string
         }
     >
-}
-
-const bungieMembershipTypeMap = {
-    "-1": "???",
-    0: "???",
-    1: "Xbox",
-    2: "PSN",
-    3: "Steam",
-    4: "Blizzard",
-    5: "Stadia",
-    6: "Epic",
-    10: "Demon",
-    254: "Bungie.net"
 }
 
 const Account = ({ session, providers }: AccountProps) => {
@@ -85,7 +73,7 @@ const Account = ({ session, providers }: AccountProps) => {
                     <Button key={profile.destinyMembershipId} variant="outline" size="sm" asChild>
                         <Link href={`/profile/${profile.destinyMembershipId}`}>
                             {t("viewProfile", {
-                                platform: bungieMembershipTypeMap[profile.destinyMembershipType]
+                                platform: PLATFORM_NAMES[profile.destinyMembershipType]
                             })}
                         </Link>
                     </Button>
@@ -122,7 +110,7 @@ const Account = ({ session, providers }: AccountProps) => {
                             <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
                                 {session.user.profiles.length > 1 && (
                                     <h3 className="text-muted-foreground text-sm font-semibold">
-                                        {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                        {PLATFORM_NAMES[profile.destinyMembershipType]}
                                     </h3>
                                 )}
                                 <EmblemSelector
@@ -141,7 +129,7 @@ const Account = ({ session, providers }: AccountProps) => {
                         <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
                             {session.user.profiles.length > 1 && (
                                 <h3 className="text-muted-foreground text-sm font-semibold">
-                                    {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                    {PLATFORM_NAMES[profile.destinyMembershipType]}
                                 </h3>
                             )}
                             <ProfileBorderSelector
@@ -158,7 +146,7 @@ const Account = ({ session, providers }: AccountProps) => {
                         <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
                             {session.user.profiles.length > 1 && (
                                 <h3 className="text-muted-foreground text-sm font-semibold">
-                                    {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                    {PLATFORM_NAMES[profile.destinyMembershipType]}
                                 </h3>
                             )}
                             <TagSelector destinyMembershipId={profile.destinyMembershipId} />

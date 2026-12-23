@@ -6,11 +6,15 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
+import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
+import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import profileMessages from "~/messages/en/profile.json"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
@@ -36,32 +40,16 @@ import { InstanceFinder } from "./finder/InstanceFinder"
 type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
 export const RaidsWrapper = () => {
-    const { destinyMembershipId, destinyMembershipType, ready } = usePageProps<ProfileProps>()
+    const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
         membershipId: destinyMembershipId
     })
 
-    const destinyMemberships = useMemo(
-        () =>
-            membershipsData?.profiles.map(p => ({
-                destinyMembershipId: p.membershipId,
-                membershipType: p.membershipType
-            })) ?? [
-                // Fallback to the only current profile if the linked profiles are not yet fetched
-                {
-                    destinyMembershipId: destinyMembershipId,
-                    membershipType: destinyMembershipType
-                }
-            ],
-        [membershipsData, destinyMembershipId, destinyMembershipType]
-    )
-
-    // Memoize the membership IDs for the players queries, otherwise the queries will re-render
-    // every time the component re-renders
+    // Memoized because the player queries re-render on every new array
     const membershipIds = useMemo(
-        () => destinyMemberships.map(dm => dm.destinyMembershipId),
-        [destinyMemberships]
+        () => LinkedAccounts.historyIds(membershipsData?.profiles, destinyMembershipId),
+        [membershipsData, destinyMembershipId]
     )
 
     const {
@@ -81,6 +69,19 @@ export const RaidsWrapper = () => {
     } = useRaidHubActivities(membershipIds)
 
     const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+    const { t } = useTranslations("profile", profileMessages)
+
+    const includedPlatforms = [
+        ...new Set(
+            membershipsData?.profiles
+                .filter(
+                    p =>
+                        p.membershipId !== destinyMembershipId &&
+                        players.some(player => player.playerInfo.membershipId === p.membershipId)
+                )
+                .map(p => PLATFORM_NAMES[p.membershipType])
+        )
+    ].join(", ")
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
@@ -355,7 +356,15 @@ export const RaidsWrapper = () => {
                         )}
                     </div>
                 </div>
-                <TabsContent value={tab}>{TabView}</TabsContent>
+                <TabsContent value={tab}>
+                    {includedPlatforms &&
+                        (tab === "classic" || tab === "pantheon" || tab === "history") && (
+                            <p className="text-subtle mb-3 text-sm">
+                                {t("linkedAccount.included", { platforms: includedPlatforms })}
+                            </p>
+                        )}
+                    {TabView}
+                </TabsContent>
             </Tabs>
         </FilterContextProvider>
     )

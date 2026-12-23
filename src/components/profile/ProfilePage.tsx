@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import { Skeleton } from "~/shad/skeleton"
+import { LinkedAccountNotice } from "./LinkedAccountNotice"
 import { RaidsWrapper } from "./raids/RaidsWrapper"
 import { CurrentActivity } from "./transitory/CurrentActivity"
 import { LatestRaid } from "./transitory/LatestRaid"
@@ -29,6 +30,7 @@ const TransitorySuspense = ({
 export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: string }) => (
     <div className="flex flex-col items-start justify-center gap-6">
         <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-4">
+            <LinkedAccountNotice />
             <UserCard />
             <div className="flex grow basis-full flex-row flex-wrap items-stretch justify-start gap-4">
                 <TransitorySuspense destinyMembershipId={destinyMembershipId} slot="current">
