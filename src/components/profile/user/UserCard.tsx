@@ -13,6 +13,7 @@ import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
+import { ProfileBorders } from "~/lib/profile/ProfileBorders"
 import { ProfileEmblem } from "~/lib/profile/ProfileEmblem"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
@@ -23,6 +24,7 @@ import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
 import { ProfileBadge } from "./ProfileBadge"
+import { ProfileBorderFrame } from "./ProfileBorderFrame"
 import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
 
@@ -69,6 +71,11 @@ export function UserCard() {
     const { data: preferredEmblemHash } = trpc.profile.getUnique.useQuery(
         { destinyMembershipId: props.destinyMembershipId },
         { select: data => data?.preferredEmblemHash ?? null, enabled: props.ready }
+    )
+
+    const { data: profileBorderId } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: props.destinyMembershipId },
+        { select: data => data?.profileBorder ?? null, enabled: props.ready }
     )
 
     const { data: playerData, isError, error } = useRaidHubPlayer(props.destinyMembershipId)
@@ -165,9 +172,17 @@ export function UserCard() {
 
             <div className="flex w-full flex-col gap-4 p-4">
                 <div className="flex gap-4">
-                    <Avatar className="border-line relative z-10 size-20 border md:-mt-12 md:size-28">
-                        <AvatarImage src={icon} alt="profile picture" className="object-cover" />
-                    </Avatar>
+                    <ProfileBorderFrame
+                        border={ProfileBorders.find(profileBorderId ?? null)}
+                        className="z-10 size-20 md:-mt-12 md:size-28">
+                        <Avatar className="border-line size-full border">
+                            <AvatarImage
+                                src={icon}
+                                alt="profile picture"
+                                className="object-cover"
+                            />
+                        </Avatar>
+                    </ProfileBorderFrame>
                     <PageHeader
                         className="mb-0 min-w-0 flex-1 items-start"
                         description={
