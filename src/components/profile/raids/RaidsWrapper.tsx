@@ -296,7 +296,7 @@ export const RaidsWrapper = () => {
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
-                    <TabsList className="w-auto border-b-0">
+                    <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
                         <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
