@@ -19,7 +19,6 @@
     "layout.compact": "Tarjetas de incursión compactas (cuatro por fila en pantallas anchas)",
     "layout.fullWidth": "Usar todo el ancho de la pantalla",
     "siteLanguage.heading": "Idioma del sitio",
-    "siteLanguage.machineTranslated": "traducción automática",
     "siteLanguage.note": "Idioma de los textos del sitio. Los idiomas marcados como traducción automática no han sido revisados por un hablante nativo.",
     "destinyLanguage.heading": "Idioma de Destiny",
     "destinyLanguage.matchBrowser": "Igual que mi navegador ({language})",

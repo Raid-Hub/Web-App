@@ -19,7 +19,6 @@
     "layout.compact": "Compact raid cards (four per row on wide screens)",
     "layout.fullWidth": "Use the full screen width",
     "siteLanguage.heading": "Site language",
-    "siteLanguage.machineTranslated": "machine translated",
     "siteLanguage.note": "Language of the site's own text. Languages marked machine translated have not been reviewed by a native speaker.",
     "destinyLanguage.heading": "Destiny language",
     "destinyLanguage.matchBrowser": "Match my browser ({language})",

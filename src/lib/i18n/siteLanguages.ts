@@ -10,9 +10,16 @@ export class SiteLanguages {
         es: "Español"
     }
 
-    static readonly machineTranslated: Record<SiteLanguage, boolean> = {
-        en: false,
-        es: true
+    /** Written in each language's own words; null means the site text is not machine translated. */
+    static readonly machineTranslatedNotes: Record<SiteLanguage, string | null> = {
+        en: null,
+        es: "traducido automáticamente"
+    }
+
+    /** The picker text for a language, entirely in that language regardless of the displayed one. */
+    static optionLabel(id: SiteLanguage): string {
+        const note = SiteLanguages.machineTranslatedNotes[id]
+        return note === null ? SiteLanguages.labels[id] : `${SiteLanguages.labels[id]} (${note})`
     }
 
     /** Maps a stored value to an opted-in language; English, unknown and malformed values give null. */

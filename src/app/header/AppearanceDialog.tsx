@@ -18,7 +18,7 @@ import {
     SelectTrigger,
     SelectValue
 } from "~/components/ui/select"
-import { SITE_LANGUAGES, SiteLanguages, type SiteLanguage } from "~/lib/i18n/siteLanguages"
+import { SITE_LANGUAGES, SiteLanguages } from "~/lib/i18n/siteLanguages"
 import {
     AppearanceSettings,
     DOT_KINDS,
@@ -61,11 +61,6 @@ export default function AppearanceDialog(props: {
     useEffect(() => {
         if (props.open) setSettings(AppearanceSettings.read())
     }, [props.open])
-
-    const siteLanguageOption = (id: SiteLanguage) =>
-        SiteLanguages.machineTranslated[id]
-            ? `${SiteLanguages.labels[id]} (${t("siteLanguage.machineTranslated")})`
-            : SiteLanguages.labels[id]
 
     const update = (next: typeof settings) => {
         setSettings(next)
@@ -211,7 +206,7 @@ export default function AppearanceDialog(props: {
                         <SelectContent>
                             {SITE_LANGUAGES.map(id => (
                                 <SelectItem key={id} value={id}>
-                                    {siteLanguageOption(id)}
+                                    {SiteLanguages.optionLabel(id)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
