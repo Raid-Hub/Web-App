@@ -371,7 +371,6 @@ export function shouldDropClientEvent(event: ErrorEvent): boolean {
     const text = getEventErrorText(event)
 
     if (
-        text.includes("Cannot read properties of undefined (reading 'env')") ||
         text.includes("Database deleted by request of the user") ||
         text.includes("OpenFailedError") ||
         text.includes("Connection to Indexed Database server lost") ||
@@ -393,6 +392,10 @@ export function shouldDropClientEvent(event: ErrorEvent): boolean {
     const hasAppStackFrame = eventHasAppStackFrame(event)
 
     if (!hasAppStackFrame && text.includes("AbortError")) {
+        return true
+    }
+
+    if (!hasAppStackFrame && text.includes("Cannot read properties of undefined (reading 'env')")) {
         return true
     }
 
