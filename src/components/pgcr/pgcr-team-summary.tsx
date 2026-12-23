@@ -26,6 +26,10 @@ interface PGCRTeamSummaryProps {
     columns: TeamSummaryColumn[]
 }
 
+interface FirstClearBannerProps {
+    players: RaidHubInstancePlayerExtended[]
+}
+
 export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
     return (
         <div>
@@ -72,6 +76,34 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
                 <div className="truncate text-sm font-medium">{displayName}</div>
             </div>
         </button>
+    )
+}
+
+export const FirstClearBanner = ({ players: firstClears }: FirstClearBannerProps) => {
+    const { query } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
+
+    if (!firstClears.length) return null
+
+    return (
+        <div className="border-rule bg-tag-green/10 border-t px-4 py-2">
+            <div
+                className="text-tag-green text-xs font-semibold tracking-wider uppercase"
+                title={t("badge.firstClearDescription")}>
+                {t("badge.firstClear")}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {firstClears.map(player => (
+                    <button
+                        key={player.playerInfo.membershipId}
+                        type="button"
+                        onClick={() => query.set("player", player.playerInfo.membershipId)}
+                        className="max-w-full cursor-pointer truncate text-sm font-medium hover:underline">
+                        {getBungieDisplayName(player.playerInfo, { excludeCode: true })}
+                    </button>
+                ))}
+            </div>
+        </div>
     )
 }
 
