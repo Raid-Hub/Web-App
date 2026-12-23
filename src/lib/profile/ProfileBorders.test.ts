@@ -161,6 +161,13 @@ describe("ProfileBorders catalog", () => {
         }
     })
 
+    test("100 Clears is a plain tier border: it neither turns nor glows", () => {
+        const { animated, ring } = ProfileBorders.find("clears-100")
+
+        expect(animated).toBe(false)
+        expect(ring).not.toContain("shadow-")
+    })
+
     test("the default draws no ring, so a profile without a border looks as it did before", () => {
         expect(ProfileBorders.find(null).ring).toBe("")
         expect(ProfileBorders.find(null).animated).toBe(false)

@@ -10,10 +10,10 @@ export const PROFILE_BORDER_IDS = [
     "day-one",
     "contest",
     "master",
+    "clears-100",
     "master-flawless",
     "master-flawless-trio",
     "master-5-raids",
-    "clears-100",
     "clears-1000"
 ] as const
 
@@ -81,6 +81,13 @@ export class ProfileBorders {
             animated: false
         },
         {
+            id: "clears-100",
+            name: "100 Clears",
+            rule: "Clear raids 100 times.",
+            ring: "bg-[conic-gradient(var(--color-slate-200),var(--color-slate-500),var(--color-slate-200))]",
+            animated: false
+        },
+        {
             id: "lowman-flawless",
             name: "Lowman Flawless",
             rule: "Clear a raid with three players or fewer without dying.",
@@ -121,13 +128,6 @@ export class ProfileBorders {
             rule: `Clear ${MASTER_RAIDS_REQUIRED} different raids on master or another elevated difficulty.`,
             ring: "bg-[conic-gradient(var(--color-red-400),var(--color-orange-300),var(--color-red-400),var(--color-orange-300),var(--color-red-400))] shadow-[0_0_12px_2px] shadow-orange-400/50",
             animated: true
-        },
-        {
-            id: "clears-100",
-            name: "100 Clears",
-            rule: "Clear raids 100 times.",
-            ring: "bg-[conic-gradient(var(--color-slate-200),var(--color-slate-500),var(--color-slate-200))]",
-            animated: false
         },
         {
             id: "clears-1000",
