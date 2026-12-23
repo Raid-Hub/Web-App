@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useMemo } from "react"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
@@ -49,6 +50,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
             className="hover:bg-raise/40 grid h-16 cursor-pointer grid-cols-[minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 px-3 md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             onKeyDown={e => {
+                if (e.target !== e.currentTarget) return
                 if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault()
                     query.set("player", player.playerInfo.membershipId)
@@ -102,13 +104,16 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                         })}
                 </span>
 
-                <span
+                <Link
+                    href={`/profile/${player.playerInfo.membershipId}`}
+                    title={`View ${displayName}'s profile`}
+                    onClick={e => e.stopPropagation()}
                     className={cn(
-                        "min-w-0 truncate text-lg font-medium",
+                        "min-w-0 truncate text-lg font-medium max-md:pointer-events-none md:hover:underline",
                         player.completed ? "text-foreground" : "text-subtle"
                     )}>
                     {displayName}
-                </span>
+                </Link>
 
                 <span className="hidden shrink-0 items-center gap-2 md:flex">
                     {mvp === player.playerInfo.membershipId && <PlayerBadge variant="mvp" />}
