@@ -14,6 +14,8 @@ const opItemEvents: Record<
     {
         start: Date
         end: Date
+        /** The raids the item made easier; every raid when omitted. */
+        activityIds?: readonly number[]
     }
 > = {
     horseman: { start: new Date("2023-04-26T17:00:00Z"), end: new Date("2023-04-28T17:00:00Z") },
@@ -21,7 +23,9 @@ const opItemEvents: Record<
     quickfang: { start: new Date("2025-09-16T17:00:00Z"), end: new Date("2025-09-23T17:00:00Z") },
     shattershafts: {
         start: new Date("2026-01-27T17:00:00Z"),
-        end: new Date("2026-02-03T17:00:00Z")
+        end: new Date("2026-02-03T17:00:00Z"),
+        // Last Wish, Vow of the Disciple, Root of Nightmares, Crota's End and The Desert Perpetual
+        activityIds: [4, 10, 12, 13, 15]
     }
 }
 
@@ -66,7 +70,12 @@ export class RaidTags {
         return (
             activity.player.completed &&
             !activity.isBlacklisted &&
-            !Object.values(opItemEvents).some(({ start, end }) => date >= start && date <= end)
+            !Object.values(opItemEvents).some(
+                ({ start, end, activityIds }) =>
+                    date >= start &&
+                    date <= end &&
+                    (activityIds === undefined || activityIds.includes(activity.activityId))
+            )
         )
     }
 
