@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { basicActivityFilter } from "~/hooks/profile/useRaidTags"
+import { RaidTags } from "~/lib/profile/RaidTags"
 import { GOAL_TIER_LABELS, PbGoals } from "~/lib/profile/pbGoals"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { cn } from "~/lib/tw"
@@ -21,7 +21,7 @@ export default function RaidGoals() {
     }, [])
 
     const rows = useMemo(() => {
-        const eligible = activities?.filter(basicActivityFilter).values() ?? []
+        const eligible = activities?.filter(RaidTags.isEligible).values() ?? []
         const clears = Array.from(eligible)
         return PbGoals.forRaid(goals, raidId).map(goal => ({
             ...goal,
