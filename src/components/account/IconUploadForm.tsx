@@ -1,7 +1,7 @@
 "use client"
 
-import Image from "next/image"
-import { useState, type ChangeEventHandler } from "react"
+import { Trash2, Upload, UserRound } from "lucide-react"
+import { useRef, useState, type ChangeEventHandler } from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
@@ -9,9 +9,8 @@ import { trpc } from "~/lib/trpc"
 import account from "~/messages/en/account.json"
 import { uploadProfileIcon } from "~/services/s3/uploadProfileIcon"
 import { Alert } from "~/shad/alert"
+import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { Button } from "~/shad/button"
-import { Input } from "~/shad/input"
-import { Label } from "~/shad/label"
 
 type IconErrorKey = "iconTryAgain" | "iconUploadFailed" | "iconTooLarge"
 
@@ -24,14 +23,16 @@ const IconUploadForm = () => {
     const { data: session, update: updateSession } = useSession()
     const [imageSrc, setImageSrc] = useState<string | null>(null)
     const [err, setErr] = useState<IconErrorKey | null>(null)
+    const fileInput = useRef<HTMLInputElement>(null)
     const { mutateAsync: createPresignedURL } = trpc.user.generatePresignedIconURL.useMutation()
     const {
         mutate: optimisticProfileUpdate,
         isLoading,
         error
     } = trpc.user.update.useMutation({
-        onSuccess: () => {
-            void updateSession()
+        onSuccess: async () => {
+            await updateSession()
+            clearSelection()
             alert(t("iconUpdated"))
         }
     })
@@ -40,11 +41,31 @@ const IconUploadForm = () => {
         defaultValues: {}
     })
 
+    const clearSelection = () => {
+        resetField("image")
+        setImageSrc(null)
+        setErr(null)
+        if (fileInput.current) fileInput.current.value = ""
+    }
+
+    const primaryProfile = session?.user.profiles.find(
+        p => p.destinyMembershipId === session.primaryDestinyMembershipId
+    )
+
+    const removeIcon = () => {
+        if (!primaryProfile) {
+            setErr("iconTryAgain")
+            return
+        }
+        clearSelection()
+        optimisticProfileUpdate({
+            data: { image: null },
+            destinyMembershipId: primaryProfile.destinyMembershipId
+        })
+    }
+
     const onSubmit: SubmitHandler<FormValues> = async data => {
         try {
-            const primaryProfile = session?.user.profiles.find(
-                p => p.destinyMembershipId === session.primaryDestinyMembershipId
-            )
             if (data && primaryProfile) {
                 const fileType = data.image.type
                 if (!fileType) {
@@ -85,21 +106,55 @@ const IconUploadForm = () => {
                 setImageSrc(null)
                 return
             }
+            setErr(null)
             setValue("image", file)
             setImageSrc(URL.createObjectURL(file))
         }
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap items-end gap-4">
-            {imageSrc && <Image src={imageSrc} alt={t("iconSelectedAlt")} width={50} height={50} />}
-            <div className="flex w-full max-w-sm flex-col gap-2">
-                <Label htmlFor="account-icon">{t("iconLabel")}</Label>
-                <Input id="account-icon" type="file" accept="image/*" onChange={handleFileChange} />
-            </div>
-            <Button type="submit" size="sm" disabled={isLoading}>
-                {t("iconSave")}
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-wrap items-center gap-3">
+            <Avatar className="border-rule size-16 shrink-0 rounded-md border">
+                <AvatarImage
+                    src={imageSrc ?? session?.user.image ?? undefined}
+                    alt={t("iconSelectedAlt")}
+                />
+                <AvatarFallback className="bg-raise rounded-md">
+                    <UserRound className="text-muted-foreground size-8" />
+                </AvatarFallback>
+            </Avatar>
+            <input
+                ref={fileInput}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+            />
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInput.current?.click()}>
+                <Upload className="size-4" />
+                {t("iconChoose")}
             </Button>
+            {imageSrc ? (
+                <Button type="submit" size="sm" disabled={isLoading}>
+                    {t("iconSave")}
+                </Button>
+            ) : (
+                session?.user.image && (
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={isLoading}
+                        onClick={removeIcon}>
+                        <Trash2 className="size-4" />
+                        {t("iconDelete")}
+                    </Button>
+                )
+            )}
             {err && <Alert variant="error">{t(err)}</Alert>}
             {error && <Alert variant="error">{error.message}</Alert>}
         </form>
