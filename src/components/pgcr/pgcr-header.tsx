@@ -1,10 +1,12 @@
 "use client"
 
 import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
-import { formatTimeRangeTitle } from "~/lib/pgcr/time-range-title"
+import { formatTimeRangeParts } from "~/lib/pgcr/time-range-title"
 import { secondsToHMS } from "~/lib/presentation/formatting"
+import header from "~/messages/en/pgcr-header.json"
 import { Badge } from "~/shad/badge"
 import { CardArt } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
@@ -33,6 +35,7 @@ const StatusIcon = ({
 
 export const PGCRHeader = () => {
     const { data } = usePGCRContext()
+    const { t } = useTranslations("pgcr-header", header)
     const startDate = new Date(data.dateStarted)
     const endDate = new Date(data.dateCompleted)
     const completedCount = data.players.reduce((acc, player) => +player.completed + acc, 0)
@@ -60,13 +63,13 @@ export const PGCRHeader = () => {
                             {getPgcrDisplayTitle(data.metadata)}
                             {data.completed ? (
                                 <StatusIcon
-                                    note="Activity Cleared"
+                                    note={t("status.cleared")}
                                     className="bg-status-success/30 text-status-success">
                                     <CheckCircle className="size-4" />
                                 </StatusIcon>
                             ) : (
                                 <StatusIcon
-                                    note="Activity Not Cleared"
+                                    note={t("status.notCleared")}
                                     className="bg-status-error/30 text-status-error">
                                     <XCircle className="size-4" />
                                 </StatusIcon>
@@ -75,8 +78,8 @@ export const PGCRHeader = () => {
                                 <StatusIcon
                                     note={
                                         data.fresh === null
-                                            ? "This activity may or may not be a checkpoint"
-                                            : "This activity was started from a checkpoint"
+                                            ? t("status.checkpointUnknown")
+                                            : t("status.checkpoint")
                                     }
                                     className={
                                         data.fresh === null
@@ -88,7 +91,7 @@ export const PGCRHeader = () => {
                             )}
                             {data.isBlacklisted && (
                                 <StatusIcon
-                                    note="This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles"
+                                    note={t("status.blacklisted")}
                                     className="bg-status-warning/20 text-status-warning">
                                     <TriangleAlert className="size-4" />
                                 </StatusIcon>
@@ -99,26 +102,31 @@ export const PGCRHeader = () => {
                         <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
                             {data.metadata.isRaid && (
                                 <Badge variant="grey">
-                                    {data.isContest ? "Contest" : data.metadata.versionName}
+                                    {data.isContest
+                                        ? t("badge.contest")
+                                        : data.metadata.versionName}
                                 </Badge>
                             )}
                             {data.difficultyTier === "adventure" && (
-                                <Badge variant="orange">Adventure</Badge>
+                                <Badge variant="orange">{t("badge.adventure")}</Badge>
                             )}
                             <PGCRTags />
                             <PGCRFeats />
                             <HoverNote
                                 className="text-foreground/80 inline-flex items-center gap-1.5 text-base tabular-nums"
-                                note={formatTimeRangeTitle(startDate, endDate)}>
+                                note={t("timeRange", formatTimeRangeParts(startDate, endDate))}>
                                 <Clock className="size-4" />
                                 {secondsToHMS(data.duration, false)}
                             </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
                                 <HoverNote
                                     className="inline-flex"
-                                    note={`${completedCount} of ${data.playerCount} players completed the activity`}>
+                                    note={t("players.completed", {
+                                        completed: completedCount,
+                                        total: data.playerCount
+                                    })}>
                                     <Badge variant="grey" className="tabular-nums">
-                                        {data.playerCount} Players
+                                        {t("players.badge", { count: data.playerCount })}
                                     </Badge>
                                 </HoverNote>
                             )}

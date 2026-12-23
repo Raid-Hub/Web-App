@@ -1,0 +1,8 @@
+{
+    "title": "Session timeline",
+    "summary": "{duration} in activity, {elapsed} elapsed",
+    "instance": "Instance #{number}: {instanceId}",
+    "started": "Started: {time}",
+    "ended": "Ended: {time}",
+    "duration": "Duration: {duration}"
+}

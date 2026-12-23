@@ -1,8 +1,10 @@
 "use client"
 
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { cn } from "~/lib/tw"
+import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 
@@ -46,6 +48,7 @@ export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
 
 const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
     const { query } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
     const displayName = getBungieDisplayName(player.playerInfo, { excludeCode: true })
 
     return (
@@ -64,7 +67,7 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
             </Avatar>
             <div className="min-w-0">
                 <div className="text-tag-yellow text-xs font-semibold tracking-wider uppercase">
-                    MVP
+                    {t("badge.mvp")}
                 </div>
                 <div className="truncate text-sm font-medium">{displayName}</div>
             </div>

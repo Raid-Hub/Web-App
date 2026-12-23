@@ -1,0 +1,14 @@
+{
+    "attach": "Adjuntar equipamiento",
+    "edit": "Editar equipamiento",
+    "description": "Todos los que abran esta incursión verán un enlace de equipamiento junto a tu nombre que abre tu equipamiento de DIM en una pestaña nueva. Usa un enlace para compartir de dim.gg o app.destinyitemmanager.com.",
+    "player": "Jugador",
+    "link": "Enlace del equipamiento de DIM",
+    "note": "Nota (opcional)",
+    "notePlaceholder": "Para qué build es",
+    "remove": "Quitar equipamiento",
+    "save": "Guardar equipamiento",
+    "saving": "Guardando...",
+    "saved": "Equipamiento guardado",
+    "removed": "Equipamiento quitado"
+}

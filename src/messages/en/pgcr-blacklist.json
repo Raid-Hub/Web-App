@@ -1,0 +1,10 @@
+{
+    "title": "Blacklist Instance",
+    "description": "Add this instance to the blacklist. It will be removed from leaderboards and will not appear as a tag on participant profiles.",
+    "reason.label": "Reason",
+    "reason.placeholder": "Enter reason for blacklisting this instance...",
+    "reason.required": "A reason is required",
+    "cancel": "Cancel",
+    "submit": "Blacklist Instance",
+    "submitting": "Blacklisting..."
+}

@@ -4,6 +4,7 @@ import { Collection } from "@discordjs/collection"
 import { CheckCircle, ChevronLeft, ChevronRight, LinkIcon, X } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -17,6 +18,8 @@ import {
 } from "~/lib/pgcr/formatting"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import common from "~/messages/en/common.json"
+import panel from "~/messages/en/pgcr-player-panel.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { Button } from "~/shad/button"
@@ -39,32 +42,35 @@ type StatCell = {
     tooltip?: string
 }
 
-const StatTable = ({ stats }: { stats: StatCell[] }) => (
-    <Table>
-        <TableHeader>
-            <TableRow>
-                <TableHead>Stat</TableHead>
-                <TableHead numeric>Value</TableHead>
-                <TableHead numeric>
-                    <span className="sr-only">Detail</span>
-                </TableHead>
-            </TableRow>
-        </TableHeader>
-        <TableBody>
-            {stats.map(stat => (
-                <TableRow key={stat.label} title={stat.tooltip}>
-                    <TableCell className="text-muted-foreground py-2">{stat.label}</TableCell>
-                    <TableCell numeric className="py-2">
-                        {stat.value}
-                    </TableCell>
-                    <TableCell numeric className="text-subtle py-2">
-                        {stat.detail}
-                    </TableCell>
+const StatTable = ({ stats }: { stats: StatCell[] }) => {
+    const { t } = useTranslations("pgcr-player-panel", panel)
+    return (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>{t("stats.stat")}</TableHead>
+                    <TableHead numeric>{t("stats.value")}</TableHead>
+                    <TableHead numeric>
+                        <span className="sr-only">{t("stats.detail")}</span>
+                    </TableHead>
                 </TableRow>
-            ))}
-        </TableBody>
-    </Table>
-)
+            </TableHeader>
+            <TableBody>
+                {stats.map(stat => (
+                    <TableRow key={stat.label} title={stat.tooltip}>
+                        <TableCell className="text-muted-foreground py-2">{stat.label}</TableCell>
+                        <TableCell numeric className="py-2">
+                            {stat.value}
+                        </TableCell>
+                        <TableCell numeric className="text-subtle py-2">
+                            {stat.detail}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    )
+}
 
 export const PlayerDetailsPanelWrapper = () => {
     const {
@@ -108,6 +114,8 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         scores,
         query: { validatedSearchParams, get, set, tx, remove }
     } = usePGCRContext()
+    const { t } = useTranslations("pgcr-player-panel", panel)
+    const { t: tCommon } = useTranslations("common", common)
 
     const playerIds = Array.from(scores.keys())
     const playerIndex = playerIds.indexOf(player.playerInfo.membershipId)
@@ -223,16 +231,16 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
 
     const primaryStats: StatCell[] = [
         {
-            label: "Time",
+            label: t("stat.time"),
             value: secondsToHMS(timePlayed, false),
             detail: activityPercentage != null ? `${activityPercentage}%` : undefined,
             tooltip:
                 activityPercentage != null
-                    ? `Present for ${activityPercentage}% of the activity`
+                    ? t("stat.presentFor", { percent: activityPercentage })
                     : undefined
         },
         {
-            label: "K/D",
+            label: t("stat.kd"),
             value: kdRatio.toLocaleString(),
             detail:
                 selectedStats.kills + selectedStats.deaths > 0
@@ -240,59 +248,60 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                     : undefined
         },
         {
-            label: "Kills",
+            label: t("stat.kills"),
             value: selectedStats.kills.toLocaleString(),
             detail: formatTeamSharePercentage(selectedStats.kills, teamTotals.kills) ?? undefined
         },
         {
-            label: "Deaths",
+            label: t("stat.deaths"),
             value: selectedStats.deaths.toLocaleString(),
             detail: formatTeamSharePercentage(selectedStats.deaths, teamTotals.deaths) ?? undefined
         },
         {
-            label: "Assists",
+            label: t("stat.assists"),
             value: selectedStats.assists.toLocaleString(),
             detail:
                 formatTeamSharePercentage(selectedStats.assists, teamTotals.assists) ?? undefined
         },
         {
-            label: "RIIS",
+            label: t("stat.riis"),
             value: riisScore?.toFixed(1) ?? "0.0",
-            tooltip:
-                "RaidHub Individual Impact Score — composite performance metric based on kills, deaths, assists, and time played."
+            tooltip: t("stat.riisTooltip")
         }
     ]
 
     const secondaryStats: StatCell[] = [
         {
-            label: "Kill Share",
+            label: t("stat.killShare"),
             value: killSharePct != null ? `${killSharePct}%` : "—",
-            tooltip: "(Kills + assists) / team kills"
+            tooltip: t("stat.killShareTooltip")
         },
         {
-            label: "Precision",
+            label: t("stat.precision"),
             value: precisionRate != null ? `${precisionRate}%` : "—",
             detail:
                 selectedStats.precisionKills > 0
-                    ? `${selectedStats.precisionKills.toLocaleString()} pk`
+                    ? t("stat.precisionKills", {
+                          count: selectedStats.precisionKills.toLocaleString()
+                      })
                     : undefined
         },
         {
-            label: "Melee Kills",
+            label: t("stat.meleeKills"),
             value: selectedStats.meleeKills.toLocaleString(),
             detail:
                 formatTeamSharePercentage(selectedStats.meleeKills, teamTotals.meleeKills) ??
                 undefined
         },
         {
-            label: "Grenade Kills",
+            label: t("stat.grenadeKills"),
             value: selectedStats.grenadeKills.toLocaleString(),
             detail:
                 formatTeamSharePercentage(selectedStats.grenadeKills, teamTotals.grenadeKills) ??
                 undefined
         },
         {
-            label: "Super Kills",
+            label: t("stat.superKills"),
             value: selectedStats.superKills.toLocaleString(),
             detail:
                 formatTeamSharePercentage(selectedStats.superKills, teamTotals.superKills) ??
@@ -395,7 +404,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                         <Button variant="outline" size="sm" className="mt-2 h-7" asChild>
                             <Link href={`/profile/${player.playerInfo.membershipId}`}>
                                 <LinkIcon className="size-3.5" />
-                                View profile
+                                {t("viewProfile")}
                             </Link>
                         </Button>
                         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -405,7 +414,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                             {player.sherpas > 0 && (
                                 <PlayerBadge
                                     variant="sherpa"
-                                    titleOverride={`Sherpa x${player.sherpas}`}
+                                    titleOverride={t("sherpaCount", { count: player.sherpas })}
                                 />
                             )}
                             {player.isFirstClear && <PlayerBadge variant="firstClear" />}
@@ -421,21 +430,21 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                         <Button
                             variant="ghost"
                             size="icon"
-                            title="Previous player (←)"
-                            aria-label="Previous player"
+                            title={t("previousTitle")}
+                            aria-label={t("previous")}
                             className="size-7"
                             disabled={!previousPlayerId}
                             onClick={() => previousPlayerId && selectPlayer(previousPlayerId)}>
                             <ChevronLeft className="size-5" />
                         </Button>
                         <span className="text-subtle text-xs tabular-nums">
-                            {playerIndex + 1} / {playerIds.length}
+                            {t("position", { index: playerIndex + 1, total: playerIds.length })}
                         </span>
                         <Button
                             variant="ghost"
                             size="icon"
-                            title="Next player (→)"
-                            aria-label="Next player"
+                            title={t("nextTitle")}
+                            aria-label={t("next")}
                             className="size-7"
                             disabled={!nextPlayerId}
                             onClick={() => nextPlayerId && selectPlayer(nextPlayerId)}>
@@ -445,7 +454,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                     <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Close"
+                        aria-label={tCommon("close")}
                         className="size-7 shrink-0"
                         onClick={onClose}>
                         <X className="size-5" />
@@ -455,7 +464,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
 
             {player.characters.length > 1 && (
                 <TabsList className="shrink-0 overflow-x-auto px-4 pt-3">
-                    <TabsTrigger value="all">All</TabsTrigger>
+                    <TabsTrigger value="all">{t("allCharacters")}</TabsTrigger>
                     {sortedCharacters.map(({ characterId, classHash, completed }) => {
                         const [CharacterIcon, characterName] = getCharacterIcon(classHash)
                         return (
