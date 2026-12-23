@@ -1,7 +1,9 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
+import { ChevronDown } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -15,11 +17,13 @@ import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
 import accountTags from "~/messages/en/account-tags.json"
 import { useRaidHubActivities } from "~/services/raidhub/hooks"
-import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import {
+    type RaidHubInstanceExtended,
+    type RaidHubInstanceForPlayer
+} from "~/services/raidhub/types"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
-
-const COLLAPSED_CANDIDATES = 8
+import { Input } from "~/shad/input"
 
 type Props = {
     destinyMembershipId: string
@@ -74,36 +78,69 @@ export function TagChoices({ destinyMembershipId }: Props) {
             {save.isError && <Alert variant="error">{save.error.message}</Alert>}
             <ul className="flex flex-col gap-6">
                 {raids.map(({ raidId, tags }) => (
-                    <li key={raidId} className="flex flex-col gap-2">
-                        <h3 className="text-base font-semibold">
-                            {getActivityDefinition(raidId)?.name}
-                        </h3>
-                        <ul className="flex flex-col gap-3">
-                            {tags.map(choice => (
-                                <TagChoiceRow
-                                    key={`${choice.raidId}-${choice.category}`}
-                                    choice={choice}
-                                    destinyMembershipId={destinyMembershipId}
-                                    isSaving={save.isLoading}
-                                    onChoose={instanceId =>
-                                        save.mutate({
-                                            destinyMembershipId,
-                                            data: {
-                                                tagInstanceOverride: {
-                                                    raidId: choice.raidId,
-                                                    category: choice.category,
-                                                    instanceId
-                                                }
+                    <RaidGroup
+                        key={raidId}
+                        name={getActivityDefinition(raidId)?.name}
+                        tagCount={tags.length}>
+                        {tags.map(choice => (
+                            <TagChoiceRow
+                                key={`${choice.raidId}-${choice.category}`}
+                                choice={choice}
+                                destinyMembershipId={destinyMembershipId}
+                                isSaving={save.isLoading}
+                                onChoose={instanceId =>
+                                    save.mutate({
+                                        destinyMembershipId,
+                                        data: {
+                                            tagInstanceOverride: {
+                                                raidId: choice.raidId,
+                                                category: choice.category,
+                                                instanceId
                                             }
-                                        })
-                                    }
-                                />
-                            ))}
-                        </ul>
-                    </li>
+                                        }
+                                    })
+                                }
+                            />
+                        ))}
+                    </RaidGroup>
                 ))}
             </ul>
         </div>
+    )
+}
+
+function RaidGroup({
+    name,
+    tagCount,
+    children
+}: {
+    name: string | undefined
+    tagCount: number
+    children: ReactNode
+}) {
+    const { t } = useTranslations("account-tags", accountTags)
+    const [open, setOpen] = useState(false)
+
+    return (
+        <li className="flex flex-col gap-2">
+            <h3>
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen(v => !v)}
+                    className="border-line hover:bg-raise flex w-full items-center justify-between gap-2 border px-3 py-2 text-left">
+                    <span className="text-base font-semibold">{name}</span>
+                    <span className="text-muted-foreground flex items-center gap-2 text-xs">
+                        {t(tagCount === 1 ? "tagsOne" : "tagsOther", { count: tagCount })}
+                        <ChevronDown
+                            className={cn("size-4 transition-transform", open && "rotate-180")}
+                            aria-hidden
+                        />
+                    </span>
+                </button>
+            </h3>
+            {open && <ul className="flex flex-col gap-3">{children}</ul>}
+        </li>
     )
 }
 
@@ -119,12 +156,28 @@ function TagChoiceRow({
     onChoose: (instanceId: string | null) => void
 }) {
     const { t } = useTranslations("account-tags", accountTags)
-    const [showAll, setShowAll] = useState(false)
+    const [query, setQuery] = useState("")
+    const queryClient = useQueryClient()
     const label = useAttributedRaidName(choice.selected, {
         excludeRaidName: true,
         includeFresh: true
     })
-    const visible = showAll ? choice.candidates : choice.candidates.slice(0, COLLAPSED_CANDIDATES)
+    const needle = query.trim().toLocaleLowerCase()
+    const matching = needle
+        ? choice.candidates.filter(candidate => {
+              const team = queryClient.getQueryData<RaidHubInstanceExtended>([
+                  "raidhub",
+                  "instance",
+                  candidate.instanceId
+              ])
+              const haystack = [
+                  secondsToHMS(candidate.duration, false),
+                  new Date(candidate.dateCompleted).toLocaleDateString(),
+                  ...(team?.players.map(p => getBungieDisplayName(p.playerInfo)) ?? [])
+              ]
+              return haystack.some(text => text.toLocaleLowerCase().includes(needle))
+          })
+        : choice.candidates
 
     return (
         <li className="border-line flex flex-col gap-2 border p-3">
@@ -144,8 +197,20 @@ function TagChoiceRow({
                     )
                 )}
             </div>
+            {!choice.isOnlyClear && (
+                <Input
+                    type="search"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder={t("searchClears")}
+                    aria-label={t("searchClears")}
+                />
+            )}
+            {needle && matching.length === 0 && (
+                <p className="text-muted-foreground text-xs">{t("noMatches")}</p>
+            )}
             <ul className="flex flex-col gap-2">
-                {visible.map(candidate => (
+                {matching.map(candidate => (
                     <CandidateRow
                         key={candidate.instanceId}
                         candidate={candidate}
@@ -158,15 +223,6 @@ function TagChoiceRow({
                     />
                 ))}
             </ul>
-            {choice.candidates.length > COLLAPSED_CANDIDATES && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => setShowAll(v => !v)}>
-                    {showAll ? t("showFewer") : t("showAll", { count: choice.candidates.length })}
-                </Button>
-            )}
         </li>
     )
 }
@@ -189,11 +245,22 @@ function CandidateRow({
     onChoose: () => void
 }) {
     const { t } = useTranslations("account-tags", accountTags)
-    const [toggled, setToggled] = useState<boolean | null>(null)
-    const isOpen = toggled ?? isSelected
+    const [seen, setSeen] = useState(false)
+    const rowRef = useRef<HTMLLIElement>(null)
+
+    useEffect(() => {
+        const node = rowRef.current
+        if (!node || seen) return
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) setSeen(true)
+        })
+        observer.observe(node)
+        return () => observer.disconnect()
+    }, [seen])
 
     return (
         <li
+            ref={rowRef}
             className={cn(
                 "border-line flex flex-col gap-2 border p-2 text-sm",
                 isSelected && "border-foreground bg-white/5"
@@ -217,13 +284,6 @@ function CandidateRow({
                     {candidate.fresh && (
                         <span className="text-muted-foreground text-xs">{t("fresh")}</span>
                     )}
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-expanded={isOpen}
-                        onClick={() => setToggled(!isOpen)}>
-                        {isOpen ? t("hideTeam") : t("showTeam")}
-                    </Button>
                     {canChoose && (
                         <Button
                             size="sm"
@@ -236,7 +296,7 @@ function CandidateRow({
                     )}
                 </div>
             </div>
-            {isOpen && (
+            {seen && (
                 <CandidateTeam
                     instanceId={candidate.instanceId}
                     destinyMembershipId={destinyMembershipId}

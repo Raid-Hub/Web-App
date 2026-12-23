@@ -11,13 +11,13 @@
     "inUse": "Usado en tu perfil",
     "use": "Usar este clear",
     "onlyClear": "Único clear que califica",
-    "showTeam": "Mostrar equipo",
-    "hideTeam": "Ocultar equipo",
-    "showAll": "Mostrar los {count} clears",
-    "showFewer": "Mostrar menos",
     "loadingTeam": "Cargando equipo…",
     "teamError": "No se pudo cargar este equipo.",
     "yourCharacters": "Tú",
     "flawless": "Flawless",
-    "fresh": "Fresh"
+    "fresh": "Fresh",
+    "tagsOne": "{count} etiqueta",
+    "tagsOther": "{count} etiquetas",
+    "searchClears": "Buscar por compañero, fecha o tiempo",
+    "noMatches": "Ningún clear coincide con tu búsqueda."
 }
