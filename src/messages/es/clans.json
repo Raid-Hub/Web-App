@@ -1,0 +1,21 @@
+{
+    "label": "Clanes",
+    "title": "Clasificaciones de clanes",
+    "description": "Las clasificaciones de clanes se actualizan una vez por semana antes del reinicio del lunes. Se incluyen los clanes con al menos un jugador en el top 1000 de una clasificación individual.",
+    "error": "Algo salió mal. {message}",
+    "controls.refresh": "Actualizar",
+    "controls.firstPage": "Primera página",
+    "controls.previousPage": "Página anterior",
+    "controls.nextPage": "Página siguiente",
+    "column.clan": "Clan",
+    "column.weightedContestScore": "Puntaje ponderado de Primero del Mundo",
+    "column.totalContestScore": "Puntaje total de Primero del Mundo",
+    "column.freshClears": "Finaliza­ciones comple­tas",
+    "column.averageFreshClears": "Prom. finaliza­ciones comple­tas",
+    "column.clears": "Finaliza­ciones",
+    "column.averageClears": "Prom. finaliza­ciones",
+    "column.sherpas": "Sherpas",
+    "column.averageSherpas": "Prom. sherpas",
+    "column.timePlayedSeconds": "Tiempo en incursión",
+    "column.averageTimePlayedSeconds": "Prom. tiempo en incursión"
+}

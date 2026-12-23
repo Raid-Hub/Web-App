@@ -5,9 +5,11 @@ import Image from "next/image"
 import { LeaderboardEntries } from "~/app/leaderboards/LeaderboardEntries"
 import { LeaderboardEntriesLoading } from "~/app/leaderboards/LeaderboardEntriesLoading"
 import { useLeaderboard } from "~/app/leaderboards/useLeaderboard"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { o } from "~/lib/o"
 import { buildSpeedrunComPageUrl } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunPlacementIcons, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
+import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { getSpeedrunComLeaderboard } from "~/services/speedrun-com/getSpeedrunComLeaderboard"
 import { type LeaderboardEntry } from "../../../../LeaderboardEntries"
 import { SpeedrunComErrorState } from "./SpeedrunComErrorState"
@@ -18,6 +20,7 @@ export const SpeedrunEntries = (props: {
     category?: RTABoardCategory
     queryKey: QueryKey
 }) => {
+    const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
     const { selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
     const boardUrl = buildSpeedrunComPageUrl(props.raidPath, props.category, selection).toString()
     const query = useLeaderboard({
@@ -86,9 +89,7 @@ export const SpeedrunEntries = (props: {
     }
 
     if (!query.data?.length) {
-        return (
-            <p className="text-muted-foreground py-2 text-center text-sm">No runs on this board.</p>
-        )
+        return <p className="text-muted-foreground py-2 text-center text-sm">{t("empty")}</p>
     }
 
     return <LeaderboardEntries entries={query.data} icons={icons} />

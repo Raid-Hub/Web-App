@@ -4,8 +4,8 @@ import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
+import { LeaderboardHeading } from "../../../LeaderboardHeading"
 import { tryGetRaidDefinition } from "../../../util"
 
 export const dynamicParams = true
@@ -63,15 +63,13 @@ export default async function Page(props: DynamicParams) {
     if (!definition) {
         notFound()
     }
-    const categoryName = getCategoryName(params.category)
-
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label="Individual Leaderboards"
-                    title={categoryName}
-                    description={definition.name}
+                <LeaderboardHeading
+                    kind="individualRaid"
+                    category={params.category}
+                    raidName={definition.name}
                     actions={actions}
                 />
             )}

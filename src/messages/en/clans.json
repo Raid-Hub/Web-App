@@ -1,0 +1,21 @@
+{
+    "label": "Clans",
+    "title": "Clan Leaderboards",
+    "description": "Clan leaderboards refresh once per week prior to reset on Monday. Clans with at least one player in the top 1000 of an individual leaderboard are included in the clan leaderboard.",
+    "error": "Something went wrong. {message}",
+    "controls.refresh": "Refresh",
+    "controls.firstPage": "First page",
+    "controls.previousPage": "Previous page",
+    "controls.nextPage": "Next page",
+    "column.clan": "Clan",
+    "column.weightedContestScore": "Weighted World First Score",
+    "column.totalContestScore": "Total World First Score",
+    "column.freshClears": "Full Clears",
+    "column.averageFreshClears": "Avg Full Clears",
+    "column.clears": "Clears",
+    "column.averageClears": "Avg Clears",
+    "column.sherpas": "Sherpas",
+    "column.averageSherpas": "Avg Sherpas",
+    "column.timePlayedSeconds": "In Raid Time",
+    "column.averageTimePlayedSeconds": "Avg In Raid Time"
+}

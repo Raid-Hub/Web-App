@@ -17,14 +17,18 @@ export const MESSAGE_NAMESPACES = [
     "appearance",
     "auth",
     "banners",
+    "clan",
+    "clans",
     "common",
     "errors",
     "footer",
     "header",
     "home",
+    "leaderboards",
     "recently-visited",
     "search",
-    "shortcuts"
+    "shortcuts",
+    "speedrun-leaderboards"
 ] as const
 
 export type MessageNamespace = (typeof MESSAGE_NAMESPACES)[number]

@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
+import leaderboards from "~/messages/en/leaderboards.json"
 import { type RaidHubLeaderboardData } from "~/services/raidhub/types"
 
 export const useLeaderboardPlayerSearch = ({
@@ -11,6 +13,7 @@ export const useLeaderboardPlayerSearch = ({
 }) => {
     const { tx, remove } = useQueryParams<{ page: string; position: string }>()
     const queryClient = useQueryClient()
+    const { t } = useTranslations("leaderboards", leaderboards)
 
     return useMutation({
         mutationKey: [...queryKeyWithoutPage, "search"],
@@ -37,9 +40,7 @@ export const useLeaderboardPlayerSearch = ({
                     if (position) {
                         set("position", String(position))
                     } else {
-                        alert(
-                            "Player does not exist on the page they were found on. This is a bug. Please report it in our discord."
-                        )
+                        alert(t("search.playerMissing"))
                     }
                     set("page", String(data.page))
                 },

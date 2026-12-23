@@ -5,9 +5,12 @@ import Link from "next/link"
 import { useState } from "react"
 import { type LeaderboardEntryPlayer } from "~/app/leaderboards/LeaderboardEntries"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl } from "~/lib/destiny"
+import leaderboards from "~/messages/en/leaderboards.json"
 
 export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) => {
+    const { t } = useTranslations("leaderboards", leaderboards)
     const [icon, setIcon] = useState<string>(player.iconUrl ?? bungieProfileIconUrl(null))
     return (
         <OptionalWrapper
@@ -26,7 +29,7 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
                         unoptimized
                         onError={() => setIcon(bungieProfileIconUrl(null))}
                         src={icon}
-                        alt={`icon for ${player.displayName}`}
+                        alt={t("entry.playerIcon", { name: player.displayName })}
                         fill
                     />
                 </div>

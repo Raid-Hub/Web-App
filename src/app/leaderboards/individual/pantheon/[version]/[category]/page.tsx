@@ -8,8 +8,8 @@ import {
     type PathParamsForLeaderboardURL,
     type RaidHubManifestResponse
 } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
+import { LeaderboardHeading } from "../../../../LeaderboardHeading"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -110,15 +110,16 @@ export default async function Page(props: PantheonVersionLeaderboardDynamicParam
         notFound()
     }
 
-    const { definition, activity, categoryName } = definitions
+    const { definition, activity } = definitions
 
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label={activity?.name ?? "The Pantheon"}
-                    title={definition.name}
-                    description={`${categoryName} Leaderboard`}
+                <LeaderboardHeading
+                    kind="pantheon"
+                    activityName={activity?.name ?? "The Pantheon"}
+                    versionName={definition.name}
+                    category={params.category}
                     actions={actions}
                 />
             )}
