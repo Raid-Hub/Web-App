@@ -10,10 +10,12 @@ import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import TwitchIcon from "~/components/icons/TwitchIcon"
 import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
+import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { trpc } from "~/lib/trpc"
 import { Button } from "~/shad/button"
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import Connection from "./Connection"
+import { EmblemSelector } from "./EmblemSelector"
 import IconUploadForm from "./IconUploadForm"
 import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
 
@@ -106,6 +108,26 @@ const Account = ({ session, providers }: AccountProps) => {
             <section className="mb-8">
                 <h2 className="mb-3 text-lg font-semibold">Manage Account</h2>
                 <IconUploadForm />
+            </section>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">Profile Emblem</h2>
+                <DestinyManifestManager>
+                    <div className="flex flex-col gap-6">
+                        {session.user.profiles.map(profile => (
+                            <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
+                                {session.user.profiles.length > 1 && (
+                                    <h3 className="text-muted-foreground text-sm font-semibold">
+                                        {bungieMembershipTypeMap[profile.destinyMembershipType]}
+                                    </h3>
+                                )}
+                                <EmblemSelector
+                                    destinyMembershipId={profile.destinyMembershipId}
+                                    destinyMembershipType={profile.destinyMembershipType}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                </DestinyManifestManager>
             </section>
             <section>
                 <h2 className="mb-3 text-lg font-semibold">Manage Connections</h2>
