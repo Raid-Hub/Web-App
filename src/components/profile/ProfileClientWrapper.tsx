@@ -56,7 +56,7 @@ export function ProfileClientWrapper({
     }, [mounted, vanity, pathname])
 
     return (
-        <PageWrapper pageProps={pageProps}>
+        <PageWrapper pageProps={pageProps} className="[[data-profile-width=full]_&]:w-[98%]">
             <ProfileStateManager>{children}</ProfileStateManager>
         </PageWrapper>
     )
