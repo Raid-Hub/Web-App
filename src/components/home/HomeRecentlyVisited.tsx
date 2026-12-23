@@ -44,23 +44,33 @@ export const HomeRecentlyVisited = () => {
                 </button>
             </div>
             <ul>
-                {pages.map(page => (
-                    <li key={page.path}>
-                        <Link
-                            href={page.path}
-                            className="hover:bg-raise grid grid-cols-[1.5rem_minmax(0,1fr)_8rem] items-center gap-3 px-1 py-1.5 text-sm transition-colors">
-                            <VisitedEntryIcon
-                                kind={page.kind}
-                                path={page.path}
-                                visual={visuals[page.path]}
-                            />
-                            <span className="min-w-0">{RecentlyVisited.displayTitle(page)}</span>
-                            <span className="text-subtle text-right text-xs tabular-nums">
-                                {formattedTimeSince(new Date(page.visitedAt), locale)}
-                            </span>
-                        </Link>
-                    </li>
-                ))}
+                {pages.map(page => {
+                    const visual = visuals[page.path]
+                    return (
+                        <li key={page.path}>
+                            <Link
+                                href={page.path}
+                                className="hover:bg-raise grid grid-cols-[1.5rem_minmax(0,1fr)_8rem] items-center gap-3 px-1 py-1.5 text-sm transition-colors">
+                                <VisitedEntryIcon
+                                    kind={page.kind}
+                                    path={page.path}
+                                    visual={visual}
+                                />
+                                <span className="min-w-0">
+                                    {RecentlyVisited.displayTitle(page)}
+                                    {visual?.type === "activity" && (
+                                        <span className="text-subtle block text-xs">
+                                            {RecentlyVisited.activityDetail(visual, locale)}
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="text-subtle text-right text-xs tabular-nums">
+                                    {formattedTimeSince(new Date(page.visitedAt), locale)}
+                                </span>
+                            </Link>
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )

@@ -76,3 +76,33 @@ describe("RecentlyVisited.merge", () => {
         expect(merged.map(page => page.path)).not.toContain("/p4")
     })
 })
+
+describe("RecentlyVisited.activityDetail", () => {
+    test("separates a clear from an attempt of the same activity", () => {
+        const base = {
+            type: "activity",
+            playerCount: 6,
+            dateCompleted: "2026-06-13T12:00:00.000Z"
+        } as const
+        expect(RecentlyVisited.activityDetail({ ...base, completed: true }, "en-US")).toBe(
+            "Cleared · 6 players · Jun 13, 2026"
+        )
+        expect(RecentlyVisited.activityDetail({ ...base, completed: false }, "en-US")).toBe(
+            "Attempt · 6 players · Jun 13, 2026"
+        )
+    })
+
+    test("uses the singular for a solo run", () => {
+        expect(
+            RecentlyVisited.activityDetail(
+                {
+                    type: "activity",
+                    completed: true,
+                    playerCount: 1,
+                    dateCompleted: "2026-06-13T12:00:00.000Z"
+                },
+                "en-US"
+            )
+        ).toBe("Cleared · 1 player · Jun 13, 2026")
+    })
+})

@@ -10,6 +10,9 @@ export type ResolvedClanBanner = Record<
 export type VisitedVisual =
     | { type: "icon"; url: string }
     | { type: "clanBanner"; banner: ResolvedClanBanner }
+    | { type: "activity"; completed: boolean; playerCount: number; dateCompleted: string }
+
+export type ActivityVisual = Extract<VisitedVisual, { type: "activity" }>
 
 export type VisitedPage = {
     path: string
@@ -53,6 +56,14 @@ export class RecentlyVisited {
         let title = isBoard ? page.title.replace(/\s+Leaderboards?$/, "") : page.title
         title = title.replace(/\s+\d{9,}$/, "").replace(/^Pantheon: [^:]+: /, "")
         return page.path.startsWith("/leaderboards/individual/global/") ? `Global ${title}` : title
+    }
+
+    static activityDetail(visual: ActivityVisual, locale: string): string {
+        const players = `${visual.playerCount} ${visual.playerCount === 1 ? "player" : "players"}`
+        const date = new Date(visual.dateCompleted).toLocaleDateString(locale, {
+            dateStyle: "medium"
+        })
+        return [visual.completed ? "Cleared" : "Attempt", players, date].join(" · ")
     }
 
     static merge(previous: readonly VisitedPage[], visit: VisitedPage): VisitedPage[] {
