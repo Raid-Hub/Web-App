@@ -1,6 +1,8 @@
 import { Ban } from "lucide-react"
 import { useForm } from "react-hook-form"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import blacklist from "~/messages/en/pgcr-blacklist.json"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
 import { Button } from "~/shad/button"
 import {
@@ -22,6 +24,7 @@ interface BlacklistModalProps {
 
 export const BlacklistModal = ({ open, onOpenChange, onSuccess }: BlacklistModalProps) => {
     const { data } = usePGCRContext()
+    const { t } = useTranslations("pgcr-blacklist", blacklist)
 
     const form = useForm<{ reason: string }>({
         defaultValues: { reason: "" }
@@ -62,25 +65,22 @@ export const BlacklistModal = ({ open, onOpenChange, onSuccess }: BlacklistModal
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
                                 <Ban className="text-destructive h-5 w-5" />
-                                Blacklist Instance
+                                {t("title")}
                             </DialogTitle>
-                            <DialogDescription>
-                                Add this instance to the blacklist. It will be removed from
-                                leaderboards and will not appear as a tag on participant profiles.
-                            </DialogDescription>
+                            <DialogDescription>{t("description")}</DialogDescription>
                         </DialogHeader>
                         <FormField
                             control={form.control}
                             name="reason"
-                            rules={{ required: "A reason is required" }}
+                            rules={{ required: t("reason.required") }}
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Reason</FormLabel>
+                                    <FormLabel>{t("reason.label")}</FormLabel>
                                     <FormControl>
                                         <Textarea
                                             {...field}
                                             className="h-24 resize-none text-sm"
-                                            placeholder="Enter reason for blacklisting this instance..."
+                                            placeholder={t("reason.placeholder")}
                                         />
                                     </FormControl>
                                     <FormMessage />
@@ -93,15 +93,13 @@ export const BlacklistModal = ({ open, onOpenChange, onSuccess }: BlacklistModal
                                 variant="outline"
                                 onClick={() => onOpenChange(false)}
                                 disabled={blacklistMutation.isLoading}>
-                                Cancel
+                                {t("cancel")}
                             </Button>
                             <Button
                                 type="submit"
                                 variant="destructive"
                                 disabled={blacklistMutation.isLoading || !reason.trim()}>
-                                {blacklistMutation.isLoading
-                                    ? "Blacklisting..."
-                                    : "Blacklist Instance"}
+                                {blacklistMutation.isLoading ? t("submitting") : t("submit")}
                             </Button>
                         </DialogFooter>
                     </form>

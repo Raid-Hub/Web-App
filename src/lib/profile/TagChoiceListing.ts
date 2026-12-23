@@ -8,17 +8,19 @@ export type TagChoice = {
     /** The clear the profile links this tag to now. */
     selected: RaidHubInstanceForPlayer
     /** The clear the tag links to when the owner has made no choice. */
-    automatic: RaidHubInstanceForPlayer
+    first: RaidHubInstanceForPlayer
     isOverridden: boolean
-    /** Every clear that may stand in for the tag, in the order the automatic pick prefers them. */
+    /** True when no other clear qualifies, so there is nothing to choose. */
+    isOnlyClear: boolean
+    /** Every clear that may stand in for the tag, earliest first. */
     candidates: readonly RaidHubInstanceForPlayer[]
 }
 
-/** The tags an owner has a real choice about, computed with the same RaidTags rules the profile cards and the server use. */
+/** The tags a profile card shows for each raid, with the clears that may stand in for each, computed with the same RaidTags rules the profile cards and the server use. */
 export class TagChoiceListing {
     constructor(private readonly rules: RaidTags) {}
 
-    /** Tags with more than one qualifying clear, raid by raid in the order given. */
+    /** Every tag the profile card shows, raid by raid in the order given; raids with no tags are omitted. */
     forRaids(
         raidIds: readonly number[],
         activities: readonly RaidHubInstanceForPlayer[],
@@ -42,8 +44,11 @@ export class TagChoiceListing {
                     isOverridden: tag.isOverridden,
                     candidates: this.rules.candidates(raidActivities, tag.category)
                 }))
-                .filter(tag => tag.candidates.length > 1)
-                .map(tag => ({ ...tag, automatic: tag.candidates[0] }))
+                .map(tag => ({
+                    ...tag,
+                    first: tag.candidates[0],
+                    isOnlyClear: tag.candidates.length === 1
+                }))
         })
     }
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { PageWrapper } from "~/components/PageWrapper"
+import { MultiHeaderLabel } from "~/components/multi/multi-header-label"
 import { MultiLoader } from "~/components/multi/multi-loader"
 import { baseMetadata } from "~/lib/metadata"
 import { reactRequestDedupe } from "~/lib/react-cache"
@@ -26,7 +27,7 @@ export default async function Page(props: PageProps) {
 
     return (
         <PageWrapper>
-            <PageHeader label="PGCR Multi-View" title={multi.name} />
+            <PageHeader label={<MultiHeaderLabel />} title={multi.name} />
             <Suspense>
                 <MultiLoader
                     multiId={params.multiId}

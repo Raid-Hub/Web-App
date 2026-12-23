@@ -4,9 +4,11 @@ import { Collection } from "@discordjs/collection"
 import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type PlayerStats } from "~/lib/pgcr/types"
+import players from "~/messages/en/pgcr-players.json"
 import { HoverNote } from "./hover-note"
 
 interface WeaponData {
@@ -56,11 +58,12 @@ export const WeaponTable = ({
     compact?: boolean
 }) => {
     const { weaponsMap } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
 
     const slots = [
-        { label: "Kinetic", weapons: kineticWeapons },
-        { label: "Energy", weapons: energyWeapons },
-        { label: "Power", weapons: powerWeapons }
+        { label: t("weapons.kinetic"), weapons: kineticWeapons },
+        { label: t("weapons.energy"), weapons: energyWeapons },
+        { label: t("weapons.power"), weapons: powerWeapons }
     ].filter(slot => slot.weapons.size > 0)
 
     if (slots.length === 0) {
@@ -102,28 +105,33 @@ const WeaponSlot = ({
     weaponsMap: ReturnType<typeof usePGCRContext>["weaponsMap"]
     totalKills: number
     showUsers: boolean
-}) => (
-    <div>
-        <div className="border-rule text-subtle border-b px-3 py-2 text-xs font-semibold tracking-wider uppercase">
-            {label}
+}) => {
+    const { t } = useTranslations("pgcr-players", players)
+    const unknownWeapon = t("weapons.unknown")
+
+    return (
+        <div>
+            <div className="border-rule text-subtle border-b px-3 py-2 text-xs font-semibold tracking-wider uppercase">
+                {label}
+            </div>
+            <div className="divide-rule divide-y">
+                {weapons.map((weapon, hash) => (
+                    <WeaponRow
+                        key={hash}
+                        weaponHash={hash}
+                        kills={weapon.kills}
+                        precisionKills={weapon.precisionKills}
+                        totalKills={totalKills}
+                        weaponName={weaponsMap.get(hash)?.displayProperties.name ?? unknownWeapon}
+                        icon={weaponsMap.get(hash)?.displayProperties.icon ?? ""}
+                        users={weapon.users}
+                        showUsers={showUsers}
+                    />
+                ))}
+            </div>
         </div>
-        <div className="divide-rule divide-y">
-            {weapons.map((weapon, hash) => (
-                <WeaponRow
-                    key={hash}
-                    weaponHash={hash}
-                    kills={weapon.kills}
-                    precisionKills={weapon.precisionKills}
-                    totalKills={totalKills}
-                    weaponName={weaponsMap.get(hash)?.displayProperties.name ?? "Unknown"}
-                    icon={weaponsMap.get(hash)?.displayProperties.icon ?? ""}
-                    users={weapon.users}
-                    showUsers={showUsers}
-                />
-            ))}
-        </div>
-    </div>
-)
+    )
+}
 
 interface WeaponRowProps {
     kills: number
@@ -147,6 +155,7 @@ const WeaponRow = ({
     weaponHash
 }: WeaponRowProps) => {
     const { data } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
     const imageUrl = bungieItemUrl(icon)
     const sharePct = totalKills > 0 ? (kills / totalKills) * 100 : 0
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
@@ -183,8 +192,10 @@ const WeaponRow = ({
                     </Link>
                     <span className="text-subtle text-xs">
                         {showUsers
-                            ? `${users.size} player${users.size !== 1 ? "s" : ""}`
-                            : `${precisionPct.toFixed(0)}% precision`}
+                            ? t(users.size === 1 ? "weapons.playerOne" : "weapons.playerOther", {
+                                  count: users.size
+                              })
+                            : t("weapons.precision", { percent: precisionPct.toFixed(0) })}
                     </span>
                 </div>
                 <div className="shrink-0 text-right tabular-nums">

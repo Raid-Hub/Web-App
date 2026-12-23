@@ -1,10 +1,12 @@
 import { Backpack } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getBungieDisplayName } from "~/lib/destiny"
 import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { trpc } from "~/lib/trpc"
+import loadoutText from "~/messages/en/pgcr-loadout.json"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import {
@@ -58,6 +60,7 @@ function LoadoutForm({
     instanceId: string
     onDone: () => void
 }) {
+    const { t } = useTranslations("pgcr-loadout", loadoutText)
     const utils = trpc.useUtils()
     const [membershipId, setMembershipId] = useState(players[0].membershipId)
 
@@ -71,7 +74,7 @@ function LoadoutForm({
             void utils.profile.getUnique.invalidate({
                 destinyMembershipId: input.destinyMembershipId
             })
-            toast.success(input.data.instanceLoadout?.loadout ? "Loadout saved" : "Loadout removed")
+            toast.success(input.data.instanceLoadout?.loadout ? t("saved") : t("removed"))
             onDone()
         }
     })
@@ -115,6 +118,7 @@ function LoadoutFields({
     error: string | null
     onSave: (loadout: { url: string; note?: string } | null) => void
 }) {
+    const { t } = useTranslations("pgcr-loadout", loadoutText)
     const [url, setUrl] = useState(current?.url ?? "")
     const [note, setNote] = useState(current?.note ?? "")
 
@@ -128,18 +132,14 @@ function LoadoutFields({
             <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                     <Backpack className="size-5" />
-                    {current ? "Edit loadout" : "Attach loadout"}
+                    {current ? t("edit") : t("attach")}
                 </DialogTitle>
-                <DialogDescription>
-                    Everyone who opens this raid sees a Loadout link by your name that opens your
-                    DIM loadout in a new tab. Use a share link from dim.gg or
-                    app.destinyitemmanager.com.
-                </DialogDescription>
+                <DialogDescription>{t("description")}</DialogDescription>
             </DialogHeader>
 
             {players.length > 1 && (
                 <label className="flex flex-col gap-1 text-sm">
-                    Player
+                    {t("player")}
                     <select
                         className="bg-background border-input h-9 border px-3 text-sm"
                         value={membershipId}
@@ -156,7 +156,7 @@ function LoadoutFields({
             {error && <Alert variant="error">{error}</Alert>}
 
             <label className="flex flex-col gap-1 text-sm">
-                DIM loadout link
+                {t("link")}
                 <Input
                     type="url"
                     required
@@ -167,12 +167,12 @@ function LoadoutFields({
                 />
             </label>
             <label className="flex flex-col gap-1 text-sm">
-                Note (optional)
+                {t("note")}
                 <Input
                     type="text"
                     disabled={isLoading}
                     maxLength={InstanceLoadouts.MAX_NOTE_LENGTH}
-                    placeholder="Which build this is for"
+                    placeholder={t("notePlaceholder")}
                     value={note}
                     onChange={e => setNote(e.target.value)}
                 />
@@ -185,11 +185,11 @@ function LoadoutFields({
                         variant="ghost"
                         disabled={isSaving}
                         onClick={() => onSave(null)}>
-                        Remove loadout
+                        {t("remove")}
                     </Button>
                 )}
                 <Button type="submit" disabled={isSaving || isLoading}>
-                    {isSaving ? "Saving..." : "Save loadout"}
+                    {isSaving ? t("saving") : t("save")}
                 </Button>
             </DialogFooter>
         </form>
