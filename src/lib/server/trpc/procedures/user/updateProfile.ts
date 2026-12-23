@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
+import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { PROFILE_BORDER_IDS } from "~/lib/profile/ProfileBorders"
-import { RaidTagLoadouts } from "~/lib/profile/RaidTagLoadouts"
 import { CachedProfileBorderUnlocks } from "~/lib/server/profiles/CachedProfileBorderUnlocks"
 import { ProfileSettingsFactory } from "~/lib/server/profiles/ProfileSettingsFactory"
 import { protectedProcedure } from "../.."
@@ -25,14 +25,13 @@ export const updateProfile = protectedProcedure
                             .nullable()
                     })
                     .optional(),
-                tagLoadout: z
+                instanceLoadout: z
                     .object({
-                        raidId: z.number().int().positive(),
-                        category: z.number().int().positive().max(0b111111),
+                        instanceId: z.string().regex(/^\d{1,19}$/),
                         loadout: z
                             .object({
                                 url: z.string().max(DimLoadoutLink.MAX_LENGTH),
-                                note: z.string().max(RaidTagLoadouts.MAX_NOTE_LENGTH).optional()
+                                note: z.string().max(InstanceLoadouts.MAX_NOTE_LENGTH).optional()
                             })
                             .nullable()
                     })
@@ -55,6 +54,9 @@ export const updateProfile = protectedProcedure
             revalidatePath(`/user/${updated.vanity}`)
         }
         revalidatePath(`/profile/${updated.destinyMembershipId}`)
+        if (input.data.instanceLoadout) {
+            revalidatePath(`/pgcr/${input.data.instanceLoadout.instanceId}`)
+        }
 
         return updated
     })

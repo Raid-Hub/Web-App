@@ -2,9 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import admin from "~/messages/en/admin.json"
 
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -12,13 +15,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/sha
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "~/shad/form"
 import { Input } from "~/shad/input"
 
-const formSchema = z.object({
-    vanity: z.string().min(1, { message: "Vanity string is required" })
-})
-
-type FormValues = z.infer<typeof formSchema>
+type FormValues = { vanity: string }
 
 export function RemoveVanityForm() {
+    const { t, rich } = useTranslations("admin", admin)
+    const formSchema = useMemo(
+        () => z.object({ vanity: z.string().min(1, { message: t("vanityRequired") }) }),
+        [t]
+    )
     const { mutate, isLoading, isError, error, isSuccess, data } =
         trpc.admin.removeVanity.useMutation()
 
@@ -36,8 +40,8 @@ export function RemoveVanityForm() {
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>Vanity Removal</CardTitle>
-                <CardDescription>Remove a custom vanity URL from a user</CardDescription>
+                <CardTitle>{t("vanityRemoveTitle")}</CardTitle>
+                <CardDescription>{t("vanityRemoveDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -47,9 +51,12 @@ export function RemoveVanityForm() {
                             name="vanity"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Vanity String</FormLabel>
+                                    <FormLabel>{t("vanityStringLabel")}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="/vanity" {...field} />
+                                        <Input
+                                            placeholder={t("vanityRemovePlaceholder")}
+                                            {...field}
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -60,7 +67,7 @@ export function RemoveVanityForm() {
                             disabled={isLoading}
                             variant="destructive"
                             className="w-full">
-                            {isLoading ? "Removing..." : "Remove Vanity"}
+                            {isLoading ? t("vanityRemoving") : t("vanityRemove")}
                         </Button>
 
                         {isError && (
@@ -74,13 +81,16 @@ export function RemoveVanityForm() {
                         {isSuccess && (
                             <Alert variant="info" className="mt-4 flex-col gap-1">
                                 <span>
-                                    Vanity removed for {data.user?.name ?? data.destinyMembershipId}
-                                    :{" "}
-                                    <Link
-                                        href={`/profile/${data.destinyMembershipId}`}
-                                        className="text-hyperlink font-medium underline">
-                                        /profile/{data.destinyMembershipId}
-                                    </Link>
+                                    {rich("vanityRemoved", {
+                                        name: data.user?.name ?? data.destinyMembershipId,
+                                        link: (
+                                            <Link
+                                                href={`/profile/${data.destinyMembershipId}`}
+                                                className="text-hyperlink font-medium underline">
+                                                /profile/{data.destinyMembershipId}
+                                            </Link>
+                                        )
+                                    })}
                                 </span>
                             </Alert>
                         )}
