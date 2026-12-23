@@ -6,6 +6,13 @@ export type ProfileLookup = { destinyMembershipId: string } | { vanity: string }
 export class ProfileDirectory {
     constructor(private readonly prisma: PrismaClientWithExtensions) {}
 
+    /** A stored value that is not a valid hash reads as no choice, so a public page never errors on it. */
+    static parseEmblemHash(stored: string | null) {
+        if (stored === null || !/^\d+$/.test(stored)) return null
+        const hash = Number(stored)
+        return hash <= 0xffffffff ? hash : null
+    }
+
     async findUnique(lookup: ProfileLookup) {
         const data = await this.prisma.profile.findUnique({
             where: lookup,
@@ -37,9 +44,12 @@ export class ProfileDirectory {
 
         if (!data) return null
 
+        const preferredEmblemHash = ProfileDirectory.parseEmblemHash(data.preferredEmblemHash)
+
         if (!data.user)
             return {
                 ...data,
+                preferredEmblemHash,
                 connections: null
             }
 
@@ -50,6 +60,7 @@ export class ProfileDirectory {
 
         return {
             ...profile,
+            preferredEmblemHash,
             user,
             connections
         }
