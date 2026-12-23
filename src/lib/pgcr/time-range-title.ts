@@ -1,5 +1,9 @@
-export function formatTimeRangeTitle(startDate: Date, endDate: Date): string {
-    const started = startDate.toLocaleString(undefined, { timeZoneName: "short" })
-    const ended = endDate.toLocaleString(undefined, { timeZoneName: "short" })
-    return `Started: ${started} · Ended: ${ended}`
+export function formatTimeRangeParts(
+    startDate: Date,
+    endDate: Date
+): { started: string; ended: string } {
+    return {
+        started: startDate.toLocaleString(undefined, { timeZoneName: "short" }),
+        ended: endDate.toLocaleString(undefined, { timeZoneName: "short" })
+    }
 }

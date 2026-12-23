@@ -1,0 +1,21 @@
+{
+    "status.cleared": "Activity Cleared",
+    "status.notCleared": "Activity Not Cleared",
+    "status.checkpointUnknown": "This activity may or may not be a checkpoint",
+    "status.checkpoint": "This activity was started from a checkpoint",
+    "status.blacklisted": "This instance is blacklisted from appearing in leaderboards or tags on the participant's profiles",
+    "badge.contest": "Contest",
+    "badge.adventure": "Adventure",
+    "players.badge": "{count} Players",
+    "players.completed": "{completed} of {total} players completed the activity",
+    "timeRange": "Started: {started} · Ended: {ended}",
+    "tag.solo": "Solo",
+    "tag.duo": "Duo",
+    "tag.trio": "Trio",
+    "tag.flawless": "Flawless",
+    "tag.allFeats": "Max Feats",
+    "tag.challenge": "Challenge",
+    "tag.dayOne": "Day One",
+    "tag.gauntletRace": "Gauntlet Race",
+    "tag.contest": "Contest"
+}

@@ -1,0 +1,13 @@
+{
+    "share": "Share",
+    "options": "Activity options",
+    "attachLoadout": "Attach loadout",
+    "editLoadout": "Edit loadout",
+    "report": "Report",
+    "removeBlacklist": "Remove from Blacklist",
+    "blacklist": "Blacklist Instance",
+    "linkCopied": "Link copied to clipboard",
+    "unblacklisted": "Instance {instanceId} has been removed from the blacklist",
+    "unblacklistFailed": "Failed to remove instance {instanceId} from the blacklist",
+    "blacklisted": "Instance {instanceId} has been blacklisted"
+}
