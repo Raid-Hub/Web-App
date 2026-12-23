@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "~/components/ui/button"
 import {
     Dialog,
@@ -31,6 +31,10 @@ export default function AppearanceDialog(props: {
     onOpenChange: (open: boolean) => void
 }) {
     const [settings, setSettings] = useState(() => AppearanceSettings.read())
+
+    useEffect(() => {
+        if (props.open) setSettings(AppearanceSettings.read())
+    }, [props.open])
 
     const update = (next: typeof settings) => {
         setSettings(next)

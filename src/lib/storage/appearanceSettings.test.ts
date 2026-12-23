@@ -62,3 +62,30 @@ describe("AppearanceSettings dot colors", () => {
         })
     })
 })
+
+describe("AppearanceSettings raid order", () => {
+    test("keeps valid raid ids and drops junk entries without losing the theme or colors", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({
+                dotColors: { fail: "#112233" },
+                theme: "forest",
+                raidOrder: [5, "x", 2.5, -1, null, 7]
+            })
+        )
+        expect(parsed.raidOrder).toEqual([5, 7])
+        expect(parsed.theme).toBe("forest")
+        expect(parsed.dotColors.fail).toBe("#112233")
+    })
+
+    test("a non-array raid order falls back to the default order but keeps the theme", () => {
+        const parsed = AppearanceSettings.parse(
+            JSON.stringify({ theme: "mono", raidOrder: { 0: 5 } })
+        )
+        expect(parsed.raidOrder).toEqual([])
+        expect(parsed.theme).toBe("mono")
+    })
+
+    test("settings saved before raid order existed parse with the default order", () => {
+        expect(AppearanceSettings.parse(JSON.stringify({ theme: "crimson" })).raidOrder).toEqual([])
+    })
+})

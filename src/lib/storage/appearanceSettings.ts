@@ -18,6 +18,7 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 export type Appearance = {
     dotColors: Partial<Record<DotKind, string>>
     theme: ThemeId
+    raidOrder: readonly number[]
 }
 
 const STORAGE_KEY = "appearanceSettingsV1"
@@ -34,7 +35,7 @@ const DEFAULT_DOT_COLORS: Record<DotKind, string> = {
 }
 
 export class AppearanceSettings {
-    static readonly defaults: Appearance = { dotColors: {}, theme: "default" }
+    static readonly defaults: Appearance = { dotColors: {}, theme: "default", raidOrder: [] }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
     static readonly themeBootScript = `try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([a-z]+)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}`
@@ -57,7 +58,7 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme } = parsed as Record<string, unknown>
+        const { dotColors, theme, raidOrder } = parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -68,7 +69,10 @@ export class AppearanceSettings {
         }
         return {
             dotColors: colors,
-            theme: THEME_IDS.find(id => id === theme) ?? "default"
+            theme: THEME_IDS.find(id => id === theme) ?? "default",
+            raidOrder: Array.isArray(raidOrder)
+                ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
+                : []
         }
     }
 
@@ -103,5 +107,9 @@ export class AppearanceSettings {
     static withoutDotColor(settings: Appearance, kind: DotKind): Appearance {
         const rest = Object.entries(settings.dotColors).filter(([key]) => key !== kind)
         return { ...settings, dotColors: Object.fromEntries(rest) }
+    }
+
+    static withRaidOrder(settings: Appearance, raidOrder: readonly number[]): Appearance {
+        return { ...settings, raidOrder }
     }
 }
