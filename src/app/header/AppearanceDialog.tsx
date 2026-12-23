@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { Button } from "~/components/ui/button"
 import {
     Dialog,
@@ -12,6 +13,8 @@ import {
 import {
     AppearanceSettings,
     DOT_KINDS,
+    MANIFEST_LANGUAGES,
+    MANIFEST_LANGUAGE_LABELS,
     THEME_IDS,
     THEME_LABELS,
     type DotKind
@@ -31,6 +34,7 @@ export default function AppearanceDialog(props: {
     onOpenChange: (open: boolean) => void
 }) {
     const [settings, setSettings] = useState(() => AppearanceSettings.read())
+    const { browserManifestLanguage } = useLocale()
 
     const update = (next: typeof settings) => {
         setSettings(next)
@@ -127,6 +131,37 @@ export default function AppearanceDialog(props: {
                             </li>
                         ))}
                     </ul>
+                </section>
+
+                <section aria-labelledby="appearance-language" className="space-y-2">
+                    <h3
+                        id="appearance-language"
+                        className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                        Destiny language
+                    </h3>
+                    <select
+                        aria-labelledby="appearance-language"
+                        className="border-line bg-background w-full border p-2 text-sm"
+                        value={settings.manifestLanguage ?? ""}
+                        onChange={event =>
+                            update({
+                                ...settings,
+                                manifestLanguage:
+                                    MANIFEST_LANGUAGES.find(id => id === event.target.value) ?? null
+                            })
+                        }>
+                        <option value="">
+                            Match my browser ({MANIFEST_LANGUAGE_LABELS[browserManifestLanguage]})
+                        </option>
+                        {MANIFEST_LANGUAGES.map(id => (
+                            <option key={id} value={id}>
+                                {MANIFEST_LANGUAGE_LABELS[id]}
+                            </option>
+                        ))}
+                    </select>
+                    <p className="text-subtle text-xs">
+                        Language of weapon, activity and item names from Destiny.
+                    </p>
                 </section>
             </DialogContent>
         </Dialog>
