@@ -10,12 +10,10 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { usePageProps } from "~/components/PageWrapper"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
-import { Grid } from "~/components/__deprecated__/layout/Grid"
-import { H4 } from "~/components/__deprecated__/typography/H4"
 import { useActivityDefinition, useActivityModeDefinition, useItemDefinition } from "~/hooks/dexie"
 import { useTimer } from "~/hooks/util/useTimer"
+import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import type { ProfileProps } from "~/lib/profile/types"
 import { sentryOptionalQueryMeta } from "~/lib/sentry/react-query"
 import { useProfileLiveData, useProfileTransitory } from "~/services/bungie/hooks"
@@ -25,8 +23,6 @@ import {
 } from "~/services/raidhub/fetchPlayersBasic"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Card } from "~/shad/card"
-import { bungieEmblemUrl, bungiePgcrImageUrl, bungieProfileIconUrl } from "~/util/destiny"
-import { getBungieDisplayName } from "~/util/destiny/getBungieDisplayName"
 import { Latest } from "./Latest"
 
 const commonTransitoryQuerySettings = {
@@ -160,9 +156,9 @@ const CurrentActivityCard = (props: {
     })
 
     return (
-        <Latest $playerCount={props.partyMembers.length}>
-            <Card className="h-full overflow-hidden">
-                <Container $minHeight={80}>
+        <Latest playerCount={props.partyMembers.length}>
+            <Card className="hover:border-line-strong bg-card/65 h-full overflow-hidden transition-colors">
+                <div className="relative min-h-[80px]">
                     <Image
                         src={bungiePgcrImageUrl(activity?.pgcrImage)}
                         unoptimized
@@ -171,8 +167,8 @@ const CurrentActivityCard = (props: {
                         alt="pgcr background image"
                         style={{ objectFit: "cover" }}
                     />
-                </Container>
-                <Flex $direction="column" $crossAxis="flex-start" $gap={0.25}>
+                </div>
+                <div className="flex flex-col items-start justify-center gap-1 p-4">
                     <Link
                         target="_blank"
                         href={`https://guardian.report?${new URLSearchParams({
@@ -180,18 +176,18 @@ const CurrentActivityCard = (props: {
                             guardians: props.partyMembers.map(pm => pm.membershipId).join(","),
                             referrer: "raidhub"
                         }).toString()}`}>
-                        <H4 $mBlock={0.25}>
-                            <Flex $padding={0}>
+                        <h4 className="text-subtle my-1 text-base font-light tracking-[0.25cap] uppercase">
+                            <div className="flex items-center justify-center gap-4">
                                 {"In Game"}
                                 <svg width={8} height={8}>
-                                    <circle r={3} fill="red" cx="50%" cy="50%" />
+                                    <circle r={3} className="fill-status-error" cx="50%" cy="50%" />
                                 </svg>
                                 {formatElapsedTime(elapsedTime)}
-                            </Flex>
-                        </H4>
+                            </div>
+                        </h4>
                     </Link>
                     {activityName}
-                    <Grid style={{ marginTop: "1.5em", minWidth: "100%" }}>
+                    <div className="mt-6 grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                         {props.partyMembers.map(pm => (
                             <PartyMember
                                 key={pm.membershipId}
@@ -199,8 +195,8 @@ const CurrentActivityCard = (props: {
                                 resolvedPlayer={resolvedById.get(pm.membershipId)}
                             />
                         ))}
-                    </Grid>
-                </Flex>
+                    </div>
+                </div>
             </Card>
         </Latest>
     )
@@ -222,14 +218,14 @@ const PartyMember = ({
         : bungieEmblemUrl(emblem)
 
     return (
-        <Container>
+        <div className="relative">
             <Link href={`/profile/${partyMember.membershipId}`} style={{ color: "unset" }}>
-                <Flex $padding={0} $align="flex-start">
+                <div className="flex items-center justify-start gap-4">
                     <Image src={iconSrc} unoptimized width={32} height={32} alt={displayName} />
                     <span>{displayName}</span>
-                </Flex>
+                </div>
             </Link>
-        </Container>
+        </div>
     )
 }
 

@@ -1,11 +1,10 @@
 import { TRPCError } from "@trpc/server"
 import { z } from "zod"
 import { protectedProcedure, publicProcedure } from "../.."
+import { MAX_MULTI_SIZE, assertValidMultiSize } from "./multiSize"
 
 const zInstanceId = z.string().regex(/^\d+$/).min(9).max(12)
 const zName = z.string().min(2).max(100)
-
-const MAX_SIZE = 50
 
 export const getMultiPGCR = publicProcedure
     .input(z.object({ id: z.string() }))
@@ -29,7 +28,7 @@ export const createMultiPGCR = protectedProcedure
     .input(
         z.object({
             name: zName,
-            instances: z.array(zInstanceId).min(2).max(MAX_SIZE)
+            instances: z.array(zInstanceId).min(2).max(MAX_MULTI_SIZE)
         })
     )
     .mutation(async ({ input, ctx }) => {
@@ -58,7 +57,7 @@ export const updateMultiPGCR = protectedProcedure
             instances: z
                 .object({
                     remove: z.array(zInstanceId).min(1).optional(),
-                    add: z.array(zInstanceId).min(1).max(MAX_SIZE).optional()
+                    add: z.array(zInstanceId).min(1).max(MAX_MULTI_SIZE).optional()
                 })
                 .optional()
         })
@@ -93,17 +92,11 @@ export const updateMultiPGCR = protectedProcedure
             })
         }
 
-        if (
-            (!!input.instances?.add &&
-                existingMulti._count.instances + input.instances.add.length > MAX_SIZE) ||
-            (!!input.instances?.remove &&
-                existingMulti._count.instances - input.instances.remove.length < 2)
-        ) {
-            throw new TRPCError({
-                code: "BAD_REQUEST",
-                message: `Cannot add more than ${MAX_SIZE} instances`
-            })
-        }
+        assertValidMultiSize({
+            currentSize: existingMulti._count.instances,
+            add: input.instances?.add,
+            remove: input.instances?.remove
+        })
 
         const updatedMulti = await ctx.prisma.pgcrMulti.update({
             where: {
@@ -125,8 +118,6 @@ export const updateMultiPGCR = protectedProcedure
                 }
             }
         })
-
-        // TODO: revalidate
 
         return updatedMulti
     })

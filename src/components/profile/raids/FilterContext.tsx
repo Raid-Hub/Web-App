@@ -111,4 +111,4 @@ export const FilterContextProvider = ({ children }: { children: ReactNode }) => 
     )
 }
 
-export const KEY_ACTIVITY_FILTER = "profile_activity_filter_v2"
+const KEY_ACTIVITY_FILTER = "profile_activity_filter_v2"

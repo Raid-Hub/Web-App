@@ -46,7 +46,7 @@ export default function Footer() {
     return (
         <footer
             id="footer"
-            className="bg-background/40 border-border-dark/60 h-footer mt-auto flex min-w-full justify-between overflow-hidden border-y p-2 text-sm text-zinc-500 backdrop-blur-xs">
+            className="bg-background border-line h-footer text-subtle mt-auto flex min-w-full justify-between overflow-hidden border-t p-2 text-sm">
             <div className="flex h-full flex-col items-start justify-between">
                 <p>
                     Developed by{" "}
@@ -55,7 +55,7 @@ export default function Footer() {
                     </Link>
                 </p>
                 <p>
-                    RaidHub <span className="text-zinc-400">{version}</span>
+                    RaidHub <span className="text-muted-foreground">{version}</span>
                 </p>
             </div>
             <div className="flex h-full flex-col items-end justify-between">
@@ -66,7 +66,7 @@ export default function Footer() {
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-zinc-500 transition-colors hover:text-zinc-400">
+                            className="text-subtle hover:text-muted-foreground transition-colors">
                             <Icon className="size-6" />
                         </Link>
                     ))}

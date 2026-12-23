@@ -25,6 +25,8 @@ function shouldSkipServerRequestError(error: unknown): boolean {
 
 export async function register() {
     if (process.env.NEXT_RUNTIME === "nodejs") {
+        const { ServerEnvironment } = await import("~/lib/server/env")
+        ServerEnvironment.assertValid(process.env)
         await import("../sentry.server.config")
     } else if (process.env.NEXT_RUNTIME === "edge") {
         await import("../sentry.edge.config")

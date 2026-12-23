@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { getGroup } from "bungie-net-core/endpoints/GroupV2"
 import { type GroupResponse } from "bungie-net-core/models"
 import { useBungieClient } from "~/components/providers/session/BungieClientProvider"
-import { isValidClanGroupId } from "~/util/destiny/routeParams"
+import { isValidClanGroupId } from "~/lib/destiny/routeParams"
 
 function isRetriableClanFetchError(error: unknown): boolean {
     if (!(error instanceof Error)) {

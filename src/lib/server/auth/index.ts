@@ -1,19 +1,22 @@
 import "server-only"
 
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library"
-import NextAuth from "next-auth"
+import { Prisma } from "@prisma/client"
+import NextAuth, { type Session } from "next-auth"
 import DiscordProvider from "next-auth/providers/discord"
 import TwitchProvider from "next-auth/providers/twitch"
 import TwitterProvider from "next-auth/providers/twitter"
+import { cookies } from "next/headers"
+import { reactRequestDedupe } from "~/lib/react-cache"
 import { captureServerException } from "~/lib/sentry/capture"
 import { classifyAuthError } from "~/lib/sentry/context"
 import { getSentryDsnForServer } from "~/lib/sentry/env"
 import { shouldSkipAuthServerCapture } from "~/lib/sentry/policy"
 import { prisma } from "~/lib/server/prisma"
-import { reactRequestDedupe } from "~/util/react-cache"
 import { PrismaAdapter } from "./adapter"
 import BungieProvider from "./providers/bungie"
 import { YouTubeProvider } from "./providers/youtube"
+import { AuthServiceConfig } from "./service/AuthServiceConfig"
+import { NewAuthSessions } from "./service/NewAuthSessions"
 import { sessionCallback } from "./sessionCallback"
 import { signInCallback } from "./signInCallback"
 
@@ -42,7 +45,7 @@ const {
     logger: {
         error(err) {
             console.error(err)
-            if (err.cause instanceof PrismaClientKnownRequestError) {
+            if (err.cause instanceof Prisma.PrismaClientKnownRequestError) {
                 console.error("Error Metadata", JSON.stringify(err.cause.meta, null, 2))
             }
             if (getSentryDsnForServer()) {
@@ -63,7 +66,7 @@ const {
                     },
                     extra: {
                         ...authContext.extra,
-                        ...(err.cause instanceof PrismaClientKnownRequestError
+                        ...(err.cause instanceof Prisma.PrismaClientKnownRequestError
                             ? { prisma_code: err.cause.code, prisma_meta: err.cause.meta }
                             : {})
                     }
@@ -82,7 +85,14 @@ const {
 export { GET, POST, signOut }
 
 // We cache the session for each request to avoid unnecessary database calls
-export const getServerSession = reactRequestDedupe(auth)
+export const getServerSession = reactRequestDedupe(async (): Promise<Session | null> => {
+    if (!AuthServiceConfig.isEnabled()) return auth()
+
+    const { session } = await NewAuthSessions.fromEnv().resolve(await cookies(), {
+        refresh: false
+    })
+    return session
+})
 
 type ProviderType =
     | ReturnType<typeof BungieProvider>

@@ -3,19 +3,20 @@
 import Link from "next/link"
 import { useRef } from "react"
 import { z } from "zod"
-import { Container } from "~/components/__deprecated__/layout/Container"
-import { Flex } from "~/components/__deprecated__/layout/Flex"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
+import { toMediumDateString } from "~/lib/presentation/dates"
+import { PageHeader } from "~/shad/page-header"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"
 
 export default function Page() {
-    const { locale, userAgent } = useLocale()
-    const count = userAgent.device.type === "mobile" ? 10 : 25
+    const { locale, device } = useLocale()
+    const count = device.isMobile ? 10 : 25
 
     const { set: setParam, get: getParam } = useQueryParams(
         z.object({
@@ -34,63 +35,56 @@ export default function Page() {
 
     return (
         <div ref={ref}>
-            <h1
-                style={{
-                    marginBottom: "0.2rem"
-                }}>
-                Weekly Weapon Meta
-            </h1>
-            <div style={{ marginBottom: "1.25rem" }}>
-                <i>
-                    {lastWeek.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                    {" - "}
-                    {now.toLocaleDateString(locale, {
-                        dateStyle: "medium"
-                    })}
-                </i>
-            </div>
-            <Container>
-                <Flex
-                    $padding={0}
-                    $wrap
-                    $align="flex-start"
-                    style={{
-                        marginBottom: "1rem"
-                    }}>
-                    <div>
-                        <Flex as="nav" $align="flex-start" $padding={0} id="slot-nav">
-                            <label htmlFor="slot-nav">{"Jump: "}</label>
-                            <Link href="#kinetic">Kinetic</Link>
-                            <Link href="#energy">Energy</Link>
-                            <Link href="#power">Power</Link>
-                        </Flex>
-                    </div>
-                    <div>
+            <PageHeader
+                label="Analytics"
+                title="Weekly Weapon Meta"
+                description={`${toMediumDateString(lastWeek, locale)} - ${toMediumDateString(now, locale)}`}
+                actions={
+                    <div className="flex items-center gap-3">
                         <label
                             htmlFor="sort-selector"
-                            style={{
-                                marginRight: "0.25rem"
-                            }}>
-                            {"Sort by:"}
+                            className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                            Sort by
                         </label>
-                        <select
-                            className="bg-black"
-                            id="sort-selector"
+                        <Select
                             value={sort}
-                            onChange={e => {
-                                const value = e.target.value as SortKey
-                                setSort(value)
-                                setParam("sort", value)
+                            onValueChange={value => {
+                                const next = value as SortKey
+                                setSort(next)
+                                setParam("sort", next)
                             }}>
-                            <option value="kills">Kills</option>
-                            <option value="usage">Usage</option>
-                        </select>
+                            <SelectTrigger id="sort-selector" size="sm" className="w-32">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="kills">Kills</SelectItem>
+                                <SelectItem value="usage">Usage</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
-                </Flex>
-                <WeaponTables sort={sort} count={count} />
-            </Container>
+                }
+            />
+            <nav
+                className="mb-4 flex items-center gap-4 md:hidden"
+                id="slot-nav"
+                aria-label="Jump to slot">
+                <Link
+                    href="#kinetic"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Kinetic
+                </Link>
+                <Link
+                    href="#energy"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Energy
+                </Link>
+                <Link
+                    href="#power"
+                    className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors">
+                    Power
+                </Link>
+            </nav>
+            <WeaponTables sort={sort} count={count} />
         </div>
     )
 }

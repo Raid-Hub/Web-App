@@ -2,14 +2,14 @@
 
 import Image from "next/image"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
-import { bungieIconUrl } from "~/util/destiny"
+import { bungieIconUrl } from "~/lib/destiny"
 
 export const PGCRFeats = () => {
     const { selectedFeats } = usePGCRContext()
 
     return (
         !!selectedFeats.length && (
-            <div className="flex gap-1 md:gap-2">
+            <span className="flex gap-1">
                 {selectedFeats.map(feat => (
                     <span
                         key={feat.hash}
@@ -20,12 +20,12 @@ export const PGCRFeats = () => {
                             alt={feat.name}
                             width={60}
                             height={60}
-                            className="size-10"
+                            className="size-6"
                             unoptimized
                         />
                     </span>
                 ))}
-            </div>
+            </span>
         )
     )
 }

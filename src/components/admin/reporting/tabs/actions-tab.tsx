@@ -3,6 +3,7 @@ import { Check, Flag, Shield, ShieldCheck, Trash, TriangleAlert, X } from "lucid
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
+import { getBungieDisplayName } from "~/lib/destiny"
 import { trpc } from "~/lib/trpc"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
@@ -19,7 +20,6 @@ import { Form, FormField } from "~/shad/form"
 import { MultiSelect } from "~/shad/multi-select"
 import { Textarea } from "~/shad/textarea"
 import { type PGCRReportDetails } from "~/types/api"
-import { getBungieDisplayName } from "~/util/destiny"
 import { ReportPanelItemBox } from "../report-panel-item-box"
 
 export function ActionsTab({
@@ -137,16 +137,16 @@ export function ActionsTab({
                     <Button
                         onClick={() => setIsDialogOpen(true)}
                         variant="outline"
-                        className="w-full justify-start rounded-sm border-white/10 bg-black/40 hover:bg-black/60">
-                        <Shield className="mr-2 size-4" />
+                        className="w-full justify-start">
+                        <Shield className="size-4" />
                         Blacklist Instance
                     </Button>
                     <Button
                         onClick={handleUnblacklist}
                         disabled={blacklistInstanceMutation.isLoading || !isCurrentlyBlacklisted}
                         variant="outline"
-                        className="w-full justify-start rounded-sm border-white/10 bg-black/40 hover:bg-black/60">
-                        <ShieldCheck className="mr-2 size-4" />
+                        className="w-full justify-start">
+                        <ShieldCheck className="size-4" />
                         Clear Instance
                     </Button>
                 </div>
@@ -159,7 +159,7 @@ export function ActionsTab({
                 <div className="flex flex-col gap-2">
                     <Button
                         disabled={report.status === "ACCEPTED"}
-                        className="text-primary-foreground space-x-1 rounded-sm bg-green-600 hover:bg-green-700"
+                        variant="constructive"
                         onClick={() =>
                             closeMutation.mutate({ reportId: report.reportId, status: "ACCEPTED" })
                         }>
@@ -167,7 +167,7 @@ export function ActionsTab({
                         Accept Report
                     </Button>
                     <Button
-                        className="text-primary-foreground space-x-1 rounded-sm bg-green-400 hover:bg-green-500"
+                        variant="constructive"
                         onClick={() =>
                             closeManyMutation.mutate({
                                 instanceId: report.instanceId,
@@ -179,7 +179,7 @@ export function ActionsTab({
                     </Button>
                     <Button
                         disabled={report.status === "REJECTED"}
-                        className="text-primary-foreground space-x-1 rounded-sm bg-red-400 hover:bg-red-500"
+                        variant="destructive"
                         onClick={() =>
                             closeMutation.mutate({ reportId: report.reportId, status: "REJECTED" })
                         }>
@@ -188,7 +188,7 @@ export function ActionsTab({
                     </Button>
                     <Button
                         variant="destructive"
-                        className="mt-4 space-x-1 rounded-sm"
+                        className="mt-4"
                         onClick={() => deleteMutation.mutate({ reportId: report.reportId })}>
                         <Trash className="size-4" />
                         Delete Report
@@ -227,14 +227,14 @@ export function ActionsTab({
                                         <div className="flex items-center gap-2">
                                             {getBungieDisplayName(player.playerInfo)}
                                             {player.flags.length > 0 && (
-                                                <Flag size={16} className="text-red-400" />
+                                                <Flag size={16} className="text-status-error" />
                                             )}
                                             {report.players.includes(
                                                 player.playerInfo.membershipId
                                             ) && (
                                                 <TriangleAlert
                                                     size={16}
-                                                    className="text-yellow-400"
+                                                    className="text-status-warning"
                                                 />
                                             )}
                                         </div>
@@ -250,15 +250,14 @@ export function ActionsTab({
                                     onClick={() => {
                                         setIsDialogOpen(false)
                                         blacklistForm.reset()
-                                    }}
-                                    className="rounded-sm">
+                                    }}>
                                     Cancel
                                 </Button>
                                 <Button
                                     type="submit"
                                     onClick={handleConfirmBlacklist}
-                                    disabled={blacklistInstanceMutation.isLoading || !isValid}
-                                    className="rounded-sm bg-red-600 text-white hover:bg-red-700">
+                                    variant="destructive"
+                                    disabled={blacklistInstanceMutation.isLoading || !isValid}>
                                     Blacklist Instance
                                 </Button>
                             </DialogFooter>

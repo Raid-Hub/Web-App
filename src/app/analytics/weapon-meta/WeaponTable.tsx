@@ -1,6 +1,5 @@
-import { Table } from "~/components/Table"
-import { Container } from "~/components/__deprecated__/layout/Container"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { WeaponTableRow } from "./WeaponTableRow"
 
 export const WeaponTable = ({
@@ -12,23 +11,27 @@ export const WeaponTable = ({
 }) => {
     const id = title.toLowerCase()
     return (
-        <Container as="section" id={id}>
-            <h2>{title} Weapons</h2>
-            <Table $padding={0.5}>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Weapon</th>
-                        <th>Kills</th>
-                        <th>Uses</th>
-                    </tr>
-                </thead>
-                <tbody>
+        <section id={id} className="relative">
+            <h2 className="mb-2 text-lg font-semibold">{title} Weapons</h2>
+            <Table className="table-fixed [&_:is(th,td):first-child]:pl-0">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-10">#</TableHead>
+                        <TableHead>Weapon</TableHead>
+                        <TableHead numeric className="w-20">
+                            Kills
+                        </TableHead>
+                        <TableHead numeric className="w-20">
+                            Uses
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
                     {data.map((weapon, idx) => (
                         <WeaponTableRow key={weapon.hash} weapon={weapon} rank={idx + 1} />
                     ))}
-                </tbody>
+                </TableBody>
             </Table>
-        </Container>
+        </section>
     )
 }

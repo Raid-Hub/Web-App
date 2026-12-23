@@ -2,8 +2,7 @@
 
 import Image, { type ImageLoader } from "next/image"
 import { useCallback, type ComponentPropsWithoutRef } from "react"
-import { HomePageSplash } from "~/lib/activity-images"
-import { VaultEmblems } from "~/lib/bungie-foundation-emblems"
+import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { cn } from "~/lib/tw"
 import { type ImageSize } from "~/services/raidhub/types"
 import { useRaidHubManifest } from "./providers/RaidHubManifestManager"
@@ -35,8 +34,6 @@ const cloudflareVariants: {
         h: 1440
     }
 ]
-
-export const FallbackSplash = "https://cdn.raidhub.io/content/splash/pantheon/large.jpg"
 
 const CloudflareStaticImages = {
     raidhubCitySplash: {
@@ -74,8 +71,21 @@ const CloudflareStaticImages = {
             large: "large.jpg"
         }
     },
-    ...VaultEmblems,
-    ...HomePageSplash
+    worldFirstSplash: {
+        path: "splash/world-first-belt",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.jpg",
+            large: "large.jpg"
+        }
+    },
+    speedrunPanelSplash: {
+        path: "splash/speedrun-panel",
+        variants: {
+            small: "small.jpg",
+            medium: "medium.webp"
+        }
+    }
 } as const satisfies Record<
     string,
     { path: string; variants: Partial<Record<(typeof cloudflareVariants)[number]["name"], string>> }
@@ -83,7 +93,7 @@ const CloudflareStaticImages = {
 
 export type CloudflareStaticImageId = keyof typeof CloudflareStaticImages
 
-export const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
+const cloudflareStaticImageLoader: ImageLoader = ({ src: id, width, quality }) => {
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const minWidth = (width * (quality || 75)) / 100
 
@@ -110,7 +120,7 @@ export const CloudflareStaticImage = ({
     <Image loader={cloudflareStaticImageLoader} {...props} src={cloudflareId} alt={alt} />
 )
 
-export const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
+const cloudflareIconLoader: ImageLoader = ({ src: path }) => {
     return `https://cdn.raidhub.io/content/${path.startsWith("/") ? path.slice(1) : path}`
 }
 
