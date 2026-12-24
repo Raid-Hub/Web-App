@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test"
+import { Translator } from "~/lib/i18n/translator"
+import messages from "~/messages/en/recently-visited.json"
 import { RecentlyVisited, type VisitedPage } from "./recentlyVisited"
 
 const visit = (path: string, visitedAt = "2026-12-22T00:00:00.000Z"): VisitedPage => ({
@@ -74,5 +76,38 @@ describe("RecentlyVisited.merge", () => {
         expect(merged).toHaveLength(5)
         expect(merged[0].path).toBe("/new")
         expect(merged.map(page => page.path)).not.toContain("/p4")
+    })
+})
+
+describe("RecentlyVisited.activityDetail", () => {
+    const { text: t } = new Translator(messages, {})
+
+    test("separates a clear from an attempt of the same activity", () => {
+        const base = {
+            type: "activity",
+            playerCount: 6,
+            dateCompleted: "2026-06-13T12:00:00.000Z"
+        } as const
+        expect(RecentlyVisited.activityDetail({ ...base, completed: true }, "en-US", t)).toBe(
+            "Cleared · 6 players · Jun 13, 2026"
+        )
+        expect(RecentlyVisited.activityDetail({ ...base, completed: false }, "en-US", t)).toBe(
+            "Attempt · 6 players · Jun 13, 2026"
+        )
+    })
+
+    test("uses the singular for a solo run", () => {
+        expect(
+            RecentlyVisited.activityDetail(
+                {
+                    type: "activity",
+                    completed: true,
+                    playerCount: 1,
+                    dateCompleted: "2026-06-13T12:00:00.000Z"
+                },
+                "en-US",
+                t
+            )
+        ).toBe("Cleared · 1 player · Jun 13, 2026")
     })
 })

@@ -6,5 +6,9 @@
     "kindClan": "Clan",
     "kindMulti": "Informe de varias actividades",
     "kindBoard": "Clasificación",
-    "kindStats": "Estadísticas"
+    "kindStats": "Estadísticas",
+    "activityCleared": "Completada",
+    "activityAttempt": "Intento",
+    "onePlayer": "1 jugador",
+    "manyPlayers": "{count} jugadores"
 }
