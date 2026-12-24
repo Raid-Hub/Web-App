@@ -37,7 +37,10 @@ export const sessionCallback = (async ({
     }
 }) as unknown as Required<AuthConfig>["callbacks"]["session"]
 
-async function refreshBungieAuth(bungie: BungieAccount, userId: string) {
+async function refreshBungieAuth(
+    bungie: BungieAccount,
+    userId: string
+): Promise<{ token?: { value: string; expires: string }; errors: AuthError[] }> {
     if (
         bungie.expiresAt &&
         bungie.accessToken &&
@@ -140,7 +143,7 @@ async function refreshBungieAuth(bungie: BungieAccount, userId: string) {
     } else {
         return {
             token: undefined,
-            errors: ["ExpiredRefreshTokenError" as const]
+            errors: ["ExpiredBungieRefreshToken"]
         }
     }
 }
