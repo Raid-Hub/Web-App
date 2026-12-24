@@ -9,8 +9,8 @@ import {
     ChevronsUpDown,
     RefreshCw
 } from "lucide-react"
-import Link from "next/link"
 import { useCallback, useState } from "react"
+import Link from "~/components/Link"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

@@ -94,7 +94,7 @@ export const createVanity = adminProcedure
 
             revalidatePath(`/profile/${updated.destinyMembershipId}`)
             revalidatePath(`/user/${updated.vanity}`)
-            revalidateTag("vanity")
+            revalidateTag("vanity", { expire: 0 })
 
             return updated
         } catch (err) {
@@ -152,7 +152,7 @@ export const removeVanity = adminProcedure
 
         revalidatePath(`/profile/${updated.destinyMembershipId}`)
         revalidatePath(`/user/${input.vanity}`)
-        revalidateTag("vanity")
+        revalidateTag("vanity", { expire: 0 })
 
         return updated
     })

@@ -7,8 +7,8 @@ import type {
     DestinyProfileTransitoryPartyMember
 } from "bungie-net-core/models"
 import Image from "next/image"
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityDefinition, useActivityModeDefinition, useItemDefinition } from "~/hooks/dexie"

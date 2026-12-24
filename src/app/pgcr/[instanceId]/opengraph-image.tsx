@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"

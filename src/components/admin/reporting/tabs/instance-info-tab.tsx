@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS } from "~/lib/presentation/formatting"

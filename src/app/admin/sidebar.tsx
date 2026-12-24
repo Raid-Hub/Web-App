@@ -9,8 +9,8 @@ import {
     UserSearch,
     type LucideProps
 } from "lucide-react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import admin from "~/messages/en/admin.json"

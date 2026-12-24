@@ -1,8 +1,8 @@
 "use client"
 
 import { signIn } from "next-auth/react"
-import Link from "next/link"
 import { memo, useCallback } from "react"
+import Link from "~/components/Link"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
 import { usePageProps } from "~/components/PageWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

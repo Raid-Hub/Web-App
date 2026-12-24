@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "~/components/Link"
 import RightChevron from "~/components/icons/RightChevron"
 
 const DropdownItem = (props: { title: string; onClick?: () => void }) => (

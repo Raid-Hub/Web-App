@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { Suspense } from "react"
+import Link from "~/components/Link"
 import QuestionMark from "~/components/icons/QuestionMark"
 import { AppearanceButton } from "./AppearanceButton"
 import { HeaderLogo } from "./HeaderLogo"

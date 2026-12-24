@@ -10,13 +10,13 @@
 
 CI enforces this: the "Verified test plan" check fails any non-draft PR that lacks the section, has empty entries, or contains "not verified".
 
-Next.js 15 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
+Next.js 16 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
 
 ## Setup and checks
 
 - `bun install --frozen-lockfile`
 - Typecheck: `npx tsc --noEmit` (clean on main; keep it clean)
-- Lint: `npx next lint` (clean on main; keep it clean)
+- Lint: `bun run lint` (clean on main; keep it clean)
 - Format: `bun run format:check`
 - Tests: `bun run test` (bun's built-in runner; `*.test.ts` next to the code, data builders in `src/test/`)
 - Dead code: `npx knip --no-progress` (reports unused deps and files; verify by grep before deleting)
@@ -60,8 +60,8 @@ Follow #577; the emblem selector (#244) is the reference. A nullable column on `
 
 Unit tests cover pure logic only (`bun run test`), so verification is layered, and a PR is only marked ready once the layers it needs have actually been run by the author (human or agent) and the results are written in the PR body. Typecheck and lint are not verification of behavior.
 
-1. Static gate, always: `npx tsc --noEmit`, `npx next lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps), `bun run test`.
-2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table and "First Load JS" for the changed routes next to the same numbers from main.
+1. Static gate, always: `npx tsc --noEmit`, `bun run lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps), `bun run test`.
+2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table next to main's, and the `bun run analyze` sizes for changed routes (Next 16 no longer prints First Load JS).
 3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots.
 4. Runtime gate, for hosting or caching changes: on a preview deployment, confirm ISR revalidation, auth sign-in, and the OG image routes.
 
@@ -78,4 +78,4 @@ Rules:
 
 ## Performance work
 
-Measure before editing (#409): record bundle size from `bun run analyze` and route table from `next build` before and after each change, and put the numbers in the PR.
+Measure before editing (#409): record bundle size from `bun run analyze` and route table from `bun run build` before and after each change, and put the numbers in the PR.

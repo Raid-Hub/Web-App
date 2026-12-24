@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import auth from "~/messages/en/auth.json"
 import { Button } from "~/shad/button"

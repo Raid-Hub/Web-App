@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

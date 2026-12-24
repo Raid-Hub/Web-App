@@ -1,8 +1,8 @@
 "use client"
 
 import type { GlobalAlert } from "bungie-net-core/models"
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"

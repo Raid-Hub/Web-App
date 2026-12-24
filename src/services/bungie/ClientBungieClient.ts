@@ -27,7 +27,7 @@ export default class ClientBungieClient extends BaseBungieClient {
             headers: new Headers(config.headers ?? {})
         }
 
-        if (config.url.pathname.match(/\/Platform\//)) {
+        if (/\/Platform\//.exec(config.url.pathname)) {
             payload.headers.set("X-API-KEY", apiKey)
 
             if (this.accessToken) {
@@ -43,12 +43,12 @@ export default class ClientBungieClient extends BaseBungieClient {
         try {
             return await this.request(url, payload)
         } catch (err) {
-            if (url.pathname.match(/\/common\/destiny2_content\/json\//)) {
+            if (/\/common\/destiny2_content\/json\//.exec(url.pathname)) {
                 url.searchParams.set("bust", String(Math.floor(Math.random() * 7777777)))
                 return this.request(url, payload)
             } else if (
                 !!this.accessToken &&
-                url.pathname.match(/\/Platform\//) &&
+                /\/Platform\//.exec(url.pathname) &&
                 ((err instanceof BungieHTTPError && err.status === 401) ||
                     (err instanceof BungiePlatformError &&
                         ClientBungieClient.AuthErrorCodes.has(err.ErrorCode)))

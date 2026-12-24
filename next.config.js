@@ -9,11 +9,14 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Together with experimental.agentUpgrade, stops Next writing AGENTS.md; CLAUDE.md is the guide here.
+    agentRules: false,
     serverExternalPackages: ["supports-color"],
     outputFileTracingIncludes: {
         "/**/*": ["./node_modules/.prisma/client/query_compiler_bg.wasm"]
     },
     experimental: {
+        agentUpgrade: false,
         // Next 15 defaults both to 0; these are the Next 14 client router cache durations (seconds).
         staleTimes: { dynamic: 30, static: 180 }
     },

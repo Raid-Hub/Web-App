@@ -508,8 +508,7 @@ describe("ProfileSettings.update instance loadout", () => {
         const down = new ProfileSettings(
             prisma as unknown as PrismaClientWithExtensions,
             new EmblemCatalog(new BungieEntityDefinitions()),
-            new RaidInstanceCatalog((() =>
-                Promise.reject(new Error("down"))) as unknown as typeof fetch),
+            new RaidInstanceCatalog(() => Promise.reject(new Error("down"))),
             new RaidTags([3, 4]),
             borderUnlocks
         )
@@ -808,8 +807,7 @@ describe("ProfileSettings.update profile border", () => {
 
     test("a RaidHub outage while saving refuses the border instead of storing an unchecked one", async () => {
         const down = new ProfileBorderUnlocks(
-            new PlayerHistoryCatalog((() =>
-                Promise.reject(new Error("down"))) as unknown as typeof fetch),
+            new PlayerHistoryCatalog(() => Promise.reject(new Error("down"))),
             new ProfileBorders(new RaidTags([3, 4]))
         )
         const err = await rejection(

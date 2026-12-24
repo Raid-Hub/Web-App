@@ -1,7 +1,7 @@
 "use client"
 
 import { type UseMutationResult } from "@tanstack/react-query"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { o } from "~/lib/o"
 import { secondsToHMS } from "~/lib/presentation/formatting"

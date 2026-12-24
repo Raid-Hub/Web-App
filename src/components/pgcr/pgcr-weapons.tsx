@@ -2,8 +2,8 @@
 
 import { Collection } from "@discordjs/collection"
 import Image from "next/image"
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"

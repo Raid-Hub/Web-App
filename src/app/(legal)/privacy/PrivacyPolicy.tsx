@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import privacy from "~/messages/en/legal-privacy.json"
 import { LegalPage } from "../LegalPage"

@@ -1,9 +1,9 @@
 "use client"
 
 import { Clock } from "lucide-react"
-import Link from "next/link"
 import { useMemo } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"

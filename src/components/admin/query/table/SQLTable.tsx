@@ -1,8 +1,8 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import adminQuery from "~/messages/en/admin-query.json"
 import { Button } from "~/shad/button"
