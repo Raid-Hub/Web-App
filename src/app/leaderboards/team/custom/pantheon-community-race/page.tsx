@@ -9,8 +9,8 @@ import {
     type RaidHubManifestResponse,
     type RaidHubVersionDefinition
 } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
+import { LeaderboardHeading } from "../../../LeaderboardHeading"
 
 export const revalidate = 900
 export const dynamic = "force-static"
@@ -39,8 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
     const { activity, version } = definitions
 
-    const title = `${activity.name}: ${version.name} Community Race Leaderboard`
-    const description = `View community race placements for ${version.name} in ${activity.name}`
+    const title = `${activity.name}: ${version.name} Gauntlet Race Leaderboard`
+    const description = `View gauntlet race placements for ${version.name} in ${activity.name}`
 
     return {
         title,
@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
         keywords: [
             activity.name,
             version.name,
-            "community race",
+            "gauntlet race",
             "pantheon",
             ...baseMetadata.keywords
         ],
@@ -76,10 +76,10 @@ export default async function Page(props: {
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label={activity.name}
-                    title={version.name}
-                    description="Community Race Leaderboard"
+                <LeaderboardHeading
+                    kind="gauntletRace"
+                    activityName={activity.name}
+                    versionName={version.name}
                     actions={actions}
                 />
             )}

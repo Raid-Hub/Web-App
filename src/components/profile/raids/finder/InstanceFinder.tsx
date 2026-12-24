@@ -5,8 +5,10 @@ import Link from "next/link"
 import { memo, useCallback } from "react"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
 import { usePageProps } from "~/components/PageWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { type ProfileProps } from "~/lib/profile/types"
+import profileFinder from "~/messages/en/profile-finder.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { RETRIABLE_RAIDHUB_ERROR_CODES, useInstances } from "~/services/raidhub/useRaidHubInstances"
 import { Button } from "~/shad/button"
@@ -16,6 +18,7 @@ import { InstanceTable } from "./InstanceTable"
 export const InstanceFinder = () => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const session = useSession()
+    const { t, rich } = useTranslations("profile-finder", profileFinder)
 
     const Component = useCallback(() => {
         switch (session.status) {
@@ -30,23 +33,28 @@ export const InstanceFinder = () => {
                 } else {
                     return (
                         <p>
-                            For privacy reasons, this feature is only available from{" "}
-                            <OptionalWrapper
-                                condition={session.data?.primaryDestinyMembershipId}
-                                wrapper={({ value, children }) => (
-                                    <Link href={`/profile/${value}?tab=finder`}>{children}</Link>
-                                )}>
-                                your own profile
-                            </OptionalWrapper>
+                            {rich("ownProfileOnly", {
+                                link: (
+                                    <OptionalWrapper
+                                        condition={session.data?.primaryDestinyMembershipId}
+                                        wrapper={({ value, children }) => (
+                                            <Link href={`/profile/${value}?tab=finder`}>
+                                                {children}
+                                            </Link>
+                                        )}>
+                                        {t("ownProfile")}
+                                    </OptionalWrapper>
+                                )
+                            })}
                         </p>
                     )
                 }
             case "loading":
-                return <p>Loading...</p>
+                return <p>{t("loading")}</p>
             case "unauthenticated":
                 return (
                     <div>
-                        <p>You must be logged in to view this page.</p>
+                        <p>{t("loginRequired")}</p>
                         <Button
                             variant="outline"
                             size="sm"
@@ -54,20 +62,17 @@ export const InstanceFinder = () => {
                             onClick={() => {
                                 void signIn("bungie")
                             }}>
-                            Log In
+                            {t("logIn")}
                         </Button>
                     </div>
                 )
         }
-    }, [destinyMembershipId, session])
+    }, [destinyMembershipId, session, t, rich])
 
     return (
         <div className="w-full max-w-full space-y-4">
-            <h2 className="text-lg font-semibold">Instance Finder</h2>
-            <p className="text-muted-foreground text-sm">
-                This tool allows you to search for specific raids which you have participated in.
-                Use the filters below to narrow down your search.
-            </p>
+            <h2 className="text-lg font-semibold">{t("title")}</h2>
+            <p className="text-muted-foreground text-sm">{t("intro")}</p>
             <Component />
         </div>
     )
@@ -76,6 +81,7 @@ export const InstanceFinder = () => {
 const InstanceFinderInternal = memo(() => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const { mutate: queryInstances, ...state } = useInstances()
+    const { t } = useTranslations("profile-finder", profileFinder)
     return (
         <div>
             <div>
@@ -89,31 +95,27 @@ const InstanceFinderInternal = memo(() => {
                 />
             </div>
             <div>
-                <h3 className="mt-6 mb-2 text-lg font-semibold">Results</h3>
+                <h3 className="mt-6 mb-2 text-lg font-semibold">{t("results")}</h3>
                 <div className="overflow-x-auto">
-                    {state.isIdle && <p>Enter your search criteria above to find instances.</p>}
-                    {state.isLoading && <p>Loading...</p>}
+                    {state.isIdle && <p>{t("idle")}</p>}
+                    {state.isLoading && <p>{t("loading")}</p>}
                     {state.isError && (
                         <p>
-                            Error:{" "}
-                            {state.error instanceof RaidHubError &&
-                            RETRIABLE_RAIDHUB_ERROR_CODES.has(state.error.errorCode)
-                                ? "RaidHub is temporarily unavailable. Please try again in a moment."
-                                : (state.error as Error).message}
+                            {t("error", {
+                                message:
+                                    state.error instanceof RaidHubError &&
+                                    RETRIABLE_RAIDHUB_ERROR_CODES.has(state.error.errorCode)
+                                        ? t("unavailable")
+                                        : (state.error as Error).message
+                            })}
                         </p>
                     )}
-                    {state.isSuccess && state.data.length === 0 && <p>No instances found.</p>}
+                    {state.isSuccess && state.data.length === 0 && <p>{t("noResults")}</p>}
                     {state.isSuccess && state.data.length > 0 && (
                         <InstanceTable instances={state.data} />
                     )}
                 </div>
-                {state.isSuccess && state.data.length >= 100 && (
-                    <p>
-                        Didn&apos;t find what you were looking for? We cap the results at 100
-                        instances. If you need more, please use the filters to narrow down your
-                        search.
-                    </p>
-                )}
+                {state.isSuccess && state.data.length >= 100 && <p>{t("capped")}</p>}
             </div>
         </div>
     )

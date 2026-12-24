@@ -1,5 +1,7 @@
+import { TRPCError } from "@trpc/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { ProfilePictureStorage } from "~/lib/server/profiles/ProfilePictureStorage"
 import { protectedProcedure } from "../.."
 
 export const updateUser = protectedProcedure
@@ -13,6 +15,14 @@ export const updateUser = protectedProcedure
         })
     )
     .mutation(async ({ input, ctx }) => {
+        const { image } = input.data
+        if (
+            typeof image === "string" &&
+            !(await ProfilePictureStorage.fromEnv().isUploadOf(ctx.session.user.id, image))
+        ) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid profile picture." })
+        }
+
         const updated = await ctx.prisma.user.update({
             where: {
                 id: ctx.session.user.id

@@ -1,0 +1,10 @@
+{
+    "equippedFallback": "Using the emblem your most recent character has equipped.",
+    "useEquipped": "Use equipped emblem",
+    "collectiblesError": "Bungie did not return your collectibles. Your emblem collection may be private in Bungie privacy settings.",
+    "loading": "Loading your emblems…",
+    "none": "No unlocked emblems found for this profile.",
+    "searchLabel": "Search your emblems",
+    "searchPlaceholder": "Search {count} unlocked emblems",
+    "noMatch": "No emblems match."
+}

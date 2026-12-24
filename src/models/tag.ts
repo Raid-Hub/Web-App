@@ -5,6 +5,7 @@ export enum Tag {
     TRIO = "Trio",
     CHALLENGE = "Challenge",
     DAY_ONE = "Day One",
+    GAUNTLET_RACE = "Gauntlet Race",
     CONTEST = "Contest",
     WEEK_ONE = "Week One",
     MASTER = "Master",
@@ -13,5 +14,6 @@ export enum Tag {
     ABILITIES_ONLY = "Abilities Only",
     FRESH = "Full",
     GUIDEDGAMES = "Guided Games",
-    ALL_FEATS = "Max Feats"
+    ALL_FEATS = "Max Feats",
+    WISH_WALL = "Wish Wall"
 }

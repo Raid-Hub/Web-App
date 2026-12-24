@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { SentryUserSync } from "~/components/providers/SentryUserSync"
 import { useSession } from "~/hooks/app/useSession"
 import { useBungieClient } from "./BungieClientProvider"
+import { SessionRefetchDelay } from "./SessionRefetchDelay"
 
 /**
  * The session is never read in the root layout, because reading cookies or headers there makes
@@ -70,25 +71,30 @@ const TokenManager = ({ setNextRefetch }: { setNextRefetch: (milliseconds: numbe
                         expires: expires
                     })
 
-                    const timeRemainingOnBungie = expires.getTime() - Date.now()
-                    if (session.data.raidHubAccessToken?.expires) {
-                        const timeRemainingOnRaidHubToken =
-                            new Date(session.data.raidHubAccessToken.expires).getTime() - Date.now()
-                        setNextRefetch(
-                            Math.max(
-                                Math.min(timeRemainingOnBungie, timeRemainingOnRaidHubToken) -
-                                    30_000,
-                                1000
-                            )
+                    const raidHubExpiry = session.data.raidHubAccessToken?.expires
+                    setNextRefetch(
+                        SessionRefetchDelay.untilExpiry(
+                            raidHubExpiry
+                                ? [session.data.bungieAccessToken.expires, raidHubExpiry]
+                                : [session.data.bungieAccessToken.expires],
+                            Date.now()
                         )
-                    } else {
-                        setNextRefetch(Math.max(timeRemainingOnBungie - 30_000, 1000))
-                    }
+                    )
 
                     return bungieClient.onUnauthorized(() => {
                         lastRefetch.current = Date.now()
                         void session.update()
                     })
+                } else if (session.data.raidHubAccessToken) {
+                    setFailedTokenRequests(0)
+                    setNextRefetch(
+                        SessionRefetchDelay.untilExpiry(
+                            [session.data.raidHubAccessToken.expires],
+                            Date.now()
+                        )
+                    )
+                } else if (session.data.errors.includes("RaidHubAuthorizationError")) {
+                    setNextRefetch(10_000)
                 }
         }
     }, [bungieClient, session, setNextRefetch, isAttemptingToRefetchToken, lastRefetch])

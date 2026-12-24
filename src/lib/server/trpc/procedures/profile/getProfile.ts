@@ -1,4 +1,11 @@
 import { z } from "zod"
+import { ELEVATED_DIFFICULTIES } from "~/lib/manifest/elevatedDifficulties"
+import { ProfileBorders } from "~/lib/profile/ProfileBorders"
+import { RaidTags } from "~/lib/profile/RaidTags"
+import { CachedProfileBorderUnlocks } from "~/lib/server/profiles/CachedProfileBorderUnlocks"
+import { PlayerHistoryCatalog } from "~/lib/server/profiles/PlayerHistoryCatalog"
+import { ProfileBorderUnlocks } from "~/lib/server/profiles/ProfileBorderUnlocks"
+import { ProfileDirectory } from "~/lib/server/profiles/ProfileDirectory"
 import { publicProcedure } from "../.."
 
 export const getProfile = publicProcedure
@@ -12,51 +19,14 @@ export const getProfile = publicProcedure
             })
         ])
     )
-    .query(async ({ input, ctx }) => {
-        const data = await ctx.prisma.profile.findUnique({
-            where: input,
-            include: {
-                user: {
-                    select: {
-                        badges: true,
-                        name: true,
-                        image: true,
-                        accounts: {
-                            select: {
-                                provider: true,
-                                displayName: true,
-                                url: true
-                            },
-                            where: {
-                                provider: {
-                                    in: ["discord", "twitch", "twitter", "youtube", "speedrun"]
-                                },
-                                displayName: {
-                                    not: null
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        })
-
-        if (!data) return null
-
-        if (!data.user)
-            return {
-                ...data,
-                connections: null
-            }
-
-        const {
-            user: { accounts: connections, ...user },
-            ...profile
-        } = data
-
-        return {
-            ...profile,
-            user,
-            connections
-        }
-    })
+    .query(({ input, ctx }) =>
+        new ProfileDirectory(
+            ctx.prisma,
+            new CachedProfileBorderUnlocks(
+                new ProfileBorderUnlocks(
+                    new PlayerHistoryCatalog(),
+                    new ProfileBorders(new RaidTags(ELEVATED_DIFFICULTIES))
+                )
+            )
+        ).findUnique(input)
+    )

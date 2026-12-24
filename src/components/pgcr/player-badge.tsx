@@ -1,27 +1,23 @@
+"use client"
+
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { cn } from "~/lib/tw"
+import players from "~/messages/en/pgcr-players.json"
+import { Badge } from "~/shad/badge"
 
 const variants = {
-    mvp: {
-        title: "MVP",
-        description: "Most Valuable Player",
-        className: "text-raidhub"
-    },
-    sherpa: {
-        title: "Sherpa",
-        description: "Guided other players through this activity",
-        className: "text-status-info"
-    },
+    mvp: { title: "badge.mvp", description: "badge.mvpDescription", tone: "yellow" },
+    sherpa: { title: "badge.sherpa", description: "badge.sherpaDescription", tone: "grey" },
     firstClear: {
-        title: "1st",
-        description: "First time completing this activity",
-        className: "text-status-success/80"
+        title: "badge.firstClear",
+        description: "badge.firstClearDescription",
+        tone: "green"
     },
-    dnf: {
-        title: "DNF",
-        description: "Did not finish the activity",
-        className: "text-subtle"
-    }
-}
+    dnf: { title: "badge.dnf", description: "badge.dnfDescription", tone: "grey" }
+} as const satisfies Record<
+    string,
+    { title: keyof typeof players; description: keyof typeof players; tone: string }
+>
 
 interface PlayerBadgeProps {
     variant: keyof typeof variants
@@ -29,16 +25,11 @@ interface PlayerBadgeProps {
     className?: string
 }
 export const PlayerBadge = ({ variant, className, titleOverride }: PlayerBadgeProps) => {
-    const { title, description, className: variantClassName } = variants[variant]
+    const { t } = useTranslations("pgcr-players", players)
+    const { title, description, tone } = variants[variant]
     return (
-        <span
-            title={description}
-            className={cn(
-                "text-[0.6875rem] leading-none font-medium tracking-wide whitespace-nowrap uppercase",
-                variantClassName,
-                className
-            )}>
-            {titleOverride ?? title}
-        </span>
+        <Badge variant={tone} title={t(description)} className={cn(className)}>
+            {titleOverride ?? t(title)}
+        </Badge>
     )
 }

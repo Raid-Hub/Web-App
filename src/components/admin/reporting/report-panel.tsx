@@ -2,7 +2,9 @@
 
 import { ShieldAlert } from "lucide-react"
 import { useState } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { useReportedInstance } from "~/services/raidhub/useReportedInstance"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActionsTab } from "./tabs/actions-tab"
@@ -15,6 +17,7 @@ interface ReportDetailsProps {
 }
 
 export function ReportPanel({ reportId, instanceId }: ReportDetailsProps) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const [activeTab, setActiveTab] = useState("details")
 
     const {
@@ -27,20 +30,20 @@ export function ReportPanel({ reportId, instanceId }: ReportDetailsProps) {
     if (isReportLoading) {
         return (
             <div className="flex-1 self-center p-4 text-center">
-                <p className="text-muted-foreground">Loading report details...</p>
+                <p className="text-muted-foreground">{t("loadingReport")}</p>
             </div>
         )
     } else if (isLoading) {
         return (
             <div className="flex-1 self-center p-4 text-center">
-                <p className="text-muted-foreground">Loading instance details...</p>
+                <p className="text-muted-foreground">{t("loadingInstance")}</p>
             </div>
         )
     } else if (isReportError) {
         return (
             <div className="flex-1 self-center p-4 text-center">
                 <p className="text-destructive">
-                    Error loading report details: {reportErrorData.message}
+                    {t("reportError", { message: reportErrorData.message })}
                 </p>
             </div>
         )
@@ -48,7 +51,7 @@ export function ReportPanel({ reportId, instanceId }: ReportDetailsProps) {
         return (
             <div className="flex-1 self-center p-4 text-center">
                 <p className="text-destructive">
-                    Error loading instance details: {(error as Error).message}
+                    {t("instanceError", { message: (error as Error).message })}
                 </p>
             </div>
         )
@@ -60,10 +63,13 @@ export function ReportPanel({ reportId, instanceId }: ReportDetailsProps) {
                 <div>
                     <h2 className="flex items-center gap-2 text-lg font-semibold">
                         <ShieldAlert className="text-raidhub size-5" />
-                        Report #{report.reportId} - Instance #{report.instanceId}
+                        {t("panelHeading", {
+                            reportId: report.reportId,
+                            instanceId: report.instanceId
+                        })}
                     </h2>
                     <p className="text-muted-foreground text-sm">
-                        Reported on {report.createdAt.toLocaleDateString()}
+                        {t("reportedOn", { date: report.createdAt.toLocaleDateString() })}
                     </p>
                 </div>
             </div>
@@ -74,9 +80,9 @@ export function ReportPanel({ reportId, instanceId }: ReportDetailsProps) {
                 onValueChange={setActiveTab}
                 className="max-h-full min-h-0 gap-0">
                 <TabsList className="px-4 pt-3">
-                    <TabsTrigger value="details">Report Details</TabsTrigger>
-                    <TabsTrigger value="instance">Instance Info</TabsTrigger>
-                    <TabsTrigger value="actions">Actions</TabsTrigger>
+                    <TabsTrigger value="details">{t("tabDetails")}</TabsTrigger>
+                    <TabsTrigger value="instance">{t("tabInstance")}</TabsTrigger>
+                    <TabsTrigger value="actions">{t("tabActions")}</TabsTrigger>
                 </TabsList>
 
                 <div className="min-h-0 flex-1 overflow-y-auto p-4">

@@ -1,10 +1,14 @@
 "use client"
 
-import { AlertTriangle, Ban, MoreVertical, Share2, ShieldCheck } from "lucide-react"
-import { useState } from "react"
+import { AlertTriangle, Backpack, Ban, MoreVertical, Share2, ShieldCheck } from "lucide-react"
+import { useMemo, useState } from "react"
 import { toast } from "sonner"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
+import { isValidInstanceId } from "~/lib/destiny/routeParams"
+import { trpc } from "~/lib/trpc"
+import menu from "~/messages/en/pgcr-menu.json"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
 import { Button } from "~/shad/button"
 import {
@@ -14,30 +18,74 @@ import {
     DropdownMenuTrigger
 } from "~/shad/dropdown-menu"
 import { BlacklistModal } from "./pgcr-blacklist-modal"
+import { LoadoutModal } from "./pgcr-loadout-modal"
 import { ReportModal } from "./pgcr-report-modal"
 
 export const PGCRMenu = () => {
     const session = useSession()
+    const { t } = useTranslations("pgcr-menu", menu)
     const { data, setIsBlacklisted, allowsReporting } = usePGCRContext()
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isReportModalOpen, setIsReportModalOpen] = useState(false)
     const [isBlacklistModalOpen, setIsBlacklistModalOpen] = useState(false)
+    const [isLoadoutModalOpen, setIsLoadoutModalOpen] = useState(false)
 
     const isAdmin = session.data?.user.role === "ADMIN"
 
     const unblacklistMutation = useRaidHubBlacklist(data.instanceId, {
         onSuccess: blacklisted => {
             setIsBlacklisted(blacklisted)
-            toast.success(`Instance ${data.instanceId} has been removed from the blacklist`)
+            toast.success(t("unblacklisted", { instanceId: data.instanceId }))
         },
         onError: error => {
-            toast.error(`Failed to remove instance ${data.instanceId} from the blacklist`, {
+            toast.error(t("unblacklistFailed", { instanceId: data.instanceId }), {
                 description: error.message
             })
         }
     })
 
-    const hasMenuActions = session.status === "authenticated" && allowsReporting
+    const share = async () => {
+        const url = window.location.href
+        const isTouch = window.matchMedia("(pointer: coarse)").matches
+        if (isTouch && typeof navigator.share === "function") {
+            try {
+                await navigator.share({ url, title: document.title })
+                return
+            } catch (error) {
+                if (error instanceof DOMException && error.name === "AbortError") return
+            }
+        }
+        await navigator.clipboard.writeText(url)
+        toast.success(t("linkCopied"))
+    }
+
+    const isSignedIn = session.status === "authenticated"
+
+    const ownedMembershipIds = useMemo(() => {
+        const profiles = session.data?.user.profiles ?? []
+        return data.players
+            .filter(p => profiles.some(o => o.destinyMembershipId === p.playerInfo.membershipId))
+            .map(p => p.playerInfo.membershipId)
+            .sort(
+                (a, b) =>
+                    Number(profiles.find(o => o.destinyMembershipId === b)?.isPrimary) -
+                    Number(profiles.find(o => o.destinyMembershipId === a)?.isPrimary)
+            )
+    }, [session.data, data.players])
+
+    const canEditLoadout =
+        isSignedIn && isValidInstanceId(data.instanceId) && ownedMembershipIds.length > 0
+
+    const { data: hasLoadout } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: ownedMembershipIds[0] },
+        {
+            select: profile => !!profile?.instanceLoadouts[data.instanceId],
+            enabled: canEditLoadout
+        }
+    )
+
+    const canReport = isSignedIn && allowsReporting
+    const hasMenuActions = canReport || canEditLoadout
 
     return (
         <div className="flex items-center gap-2">
@@ -45,12 +93,9 @@ export const PGCRMenu = () => {
                 variant="outline"
                 size="icon"
                 className="bg-background hover:bg-raise"
-                aria-label="Share"
-                title="Share"
-                onClick={async () => {
-                    await navigator.clipboard.writeText(window.location.href)
-                    toast.success("Link copied to clipboard")
-                }}>
+                aria-label={t("share")}
+                title={t("share")}
+                onClick={share}>
                 <Share2 className="h-4 w-4" />
             </Button>
             {hasMenuActions && (
@@ -60,22 +105,37 @@ export const PGCRMenu = () => {
                             variant="outline"
                             size="icon"
                             className="bg-background hover:bg-raise"
-                            aria-label="Activity options">
+                            aria-label={t("options")}>
                             <MoreVertical className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem
-                            className="text-destructive cursor-pointer"
-                            onClick={() => {
-                                setIsMenuOpen(false)
-                                setIsReportModalOpen(true)
-                            }}>
-                            <AlertTriangle className="mr-2 h-4 w-4" />
-                            <span>Report</span>
-                        </DropdownMenuItem>
+                        {canEditLoadout && (
+                            <DropdownMenuItem
+                                className="cursor-pointer"
+                                onClick={() => {
+                                    setIsMenuOpen(false)
+                                    setIsLoadoutModalOpen(true)
+                                }}>
+                                <Backpack className="mr-2 h-4 w-4" />
+                                <span>{hasLoadout ? t("editLoadout") : t("attachLoadout")}</span>
+                            </DropdownMenuItem>
+                        )}
 
-                        {isAdmin &&
+                        {canReport && (
+                            <DropdownMenuItem
+                                className="text-destructive cursor-pointer"
+                                onClick={() => {
+                                    setIsMenuOpen(false)
+                                    setIsReportModalOpen(true)
+                                }}>
+                                <AlertTriangle className="mr-2 h-4 w-4" />
+                                <span>{t("report")}</span>
+                            </DropdownMenuItem>
+                        )}
+
+                        {canReport &&
+                            isAdmin &&
                             (data.isBlacklisted ? (
                                 <DropdownMenuItem
                                     className="cursor-pointer"
@@ -88,7 +148,7 @@ export const PGCRMenu = () => {
                                         })
                                     }}>
                                     <ShieldCheck className="mr-2 h-4 w-4" />
-                                    <span>Remove from Blacklist</span>
+                                    <span>{t("removeBlacklist")}</span>
                                 </DropdownMenuItem>
                             ) : (
                                 <DropdownMenuItem
@@ -98,7 +158,7 @@ export const PGCRMenu = () => {
                                         setIsBlacklistModalOpen(true)
                                     }}>
                                     <Ban className="mr-2 h-4 w-4" />
-                                    <span>Blacklist Instance</span>
+                                    <span>{t("blacklist")}</span>
                                 </DropdownMenuItem>
                             ))}
                     </DropdownMenuContent>
@@ -109,12 +169,17 @@ export const PGCRMenu = () => {
                 open={isReportModalOpen}
                 onOpenChange={setIsReportModalOpen}
             />
+            <LoadoutModal
+                open={isLoadoutModalOpen}
+                onOpenChange={setIsLoadoutModalOpen}
+                ownedMembershipIds={ownedMembershipIds}
+            />
             <BlacklistModal
                 open={isBlacklistModalOpen}
                 onOpenChange={setIsBlacklistModalOpen}
                 onSuccess={blacklisted => {
                     setIsBlacklisted(blacklisted)
-                    toast.success(`Instance ${data.instanceId} has been blacklisted`)
+                    toast.success(t("blacklisted", { instanceId: data.instanceId }))
                 }}
             />
         </div>

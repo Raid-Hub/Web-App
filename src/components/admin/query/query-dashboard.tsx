@@ -1,18 +1,27 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useEffect, useState, type MouseEventHandler } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import adminQuery from "~/messages/en/admin-query.json"
 import { useRaidHubAdminQuery } from "~/services/raidhub/hooks"
 import { Button } from "~/shad/button"
 import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
-import { Textarea } from "~/shad/textarea"
+import { Skeleton } from "~/shad/skeleton"
 import { DataView } from "./query-data-view"
+
+const SqlEditor = dynamic(() => import("./sql-editor"), {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full" />
+})
 
 const defaultValue = {}
 
 export function QueryDashboard() {
+    const { t } = useTranslations("admin-query", adminQuery)
     const [queryText, setQueryText] = useState("SELECT 1")
     const [queryTitle, setQueryTitle] = useState("My Table")
     const [selectedQueryKey, setSelectedQueryKey] = useState<string | null>(null)
@@ -65,9 +74,11 @@ export function QueryDashboard() {
 
     const handleDelete: MouseEventHandler<HTMLButtonElement> = () => {
         if (!selectedQueryKey) return
-        delete store[selectedQueryKey]
-        setStore(store)
-        setSelectedQueryKey(Object.keys(store)[0] ?? null)
+        const remaining = Object.fromEntries(
+            Object.entries(store).filter(([key]) => key !== selectedQueryKey)
+        )
+        setStore(remaining)
+        setSelectedQueryKey(Object.keys(remaining)[0] ?? null)
     }
 
     useEffect(() => {
@@ -85,21 +96,17 @@ export function QueryDashboard() {
 
     const submitBtnsDisabled = mutation.data?.type === "HIGH COST" || mutation.isLoading
 
-    const unsavedChanges = !selectedQueryKey || store[selectedQueryKey].query !== queryText
+    const unsavedChanges = !selectedQueryKey || store[selectedQueryKey]?.query !== queryText
 
     return (
         <>
-            <PageHeader
-                label="Admin"
-                title="Query Tool"
-                description="Run read-only SQL against the RaidHub database."
-            />
+            <PageHeader label={t("pageLabel")} title={t("title")} description={t("description")} />
             <div className="mb-4 flex flex-wrap items-center gap-2">
                 {!!Object.keys(store).length && (
                     <Select
                         value={selectedQueryKey ?? undefined}
                         onValueChange={setSelectedQueryKey}>
-                        <SelectTrigger id="selector" size="sm" aria-label="Load">
+                        <SelectTrigger id="selector" size="sm" aria-label={t("loadLabel")}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -123,7 +130,7 @@ export function QueryDashboard() {
                     size="sm"
                     onClick={handleSave(false)}
                     disabled={!selectedQueryKey || !queryText}>
-                    Save
+                    {t("save")}
                 </Button>
                 <Button
                     type="button"
@@ -131,7 +138,7 @@ export function QueryDashboard() {
                     size="sm"
                     onClick={handleSave(true)}
                     disabled={!queryText || Object.values(store).some(v => v.title === queryTitle)}>
-                    Save New
+                    {t("saveNew")}
                 </Button>
                 <Button
                     type="button"
@@ -139,29 +146,21 @@ export function QueryDashboard() {
                     size="sm"
                     disabled={!selectedQueryKey || Object.values(store).length === 1}
                     onClick={handleDelete}>
-                    Delete
+                    {t("delete")}
                 </Button>
                 {unsavedChanges && (
-                    <div className="text-muted-foreground text-sm">Unsaved Changes</div>
+                    <div className="text-muted-foreground text-sm">{t("unsavedChanges")}</div>
                 )}
             </div>
             <form className="mb-6 w-full" onSubmit={e => e.preventDefault()}>
-                <Textarea
-                    className="field-sizing-fixed min-h-64 resize-y font-mono"
-                    placeholder="Enter SQL query here"
-                    rows={10}
-                    cols={50}
-                    spellCheck={false}
-                    value={queryText}
-                    onChange={e => setQueryText(e.target.value)}
-                />
+                <SqlEditor label={t("sqlEditorLabel")} value={queryText} onChange={setQueryText} />
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Button
                         size="sm"
                         onClick={handleSubmit}
                         type="submit"
                         disabled={submitBtnsDisabled}>
-                        Submit
+                        {t("submit")}
                     </Button>
                     <Button
                         variant="outline"
@@ -169,7 +168,7 @@ export function QueryDashboard() {
                         onClick={handleExplainSubmit}
                         type="submit"
                         disabled={submitBtnsDisabled}>
-                        Explain
+                        {t("explain")}
                     </Button>
                     <Button
                         variant="outline"
@@ -181,12 +180,12 @@ export function QueryDashboard() {
                             mutation.isLoading ||
                             mutation.data?.type === "HIGH COST"
                         }>
-                        Clear Results
+                        {t("clearResults")}
                     </Button>
 
                     {mutation.isLoading && (
                         <Button variant="destructive" size="sm" type="button" onClick={cancel}>
-                            Cancel
+                            {t("cancel")}
                         </Button>
                     )}
                 </div>
@@ -203,14 +202,14 @@ export function QueryDashboard() {
                                 ignoreCost: true
                             })
                         }>
-                        Continue anyways
+                        {t("continueAnyways")}
                     </Button>
                     <Button
                         variant="destructive"
                         size="sm"
                         type="button"
                         onClick={() => mutation.reset()}>
-                        Cancel
+                        {t("cancel")}
                     </Button>
                 </div>
             )}

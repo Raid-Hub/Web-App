@@ -2,12 +2,18 @@
 
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidNames } from "~/hooks/useRaidNames"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/shad/card"
+import timeline from "~/messages/en/pgcr-timeline.json"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
+    const raidNames = useRaidNames()
+    const { locale } = useLocale()
+    const { t } = useTranslations("pgcr-timeline", timeline)
     const { overallStart, overallEnd } = useMemo(() => {
         if (!segments.length) {
             return { overallStart: new Date(0), overallEnd: new Date(0) }
@@ -41,16 +47,19 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
     }
 
     return (
-        <Card className="gap-0">
-            <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-lg">Session timeline</CardTitle>
-                <CardDescription>
-                    Total in-activity time: {secondsToHMS(totalDurationSeconds, false)}
-                    <br />
-                    Total elapsed: {secondsToHMS(totalElapsedSeconds, false)}
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="px-4 pb-4">
+        <div className="space-y-3 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="text-subtle text-xs font-semibold tracking-wider uppercase">
+                    {t("title")}
+                </span>
+                <span className="text-muted-foreground text-sm tabular-nums">
+                    {t("summary", {
+                        duration: secondsToHMS(totalDurationSeconds, false),
+                        elapsed: secondsToHMS(totalElapsedSeconds, false)
+                    })}
+                </span>
+            </div>
+            <div>
                 <div className="bg-muted relative h-4 overflow-hidden">
                     {segments.map((d, i) => {
                         if (!d.start) return null
@@ -61,11 +70,11 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                             <Link
                                 key={d.instanceId}
                                 title={[
-                                    `Instance #${i + 1}: ${d.instanceId}`,
-                                    `${d.activityName}: ${d.versionName}`,
-                                    `Started: ${d.start.toLocaleString()}`,
-                                    `Ended: ${d.end.toLocaleString()}`,
-                                    `Duration: ${secondsToHMS(d.duration, false)}`
+                                    t("instance", { number: i + 1, instanceId: d.instanceId }),
+                                    `${raidNames.localize(d.activityName)}: ${d.versionName}`,
+                                    t("started", { time: d.start.toLocaleString(locale) }),
+                                    t("ended", { time: d.end.toLocaleString(locale) }),
+                                    t("duration", { duration: secondsToHMS(d.duration, false) })
                                 ].join("\n")}
                                 className={cn(
                                     "bg-foreground/60 border-background absolute top-0 h-full border-x",
@@ -82,10 +91,10 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                     })}
                 </div>
                 <div className="text-muted-foreground mt-2 flex justify-between text-xs">
-                    <span>{overallStart.toLocaleString()}</span>
-                    <span>{overallEnd.toLocaleString()}</span>
+                    <span>{overallStart.toLocaleString(locale)}</span>
+                    <span>{overallEnd.toLocaleString(locale)}</span>
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     )
 }

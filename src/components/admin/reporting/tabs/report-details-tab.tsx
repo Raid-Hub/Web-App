@@ -1,8 +1,10 @@
 import { Clock } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { type InstancePlayerStanding } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
@@ -16,14 +18,15 @@ interface ReportDetailsTabProps {
 }
 
 export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const { data: reporter, isSuccess } = useRaidHubResolvePlayer(
         report.reporter.destinyMembershipId
     )
 
     return (
         <div className="flex w-full flex-1 flex-col gap-4">
-            <ReportPanelItemBox className="space-y-3" title="Report Information">
-                <ReportInfoLine title="Instance Link">
+            <ReportPanelItemBox className="space-y-3" title={t("reportInformation")}>
+                <ReportInfoLine title={t("instanceLink")}>
                     <Link
                         href={`/pgcr/${report.instanceId}`}
                         target="_blank"
@@ -32,12 +35,12 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                     </Link>
                 </ReportInfoLine>
 
-                <ReportInfoLine title="Reporter">
+                <ReportInfoLine title={t("reporter")}>
                     <div className="flex items-center gap-2">
                         <Image
                             unoptimized
                             src={bungieIconUrl(reporter?.iconPath)}
-                            alt="icon"
+                            alt={t("iconAlt")}
                             width={24}
                             height={24}
                             className="size-6 rounded-full"
@@ -46,16 +49,16 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                             href={`/profile/${report.reporter.destinyMembershipId}`}
                             target="_blank"
                             className="text-muted-foreground text-sm">
-                            {isSuccess ? getBungieDisplayName(reporter) : "Unknown"}
+                            {isSuccess ? getBungieDisplayName(reporter) : t("unknown")}
                         </Link>
                     </div>
                 </ReportInfoLine>
 
-                <ReportInfoLine title="Reporter In Instance">
-                    <p className="text-sm">{report.isReporterInInstance ? "Yes" : "No"}</p>
+                <ReportInfoLine title={t("reporterInInstance")}>
+                    <p className="text-sm">{report.isReporterInInstance ? t("yes") : t("no")}</p>
                 </ReportInfoLine>
 
-                <ReportInfoLine title="Categories">
+                <ReportInfoLine title={t("categories")}>
                     <p className="text-sm">
                         {report.categories
                             .map(
@@ -68,7 +71,7 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                 </ReportInfoLine>
 
                 {report.heuristics.length > 0 && (
-                    <ReportInfoLine title="Heuristics">
+                    <ReportInfoLine title={t("heuristics")}>
                         <p className="text-sm">
                             {report.heuristics
                                 .map(
@@ -81,7 +84,7 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                     </ReportInfoLine>
                 )}
 
-                <ReportInfoLine title="Players Reported">
+                <ReportInfoLine title={t("playersReported")}>
                     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                         {report.players.map(membershipId => {
                             const info = players.find(
@@ -97,7 +100,7 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                                         <Image
                                             unoptimized
                                             src={bungieIconUrl(info.iconPath)}
-                                            alt="icon"
+                                            alt={t("iconAlt")}
                                             width={24}
                                             height={24}
                                             className="mr-2 size-4 rounded-full"
@@ -110,19 +113,19 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                     </ul>
                 </ReportInfoLine>
 
-                <ReportInfoLine title="Provided Explanation">
+                <ReportInfoLine title={t("providedExplanation")}>
                     <p className="text-sm text-wrap">{report.explanation}</p>
                 </ReportInfoLine>
             </ReportPanelItemBox>
 
-            <ReportPanelItemBox title="Status History" className="max-w-full">
+            <ReportPanelItemBox title={t("statusHistory")} className="max-w-full">
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>User</TableHead>
-                            <TableHead>Notes</TableHead>
+                            <TableHead>{t("headerDate")}</TableHead>
+                            <TableHead>{t("headerStatus")}</TableHead>
+                            <TableHead>{t("headerUser")}</TableHead>
+                            <TableHead>{t("headerNotes")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -132,9 +135,13 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                                 <TableCell>
                                     <ReportStatus status={report.status} />
                                 </TableCell>
-                                <TableCell>{report.closedBy?.name ?? "System"}</TableCell>
+                                <TableCell>{report.closedBy?.name ?? t("system")}</TableCell>
                                 <TableCell>
-                                    Report {report.status === "ACCEPTED" ? "accepted" : "rejected"}
+                                    {t(
+                                        report.status === "ACCEPTED"
+                                            ? "noteAccepted"
+                                            : "noteRejected"
+                                    )}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -143,11 +150,11 @@ export function ReportDetailsTab({ report, players }: ReportDetailsTabProps) {
                             <TableCell>
                                 <span className="text-status-info inline-flex items-center gap-1 text-sm font-semibold">
                                     <Clock className="size-3" />
-                                    Created
+                                    {t("statusCreated")}
                                 </span>
                             </TableCell>
                             <TableCell>{report.reporter.name}</TableCell>
-                            <TableCell>Report created</TableCell>
+                            <TableCell>{t("noteCreated")}</TableCell>
                         </TableRow>
                     </TableBody>
                 </Table>

@@ -1,8 +1,10 @@
 import { Check, X } from "lucide-react"
 import Link from "next/link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { ReportPanelItemBox } from "../report-panel-item-box"
 import { InstanceFlagArea } from "./instance-flag-area"
@@ -13,16 +15,17 @@ interface InstanceInfoTabProps {
 }
 
 export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
 
     return (
         <div className="flex flex-1 flex-col gap-4">
             <div className="flex flex-wrap gap-4">
-                <ReportPanelItemBox className="min-w-72" title="Instance Details">
+                <ReportPanelItemBox className="min-w-72" title={t("instanceDetails")}>
                     <div className="space-y-2 text-sm">
                         <div className="flex justify-start gap-2">
-                            <span className="text-muted-foreground">Instance ID:</span>
+                            <span className="text-muted-foreground">{t("labelInstanceId")}</span>
                             <Link
                                 className="text-hyperlink"
                                 href={`/pgcr/${standing.instanceDetails.instanceId}`}
@@ -31,18 +34,19 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             </Link>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-muted-foreground">Date:</span>
+                            <span className="text-muted-foreground">{t("labelDate")}</span>
                             <span>
                                 {new Date(standing.instanceDetails.dateStarted).toLocaleString()}
                             </span>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-muted-foreground">Activity:</span>
+                            <span className="text-muted-foreground">{t("labelActivity")}</span>
                             <span>
-                                {defs?.activity?.name ?? "Unknown"}:{" "}
-                                {defs?.version?.name ?? "Unknown"}
-                                {", "}
-                                {standing.instanceDetails.fresh ? "Fresh" : "Checkpoint"}
+                                {t("activitySummary", {
+                                    activity: defs?.activity?.name ?? t("unknown"),
+                                    version: defs?.version?.name ?? t("unknown"),
+                                    mode: t(standing.instanceDetails.fresh ? "fresh" : "checkpoint")
+                                })}
                             </span>
                             {standing.instanceDetails.completed ? (
                                 <Check className="text-status-success size-4" />
@@ -51,17 +55,17 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             )}
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-muted-foreground">Players:</span>
+                            <span className="text-muted-foreground">{t("labelPlayers")}</span>
                             <span>{standing.instanceDetails.playerCount}</span>
                         </div>
                         <div className="flex justify-start gap-2">
-                            <span className="text-muted-foreground">Duration:</span>
+                            <span className="text-muted-foreground">{t("labelDuration")}</span>
                             <span>{secondsToHMS(standing.instanceDetails.duration, false)}</span>
                         </div>
                     </div>
                 </ReportPanelItemBox>
 
-                <ReportPanelItemBox className="min-w-80" title="Instance Flags">
+                <ReportPanelItemBox className="min-w-80" title={t("instanceFlags")}>
                     {standing.flags.length > 0 ? (
                         <div className="space-y-2">
                             {standing.flags.map((flag, idx) => (
@@ -69,35 +73,35 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-muted-foreground text-sm">
-                            No flags detected for this instance
-                        </p>
+                        <p className="text-muted-foreground text-sm">{t("noInstanceFlags")}</p>
                     )}
                 </ReportPanelItemBox>
 
                 <ReportPanelItemBox
                     className="min-w-56 space-y-1 text-sm"
-                    title="Blacklist Information">
+                    title={t("blacklistInformation")}>
                     <div className="flex justify-start gap-2">
-                        <span className="text-muted-foreground">Blacklist Status:</span>
+                        <span className="text-muted-foreground">{t("labelBlacklistStatus")}</span>
                         <span
                             className={cn(
                                 "font-semibold",
                                 standing.blacklist ? "text-status-error" : "text-status-success"
                             )}>
-                            {standing.blacklist ? "Blacklisted" : "Not Blacklisted"}
+                            {t(standing.blacklist ? "blacklisted" : "notBlacklisted")}
                         </span>
                     </div>
                     {standing.blacklist && (
                         <>
                             <div className="flex justify-start gap-2">
-                                <span className="text-muted-foreground">Report Source:</span>
+                                <span className="text-muted-foreground">
+                                    {t("labelReportSource")}
+                                </span>
                                 <span className="flex-1">{standing.blacklist.reportSource}</span>
                             </div>
                             {standing.blacklist.cheatCheckVersion && (
                                 <div className="flex justify-start gap-2">
                                     <span className="text-muted-foreground">
-                                        CheatCheck Version:
+                                        {t("labelCheatCheckVersion")}
                                     </span>
                                     <span className="flex-1">
                                         {standing.blacklist.cheatCheckVersion}
@@ -105,11 +109,13 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                                 </div>
                             )}
                             <div className="flex justify-start gap-2">
-                                <span className="text-muted-foreground">Blacklist Reason:</span>
+                                <span className="text-muted-foreground">
+                                    {t("labelBlacklistReason")}
+                                </span>
                                 <span className="flex-1">{standing.blacklist.reason}</span>
                             </div>
                             <div className="flex justify-start gap-2">
-                                <span className="text-muted-foreground">Date:</span>
+                                <span className="text-muted-foreground">{t("labelDate")}</span>
                                 <span className="flex-1">
                                     {new Date(standing.blacklist.createdAt).toLocaleString()}
                                 </span>

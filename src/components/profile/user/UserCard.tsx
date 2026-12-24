@@ -2,31 +2,37 @@
 
 import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
-import { useMemo } from "react"
+import { useMemo, type CSSProperties } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
-import { bungieBannerEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
+import { bungieBannerEmblemUrl, bungieEmblemUrl, bungieProfileIconUrl } from "~/lib/destiny"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
+import { ProfileBorders } from "~/lib/profile/ProfileBorders"
+import { ProfileEmblem } from "~/lib/profile/ProfileEmblem"
 import type { ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
+import profileHeader from "~/messages/en/profile-header.json"
 import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bungie/hooks"
 import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/hooks"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
 import { Card, CardHeader } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
-import { CommunityProfiles } from "./CommunityProfiles"
 import { ProfileBadge } from "./ProfileBadge"
-import { UserCardSocials } from "./UserCardSocials"
+import { ProfileBorderFrame } from "./ProfileBorderFrame"
+import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
 
 export function UserCard() {
     const props = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-header", profileHeader)
 
     const destinyProfileQuery = useProfile(
         {
@@ -65,21 +71,35 @@ export function UserCard() {
         }
     )
 
+    const { data: preferredEmblemHash } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: props.destinyMembershipId },
+        { select: data => data?.preferredEmblemHash ?? null, enabled: props.ready }
+    )
+
+    const { data: profileBorderId } = trpc.profile.getUnique.useQuery(
+        { destinyMembershipId: props.destinyMembershipId },
+        { select: data => data?.profileBorder ?? null, enabled: props.ready }
+    )
+
     const { data: playerData, isError, error } = useRaidHubPlayer(props.destinyMembershipId)
     const { data: resolvedPlayer } = useRaidHubResolvePlayer(props.destinyMembershipId, {
         // We can use this data if cached, or fetch it if the player is private
         enabled: isError && error.errorCode === "PlayerPrivateProfileError"
     })
 
-    const emblemHash = useMemo(() => {
-        const emblems = destinyProfileQuery?.data?.characters?.data
-            ? Object.values(destinyProfileQuery.data.characters.data)[0]
-            : undefined
+    const equippedCharacter = destinyProfileQuery?.data?.characters?.data
+        ? Object.values(destinyProfileQuery.data.characters.data)[0]
+        : undefined
 
-        return emblems?.emblemHash
-    }, [destinyProfileQuery])
+    const { bannerHash: emblemHash, iconPath: emblemIconPath } = ProfileEmblem.resolve({
+        preferredHash: preferredEmblemHash,
+        equippedHash: equippedCharacter?.emblemHash,
+        equippedIconPath: equippedCharacter?.emblemPath,
+        fallbackIconPath: playerData?.playerInfo.iconPath ?? resolvedPlayer?.iconPath
+    })
 
-    const emblemBannerUrl = bungieBannerEmblemUrl(useItemDefinition(emblemHash ?? -1))
+    const emblemDefinition = useItemDefinition(emblemHash ?? -1)
+    const emblemBannerUrl = bungieBannerEmblemUrl(emblemDefinition)
 
     const userInfo:
         | RaidHubPlayerInfo
@@ -95,12 +115,7 @@ export function UserCard() {
 
     const icon =
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-        raidHubUser?.image ||
-        bungieProfileIconUrl(
-            Object.values(destinyProfileQuery?.data?.characters.data ?? {})[0]?.emblemPath ??
-                playerData?.playerInfo.iconPath ??
-                resolvedPlayer?.iconPath
-        )
+        raidHubUser?.image || bungieProfileIconUrl(emblemIconPath)
 
     const { data: clan } = useClansForMember(
         { membershipId: props.destinyMembershipId, membershipType: clanMembershipType },
@@ -117,6 +132,7 @@ export function UserCard() {
                 : null,
         [clan]
     )
+    const badges = raidHubUser?.badges.slice(0, 5) ?? []
     const isPrivate = "isPrivate" in userInfo && userInfo.isPrivate
 
     const [displayName, displayNameCode] = getBungieDisplayName(userInfo).split("#")
@@ -132,27 +148,46 @@ export function UserCard() {
         <Card className="w-full gap-0">
             <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
-                className="relative h-16 overflow-hidden bg-center object-cover p-0 md:h-24"
-                style={{
-                    backgroundImage: `url(${emblemBannerUrl})`
-                }}>
-                {!!raidHubUser?.badges.length && (
-                    <div className="border-line bg-background/60 top-1/2 left-40 z-20 flex gap-4 border p-2 max-sm:h-16 md:absolute md:-translate-y-1/2">
-                        {raidHubUser?.badges
-                            ?.slice(0, 5)
-                            .map(badge => <ProfileBadge key={badge.id} {...badge} size={24} />)}
+                className="relative aspect-[474/96] overflow-hidden bg-(image:--emblem-nameplate) bg-cover bg-center p-0 md:aspect-auto md:h-30 md:bg-(image:--emblem-banner) md:bg-auto"
+                style={
+                    {
+                        "--emblem-nameplate": `url(${bungieEmblemUrl(emblemDefinition)})`,
+                        "--emblem-banner": `url(${emblemBannerUrl})`
+                    } as CSSProperties
+                }>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
+                {emblemDefinition?.secondaryOverlay && (
+                    <Image
+                        src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
+                        alt=""
+                        aria-hidden
+                        width={96}
+                        height={96}
+                        unoptimized
+                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain drop-shadow-lg max-md:hidden"
+                    />
+                )}
+                {!!badges.length && (
+                    <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
+                        {badges.map(badge => (
+                            <ProfileBadge key={badge.id} {...badge} size={32} />
+                        ))}
                     </div>
                 )}
             </CardHeader>
 
             <div className="flex w-full flex-col gap-4 p-4">
                 <div className="flex gap-4">
-                    <Avatar className="border-line size-20 border md:-mt-12 md:size-28">
-                        <AvatarImage src={icon} alt="profile picture" className="object-cover" />
-                    </Avatar>
+                    <ProfileBorderFrame
+                        border={ProfileBorders.find(profileBorderId ?? null)}
+                        className="z-10 size-20 md:-mt-12 md:size-28">
+                        <Avatar className="border-line size-full border">
+                            <AvatarImage src={icon} alt={t("avatarAlt")} className="object-cover" />
+                        </Avatar>
+                    </ProfileBorderFrame>
                     <PageHeader
                         className="mb-0 min-w-0 flex-1 items-start"
-                        label={
+                        description={
                             clan && (
                                 <Link
                                     href={`/clan/${clan.groupId}`}
@@ -165,8 +200,8 @@ export function UserCard() {
                             <span className="flex items-center gap-2">
                                 {isPrivate && (
                                     <span
-                                        title="The owner of this profile has chosen to keep their activity history private."
-                                        aria-label="Private profile"
+                                        title={t("privateTitle")}
+                                        aria-label={t("privateLabel")}
                                         className="inline-flex">
                                         <PrivacyLockIcon className="text-raidhub size-5" />
                                     </span>
@@ -179,16 +214,20 @@ export function UserCard() {
                                         </span>
                                     )}
                                 </span>
+                                {!!badges.length && (
+                                    <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
+                                        {badges.map(badge => (
+                                            <ProfileBadge key={badge.id} {...badge} size={28} />
+                                        ))}
+                                    </span>
+                                )}
                             </span>
                         }
-                        actions={
-                            <div className="flex flex-col gap-2 md:items-end">
-                                <CommunityProfiles />
-                                <UserCardSocials />
-                            </div>
-                        }
+                        actions={<ProfileLinks className="max-md:hidden" />}
                     />
                 </div>
+
+                <ProfileLinks className="md:hidden" />
 
                 <UserRanks />
             </div>

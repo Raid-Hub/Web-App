@@ -1,0 +1,13 @@
+{
+    "title": "Atajos de teclado",
+    "description": "En un perfil, Compañeros y Buscador de instancias cambian de pestaña. En otras páginas, abren tu perfil en esa pestaña. Con un jugador abierto en un PGCR, las flechas cambian de jugador según el orden de la lista.",
+    "search": "Buscar",
+    "home": "Inicio",
+    "myProfile": "Mi perfil",
+    "teammates": "Compañeros",
+    "instanceFinder": "Buscador de instancias",
+    "keyboardShortcuts": "Atajos de teclado",
+    "previousPlayer": "Jugador anterior (o ↑)",
+    "nextPlayer": "Jugador siguiente (o ↓)",
+    "closePlayerPanel": "Cerrar panel del jugador"
+}

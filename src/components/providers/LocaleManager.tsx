@@ -4,6 +4,12 @@ import { match } from "@formatjs/intl-localematcher"
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { parseDevice, unknownDevice, type Device } from "~/lib/device"
+import { SiteLanguages, type TranslatedSiteLanguage } from "~/lib/i18n/siteLanguages"
+import {
+    APPEARANCE_CHANGED_EVENT,
+    AppearanceSettings,
+    MANIFEST_LANGUAGES
+} from "~/lib/storage/appearanceSettings"
 
 function isSupportedLocaleTag(locale: string): boolean {
     const trimmed = locale.trim()
@@ -14,26 +20,12 @@ function sanitizeNavigatorLocales(locales: readonly string[]): string[] {
     return locales.filter(isSupportedLocaleTag)
 }
 
-const d2ManifestLocales = [
-    "en",
-    "fr",
-    "de",
-    "es",
-    "es-mx",
-    "it",
-    "ja",
-    "ko",
-    "pl",
-    "pt-br",
-    "ru",
-    "zh-chs",
-    "zh-cht"
-] as const satisfies DestinyManifestLanguage[]
-
 const LanguageContext = createContext<
     | {
           locale: string
           manifestLanguage: DestinyManifestLanguage
+          browserManifestLanguage: DestinyManifestLanguage
+          isManifestLanguageResolved: boolean
           device: Device
       }
     | undefined
@@ -41,18 +33,24 @@ const LanguageContext = createContext<
 
 export function LocaleManager(props: { children: ReactNode } | null) {
     const children = props?.children ?? null
-    const [locale, setLocale] = useState<string>("en-US")
+    const [browserLocale, setBrowserLocale] = useState<string>("en-US")
+    const [siteLanguage, setSiteLanguage] = useState<TranslatedSiteLanguage | null>(null)
     const [device, setDevice] = useState<Device>(unknownDevice)
-    const [manifestLanguage, setManifestLanguage] = useState<DestinyManifestLanguage>("en")
+    const [browserManifestLanguage, setBrowserManifestLanguage] =
+        useState<DestinyManifestLanguage>("en")
+    const [override, setOverride] = useState<DestinyManifestLanguage | null>(null)
+    const [isManifestLanguageResolved, setIsManifestLanguageResolved] = useState(false)
+    const manifestLanguage = override ?? browserManifestLanguage
+    const locale = SiteLanguages.formattingLocale(browserLocale, siteLanguage)
 
     useEffect(() => {
         const sanitizedLanguages = sanitizeNavigatorLocales(navigator.languages)
         const preferredLocale = sanitizeNavigatorLocales([navigator.language])[0] ?? "en-US"
 
-        setLocale(preferredLocale)
+        setBrowserLocale(preferredLocale)
         const matchedLanguage = match(
             sanitizedLanguages.length > 0 ? sanitizedLanguages : [preferredLocale],
-            d2ManifestLocales.map(locale => {
+            MANIFEST_LANGUAGES.map(locale => {
                 const transformedLocale = locale
                     .replace(/-chs$/i, "-Hans")
                     .replace(/-cht$/i, "-Hant")
@@ -61,16 +59,28 @@ export function LocaleManager(props: { children: ReactNode } | null) {
             }),
             "en"
         )
-        setManifestLanguage(
+        setBrowserManifestLanguage(
             matchedLanguage
                 .toLowerCase()
                 .replace(/-hans$/i, "-chs")
                 .replace(/-hant$/i, "-cht") as DestinyManifestLanguage
         )
 
+        setOverride(AppearanceSettings.read().manifestLanguage)
+        setSiteLanguage(AppearanceSettings.read().siteLanguage)
+        setIsManifestLanguageResolved(true)
         setDevice(parseDevice(navigator.userAgent))
 
         document.documentElement.setAttribute("lang", matchedLanguage)
+    }, [])
+
+    useEffect(() => {
+        const onChange = () => {
+            setOverride(AppearanceSettings.read().manifestLanguage)
+            setSiteLanguage(AppearanceSettings.read().siteLanguage)
+        }
+        window.addEventListener(APPEARANCE_CHANGED_EVENT, onChange)
+        return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, onChange)
     }, [])
 
     return (
@@ -78,6 +88,8 @@ export function LocaleManager(props: { children: ReactNode } | null) {
             value={{
                 locale,
                 manifestLanguage,
+                browserManifestLanguage,
+                isManifestLanguageResolved,
                 device
             }}>
             {children}

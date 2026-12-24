@@ -1,0 +1,20 @@
+{
+    "label": "Speedrun Leaderboards",
+    "link.page": "Speedrun.com Page",
+    "link.rules": "Category Rules",
+    "link.submit": "Submit Run",
+    "link.discord": "Speedrun Community Discord",
+    "rules.title": "Submission Rules - {raid}",
+    "rules.error": "Could not load category rules.",
+    "rules.errorWithMessage": "Could not load category rules: {message}",
+    "filter.version": "Version",
+    "filter.ruleset": "Ruleset",
+    "filter.patch": "Patch",
+    "filter.expansion": "Expansion",
+    "filter.allExpansions": "All expansions",
+    "filter.showing": "Showing: {bucket}",
+    "error.title": "Could not load this Speedrun.com board.",
+    "error.status": "Status {status}: {message}",
+    "error.openBoard": "Open this board on speedrun.com",
+    "empty": "No runs on this board."
+}

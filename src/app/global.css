@@ -11,6 +11,7 @@
 
 body {
     background-color: var(--background);
+    background-image: var(--site-gradient);
 }
 
 @theme inline {
@@ -59,6 +60,19 @@ body {
     --color-line: var(--line);
     --color-line-strong: var(--line-strong);
     --color-subtle: var(--subtle);
+    --color-deep: var(--deep);
+    --color-rule: var(--rule);
+    --color-tag-orange: var(--tag-orange);
+    --color-tag-orange-foreground: var(--tag-orange-foreground);
+    --color-tag-yellow: var(--tag-yellow);
+    --color-tag-yellow-foreground: var(--tag-yellow-foreground);
+    --color-tag-green: var(--tag-green);
+    --color-tag-green-foreground: var(--tag-green-foreground);
+    --color-tag-grey: var(--tag-grey);
+    --color-tag-grey-foreground: var(--tag-grey-foreground);
+    --color-status-checkpoint: #f472b6;
+    --color-status-uncertain: #c084fc;
+    --radius-tag: 6px;
 
     --color-icon-gray: rgb(103, 103, 103);
     --color-icon-light-gray: rgb(164, 164, 164);
@@ -157,6 +171,16 @@ html body[data-scroll-locked] {
     --line: rgb(255 255 255 / 0.09);
     --line-strong: rgb(255 255 255 / 0.16);
     --subtle: #8c8c8c;
+    --deep: #09090b;
+    --rule: #27272a;
+    --tag-orange: #bf530a;
+    --tag-orange-foreground: #ffffff;
+    --tag-yellow: #f0b100;
+    --tag-yellow-foreground: #111111;
+    --tag-green: #15803d;
+    --tag-green-foreground: #ffffff;
+    --tag-grey: #3f3f46;
+    --tag-grey-foreground: #fafafa;
     /* chart */
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -176,6 +200,42 @@ html body[data-scroll-locked] {
     --header-height: 4rem;
     --footer-height: 5rem;
     --min-body-height: calc(100svh - (var(--header-height)) - (var(--footer-height)));
+}
+
+:root,
+[data-theme="default"] {
+    --raidhub: #ffc7b4;
+    --logo: #f0802f;
+    --site-gradient: linear-gradient(135deg, #010011 0%, #17010d 48%, #130301 100%);
+}
+/* theme presets: set by AppearanceSettings via data-theme on the root element */
+[data-theme="midnight"] {
+    --site-gradient: linear-gradient(135deg, #01031a 0%, #020b24 48%, #010a1c 100%);
+    --raidhub: #a5d8ff;
+    --logo: #4aa3ff;
+    --tag-orange: #1d6fd1;
+    --tag-orange-foreground: #ffffff;
+}
+[data-theme="forest"] {
+    --site-gradient: linear-gradient(135deg, #010a05 0%, #03140a 48%, #020d06 100%);
+    --raidhub: #b8f0c8;
+    --logo: #3fc47a;
+    --tag-orange: #3fc47a;
+    --tag-orange-foreground: #04130a;
+}
+[data-theme="crimson"] {
+    --site-gradient: linear-gradient(135deg, #14010a 0%, #240108 48%, #170205 100%);
+    --raidhub: #ffb4bf;
+    --logo: #f0475f;
+    --tag-orange: #c8283f;
+    --tag-orange-foreground: #ffffff;
+}
+[data-theme="mono"] {
+    --site-gradient: linear-gradient(135deg, #050505 0%, #111111 48%, #0a0a0a 100%);
+    --raidhub: #e4e4e7;
+    --logo: #d4d4d8;
+    --tag-orange: #d4d4d8;
+    --tag-orange-foreground: #111111;
 }
 
 /* colors for profile ranks */

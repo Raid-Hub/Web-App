@@ -4,20 +4,17 @@ import { useEffect, useMemo, type ComponentPropsWithoutRef, type ReactNode } fro
 import { FormProvider, useFieldArray, useForm, useFormContext } from "react-hook-form"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSeasons } from "~/hooks/dexie"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
+import profileFinder from "~/messages/en/profile-finder.json"
 import { type InstanceFinderQuery } from "~/services/raidhub/types"
 import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
 import { Button } from "~/shad/button"
 import { FinderPlayerSearch } from "./InstanceFinderPlayerSearch"
 import { FormSchema, type FormState } from "./instanceFinderSchema"
-
-const booleanOptions = [
-    { value: true, label: "Yes" },
-    { value: false, label: "No" }
-]
 
 const playerCountOptions = Array.from({ length: 12 }, (_, i) => ({
     value: i + 1,
@@ -30,7 +27,16 @@ export const InstanceFinderForm = ({
     onSubmit: (data: InstanceFinderQuery) => void
 }) => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-finder", profileFinder)
     const player = useRaidHubResolvePlayer(destinyMembershipId)
+
+    const booleanOptions = useMemo(
+        () => [
+            { value: true, label: t("form.yes") },
+            { value: false, label: t("form.no") }
+        ],
+        [t]
+    )
 
     const form = useForm({
         resolver: zodResolver(FormSchema)
@@ -102,10 +108,8 @@ export const InstanceFinderForm = ({
                     })
                 })}>
                 <FieldGroup fullWidth>
-                    <Label>Players</Label>
-                    <p className="text-muted-foreground text-xs">
-                        You may select up to 6 additional players
-                    </p>
+                    <Label>{t("form.players")}</Label>
+                    <p className="text-muted-foreground text-xs">{t("form.playersHint")}</p>
                     <FinderPlayerSearch onSelect={player => playersArray.append(player)} />
                     <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-x-4 gap-y-2 max-md:grid-cols-[repeat(auto-fill,minmax(min(275px,100%),1fr))]">
                         {player.data && <SinglePlayerDisplay player={player.data} />}
@@ -116,57 +120,69 @@ export const InstanceFinderForm = ({
                                     variant="destructive"
                                     size="sm"
                                     onClick={() => playersArray.remove(index)}>
-                                    Remove
+                                    {t("form.remove")}
                                 </Button>
                             </SinglePlayerDisplay>
                         ))}
                     </div>
                 </FieldGroup>
                 <FieldGroup>
-                    <Select label="Activity" options={activityOptions} field="activityId" />
-                    <Select label="Version" options={versionOptions} field="versionId" />
-                </FieldGroup>
-                <FieldGroup>
-                    <Select label="Completed" options={booleanOptions} field="completed" />
-                    <Select label="Fresh" options={booleanOptions} field="fresh" />
-                    <Select label="Flawless" options={booleanOptions} field="flawless" />
-                </FieldGroup>
-                <FieldGroup>
-                    <Select label="Player Count" options={playerCountOptions} field="playerCount" />
                     <Select
-                        label="Min Player Count"
+                        label={t("form.activity")}
+                        options={activityOptions}
+                        field="activityId"
+                    />
+                    <Select label={t("form.version")} options={versionOptions} field="versionId" />
+                </FieldGroup>
+                <FieldGroup>
+                    <Select
+                        label={t("form.completed")}
+                        options={booleanOptions}
+                        field="completed"
+                    />
+                    <Select label={t("form.fresh")} options={booleanOptions} field="fresh" />
+                    <Select label={t("form.flawless")} options={booleanOptions} field="flawless" />
+                </FieldGroup>
+                <FieldGroup>
+                    <Select
+                        label={t("form.playerCount")}
+                        options={playerCountOptions}
+                        field="playerCount"
+                    />
+                    <Select
+                        label={t("form.minPlayerCount")}
                         options={playerCountOptions}
                         field="minPlayerCount"
                     />
                     <Select
-                        label="Max Player Count"
+                        label={t("form.maxPlayerCount")}
                         options={playerCountOptions}
                         field="maxPlayerCount"
                     />
                 </FieldGroup>
                 <FieldGroup>
-                    <Input
-                        label="Min Duration (seconds)"
-                        type="number"
-                        field="minDurationSeconds"
+                    <Input label={t("form.minDuration")} type="number" field="minDurationSeconds" />
+                    <Input label={t("form.maxDuration")} type="number" field="maxDurationSeconds" />
+                </FieldGroup>
+                <FieldGroup>
+                    <Select label={t("form.season")} field="season" options={seasonsOptions} />
+                    <Select
+                        label={t("form.minSeason")}
+                        field="minSeason"
+                        options={seasonsOptions}
                     />
-                    <Input
-                        label="Max Duration (seconds)"
-                        type="number"
-                        field="maxDurationSeconds"
+                    <Select
+                        label={t("form.maxSeason")}
+                        field="maxSeason"
+                        options={seasonsOptions}
                     />
                 </FieldGroup>
                 <FieldGroup>
-                    <Select label="Season" field="season" options={seasonsOptions} />
-                    <Select label="Min Season" field="minSeason" options={seasonsOptions} />
-                    <Select label="Max Season" field="maxSeason" options={seasonsOptions} />
-                </FieldGroup>
-                <FieldGroup>
-                    <Input label="Min Date" type="date" field="minDate" />
-                    <Input label="Max Date" type="date" field="maxDate" />
+                    <Input label={t("form.minDate")} type="date" field="minDate" />
+                    <Input label={t("form.maxDate")} type="date" field="maxDate" />
                 </FieldGroup>
                 <div className="flex min-w-full items-center justify-center gap-4">
-                    <Button type="submit">Search</Button>
+                    <Button type="submit">{t("form.search")}</Button>
                     <Button
                         className="flex-1"
                         type="reset"
@@ -175,7 +191,7 @@ export const InstanceFinderForm = ({
                             form.reset()
                             playersArray.remove()
                         }}>
-                        Clear
+                        {t("form.clear")}
                     </Button>
                 </div>
             </form>
@@ -240,13 +256,14 @@ function Select<T extends keyof FormState>({
     }[]
 }) {
     const { register } = useFormContext<FormState>()
+    const { t } = useTranslations("profile-finder", profileFinder)
     return (
         <div className="flex flex-col">
             <Label>{label}</Label>
             <select
                 className="border-input bg-background focus-visible:ring-ring h-9 border px-2 text-sm outline-none focus-visible:ring-1"
                 {...register(field)}>
-                <option value="">Not Selected</option>
+                <option value="">{t("form.notSelected")}</option>
                 {options.map(option => (
                     <option key={String(option.value)} value={String(option.value)}>
                         {option.label}

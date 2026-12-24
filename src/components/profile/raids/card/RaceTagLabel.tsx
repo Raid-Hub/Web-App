@@ -1,10 +1,15 @@
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
+import profileTags from "~/messages/en/profile-tags.json"
 import { Tag } from "~/models/tag"
 
 const RaceTagLabel = ({
     rank,
+    isGauntletRace,
+    versionLabel,
     isChallenge,
     isDayOne,
     isContest,
@@ -14,6 +19,8 @@ const RaceTagLabel = ({
 }: {
     rank: number | null
     instanceId: string
+    isGauntletRace?: boolean
+    versionLabel?: string | null
     isChallenge: boolean
     isDayOne: boolean
     isContest: boolean
@@ -22,6 +29,8 @@ const RaceTagLabel = ({
 }) => {
     const label = useRaceLabel({
         rank,
+        isGauntletRace,
+        versionLabel,
         isChallenge,
         isDayOne,
         isContest,
@@ -36,7 +45,7 @@ const RaceTagLabel = ({
 
     return label ? (
         <Link
-            className="bg-logo text-background absolute h-min cursor-pointer px-2.5 py-1.5 text-sm font-bold tracking-wider whitespace-nowrap uppercase"
+            className="bg-logo absolute h-min cursor-pointer px-2.5 py-1.5 text-sm font-bold tracking-wider whitespace-nowrap text-white uppercase"
             href={`/pgcr/${instanceId}`}
             onMouseEnter={handleHover}
             onMouseLeave={handleLeave}>
@@ -47,27 +56,44 @@ const RaceTagLabel = ({
 
 const useRaceLabel = (props: {
     rank: number | null
+    isGauntletRace?: boolean
+    versionLabel?: string | null
     isChallenge: boolean
     isDayOne: boolean
     isContest: boolean
     isWeekOne: boolean
 }): string | null => {
-    const tag = useMemo(() => {
-        if (props.isChallenge) {
-            return Tag.CHALLENGE
+    const tagLabels = useActivityTagLabels()
+    const { t } = useTranslations("profile-tags", profileTags)
+
+    const label = useMemo(() => {
+        if (props.isGauntletRace) {
+            return tagLabels.label(Tag.GAUNTLET_RACE)
+        } else if (props.isChallenge) {
+            return tagLabels.label(Tag.CHALLENGE)
         } else if (props.isDayOne) {
-            return Tag.DAY_ONE
+            return tagLabels.label(Tag.DAY_ONE)
         } else if (props.isContest) {
-            return Tag.CONTEST
+            return tagLabels.label(Tag.CONTEST)
         } else if (props.isWeekOne) {
-            return Tag.WEEK_ONE
+            return tagLabels.label(Tag.WEEK_ONE)
+        } else if (props.versionLabel) {
+            return props.versionLabel
         } else {
             return null
         }
-    }, [props.isChallenge, props.isDayOne, props.isContest, props.isWeekOne])
+    }, [
+        tagLabels,
+        props.isGauntletRace,
+        props.versionLabel,
+        props.isChallenge,
+        props.isDayOne,
+        props.isContest,
+        props.isWeekOne
+    ])
 
-    if (tag) {
-        return `${tag}${props.rank ? ` #${props.rank}` : ""}`
+    if (label) {
+        return props.rank ? t("withRank", { label, rank: props.rank }) : label
     } else {
         return null
     }

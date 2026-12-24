@@ -1,6 +1,6 @@
 export * from "./useActivityDefinition"
 export * from "./useActivityModeDefinition"
 export * from "./useClanBanner"
-export * from "./useClassDefinition"
+export * from "./useEmblemDefinitions"
 export * from "./useItemDefinition"
 export * from "./useSeasonDefinition"
