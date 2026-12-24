@@ -1,0 +1,5 @@
+{
+    "label": "Vista múltiple de PGCR",
+    "loading": "Cargando datos: {percent}%",
+    "loadFailed": "No se pudieron cargar los datos de la instancia."
+}

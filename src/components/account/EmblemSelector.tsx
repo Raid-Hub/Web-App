@@ -3,11 +3,13 @@
 import type { DestinyInventoryItemDefinition } from "bungie-net-core/models"
 import Image from "next/image"
 import { useMemo, useState } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useEmblemDefinitions } from "~/hooks/dexie"
 import { bungieBannerEmblemUrl, bungieIconUrl } from "~/lib/destiny"
 import { UnlockedEmblems } from "~/lib/destiny/UnlockedEmblems"
 import { trpc } from "~/lib/trpc"
 import { cn } from "~/lib/tw"
+import accountEmblems from "~/messages/en/account-emblems.json"
 import { useProfileCollectibles } from "~/services/bungie/hooks"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -19,6 +21,7 @@ type Props = {
 }
 
 export function EmblemSelector({ destinyMembershipId, destinyMembershipType }: Props) {
+    const { t } = useTranslations("account-emblems", accountEmblems)
     const [search, setSearch] = useState("")
     const utils = trpc.useUtils()
 
@@ -71,36 +74,29 @@ export function EmblemSelector({ destinyMembershipId, destinyMembershipType }: P
             <div className="flex flex-wrap items-center gap-3">
                 <EmblemPreview emblem={chosen} />
                 <p className="text-muted-foreground min-w-32 flex-1 text-sm">
-                    {chosen
-                        ? chosen.displayProperties.name
-                        : "Using the emblem your most recent character has equipped."}
+                    {chosen ? chosen.displayProperties.name : t("equippedFallback")}
                 </p>
                 <Button
                     variant="outline"
                     size="sm"
                     disabled={chosenHash === null || save.isLoading}
                     onClick={() => choose(null)}>
-                    Use equipped emblem
+                    {t("useEquipped")}
                 </Button>
             </div>
 
             {collectibles.isError ? (
-                <Alert variant="error">
-                    Bungie did not return your collectibles. Your emblem collection may be private
-                    in Bungie privacy settings.
-                </Alert>
+                <Alert variant="error">{t("collectiblesError")}</Alert>
             ) : !visible ? (
-                <p className="text-muted-foreground text-sm">Loading your emblems…</p>
+                <p className="text-muted-foreground text-sm">{t("loading")}</p>
             ) : !unlocked?.length ? (
-                <p className="text-muted-foreground text-sm">
-                    No unlocked emblems found for this profile.
-                </p>
+                <p className="text-muted-foreground text-sm">{t("none")}</p>
             ) : (
                 <>
                     <Input
                         type="search"
-                        aria-label="Search your emblems"
-                        placeholder={`Search ${unlocked?.length ?? 0} unlocked emblems`}
+                        aria-label={t("searchLabel")}
+                        placeholder={t("searchPlaceholder", { count: unlocked?.length ?? 0 })}
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         className="max-w-sm"
@@ -134,7 +130,7 @@ export function EmblemSelector({ destinyMembershipId, destinyMembershipType }: P
                         ))}
                     </ul>
                     {!visible.length && (
-                        <p className="text-muted-foreground text-sm">No emblems match.</p>
+                        <p className="text-muted-foreground text-sm">{t("noMatch")}</p>
                     )}
                 </>
             )}

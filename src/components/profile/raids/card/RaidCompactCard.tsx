@@ -4,17 +4,25 @@ import { Collection } from "@discordjs/collection"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
+import profileRaids from "~/messages/en/profile-raids.json"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import RaidTagLabel from "./RaidTagLabel"
+import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 
 const IGNORE_HOVER = () => undefined
 
 export const RaidCompactCard = () => {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
+    const { t } = useTranslations("profile-raids", profileRaids)
     const { getActivityDefinition, getVersionString } = useRaidHubManifest()
-    const tags = useRaidTags(activities ?? new Collection())
+    const choices = useTagInstanceChoices(raidId)
+    const tags = useRaidTags(activities ?? new Collection(), choices)
+    const loadouts = useInstanceLoadouts()
 
     const activityDefinition = getActivityDefinition(raidId)
     const clears = activities?.filter(a => a.player.completed).size ?? 0
@@ -34,19 +42,25 @@ export const RaidCompactCard = () => {
                 <div className="min-w-0">
                     <div className="mb-1 flex flex-wrap items-center gap-1">
                         {tags.map(tag => (
-                            <RaidTagLabel
-                                completed={tag.activity.completed}
-                                key={tag.activity.instanceId}
-                                activityId={tag.activity.activityId}
-                                versionId={tag.activity.versionId}
-                                setActiveId={IGNORE_HOVER}
-                                instanceId={tag.activity.instanceId}
-                                isBestPossible={tag.bestPossible}
-                                playerCount={tag.activity.playerCount}
-                                fresh={tag.activity.fresh}
-                                flawless={tag.activity.flawless}
-                                isContest={tag.activity.isContest}
-                            />
+                            <div key={tag.activity.instanceId} className="flex items-stretch">
+                                <RaidTagLabel
+                                    completed={tag.activity.completed}
+                                    activityId={tag.activity.activityId}
+                                    versionId={tag.activity.versionId}
+                                    setActiveId={IGNORE_HOVER}
+                                    instanceId={tag.activity.instanceId}
+                                    isBestPossible={tag.bestPossible}
+                                    playerCount={tag.activity.playerCount}
+                                    fresh={tag.activity.fresh}
+                                    flawless={tag.activity.flawless}
+                                    isContest={tag.activity.isContest}
+                                />
+                                {loadouts?.[tag.activity.instanceId] && (
+                                    <RaidTagLoadoutLink
+                                        loadout={loadouts[tag.activity.instanceId]}
+                                    />
+                                )}
+                            </div>
                         ))}
                     </div>
                     <span className="block truncate text-sm font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
@@ -64,7 +78,7 @@ export const RaidCompactCard = () => {
                         </span>
                     )}
                     <span className="text-subtle text-[10px] font-semibold tracking-wider uppercase">
-                        Clears
+                        {t("card.clears")}
                     </span>
                 </div>
             </div>

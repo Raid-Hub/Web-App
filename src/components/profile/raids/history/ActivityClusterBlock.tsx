@@ -5,12 +5,14 @@ import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 
 import { getActivityClusterStats, type ActivityCluster } from "~/lib/activity/sessions"
 
 import { cn } from "~/lib/tw"
+import profileHistory from "~/messages/en/profile-history.json"
 
 import { Badge } from "~/shad/badge"
 
@@ -29,6 +31,8 @@ export const ActivityClusterBlock = ({
 
     profileMembershipIds: readonly string[]
 }) => {
+    const { t } = useTranslations("profile-history", profileHistory)
+
     const stats = getActivityClusterStats(cluster)
 
     const [expanded, setExpanded] = useState(false)
@@ -76,7 +80,7 @@ export const ActivityClusterBlock = ({
                         <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
                                 <h5 className="truncate text-sm font-semibold sm:text-base">
-                                    {display?.title ?? "Unknown Activity"}
+                                    {display?.title ?? t("unknownActivity")}
                                 </h5>
 
                                 {display?.versionLabel && (
@@ -89,13 +93,16 @@ export const ActivityClusterBlock = ({
                             </div>
 
                             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                <ClusterStatPill label="attempts" value={stats.attempts} />
+                                <ClusterStatPill
+                                    label={t("stats.attempts")}
+                                    value={stats.attempts}
+                                />
 
-                                <ClusterStatPill label="clears" value={stats.clears} />
+                                <ClusterStatPill label={t("stats.clears")} value={stats.clears} />
 
                                 {stats.bestClear && (
                                     <ClusterStatPill
-                                        label="best"
+                                        label={t("stats.best")}
                                         value={secondsToHMS(stats.bestClear.duration, false)}
                                     />
                                 )}

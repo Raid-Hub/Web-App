@@ -3,9 +3,11 @@
 import Link from "next/link"
 import { useEffect, useRef } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { formattedNumber, secondsToYDHMS, truncatedNumber } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import leaderboards from "~/messages/en/leaderboards.json"
 import { type LeaderboardEntry } from "./LeaderboardEntries"
 import { LeaderboardEntryPlayerComponent } from "./LeaderboardEntryPlayer"
 
@@ -22,6 +24,7 @@ export const LeaderboardEntryComponent = ({
         position: string
     }>()
     const { locale } = useLocale()
+    const { t } = useTranslations("leaderboards", leaderboards)
     const value =
         valueFormat === "duration"
             ? secondsToYDHMS(entry.value, 3)
@@ -50,7 +53,7 @@ export const LeaderboardEntryComponent = ({
                 <Link
                     href={entry.url}
                     target={entry.url.startsWith("/") ? undefined : "_blank"}
-                    aria-label={`View details for ${value}`}
+                    aria-label={t("entry.viewDetails", { value })}
                     className="absolute inset-0"
                 />
             )}

@@ -1,8 +1,8 @@
 import { type Metadata } from "next"
 import { notFound } from "next/navigation"
+import { LeaderboardHeading } from "~/app/leaderboards/LeaderboardHeading"
 import { baseMetadata } from "~/lib/metadata"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
 import { LeaderboardSSR } from "../../../LeaderboardSSR"
 
@@ -81,7 +81,7 @@ export default async function Page(props: DynamicParams) {
             hasPages
             external={false}
             heading={actions => (
-                <PageHeader label="Global Leaderboards" title={categoryName} actions={actions} />
+                <LeaderboardHeading kind="global" category={params.category} actions={actions} />
             )}
             entries={
                 <LeaderboardSSR

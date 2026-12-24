@@ -1,0 +1,9 @@
+{
+    "notFound.title": "Not found",
+    "notFound.description": "This page does not exist or has moved.",
+    "notFound.home": "Home",
+    "errorPage.label": "Error",
+    "errorPage.title": "Something went wrong!",
+    "errorPage.tryAgain": "Try again",
+    "errorPage.hardReload": "Hard reload"
+}

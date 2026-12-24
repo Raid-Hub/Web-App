@@ -5,10 +5,15 @@ import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { basicActivityFilter, useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
+import { useRaidTags } from "~/hooks/profile/useRaidTags"
+import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
+import { RaidTags } from "~/lib/profile/RaidTags"
+import profileRaids from "~/messages/en/profile-raids.json"
 import {
     type RaidHubInstanceForPlayer,
     type RaidHubWorldFirstEntry
@@ -18,7 +23,9 @@ import { Skeleton } from "~/shad/skeleton"
 import BigNumberStatItem from "./BigNumberStatItem"
 import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
 import RaceTagLabel from "./RaceTagLabel"
+import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
+import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 
 export default function RaidCard({
     leaderboardEntry
@@ -31,6 +38,7 @@ export default function RaidCard({
         | null
 }) {
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
+    const { t } = useTranslations("profile-raids", profileRaids)
     const { getVersionString, resprisedRaidIds, isChallengeMode, getActivityDefinition } =
         useRaidHubManifest()
 
@@ -48,7 +56,9 @@ export default function RaidCard({
         [activities]
     )
 
-    const tags = useRaidTags(activities ?? new Collection())
+    const tagChoices = useTagInstanceChoices(raidId)
+    const tags = useRaidTags(activities ?? new Collection(), tagChoices)
+    const loadouts = useInstanceLoadouts()
 
     const firstContestClear = useMemo(() => {
         if (!activityDefinition) {
@@ -99,7 +109,7 @@ export default function RaidCard({
     }, [activities, isReprisedRaid, isChallengeMode, leaderboardEntry, activityDefinition])
 
     const { fastestFullClear, averageClear } = useMemo(() => {
-        const freshFulls = activities?.filter(basicActivityFilter).filter(a => a.fresh)
+        const freshFulls = activities?.filter(RaidTags.isEligible).filter(a => a.fresh)
         const fastestFullClear = freshFulls?.size
             ? freshFulls.reduce<RaidHubInstanceForPlayer>((curr, nxt) =>
                   nxt.duration < curr.duration ? nxt : curr
@@ -147,19 +157,25 @@ export default function RaidCard({
                 <div className="absolute bottom-4 px-4">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {tags?.map(tag => (
-                            <RaidTagLabel
-                                completed={tag.activity.completed}
-                                key={tag.activity.instanceId}
-                                activityId={tag.activity.activityId}
-                                versionId={tag.activity.versionId}
-                                setActiveId={setHoveredTag}
-                                instanceId={tag.activity.instanceId}
-                                isBestPossible={tag.bestPossible}
-                                playerCount={tag.activity.playerCount}
-                                fresh={tag.activity.fresh}
-                                flawless={tag.activity.flawless}
-                                isContest={tag.activity.isContest}
-                            />
+                            <div key={tag.activity.instanceId} className="flex items-stretch">
+                                <RaidTagLabel
+                                    completed={tag.activity.completed}
+                                    activityId={tag.activity.activityId}
+                                    versionId={tag.activity.versionId}
+                                    setActiveId={setHoveredTag}
+                                    instanceId={tag.activity.instanceId}
+                                    isBestPossible={tag.bestPossible}
+                                    playerCount={tag.activity.playerCount}
+                                    fresh={tag.activity.fresh}
+                                    flawless={tag.activity.flawless}
+                                    isContest={tag.activity.isContest}
+                                />
+                                {loadouts?.[tag.activity.instanceId] && (
+                                    <RaidTagLoadoutLink
+                                        loadout={loadouts[tag.activity.instanceId]}
+                                    />
+                                )}
+                            </div>
                         ))}
                     </div>
                     <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
@@ -183,7 +199,7 @@ export default function RaidCard({
                         <BigNumberStatItem
                             displayValue={activities?.filter(a => a.player.completed).size ?? 0}
                             isLoading={isLoadingActivities}
-                            name={"Total\nClears"}
+                            name={t("card.totalClears")}
                             extraLarge={true}
                         />
                     </div>
@@ -192,31 +208,36 @@ export default function RaidCard({
                 <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
                     <BigNumberStatItem
                         displayValue={
-                            recentClear ? secondsToHMS(recentClear.duration, false) : "N/A"
+                            recentClear
+                                ? secondsToHMS(recentClear.duration, false)
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Recent"
+                        name={t("card.recent")}
                         href={recentClear ? `/pgcr/${recentClear.instanceId}` : undefined}
                     />
                     <BigNumberStatItem
                         displayValue={
                             fastestFullClear
                                 ? secondsToHMS(fastestFullClear.duration, false)
-                                : "N/A"
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Fastest"
+                        name={t("card.fastest")}
                         href={fastestFullClear ? `/pgcr/${fastestFullClear.instanceId}` : undefined}
                     />
                     <BigNumberStatItem
                         displayValue={
-                            averageClear ? secondsToHMS(averageClear.duration, false) : "N/A"
+                            averageClear
+                                ? secondsToHMS(averageClear.duration, false)
+                                : t("card.notAvailable")
                         }
                         isLoading={isLoadingActivities}
-                        name="Average"
+                        name={t("card.average")}
                         href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
                     />
                 </div>
+                {versionId === undefined && <RaidGoals />}
             </div>
         </Card>
     )

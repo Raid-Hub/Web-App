@@ -1,11 +1,15 @@
+"use client"
+
 import { type Collection } from "@discordjs/collection"
-import { PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
+import { FirstClearBanner, PGCRTeamSummary } from "~/components/pgcr/pgcr-team-summary"
 import PlayerRow from "~/components/pgcr/player-row"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import {
     formatKdRelativeToAveragePercentage,
     formatTeamSharePercentage
 } from "~/lib/pgcr/formatting"
 import { type PlayerStats } from "~/lib/pgcr/types"
+import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import { AllPgcrWeaponsWrapper } from "./pgcr-weapons"
 
@@ -23,6 +27,7 @@ interface PGCRPlayersProps {
 }
 
 export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPlayersProps) => {
+    const { t } = useTranslations("pgcr-players", players)
     const mvpPlayer = mvp ? data.players.find(p => p.playerInfo.membershipId === mvp)! : null
     const mostKills = playerMergedStats.sort((a, b) => b.kills - a.kills).firstKey()!
     const mostKillsPlayer = data.players.find(p => p.playerInfo.membershipId === mostKills)!
@@ -82,7 +87,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
 
     const teamSummaryColumns = [
         {
-            label: "Kills",
+            label: t("summary.kills"),
             teamValue: totals.kills.toLocaleString(),
             leaders: [
                 {
@@ -93,7 +98,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             ]
         },
         {
-            label: "Deaths",
+            label: t("summary.deaths"),
             teamValue: totals.deaths.toLocaleString(),
             leaders: [
                 {
@@ -105,7 +110,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             ]
         },
         {
-            label: "Assists",
+            label: t("summary.assists"),
             teamValue: totals.assists.toLocaleString(),
             leaders: [
                 {
@@ -117,18 +122,20 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             ]
         },
         {
-            label: "K/D",
+            label: t("summary.kd"),
             teamValue: totalKd.toFixed(2),
             leaders: [
                 {
                     player: bestKDPlayer,
                     value: bestKd.toFixed(2),
-                    shareLabel: formatKdRelativeToAveragePercentage(bestKd, totalKd) ?? undefined
+                    shareLabel:
+                        formatKdRelativeToAveragePercentage(bestKd, playerMergedStats.values()) ??
+                        undefined
                 }
             ]
         },
         {
-            label: "Melee Kills",
+            label: t("summary.meleeKills"),
             teamValue: totals.meleeKills.toLocaleString(),
             leaders: [
                 {
@@ -140,7 +147,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             ]
         },
         {
-            label: "Grenade Kills",
+            label: t("summary.grenadeKills"),
             teamValue: totals.grenadeKills.toLocaleString(),
             leaders: [
                 {
@@ -153,7 +160,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             ]
         },
         {
-            label: "Super Kills",
+            label: t("summary.superKills"),
             teamValue: totals.superKills.toLocaleString(),
             leaders: [
                 {
@@ -183,12 +190,12 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             <div className="overflow-x-auto">
                 <div className="min-w-0">
                     <div className="text-subtle border-rule grid h-9 grid-cols-[minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 border-b px-3 text-xs font-semibold tracking-wider uppercase md:grid-cols-[minmax(0,1fr)_5rem_5rem_5rem_6rem_9rem] md:px-4">
-                        <span>Player</span>
-                        <span className="text-right">Kills</span>
-                        <span className="text-right">Deaths</span>
-                        <span className="hidden text-right md:block">Assists</span>
-                        <span className="hidden text-right md:block">Kill Share</span>
-                        <span className="hidden text-right md:block">Time</span>
+                        <span>{t("table.player")}</span>
+                        <span className="text-right">{t("table.kills")}</span>
+                        <span className="text-right">{t("table.deaths")}</span>
+                        <span className="hidden text-right md:block">{t("table.assists")}</span>
+                        <span className="hidden text-right md:block">{t("table.killShare")}</span>
+                        <span className="hidden text-right md:block">{t("table.time")}</span>
                     </div>
                     {sortScores.size > 12 ? (
                         <div className="max-h-[calc(12*4rem+12*1px)] overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
@@ -203,6 +210,8 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
             {data.playerCount > 1 && (
                 <PGCRTeamSummary mvp={mvpPlayer ?? undefined} columns={teamSummaryColumns} />
             )}
+
+            <FirstClearBanner players={data.players.filter(p => p.isFirstClear)} />
 
             <AllPgcrWeaponsWrapper {...totals} />
         </>

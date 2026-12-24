@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import { VisitedEntryIcon } from "~/components/home/VisitedEntryIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
@@ -15,6 +16,7 @@ import {
     type VisitedPage,
     type VisitedVisual
 } from "~/lib/storage/recentlyVisited"
+import search from "~/messages/en/search.json"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
@@ -34,6 +36,7 @@ type SearchStore = {
 const defaultRecentSearchValue: SearchStore[] = []
 
 export function SearchCommand() {
+    const { t } = useTranslations("search", search)
     const [open, setOpen] = useSearchContext()
     const { value, setValue, clearQuery, results, isLoading, debouncedQuery } = usePlayerSearch()
     const [recentResults, setRecentResults] = useLocalStorage(
@@ -80,23 +83,23 @@ export function SearchCommand() {
 
     return (
         <CommandDialog
-            title="Search for a Guardian"
-            description="Enter a Guardian's Bungie Name"
+            title={t("title")}
+            description={t("description")}
             open={open}
             onOpenChange={setOpen}
             className="md:min-w-[450px]"
             shouldFilter={false}>
             <CommandInput
-                placeholder="Enter a Guardian's Bungie Name"
+                placeholder={t("placeholder")}
                 value={value}
                 onValueChange={setValue}
                 loading={isLoading}
             />
             <CommandList className="h-100 max-h-100">
-                {!isLoading && !!debouncedQuery && <CommandEmpty>No players found</CommandEmpty>}
+                {!isLoading && !!debouncedQuery && <CommandEmpty>{t("empty")}</CommandEmpty>}
                 {!value && !!recentResults.length && (
                     <>
-                        <CommandGroup heading="Recent Searches">
+                        <CommandGroup heading={t("recentSearches")}>
                             {recentResults.map(player => (
                                 <PlayerCommandItem
                                     key={player.membershipId}
@@ -111,7 +114,7 @@ export function SearchCommand() {
                 )}
 
                 {!value && !!visitedPages.length && (
-                    <CommandGroup heading="Recently Visited">
+                    <CommandGroup heading={t("recentlyVisited")}>
                         {visitedPages.map(page => (
                             <CommandItem
                                 key={page.path}
@@ -133,7 +136,7 @@ export function SearchCommand() {
                 )}
 
                 {!!results.size && (
-                    <CommandGroup heading="Results">
+                    <CommandGroup heading={t("results")}>
                         {results.map(player => {
                             return (
                                 <PlayerCommandItem

@@ -1,8 +1,10 @@
 "use client"
 
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { cn } from "~/lib/tw"
+import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 
@@ -22,6 +24,10 @@ interface TeamSummaryColumn {
 interface PGCRTeamSummaryProps {
     mvp?: RaidHubInstancePlayerExtended
     columns: TeamSummaryColumn[]
+}
+
+interface FirstClearBannerProps {
+    players: RaidHubInstancePlayerExtended[]
 }
 
 export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
@@ -46,6 +52,7 @@ export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
 
 const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
     const { query } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
     const displayName = getBungieDisplayName(player.playerInfo, { excludeCode: true })
 
     return (
@@ -64,11 +71,39 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
             </Avatar>
             <div className="min-w-0">
                 <div className="text-tag-yellow text-xs font-semibold tracking-wider uppercase">
-                    MVP
+                    {t("badge.mvp")}
                 </div>
                 <div className="truncate text-sm font-medium">{displayName}</div>
             </div>
         </button>
+    )
+}
+
+export const FirstClearBanner = ({ players: firstClears }: FirstClearBannerProps) => {
+    const { query } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
+
+    if (!firstClears.length) return null
+
+    return (
+        <div className="border-rule bg-tag-green/10 border-t px-4 py-2">
+            <div
+                className="text-tag-green text-xs font-semibold tracking-wider uppercase"
+                title={t("badge.firstClearDescription")}>
+                {t("badge.firstClear")}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {firstClears.map(player => (
+                    <button
+                        key={player.playerInfo.membershipId}
+                        type="button"
+                        onClick={() => query.set("player", player.playerInfo.membershipId)}
+                        className="max-w-full cursor-pointer truncate text-sm font-medium hover:underline">
+                        {getBungieDisplayName(player.playerInfo, { excludeCode: true })}
+                    </button>
+                ))}
+            </div>
+        </div>
     )
 }
 

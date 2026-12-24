@@ -2,6 +2,7 @@ import { Github, Mail, Twitter } from "lucide-react"
 import Link from "next/link"
 import { DiscordIcon } from "~/components/icons/DiscordIcon"
 import { KofiIcon } from "~/components/icons/Kofi"
+import { FooterCredits, FooterLegalLinks } from "./FooterText"
 
 let version = "unknown"
 switch (process.env.APP_ENV) {
@@ -48,12 +49,7 @@ export default function Footer() {
             id="footer"
             className="bg-background border-line h-footer text-subtle mt-auto flex min-w-full justify-between overflow-hidden border-t p-2 text-sm">
             <div className="flex h-full flex-col items-start justify-between">
-                <p>
-                    Developed by{" "}
-                    <Link href={`/newo`} className="font-extrabold uppercase">
-                        {"Newo"}
-                    </Link>
-                </p>
+                <FooterCredits />
                 <p>
                     RaidHub <span className="text-muted-foreground">{version}</span>
                 </p>
@@ -71,11 +67,7 @@ export default function Footer() {
                         </Link>
                     ))}
                 </div>
-                <div className="flex items-center justify-center gap-2">
-                    <Link href="/faq">FAQ</Link>
-                    <Link href="/privacy">Privacy</Link>
-                    <Link href="/terms">Terms</Link>
-                </div>
+                <FooterLegalLinks />
             </div>
         </footer>
     )
