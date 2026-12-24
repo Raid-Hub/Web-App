@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import banners from "~/messages/en/banners.json"

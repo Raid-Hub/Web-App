@@ -9,6 +9,8 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Stops next dev writing AGENTS.md into the repo; CLAUDE.md is the agent guide here.
+    agentRules: false,
     serverExternalPackages: ["supports-color"],
     outputFileTracingIncludes: {
         "/**/*": ["./node_modules/.prisma/client/query_compiler_bg.wasm"]

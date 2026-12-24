@@ -10,19 +10,19 @@
     },
     "scripts": {
         "prepare": "husky",
-        "dev": "next dev --experimental-https",
+        "dev": "next dev --webpack --experimental-https",
         "docs": "openapi-typescript https://api-docs.raidhub.io/openapi.json -o ./src/services/raidhub/openapi.d.ts --immutable-types",
         "docs:dev": "openapi-typescript http://localhost:8000/static/openapi -o ./src/services/raidhub/openapi.d.ts --immutable-types",
         "migrate:create": "prisma migrate dev --create-only",
         "migrate:drift": "prisma migrate diff --to-migrations \"./prisma/migrations\" --from-schema-datamodel \"./prisma/schema.prisma\" --exit-code",
         "studio": "prisma studio",
         "analyze": "ANALYZE=true bun build",
-        "lint": "next lint",
+        "lint": "eslint src",
         "format": "prettier --write \"src/**/*.{ts,tsx,json}\" && prisma format",
         "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\"",
         "check:vanity-slugs": "bun scripts/check-vanity-slugs.mjs",
         "check:speedrun": "bun scripts/check-speedrun.ts",
-        "build": "bun scripts/check-env.ts && bun prisma generate && next build",
+        "build": "bun scripts/check-env.ts && bun prisma generate && next build --webpack",
         "cf:build": "bun scripts/check-env.ts && bun prisma generate && opennextjs-cloudflare build",
         "cf:preview": "opennextjs-cloudflare preview",
         "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
@@ -65,7 +65,7 @@
         "framer-motion": "12.43.0",
         "katex": "^0.16.22",
         "lucide-react": "^0.511.0",
-        "next": "15.5.31",
+        "next": "16.5.3",
         "next-auth": "5.0.0-beta.32",
         "nextjs-toploader": "1.6.6",
         "postcss": "^8.5.3",
@@ -81,10 +81,10 @@
         "tailwind-merge": "^3.2.0",
         "tailwindcss": "^4.1.7",
         "uuid": "9.0.0",
-        "zod": "^3.24.4"
+        "zod": "^3.25.76"
     },
     "devDependencies": {
-        "@next/bundle-analyzer": "15.5.31",
+        "@next/bundle-analyzer": "16.5.3",
         "@opennextjs/cloudflare": "1.20.20",
         "@tanstack/react-query-devtools": "4.36",
         "@types/node": "20",
@@ -92,11 +92,9 @@
         "@types/react-dom": "19.3.0",
         "@types/react-katex": "^3.0.4",
         "@types/uuid": "9.0.2",
-        "@typescript-eslint/eslint-plugin": "6.21.0",
-        "@typescript-eslint/parser": "6.21.0",
         "bun-types": "1.3.10",
-        "eslint": "8.40.0",
-        "eslint-config-next": "15.5.31",
+        "eslint": "9.39.5",
+        "eslint-config-next": "16.5.3",
         "husky": "9.0.6",
         "openapi-typescript": "6.7.4",
         "prettier": "^3.5.3",
@@ -105,6 +103,7 @@
         "prisma": "6.19.3",
         "tw-animate-css": "^1.2.9",
         "typescript": "5.3.3",
+        "typescript-eslint": "8.77.0",
         "wrangler": "4.171.0"
     },
     "lint-staged": {
@@ -130,98 +129,6 @@
         "plugins": [
             "prettier-plugin-organize-imports",
             "prettier-plugin-tailwindcss"
-        ]
-    },
-    "eslintConfig": {
-        "parser": "@typescript-eslint/parser",
-        "parserOptions": {
-            "project": true
-        },
-        "plugins": [
-            "@typescript-eslint"
-        ],
-        "extends": [
-            "next/core-web-vitals",
-            "plugin:@typescript-eslint/recommended-type-checked",
-            "plugin:@typescript-eslint/stylistic-type-checked"
-        ],
-        "ignorePatterns": [
-            "*.d.ts"
-        ],
-        "rules": {
-            "@typescript-eslint/consistent-type-imports": [
-                "error",
-                {
-                    "prefer": "type-imports",
-                    "fixStyle": "inline-type-imports"
-                }
-            ],
-            "@typescript-eslint/no-unused-vars": [
-                "warn",
-                {
-                    "argsIgnorePattern": "^_"
-                }
-            ],
-            "@typescript-eslint/require-await": "off",
-            "@typescript-eslint/array-type": "off",
-            "@typescript-eslint/consistent-type-definitions": "off",
-            "@next/next/no-page-custom-font": "off",
-            "@typescript-eslint/unbound-method": "off",
-            "@typescript-eslint/no-unsafe-enum-comparison": "off",
-            "@typescript-eslint/no-misused-promises": "off",
-            "no-restricted-globals": [
-                "error",
-                {
-                    "name": "localStorage",
-                    "message": "Use ~/lib/storage/safeStorage instead of localStorage directly."
-                }
-            ]
-        },
-        "overrides": [
-            {
-                "files": ["src/lib/storage/**/*.ts", "src/hooks/util/useLocalStorage.ts"],
-                "rules": {
-                    "no-restricted-globals": "off"
-                }
-            },
-            {
-                "files": [
-                    "src/components/profile/**/*",
-                    "src/components/pgcr/**/*",
-                    "src/hooks/pgcr/**/*",
-                    "src/app/pgcr/**/*",
-                    "src/app/(profile)/**/*"
-                ],
-                "rules": {
-                    "no-restricted-imports": [
-                        "error",
-                        {
-                            "paths": [
-                                {
-                                    "name": "@radix-ui/react-select",
-                                    "message": "Use native <select> on profile/PGCR routes."
-                                },
-                                {
-                                    "name": "@radix-ui/react-tooltip",
-                                    "message": "Use the title attribute on profile/PGCR routes."
-                                },
-                                {
-                                    "name": "~/shad/select",
-                                    "message": "Use native <select> on profile/PGCR routes."
-                                },
-                                {
-                                    "name": "~/shad/tooltip",
-                                    "message": "Use the title attribute on profile/PGCR routes."
-                                },
-                                {
-                                    "name": "~/components/Tooltip",
-                                    "message": "Use the title attribute on profile/PGCR routes."
-                                }
-                            ]
-                        }
-                    ]
-                }
-            }
         ]
     },
     "browserslist": [

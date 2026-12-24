@@ -1,7 +1,10 @@
 "use client"
 
-import { type UseSessionOptions } from "next-auth/lib/client"
-import { SessionContext, type SessionContextValue } from "next-auth/react"
+import {
+    SessionContext,
+    type SessionContextValue,
+    type useSession as useNextAuthSession
+} from "next-auth/react"
 import { useContext, useEffect } from "react"
 
 /**
@@ -13,7 +16,7 @@ import { useContext, useEffect } from "react"
  * [Documentation](https://next-auth.js.org/getting-started/client#usesession)
  */
 export function useSession<R extends boolean>(
-    options?: UseSessionOptions<R>
+    options?: Parameters<typeof useNextAuthSession<R>>[0]
 ): SessionContextValue<R> {
     const ctx = useContext(SessionContext)
 
@@ -23,7 +26,6 @@ export function useSession<R extends boolean>(
 
     useEffect(() => {
         if (requiredAndNotLoading) {
-            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
             const url = `/api/auth/signin?${new URLSearchParams({
                 error: "SessionRequired",
                 callbackUrl: window.location.href

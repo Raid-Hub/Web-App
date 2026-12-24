@@ -2,8 +2,8 @@
 
 import { Collection } from "@discordjs/collection"
 import { CheckCircle, ChevronLeft, ChevronRight, LinkIcon, X } from "lucide-react"
-import Link from "next/link"
 import { useCallback, useEffect, useMemo } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"

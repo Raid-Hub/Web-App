@@ -1,8 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { useRef } from "react"
 import { z } from "zod"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"

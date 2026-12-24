@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useProfileErrorMessage } from "~/components/profile/ProfileError"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

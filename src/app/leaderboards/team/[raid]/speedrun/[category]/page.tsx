@@ -26,30 +26,6 @@ type DynamicParams = {
     searchParams: Promise<Record<string, string | undefined>>
 }
 
-export async function generateStaticParams() {
-    const manifest = await prefetchManifest().catch(() => null)
-    if (!manifest) return []
-
-    return Object.values(manifest.activityDefinitions)
-        .filter(d => d.isRaid && SpeedrunVariables[d.path])
-        .map(def => {
-            const data = SpeedrunVariables[def.path]
-            if (!data?.variable) {
-                return [
-                    {
-                        raid: def.path,
-                        category: "all" as const
-                    }
-                ]
-            } else {
-                return Object.keys(data.variable.values).map(key => ({
-                    raid: def.path,
-                    category: key as RTABoardCategory
-                }))
-            }
-        })
-}
-
 export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
     const params = await props.params
     const manifest = await prefetchManifest()

@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { memo, useState } from "react"
+import Link from "~/components/Link"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
 import { useLocale } from "~/components/providers/LocaleManager"

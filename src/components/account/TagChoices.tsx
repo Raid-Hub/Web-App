@@ -1,9 +1,9 @@
 "use client"
 
 import { ChevronDown } from "lucide-react"
-import Link from "next/link"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

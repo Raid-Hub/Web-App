@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"

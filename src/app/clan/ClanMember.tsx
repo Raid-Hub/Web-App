@@ -2,8 +2,8 @@
 
 import { type GroupMember } from "bungie-net-core/models"
 import Image from "next/image"
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"

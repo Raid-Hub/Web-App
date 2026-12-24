@@ -1,8 +1,8 @@
 "use client"
 
 import { AnimatePresence, m } from "framer-motion"
-import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import banners from "~/messages/en/banners.json"

@@ -13,7 +13,7 @@ export class CachedProfileBorderUnlocks implements BorderUnlockReader {
     }
 
     static invalidate(membershipId: string) {
-        revalidateTag(CachedProfileBorderUnlocks.tag(membershipId))
+        revalidateTag(CachedProfileBorderUnlocks.tag(membershipId), { expire: 0 })
     }
 
     forPlayer(membershipId: string): Promise<ProfileBorderId[]> {
