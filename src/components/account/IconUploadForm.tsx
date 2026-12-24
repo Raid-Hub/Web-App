@@ -5,7 +5,11 @@ import { useRef, useState, type ChangeEventHandler } from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
-import { PROFILE_PICTURE_TYPES, isProfilePictureType } from "~/lib/profile/ProfilePictureTypes"
+import {
+    PROFILE_PICTURE_MAX_BYTES,
+    PROFILE_PICTURE_TYPES,
+    isProfilePictureType
+} from "~/lib/profile/ProfilePictureTypes"
 import { trpc } from "~/lib/trpc"
 import account from "~/messages/en/account.json"
 import { uploadProfileIcon } from "~/services/s3/uploadProfileIcon"
@@ -74,7 +78,10 @@ const IconUploadForm = () => {
                     return
                 }
 
-                const signedURL = await createPresignedURL({ fileType: fileType })
+                const signedURL = await createPresignedURL({
+                    fileType: fileType,
+                    fileSize: data.image.size
+                })
 
                 const successfulUpload = await uploadProfileIcon(data.image, signedURL)
                 if (!successfulUpload) {
@@ -82,11 +89,9 @@ const IconUploadForm = () => {
                     return
                 }
 
-                const newIconUrl = signedURL.url + signedURL.fields.key
-
                 optimisticProfileUpdate({
                     data: {
-                        image: newIconUrl
+                        image: signedURL.publicUrl
                     },
                     destinyMembershipId: primaryProfile.destinyMembershipId
                 })
@@ -107,7 +112,7 @@ const IconUploadForm = () => {
                 setImageSrc(null)
                 return
             }
-            if (file.size > 256_000 /** 250 KB */) {
+            if (file.size > PROFILE_PICTURE_MAX_BYTES) {
                 setErr("iconTooLarge")
                 resetField("image")
                 setImageSrc(null)

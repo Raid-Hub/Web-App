@@ -16,7 +16,12 @@ const serverEnvSchema = z
         AUTH_CLIENT_ID: text,
         AUTH_REDIRECT_URI: text,
         TURSO_DATABASE_URL: text,
-        TURSO_AUTH_TOKEN: text
+        TURSO_AUTH_TOKEN: text,
+        R2_ENDPOINT: text,
+        R2_BUCKET: text,
+        R2_ACCESS_KEY_ID: text,
+        R2_SECRET_ACCESS_KEY: text,
+        R2_PUBLIC_URL: text
     })
     .superRefine((env, ctx) => {
         const mustSet = (name: keyof typeof env, message = "is required") => {
@@ -36,6 +41,10 @@ const serverEnvSchema = z
         if (env.APP_ENV !== "local") {
             mustSet("TURSO_DATABASE_URL", "is required unless APP_ENV is local")
             mustSet("TURSO_AUTH_TOKEN", "is required unless APP_ENV is local")
+            mustSet("R2_ENDPOINT", "is required unless APP_ENV is local")
+            mustSet("R2_BUCKET", "is required unless APP_ENV is local")
+            mustSet("R2_ACCESS_KEY_ID", "is required unless APP_ENV is local")
+            mustSet("R2_SECRET_ACCESS_KEY", "is required unless APP_ENV is local")
         }
     })
 
