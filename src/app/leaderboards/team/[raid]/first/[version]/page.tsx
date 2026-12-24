@@ -5,8 +5,8 @@ import { findPantheonVersionByPath } from "~/lib/manifest/pantheon"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type RaidHubManifestResponse } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../../Leaderboard"
+import { LeaderboardHeading } from "../../../../LeaderboardHeading"
 
 export const dynamicParams = true
 export const revalidate = 900
@@ -113,14 +113,11 @@ export default async function Page(props: DynamicParams) {
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label={isPantheon ? activity.name : "First Completion Leaderboards"}
-                    title={isPantheon ? version.name : "First Completions Leaderboard"}
-                    description={
-                        isPantheon
-                            ? "First Completions Leaderboard"
-                            : `${version.name} ${activity.name}`
-                    }
+                <LeaderboardHeading
+                    kind="firstCompletions"
+                    activityName={activity.name}
+                    versionName={version.name}
+                    isPantheon={isPantheon}
                     actions={actions}
                 />
             )}

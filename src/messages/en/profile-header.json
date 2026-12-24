@@ -1,0 +1,14 @@
+{
+    "avatarAlt": "profile picture",
+    "privateTitle": "The owner of this profile has chosen to keep their activity history private.",
+    "privateLabel": "Private profile",
+    "links.label": "Profile links",
+    "links.social": "{label}: {name}",
+    "ranks.wfrScore": "WFR Score",
+    "ranks.fullClears": "Full Clears",
+    "ranks.speedRank": "Speed Rank",
+    "ranks.sherpas": "Sherpas",
+    "ranks.inRaidTime": "In Raid Time",
+    "ranks.unranked": "Unranked",
+    "ranks.rank": "Rank {rank}"
+}

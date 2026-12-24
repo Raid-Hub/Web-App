@@ -1,5 +1,7 @@
 import { type DestinyManifestLanguage } from "bungie-net-core/manifest"
+import { SiteLanguages, type TranslatedSiteLanguage } from "~/lib/i18n/siteLanguages"
 import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
+import { PbGoals, type GoalFireteamSize, type GoalTier } from "~/lib/profile/pbGoals"
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
 export const DOT_KINDS = ["success", "fail", "flawless", "taxi", "blacklisted"] as const
@@ -7,14 +9,6 @@ export type DotKind = (typeof DOT_KINDS)[number]
 
 export const THEME_IDS = ["default", "midnight", "forest", "crimson", "mono"] as const
 export type ThemeId = (typeof THEME_IDS)[number]
-
-export const THEME_LABELS: Record<ThemeId, string> = {
-    default: "RaidHub",
-    midnight: "Midnight",
-    forest: "Forest",
-    crimson: "Crimson",
-    mono: "Mono"
-}
 
 export const MANIFEST_LANGUAGES = [
     "en",
@@ -51,8 +45,17 @@ export const MANIFEST_LANGUAGE_LABELS: Record<(typeof MANIFEST_LANGUAGES)[number
 export type Appearance = {
     dotColors: Partial<Record<DotKind, string>>
     theme: ThemeId
+    raidOrder: readonly number[]
     /** null follows the browser's language. */
     manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
+    /** Language of the site's own text; null is English. Independent of manifestLanguage. */
+    siteLanguage: TranslatedSiteLanguage | null
+    /** Classic tab shows one condensed card per raid instead of the full cards. */
+    profileCompact: boolean
+    /** Profile pages use nearly the whole viewport width instead of the centered column. */
+    profileFullWidth: boolean
+    /** Target clear times in seconds, keyed by PbGoals.key(raidId, tier, fireteam size). */
+    pbGoals: Readonly<Record<string, number>>
 }
 
 export const APPEARANCE_CHANGED_EVENT = "raidhub:appearance-changed"
@@ -74,7 +77,12 @@ export class AppearanceSettings {
     static readonly defaults: Appearance = {
         dotColors: {},
         theme: "default",
-        manifestLanguage: null
+        manifestLanguage: null,
+        siteLanguage: null,
+        raidOrder: [],
+        profileCompact: false,
+        profileFullWidth: false,
+        pbGoals: {}
     }
 
     /** Runs in the document head before first paint so a saved theme never flashes the default. */
@@ -98,7 +106,16 @@ export class AppearanceSettings {
             return AppearanceSettings.defaults
         }
         if (!parsed || typeof parsed !== "object") return AppearanceSettings.defaults
-        const { dotColors, theme, manifestLanguage } = parsed as Record<string, unknown>
+        const {
+            dotColors,
+            theme,
+            manifestLanguage,
+            siteLanguage,
+            raidOrder,
+            profileCompact,
+            profileFullWidth,
+            pbGoals
+        } = parsed as Record<string, unknown>
 
         const colors: Partial<Record<DotKind, string>> = {}
         if (dotColors && typeof dotColors === "object") {
@@ -110,7 +127,14 @@ export class AppearanceSettings {
         return {
             dotColors: colors,
             theme: THEME_IDS.find(id => id === theme) ?? "default",
-            manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null
+            manifestLanguage: MANIFEST_LANGUAGES.find(id => id === manifestLanguage) ?? null,
+            siteLanguage: SiteLanguages.parse(siteLanguage),
+            raidOrder: Array.isArray(raidOrder)
+                ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
+                : [],
+            profileCompact: profileCompact === true,
+            profileFullWidth: profileFullWidth === true,
+            pbGoals: PbGoals.parse(pbGoals)
         }
     }
 
@@ -136,6 +160,8 @@ export class AppearanceSettings {
             else root.style.removeProperty(`--dot-${kind}`)
         }
         root.dataset.theme = settings.theme
+        if (settings.profileFullWidth) root.dataset.profileWidth = "full"
+        else delete root.dataset.profileWidth
     }
 
     static withDotColor(settings: Appearance, kind: DotKind, color: string): Appearance {
@@ -146,5 +172,34 @@ export class AppearanceSettings {
     static withoutDotColor(settings: Appearance, kind: DotKind): Appearance {
         const rest = Object.entries(settings.dotColors).filter(([key]) => key !== kind)
         return { ...settings, dotColors: Object.fromEntries(rest) }
+    }
+
+    static withRaidOrder(settings: Appearance, raidOrder: readonly number[]): Appearance {
+        return { ...settings, raidOrder }
+    }
+
+    static withPbGoal(
+        settings: Appearance,
+        raidId: number,
+        tier: GoalTier,
+        size: GoalFireteamSize,
+        seconds: number
+    ): Appearance {
+        const pbGoals = PbGoals.parse({
+            ...settings.pbGoals,
+            [PbGoals.key(raidId, tier, size)]: seconds
+        })
+        return { ...settings, pbGoals }
+    }
+
+    static withoutPbGoal(
+        settings: Appearance,
+        raidId: number,
+        tier: GoalTier,
+        size: GoalFireteamSize
+    ): Appearance {
+        const key = PbGoals.key(raidId, tier, size)
+        const rest = Object.entries(settings.pbGoals).filter(([existing]) => existing !== key)
+        return { ...settings, pbGoals: Object.fromEntries(rest) }
     }
 }

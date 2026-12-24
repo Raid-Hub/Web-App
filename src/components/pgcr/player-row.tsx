@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useMemo } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -9,10 +10,10 @@ import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } fro
 import { getActivityParticipationPercentage } from "~/lib/pgcr/formatting"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
 import { Avatar, AvatarFallback, AvatarImage } from "~/shad/avatar"
 import { CardBanner } from "~/shad/card"
-import { PlayerBadge } from "./player-badge"
 
 const statClassName = "text-right text-sm font-semibold tabular-nums md:text-base"
 
@@ -21,7 +22,8 @@ interface PlayerRowProps {
 }
 
 export default function PlayerRow({ player }: PlayerRowProps) {
-    const { data, playerStatsMerged, mvp, query } = usePGCRContext()
+    const { data, playerStatsMerged, query } = usePGCRContext()
+    const { t } = useTranslations("pgcr-players", players)
 
     const stats = playerStatsMerged.get(player.playerInfo.membershipId)!
     const teamKills = useMemo(
@@ -106,7 +108,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
 
                 <Link
                     href={`/profile/${player.playerInfo.membershipId}`}
-                    title={`View ${displayName}'s profile`}
+                    title={t("row.viewProfile", { name: displayName })}
                     onClick={e => e.stopPropagation()}
                     className={cn(
                         "min-w-0 truncate text-lg font-medium max-md:pointer-events-none md:hover:underline",
@@ -114,12 +116,6 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                     )}>
                     {displayName}
                 </Link>
-
-                <span className="hidden shrink-0 items-center gap-2 md:flex">
-                    {mvp === player.playerInfo.membershipId && <PlayerBadge variant="mvp" />}
-                    {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                    {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
-                </span>
             </div>
             <span className={cn(statClassName, !player.completed && "text-subtle")}>
                 {stats.kills.toLocaleString()}
@@ -137,7 +133,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
             </span>
             <span
                 className={cn(statClassName, "hidden md:block", !player.completed && "text-subtle")}
-                title="(Kills + assists) / team kills. Participation rate, not a share that sums to 100%.">
+                title={t("row.killShareTitle")}>
                 {killSharePct.toFixed(1)}%
             </span>
             <span
@@ -147,8 +143,8 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                 )}
                 title={
                     activityPercentage != null
-                        ? `Present for ${activityPercentage}% of the activity`
-                        : "Time played may be capped; participation percentage unavailable"
+                        ? t("row.presentFor", { percent: activityPercentage })
+                        : t("row.timeCapped")
                 }>
                 <span className={cn(statClassName, "block text-sm md:text-base")}>
                     {secondsToHMS(timePlayed, false)}

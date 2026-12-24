@@ -4,6 +4,9 @@ import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import type { SiteLanguage } from "~/lib/i18n/siteLanguages"
+import type { Translator } from "~/lib/i18n/translator"
 import {
     PANTHEON_COMMUNITY_RACE_VERSION_ID,
     PANTHEON_V2_FULL_VERSION_IDS
@@ -11,6 +14,7 @@ import {
 import { getSpeedrunBoardPath } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunRaidAliases, SpeedrunVariables } from "~/lib/speedrun/speedrun-com-mappings"
 import { cn } from "~/lib/tw"
+import home from "~/messages/en/home.json"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
 import { Card, CardArt, CardArtCaption } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
@@ -87,10 +91,10 @@ export const Buckets = () => {
     )
 }
 
-function formatReleaseDate(iso: string | null | undefined): string | null {
+function formatReleaseDate(iso: string | null | undefined, language: SiteLanguage): string | null {
     if (!iso) return null
 
-    return new Date(iso).toLocaleDateString("en-US", {
+    return new Date(iso).toLocaleDateString(language === "en" ? "en-US" : language, {
         month: "long",
         day: "numeric",
         year: "numeric"
@@ -114,7 +118,8 @@ function SplashHeader({
     expanded: boolean
     onToggle: () => void
 }) {
-    const formattedReleaseDate = formatReleaseDate(releaseDate)
+    const { language } = useTranslations("home", home)
+    const formattedReleaseDate = formatReleaseDate(releaseDate, language)
 
     return (
         <CardArt className={cn("cursor-pointer md:cursor-default", className)} onClick={onToggle}>
@@ -183,11 +188,12 @@ function SplitLinkSection({
 }
 
 function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
+    const { t } = useTranslations("home", home)
     const { resprisedRaidIds, getVersionsForActivity } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
     const sections = useMemo(
-        () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity),
-        [raid, resprisedRaidIds, getVersionsForActivity]
+        () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity, t),
+        [raid, resprisedRaidIds, getVersionsForActivity, t]
     )
 
     return (
@@ -215,12 +221,6 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     )
 }
 
-const PANTHEON_COMMUNITY_RACE_LINK: LinkItem = {
-    href: "/leaderboards/team/custom/pantheon-community-race",
-    label: "Gauntlet Race",
-    accent: "gold"
-}
-
 function PantheonCard({
     activityId,
     versions,
@@ -232,10 +232,12 @@ function PantheonCard({
     includeCommunityRace?: boolean
     wide?: boolean
 }) {
+    const { t } = useTranslations("home", home)
     const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
     const title =
-        (activityId != null ? getActivityDefinition(activityId)?.name : null) ?? "The Pantheon"
+        (activityId != null ? getActivityDefinition(activityId)?.name : null) ??
+        t("raids.pantheonTitle")
     const releaseDate = activityId != null ? getActivityDefinition(activityId)?.releaseDate : null
 
     const versionGroups = useMemo(() => {
@@ -250,11 +252,17 @@ function PantheonCard({
 
         const groups: LinkSection[] = [
             {
-                title: "First Completions",
+                title: t("raids.firstCompletions"),
                 links: [
                     ...(includeCommunityRace &&
                     allEntries.some(e => e.version === PANTHEON_COMMUNITY_RACE_VERSION_ID)
-                        ? [PANTHEON_COMMUNITY_RACE_LINK]
+                        ? [
+                              {
+                                  href: "/leaderboards/team/custom/pantheon-community-race",
+                                  label: t("raids.gauntletRace"),
+                                  accent: "gold" as const
+                              }
+                          ]
                         : []),
                     ...entries.map(e => ({
                         href: `/leaderboards/team/pantheon/first/${e.path}`,
@@ -263,7 +271,7 @@ function PantheonCard({
                 ]
             },
             {
-                title: "Full Clears",
+                title: t("raids.fullClears"),
                 links: entries.map(e => ({
                     href: `/leaderboards/individual/pantheon/${e.path}/freshClears`,
                     label: e.name
@@ -272,7 +280,7 @@ function PantheonCard({
         ]
 
         return groups.filter(group => group.links.length > 0)
-    }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace])
+    }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace, t])
 
     return (
         <Card className={cn("gap-0", wide && "md:col-span-full md:flex-row")}>
@@ -309,11 +317,16 @@ function buildRaidSections(
     resprisedRaidIds: readonly number[],
     getVersionsForActivity: (
         activityId: number
-    ) => readonly { id: number; path: string; name: string; isChallengeMode: boolean }[]
+    ) => readonly { id: number; path: string; name: string; isChallengeMode: boolean }[],
+    t: Translator<typeof home>["text"]
 ): LinkSection[] {
     const path = raid.path
     const team: LinkItem[] = [
-        { href: `/leaderboards/team/${path}/worldfirst`, label: "World First", accent: "gold" }
+        {
+            href: `/leaderboards/team/${path}/worldfirst`,
+            label: t("raids.worldFirst"),
+            accent: "gold"
+        }
     ]
 
     const speedrun: LinkItem[] = []
@@ -328,7 +341,7 @@ function buildRaidSections(
     } else if (mapping) {
         speedrun.push({
             href: getSpeedrunBoardPath(path, "all"),
-            label: "Any %"
+            label: t("raids.anyPercent")
         })
     }
 
@@ -343,19 +356,21 @@ function buildRaidSections(
     for (const version of miscBoards) {
         team.push({
             href: `/leaderboards/team/${path}/first/${version.path}`,
-            label: `First ${version.name.replace("Standard", "Normal Contest")}`
+            label: t("raids.firstVersion", {
+                version: version.name.replace("Standard", t("raids.normalContest"))
+            })
         })
     }
 
     const individual: LinkItem[] = [
-        { href: `/leaderboards/individual/${path}/freshClears`, label: "Full Clears" },
-        { href: `/leaderboards/individual/${path}/clears`, label: "Any Clears" },
-        { href: `/leaderboards/individual/${path}/sherpas`, label: "Sherpas" }
+        { href: `/leaderboards/individual/${path}/freshClears`, label: t("raids.fullClears") },
+        { href: `/leaderboards/individual/${path}/clears`, label: t("raids.anyClears") },
+        { href: `/leaderboards/individual/${path}/sherpas`, label: t("raids.sherpas") }
     ]
 
     return [
-        { title: "Team", links: team },
-        ...(speedrun.length > 0 ? [{ title: "Speedrun", links: speedrun }] : []),
-        { title: "Individual", links: individual }
+        { title: t("raids.team"), links: team },
+        ...(speedrun.length > 0 ? [{ title: t("raids.speedrun"), links: speedrun }] : []),
+        { title: t("raids.individual"), links: individual }
     ]
 }

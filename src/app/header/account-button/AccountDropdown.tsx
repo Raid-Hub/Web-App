@@ -2,7 +2,9 @@
 
 import { m, type Variants } from "framer-motion"
 import { signIn, signOut } from "next-auth/react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
+import accountMenu from "~/messages/en/account-menu.json"
 import { DropdownButton, DropdownLink } from "./DropdownItem"
 
 const variants = {
@@ -24,6 +26,7 @@ const variants = {
 } satisfies Variants
 
 export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
+    const { t } = useTranslations("account-menu", accountMenu)
     const { data: sessionData, status } = useSession()
 
     const animate: keyof typeof variants = props.isDropdownOpen ? "open" : "closed"
@@ -46,14 +49,13 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                                 <div className="text-lg font-semibold">{sessionData.user.name}</div>
                             )}
                             <div className="text-muted-foreground text-sm">
-                                {primaryProfile?.destinyMembershipId ??
-                                    "No linked Destiny Accounts"}
+                                {primaryProfile?.destinyMembershipId ?? t("noLinkedAccounts")}
                             </div>
                         </div>
                         <hr />
                         {primaryProfile && (
                             <DropdownLink
-                                title="View Profile"
+                                title={t("viewProfile")}
                                 href={
                                     primaryProfile.vanity
                                         ? `/${primaryProfile.vanity}`
@@ -61,17 +63,17 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                                 }
                             />
                         )}
-                        <DropdownLink title="Manage Account" href="/account" />
+                        <DropdownLink title={t("manageAccount")} href="/account" />
                         {sessionData.user.role === "ADMIN" && (
-                            <DropdownLink title="Admin Panel" href="/admin" />
+                            <DropdownLink title={t("adminPanel")} href="/admin" />
                         )}
                         <DropdownButton
-                            title="Log Out"
+                            title={t("logOut")}
                             onClick={() => signOut({ callbackUrl: "/" })}
                         />
                     </>
                 ) : status === "unauthenticated" ? (
-                    <DropdownButton title="Log In" onClick={() => signIn("bungie")} />
+                    <DropdownButton title={t("logIn")} onClick={() => signIn("bungie")} />
                 ) : null}
             </div>
         </m.div>

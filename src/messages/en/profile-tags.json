@@ -1,0 +1,20 @@
+{
+    "checkpoint": "Checkpoint",
+    "solo": "Solo",
+    "duo": "Duo",
+    "trio": "Trio",
+    "challenge": "Challenge",
+    "dayOne": "Day One",
+    "gauntletRace": "Gauntlet Race",
+    "contest": "Contest",
+    "weekOne": "Week One",
+    "master": "Master",
+    "prestige": "Prestige",
+    "flawless": "Flawless",
+    "abilitiesOnly": "Abilities Only",
+    "fresh": "Full",
+    "guidedGames": "Guided Games",
+    "allFeats": "Max Feats",
+    "wishWall": "Wish Wall",
+    "withRank": "{label} #{rank}"
+}

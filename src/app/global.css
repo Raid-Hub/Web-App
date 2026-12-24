@@ -213,21 +213,29 @@ html body[data-scroll-locked] {
     --site-gradient: linear-gradient(135deg, #01031a 0%, #020b24 48%, #010a1c 100%);
     --raidhub: #a5d8ff;
     --logo: #4aa3ff;
+    --tag-orange: #1d6fd1;
+    --tag-orange-foreground: #ffffff;
 }
 [data-theme="forest"] {
     --site-gradient: linear-gradient(135deg, #010a05 0%, #03140a 48%, #020d06 100%);
     --raidhub: #b8f0c8;
     --logo: #3fc47a;
+    --tag-orange: #3fc47a;
+    --tag-orange-foreground: #04130a;
 }
 [data-theme="crimson"] {
     --site-gradient: linear-gradient(135deg, #14010a 0%, #240108 48%, #170205 100%);
     --raidhub: #ffb4bf;
     --logo: #f0475f;
+    --tag-orange: #c8283f;
+    --tag-orange-foreground: #ffffff;
 }
 [data-theme="mono"] {
     --site-gradient: linear-gradient(135deg, #050505 0%, #111111 48%, #0a0a0a 100%);
     --raidhub: #e4e4e7;
     --logo: #d4d4d8;
+    --tag-orange: #d4d4d8;
+    --tag-orange-foreground: #111111;
 }
 
 /* colors for profile ranks */

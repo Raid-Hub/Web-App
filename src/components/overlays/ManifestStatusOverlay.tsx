@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useTimeout } from "~/hooks/util/useTimeout"
+import banners from "~/messages/en/banners.json"
 import { Alert } from "~/shad/alert"
 
 export const ManifestStatusOverlay = (
@@ -17,6 +19,7 @@ export const ManifestStatusOverlay = (
               error: Error | Error[] | AggregateError
           }
 ) => {
+    const { t, rich } = useTranslations("banners", banners)
     const [isErrorHidden, setIsErrorHidden] = useState(false)
 
     useEffect(() => {
@@ -51,8 +54,8 @@ export const ManifestStatusOverlay = (
                 !isErrorHidden && (
                     <Overlay>
                         <Alert variant="error" className="block">
-                            <b>Error</b>: Fail to load Bungie.net manifest:{" "}
-                            <i>{props.error.message}</i>
+                            <b>{t("manifestStatus.errorLabel")}</b>:{" "}
+                            {t("manifestStatus.bungieFailed")} <i>{props.error.message}</i>
                         </Alert>
                     </Overlay>
                 )
@@ -63,7 +66,8 @@ export const ManifestStatusOverlay = (
                     <Overlay>
                         <Alert variant="error" className="block">
                             <div className="mb-4">
-                                <b>Error:</b> Failed to save manifest definitions:{" "}
+                                <b>{t("manifestStatus.errorLabel")}:</b>{" "}
+                                {t("manifestStatus.saveFailed")}{" "}
                                 {props.error instanceof AggregateError ? (
                                     <ul>
                                         {props.error.errors.slice(0, 3).map((e, idx) => (
@@ -83,16 +87,17 @@ export const ManifestStatusOverlay = (
                                 )}
                             </div>
                             <div>
-                                Please try refreshing the page. If that does not work, please
-                                contact us at{" "}
-                                <Link
-                                    href="https://discord.raidhub.io"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-hyperlink">
-                                    discord.raidhub.io
-                                </Link>
-                                .
+                                {rich("manifestStatus.contact", {
+                                    link: (
+                                        <Link
+                                            href="https://discord.raidhub.io"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-hyperlink">
+                                            discord.raidhub.io
+                                        </Link>
+                                    )
+                                })}
                             </div>
                         </Alert>
                     </Overlay>

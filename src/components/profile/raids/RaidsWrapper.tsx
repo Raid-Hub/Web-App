@@ -2,13 +2,18 @@
 
 import { Collection } from "@discordjs/collection"
 import { RefreshCw } from "lucide-react"
-import { useCallback, useMemo, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
+import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
+import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
+import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import profileRaids from "~/messages/en/profile-raids.json"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
@@ -25,39 +30,26 @@ import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
 import { RaidCardContext } from "./RaidCardContext"
+import { RaidReorderBar } from "./RaidReorderBar"
 import { Teammates } from "./Teammates"
 import RaidCard from "./card/RaidCard"
+import { RaidCompactCard } from "./card/RaidCompactCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
 
 type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
 
 export const RaidsWrapper = () => {
-    const { destinyMembershipId, destinyMembershipType, ready } = usePageProps<ProfileProps>()
+    const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
+    const { t } = useTranslations("profile-raids", profileRaids)
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
         membershipId: destinyMembershipId
     })
 
-    const destinyMemberships = useMemo(
-        () =>
-            membershipsData?.profiles.map(p => ({
-                destinyMembershipId: p.membershipId,
-                membershipType: p.membershipType
-            })) ?? [
-                // Fallback to the only current profile if the linked profiles are not yet fetched
-                {
-                    destinyMembershipId: destinyMembershipId,
-                    membershipType: destinyMembershipType
-                }
-            ],
-        [membershipsData, destinyMembershipId, destinyMembershipType]
-    )
-
-    // Memoize the membership IDs for the players queries, otherwise the queries will re-render
-    // every time the component re-renders
+    // Memoized because the player queries re-render on every new array
     const membershipIds = useMemo(
-        () => destinyMemberships.map(dm => dm.destinyMembershipId),
-        [destinyMemberships]
+        () => LinkedAccounts.historyIds(membershipsData?.profiles, destinyMembershipId),
+        [membershipsData, destinyMembershipId]
     )
 
     const {
@@ -76,7 +68,30 @@ export const RaidsWrapper = () => {
         refresh: refreshActivities
     } = useRaidHubActivities(membershipIds)
 
-    const { listedRaidIds, pantheonIds } = useRaidHubManifest()
+    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+
+    const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
+    const [isReordering, setIsReordering] = useState(false)
+
+    const [isCompact, setIsCompact] = useState(false)
+
+    useEffect(() => {
+        setStoredRaidOrder(AppearanceSettings.read().raidOrder)
+        const syncCompact = () => setIsCompact(AppearanceSettings.read().profileCompact)
+        syncCompact()
+        window.addEventListener(APPEARANCE_CHANGED_EVENT, syncCompact)
+        return () => window.removeEventListener(APPEARANCE_CHANGED_EVENT, syncCompact)
+    }, [])
+
+    const orderedRaidIds = useMemo(
+        () => RaidOrder.apply(listedRaidIds, storedRaidOrder),
+        [listedRaidIds, storedRaidOrder]
+    )
+
+    const saveRaidOrder = useCallback((order: readonly number[]) => {
+        setStoredRaidOrder(order)
+        AppearanceSettings.write(AppearanceSettings.withRaidOrder(AppearanceSettings.read(), order))
+    }, [])
 
     const leaderboardEntriesByRaid = useMemo(() => {
         const raidToData = new Collection<number, RaidHubWorldFirstEntry | null>(
@@ -156,18 +171,53 @@ export const RaidsWrapper = () => {
         switch (tab) {
             case "classic":
                 return (
-                    <section className="relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
-                        {listedRaidIds.map(raidId => (
-                            <RaidCardContext
-                                key={raidId}
-                                activities={activitiesByRaid?.get(raidId)}
-                                isLoadingActivities={isLoadingActivities || !areMembershipsFetched}
-                                raidId={raidId}>
-                                <RaidCard
-                                    leaderboardEntry={leaderboardEntriesByRaid?.get(raidId) ?? null}
-                                />
-                            </RaidCardContext>
-                        ))}
+                    <section
+                        className={
+                            isCompact
+                                ? "relative grid w-full grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                                : "relative grid w-full grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] items-start gap-4 max-md:grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]"
+                        }>
+                        {orderedRaidIds.map((raidId, index) => {
+                            const card = (
+                                <RaidCardContext
+                                    activities={activitiesByRaid?.get(raidId)}
+                                    isLoadingActivities={
+                                        isLoadingActivities || !areMembershipsFetched
+                                    }
+                                    raidId={raidId}>
+                                    {isCompact ? (
+                                        <RaidCompactCard />
+                                    ) : (
+                                        <RaidCard
+                                            leaderboardEntry={
+                                                leaderboardEntriesByRaid?.get(raidId) ?? null
+                                            }
+                                        />
+                                    )}
+                                </RaidCardContext>
+                            )
+                            if (!isReordering) return <Fragment key={raidId}>{card}</Fragment>
+                            return (
+                                <div key={raidId} className="grid gap-2">
+                                    <RaidReorderBar
+                                        name={getActivityDefinition(raidId)?.name ?? `${raidId}`}
+                                        isFirst={index === 0}
+                                        isLast={index === orderedRaidIds.length - 1}
+                                        onMove={direction =>
+                                            saveRaidOrder(
+                                                RaidOrder.move(
+                                                    listedRaidIds,
+                                                    storedRaidOrder,
+                                                    raidId,
+                                                    direction
+                                                )
+                                            )
+                                        }
+                                    />
+                                    {card}
+                                </div>
+                            )
+                        })}
                     </section>
                 )
             case "pantheon":
@@ -198,6 +248,12 @@ export const RaidsWrapper = () => {
         }
     }, [
         tab,
+        isCompact,
+        orderedRaidIds,
+        isReordering,
+        storedRaidOrder,
+        saveRaidOrder,
+        getActivityDefinition,
         listedRaidIds,
         pantheonIds,
         isLoadingActivities,
@@ -225,17 +281,48 @@ export const RaidsWrapper = () => {
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
-                    <TabsList className="w-auto border-b-0">
-                        <TabsTrigger value="classic">Classic</TabsTrigger>
-                        <TabsTrigger value="pantheon">Pantheon</TabsTrigger>
-                        <TabsTrigger value="history">History</TabsTrigger>
-                        <TabsTrigger value="teammates">Teammates</TabsTrigger>
-                        <TabsTrigger value="finder">Finder</TabsTrigger>
+                    <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
+                        <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
+                        <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
+                        <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
+                        <TabsTrigger value="teammates">{t("tabs.teammates")}</TabsTrigger>
+                        <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
                     </TabsList>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                        {tab === "classic" && (
+                            <>
+                                {storedRaidOrder.length > 0 && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => saveRaidOrder([])}>
+                                        {t("toolbar.resetOrder")}
+                                    </Button>
+                                )}
+                                <Button
+                                    variant={isCompact ? "secondary" : "ghost"}
+                                    size="sm"
+                                    aria-pressed={isCompact}
+                                    onClick={() =>
+                                        AppearanceSettings.write({
+                                            ...AppearanceSettings.read(),
+                                            profileCompact: !isCompact
+                                        })
+                                    }>
+                                    {t("toolbar.compact")}
+                                </Button>
+                                <Button
+                                    variant={isReordering ? "secondary" : "ghost"}
+                                    size="sm"
+                                    aria-pressed={isReordering}
+                                    onClick={() => setIsReordering(value => !value)}>
+                                    {isReordering ? t("toolbar.done") : t("toolbar.reorder")}
+                                </Button>
+                            </>
+                        )}
                         {(tab === "classic" || tab === "pantheon") && (
                             <>
-                                <ToolbarItem label="Filter">
+                                <ToolbarItem label={t("toolbar.filter")}>
                                     <FilterSelect />
                                 </ToolbarItem>
                             </>
@@ -244,8 +331,8 @@ export const RaidsWrapper = () => {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Refresh"
-                                title="Refresh"
+                                aria-label={t("toolbar.refresh")}
+                                title={t("toolbar.refresh")}
                                 disabled={isLoadingMainData}
                                 onClick={() => {
                                     refetchPlayers()

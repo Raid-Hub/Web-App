@@ -1,0 +1,21 @@
+{
+    "status.cleared": "Actividad completada",
+    "status.notCleared": "Actividad no completada",
+    "status.checkpointUnknown": "Puede que esta actividad se haya iniciado desde un punto de control",
+    "status.checkpoint": "Esta actividad se inició desde un punto de control",
+    "status.blacklisted": "Esta instancia está en la lista negra y no aparece en las tablas de clasificación ni como etiqueta en los perfiles de los participantes",
+    "badge.contest": "Concurso",
+    "badge.adventure": "Aventura",
+    "players.badge": "{count} jugadores",
+    "players.completed": "{completed} de {total} jugadores completaron la actividad",
+    "timeRange": "Inicio: {started} · Fin: {ended}",
+    "tag.solo": "Solo",
+    "tag.duo": "Dúo",
+    "tag.trio": "Trío",
+    "tag.flawless": "Impecable",
+    "tag.allFeats": "Proezas al máximo",
+    "tag.challenge": "Desafío",
+    "tag.dayOne": "Día uno",
+    "tag.gauntletRace": "Carrera Gauntlet",
+    "tag.contest": "Concurso"
+}
