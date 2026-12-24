@@ -18,7 +18,7 @@ export const updateUser = protectedProcedure
         const { image } = input.data
         if (
             typeof image === "string" &&
-            !(await ProfilePictureStorage.fromEnv().isUploadOf(ctx.session.user.id, image))
+            !ProfilePictureStorage.fromEnv().isUploadOf(ctx.session.user.id, image)
         ) {
             throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid profile picture." })
         }
