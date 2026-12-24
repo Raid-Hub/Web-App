@@ -1,3 +1,5 @@
+import { type Translator } from "~/lib/i18n/translator"
+import type messages from "~/messages/en/recently-visited.json"
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
 export type VisitedKind = "player" | "activity" | "clan" | "multi" | "board" | "stats"
@@ -49,12 +51,21 @@ export class RecentlyVisited {
         return page.path.startsWith("/leaderboards/individual/global/") ? `Global ${title}` : title
     }
 
-    static activityDetail(visual: ActivityVisual, locale: string): string {
-        const players = `${visual.playerCount} ${visual.playerCount === 1 ? "player" : "players"}`
+    static activityDetail(
+        visual: ActivityVisual,
+        locale: string,
+        t: Translator<typeof messages>["text"]
+    ): string {
+        const players =
+            visual.playerCount === 1
+                ? t("onePlayer")
+                : t("manyPlayers", { count: visual.playerCount })
         const date = new Date(visual.dateCompleted).toLocaleDateString(locale, {
             dateStyle: "medium"
         })
-        return [visual.completed ? "Cleared" : "Attempt", players, date].join(" · ")
+        return [t(visual.completed ? "activityCleared" : "activityAttempt"), players, date].join(
+            " · "
+        )
     }
 
     static merge(previous: readonly VisitedPage[], visit: VisitedPage): VisitedPage[] {

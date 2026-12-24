@@ -63,7 +63,7 @@ export const HomeRecentlyVisited = () => {
                                     {RecentlyVisited.displayTitle(page)}
                                     {visual?.type === "activity" && (
                                         <span className="text-subtle block text-xs">
-                                            {RecentlyVisited.activityDetail(visual, locale)}
+                                            {RecentlyVisited.activityDetail(visual, locale, t)}
                                         </span>
                                     )}
                                 </span>
