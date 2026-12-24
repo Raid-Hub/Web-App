@@ -72,9 +72,9 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                             onClick={() => signOut({ callbackUrl: "/" })}
                         />
                     </>
-                ) : (
+                ) : status === "unauthenticated" ? (
                     <DropdownButton title={t("logIn")} onClick={() => signIn("bungie")} />
-                )}
+                ) : null}
             </div>
         </m.div>
     )
