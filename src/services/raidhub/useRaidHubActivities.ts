@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSession } from "~/hooks/app/useSession"
+import { HistoryPages } from "./HistoryPages"
 import { RaidHubError } from "./RaidHubError"
 import { getRaidHubApi } from "./common"
 import { type RaidHubInstanceForPlayer, type RaidHubPlayerHistoryResponse } from "./types"
@@ -49,6 +50,8 @@ const useCreateQuery = <T = RaidHubPlayerHistoryResponse>(
     opts?: UseQueryOptions<RaidHubPlayerHistoryResponse, Error, T>
 ) => {
     const session = useSession()
+    // Pages read with a viewer's token are cached apart from public ones.
+    const viewer = session.data?.raidHubAccessToken ? session.data.user.id : ""
 
     return useCallback(
         (
@@ -56,7 +59,14 @@ const useCreateQuery = <T = RaidHubPlayerHistoryResponse>(
             cursor?: string,
             overrides: UseQueryOptions<RaidHubPlayerHistoryResponse, Error, T> = {}
         ): UseQueryOptions<RaidHubPlayerHistoryResponse, Error, T> => ({
-            queryKey: ["raidhub", "player", "activities", membershipId, cursor ?? ""] as const,
+            queryKey: [
+                "raidhub",
+                "player",
+                "activities",
+                membershipId,
+                cursor ?? "",
+                viewer
+            ] as const,
             queryFn: () =>
                 getActivities({
                     membershipId,
@@ -69,7 +79,7 @@ const useCreateQuery = <T = RaidHubPlayerHistoryResponse>(
             ...overrides,
             ...(session.status === "loading" ? { enabled: false } : {})
         }),
-        [opts, session.data?.raidHubAccessToken?.value, session.status]
+        [opts, viewer, session.data?.raidHubAccessToken?.value, session.status]
     )
 }
 
@@ -100,21 +110,28 @@ export const useRaidHubActivities = (
 
     const createQuery = useCreateQuery(opts)
 
+    const removeOlderPages = useCallback(
+        (membershipId: string) =>
+            queryClient.removeQueries({
+                queryKey: ["raidhub", "player", "activities", membershipId],
+                predicate: query => query.queryKey[4] !== ""
+            }),
+        [queryClient]
+    )
+
     const handleSuccessfulFirstPage = useCallback(
         (data: RaidHubPlayerHistoryResponse) => {
-            queryClient.removeQueries({
-                queryKey: ["raidhub", "player", "activities", data.membershipId],
-                predicate: query => query.queryKey[4] !== ""
-            })
             setCursors(oldCursors => {
-                // Clear the old cursors
-                oldCursors.get(data.membershipId)?.clear()
+                if (!HistoryPages.moved(oldCursors.get(data.membershipId), data.nextCursor)) {
+                    return oldCursors
+                }
+                removeOlderPages(data.membershipId)
                 return oldCursors
                     .clone()
                     .set(data.membershipId, new Set(data.nextCursor ? [data.nextCursor] : []))
             })
         },
-        [queryClient]
+        [removeOlderPages]
     )
 
     const updateCursors = useCallback((data: RaidHubPlayerHistoryResponse) => {
@@ -214,19 +231,25 @@ export const useRaidHubActivities = (
                     )
                 }
 
+                membershipIds.forEach(removeOlderPages)
+                setCursors(oldCursors =>
+                    oldCursors.filter((_, membershipId) => !membershipIds.includes(membershipId))
+                )
+
                 void Promise.all([
                     // Resetting will set the status to loading
                     queryClient.resetQueries({
                         predicate
                     }),
                     queryClient.refetchQueries({
-                        predicate
+                        predicate,
+                        type: "active"
                     })
                 ])
             },
             activities,
             isLoading
         }),
-        [membershipIds, activities, isLoading, queryClient]
+        [membershipIds, activities, isLoading, queryClient, removeOlderPages]
     )
 }
