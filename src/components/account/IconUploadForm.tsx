@@ -5,6 +5,7 @@ import { useRef, useState, type ChangeEventHandler } from "react"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
+import { PROFILE_PICTURE_TYPES, isProfilePictureType } from "~/lib/profile/ProfilePictureTypes"
 import { trpc } from "~/lib/trpc"
 import account from "~/messages/en/account.json"
 import { uploadProfileIcon } from "~/services/s3/uploadProfileIcon"
@@ -68,7 +69,7 @@ const IconUploadForm = () => {
         try {
             if (data && primaryProfile) {
                 const fileType = data.image.type
-                if (!fileType) {
+                if (!isProfilePictureType(fileType)) {
                     setErr("iconTryAgain")
                     return
                 }
@@ -100,6 +101,12 @@ const IconUploadForm = () => {
     const handleFileChange: ChangeEventHandler<HTMLInputElement> = event => {
         const file = event.target.files?.[0]
         if (file) {
+            if (!isProfilePictureType(file.type)) {
+                setErr("iconTryAgain")
+                resetField("image")
+                setImageSrc(null)
+                return
+            }
             if (file.size > 256_000 /** 250 KB */) {
                 setErr("iconTooLarge")
                 resetField("image")
@@ -126,7 +133,7 @@ const IconUploadForm = () => {
             <input
                 ref={fileInput}
                 type="file"
-                accept="image/*"
+                accept={PROFILE_PICTURE_TYPES.join(",")}
                 className="hidden"
                 onChange={handleFileChange}
             />
