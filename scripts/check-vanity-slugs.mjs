@@ -28,7 +28,7 @@ if (!Array.isArray(reserved) || reserved.some(slug => typeof slug !== "string"))
     process.exit(1)
 }
 
-const ignoredAppDirs = new Set(["api", "header"])
+const ignoredAppDirs = new Set(["api", "footer", "header"])
 
 const isTrackedAppRoute = name => !isGitIgnored(`src/app/${name}`)
 
