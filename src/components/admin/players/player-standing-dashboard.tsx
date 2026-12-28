@@ -62,8 +62,6 @@ export function PlayerStandingDashboard({ membershipId = null }: { membershipId?
 
             <AdminPlayerSearch
                 label={t("searchLabel")}
-                placeholder={t("searchPlaceholder")}
-                submitLabel={t("search")}
                 busy={query.isFetching}
                 onSelect={id => router.push(`/admin/players/${id}`)}
             />

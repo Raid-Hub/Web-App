@@ -51,8 +51,6 @@ export function TaxisDashboard({ membershipId = null }: { membershipId?: string 
 
             <AdminPlayerSearch
                 label={t("searchLabel")}
-                placeholder={t("searchPlaceholder")}
-                submitLabel={t("search")}
                 busy={selected.isFetching}
                 onSelect={id => router.push(`/admin/taxis/${id}`)}
             />
