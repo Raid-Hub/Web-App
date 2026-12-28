@@ -8,6 +8,7 @@ import {
     formatKdRelativeToAveragePercentage,
     formatTeamSharePercentage
 } from "~/lib/pgcr/formatting"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
@@ -28,27 +29,26 @@ interface PGCRPlayersProps {
 
 export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPlayersProps) => {
     const { t } = useTranslations("pgcr-players", players)
-    const mvpPlayer = mvp ? data.players.find(p => p.playerInfo.membershipId === mvp)! : null
+    const team = teamPlayers(data.players)
+    const mvpPlayer = mvp ? team.find(p => p.playerInfo.membershipId === mvp)! : null
     const mostKills = playerMergedStats.sort((a, b) => b.kills - a.kills).firstKey()!
-    const mostKillsPlayer = data.players.find(p => p.playerInfo.membershipId === mostKills)!
+    const mostKillsPlayer = team.find(p => p.playerInfo.membershipId === mostKills)!
     const mostDeaths = playerMergedStats.sort((a, b) => b.deaths - a.deaths).firstKey()!
-    const mostDeathsPlayer = data.players.find(p => p.playerInfo.membershipId === mostDeaths)!
+    const mostDeathsPlayer = team.find(p => p.playerInfo.membershipId === mostDeaths)!
     const mostAssists = playerMergedStats.sort((a, b) => b.assists - a.assists).firstKey()!
-    const mostAssistsPlayer = data.players.find(p => p.playerInfo.membershipId === mostAssists)!
+    const mostAssistsPlayer = team.find(p => p.playerInfo.membershipId === mostAssists)!
     const bestKD = playerMergedStats
         .sort((a, b) => b.kills / (b.deaths || 1) - a.kills / (a.deaths || 1))
         .firstKey()!
-    const bestKDPlayer = data.players.find(p => p.playerInfo.membershipId === bestKD)!
+    const bestKDPlayer = team.find(p => p.playerInfo.membershipId === bestKD)!
     const mostMelee = playerMergedStats.sort((a, b) => b.meleeKills - a.meleeKills).firstKey()!
-    const mostMeleePlayer = data.players.find(p => p.playerInfo.membershipId === mostMelee)!
+    const mostMeleePlayer = team.find(p => p.playerInfo.membershipId === mostMelee)!
     const mostGrenades = playerMergedStats
         .sort((a, b) => b.grenadeKills - a.grenadeKills)
         .firstKey()!
-    const mostGrenadesPlayer = data.players.find(p => p.playerInfo.membershipId === mostGrenades)!
+    const mostGrenadesPlayer = team.find(p => p.playerInfo.membershipId === mostGrenades)!
     const mostSuperKills = playerMergedStats.sort((a, b) => b.superKills - a.superKills).firstKey()!
-    const mostSuperKillsPlayer = data.players.find(
-        p => p.playerInfo.membershipId === mostSuperKills
-    )!
+    const mostSuperKillsPlayer = team.find(p => p.playerInfo.membershipId === mostSuperKills)!
 
     const totals = playerMergedStats.reduce(
         (acc, stats) => ({
@@ -177,10 +177,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
     const playerList = (
         <div className="divide-rule divide-y">
             {sortScores.map((_, id) => (
-                <PlayerRow
-                    key={id}
-                    player={data.players.find(p => p.playerInfo.membershipId === id)!}
-                />
+                <PlayerRow key={id} player={team.find(p => p.playerInfo.membershipId === id)!} />
             ))}
         </div>
     )
@@ -211,7 +208,7 @@ export const PGCRPlayers = ({ data, mvp, playerMergedStats, sortScores }: PGCRPl
                 <PGCRTeamSummary mvp={mvpPlayer ?? undefined} columns={teamSummaryColumns} />
             )}
 
-            <FirstClearBanner players={data.players.filter(p => p.isFirstClear)} />
+            <FirstClearBanner players={team.filter(p => p.isFirstClear)} />
 
             <AllPgcrWeaponsWrapper {...totals} />
         </>

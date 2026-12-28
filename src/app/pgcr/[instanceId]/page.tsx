@@ -6,6 +6,7 @@ import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualReco
 import PGCR from "~/components/pgcr/pgcr-view"
 import { isValidInstanceId } from "~/lib/destiny/routeParams"
 import { baseMetadata } from "~/lib/metadata"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import {
     assertValidPath,
     getMetaData,
@@ -65,7 +66,7 @@ export async function generateMetadata(props: PGCRPageProps): Promise<Metadata> 
             activity.leaderboardRank ? `#${activity.leaderboardRank}` : null,
             activity.metadata.activityName,
             activity.metadata.versionName,
-            ...activity.players
+            ...teamPlayers(activity.players)
                 .slice(0, 6)
                 .map(p => p.playerInfo.bungieGlobalDisplayName ?? p.playerInfo.displayName),
             "dot",

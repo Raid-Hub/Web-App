@@ -7,6 +7,7 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { isValidInstanceId } from "~/lib/destiny/routeParams"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { trpc } from "~/lib/trpc"
 import menu from "~/messages/en/pgcr-menu.json"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
@@ -63,7 +64,7 @@ export const PGCRMenu = () => {
 
     const ownedMembershipIds = useMemo(() => {
         const profiles = session.data?.user.profiles ?? []
-        return data.players
+        return teamPlayers(data.players)
             .filter(p => profiles.some(o => o.destinyMembershipId === p.playerInfo.membershipId))
             .map(p => p.playerInfo.membershipId)
             .sort(

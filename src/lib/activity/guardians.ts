@@ -1,3 +1,4 @@
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { type RaidHubInstanceExtended, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 
 export const CLUSTER_GUARDIAN_DISPLAY_LIMIT = 10
@@ -44,7 +45,7 @@ export const mergeClusterGuardians = (
     const totals = new Map<string, ClusterGuardian>()
 
     for (const instance of instances) {
-        for (const player of instance.players) {
+        for (const player of teamPlayers(instance.players)) {
             const membershipId = player.playerInfo.membershipId
             const playerClassHashes = collectPlayerClassHashes(player.characters)
             const existing = totals.get(membershipId)

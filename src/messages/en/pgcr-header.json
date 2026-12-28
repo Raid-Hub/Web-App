@@ -1,4 +1,5 @@
 {
+    "status.taxi": "Taxi",
     "status.cleared": "Activity Cleared",
     "status.notCleared": "Activity Not Cleared",
     "status.checkpointUnknown": "This activity may or may not be a checkpoint",

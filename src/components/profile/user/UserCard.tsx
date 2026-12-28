@@ -7,6 +7,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo, type CSSProperties } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { TaxiBadge } from "~/components/TaxiBadge"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
@@ -226,6 +227,10 @@ export function UserCard() {
                                         </span>
                                     )}
                                 </span>
+                                <TaxiBadge
+                                    isTaxi={playerData?.playerInfo.isTaxi}
+                                    label={t("taxi")}
+                                />
                                 {!!badges.length && (
                                     <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
                                         {badges.map(badge => (
