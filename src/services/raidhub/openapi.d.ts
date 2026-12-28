@@ -4266,6 +4266,8 @@ export interface components {
     readonly InstanceCharacterWeapon: {
       /** Format: uint32 */
       readonly weaponHash: number;
+      /** Format: uint32 */
+      readonly canonicalWeaponHash: number;
       readonly kills: number;
       readonly precisionKills: number;
     };
