@@ -62,7 +62,7 @@ Unit tests cover pure logic only (`bun run test`), so verification is layered, a
 
 1. Static gate, always: `npx tsc --noEmit`, `npx next lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps), `bun run test`.
 2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table and "First Load JS" for the changed routes next to the same numbers from main.
-3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots.
+3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots with `gh pr edit <number> --attach './after.png#What it shows'` (gh 2.99 or later); a `--body-file` that references the local path places the image there.
 4. Runtime gate, for hosting or caching changes: on a preview deployment, confirm ISR revalidation, auth sign-in, and the OG image routes.
 
 Rules:
