@@ -52,11 +52,11 @@ export function PlayerSearch() {
     return (
         <div className="flex w-full max-w-2xl flex-col gap-8">
             <Command shouldFilter={false} className="h-auto gap-3 overflow-visible bg-transparent">
-                <div className="bg-panel border-line-strong focus-within:border-logo flex items-center gap-3 border px-4 shadow-[0_0_60px_-15px_var(--logo)] transition-colors">
+                <div className="bg-panel border-line-strong focus-within:border-ring flex items-center gap-3 border px-4 transition-colors">
                     {isLoading ? (
-                        <Loader2 className="text-logo size-6 shrink-0 animate-spin" />
+                        <Loader2 className="text-muted-foreground size-6 shrink-0 animate-spin" />
                     ) : (
-                        <Search className="text-logo size-6 shrink-0" />
+                        <Search className="text-muted-foreground size-6 shrink-0" />
                     )}
                     <CommandPrimitive.Input
                         autoFocus
