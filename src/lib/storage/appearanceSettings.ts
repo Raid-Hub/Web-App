@@ -50,6 +50,7 @@ export type Appearance = {
     manifestLanguage: (typeof MANIFEST_LANGUAGES)[number] | null
     /** Language of the site's own text; null is English. Independent of manifestLanguage. */
     siteLanguage: TranslatedSiteLanguage | null
+    roundedCorners: boolean
     /** Classic tab shows one condensed card per raid instead of the full cards. */
     profileCompact: boolean
     /** Profile pages use nearly the whole viewport width instead of the centered column. */
@@ -62,6 +63,7 @@ export const APPEARANCE_CHANGED_EVENT = "raidhub:appearance-changed"
 
 const STORAGE_KEY = "appearanceSettingsV1"
 const THEME_COOKIE = "rh-theme"
+const CORNERS_COOKIE = "rh-corners"
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
 
@@ -80,13 +82,14 @@ export class AppearanceSettings {
         manifestLanguage: null,
         siteLanguage: null,
         raidOrder: [],
+        roundedCorners: false,
         profileCompact: false,
         profileFullWidth: false,
         pbGoals: {}
     }
 
-    /** Runs in the document head before first paint so a saved theme never flashes the default. */
-    static readonly themeBootScript = `try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([a-z]+)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}`
+    /** Runs in the document head before first paint so a saved theme or corner style never flashes the default. */
+    static readonly bootScript = `try{var c=document.cookie,d=document.documentElement.dataset,m=c.match(/(?:^|; )${THEME_COOKIE}=([a-z]+)/);if(m)d.theme=m[1];if(/(?:^|; )${CORNERS_COOKIE}=rounded/.test(c))d.corners="rounded"}catch(e){}`
 
     static defaultDotColor(kind: DotKind): string {
         return DEFAULT_DOT_COLORS[kind]
@@ -112,6 +115,7 @@ export class AppearanceSettings {
             manifestLanguage,
             siteLanguage,
             raidOrder,
+            roundedCorners,
             profileCompact,
             profileFullWidth,
             pbGoals
@@ -132,6 +136,7 @@ export class AppearanceSettings {
             raidOrder: Array.isArray(raidOrder)
                 ? raidOrder.filter((id): id is number => Number.isInteger(id) && id > 0)
                 : [],
+            roundedCorners: roundedCorners === true,
             profileCompact: profileCompact === true,
             profileFullWidth: profileFullWidth === true,
             pbGoals: PbGoals.parse(pbGoals)
@@ -144,10 +149,13 @@ export class AppearanceSettings {
 
     static write(settings: Appearance): void {
         safeSetItem(STORAGE_KEY, JSON.stringify(settings))
+        const corners = settings.roundedCorners ? "rounded" : "square"
+        const cookieAttributes = `path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`
         try {
-            document.cookie = `${THEME_COOKIE}=${settings.theme}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`
+            document.cookie = `${THEME_COOKIE}=${settings.theme}; ${cookieAttributes}`
+            document.cookie = `${CORNERS_COOKIE}=${corners}; ${cookieAttributes}`
         } catch {
-            // Cookies disabled: the theme still applies after hydration.
+            // Cookies disabled: the theme and corners still apply after hydration.
         }
         AppearanceSettings.apply(settings)
         window.dispatchEvent(new Event(APPEARANCE_CHANGED_EVENT))
@@ -160,6 +168,8 @@ export class AppearanceSettings {
             else root.style.removeProperty(`--dot-${kind}`)
         }
         root.dataset.theme = settings.theme
+        if (settings.roundedCorners) root.dataset.corners = "rounded"
+        else delete root.dataset.corners
         if (settings.profileFullWidth) root.dataset.profileWidth = "full"
         else delete root.dataset.profileWidth
     }

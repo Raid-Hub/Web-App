@@ -42,10 +42,13 @@ function CommandDialog({
                 <DialogDescription>{description}</DialogDescription>
             </DialogHeader>
             <DialogContent
-                className={cn("overflow-hidden p-0", className)}
+                className={cn(
+                    "border-line-strong border-t-foreground top-[12svh] translate-y-0 overflow-hidden border-t-2 p-0 sm:max-w-2xl [&>[data-slot=dialog-close]]:top-5",
+                    className
+                )}
                 showCloseButton={showCloseButton}>
                 <Command
-                    className="[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
+                    className="**:data-[slot=command-input-wrapper]:h-14 [&_[cmdk-group]]:p-2 [&_[cmdk-input]]:h-14 [&_[cmdk-input]]:text-base [&_[cmdk-item]]:py-2"
                     shouldFilter={shouldFilter}>
                     {children}
                 </Command>
@@ -64,11 +67,11 @@ function CommandInput({
     return (
         <div
             data-slot="command-input-wrapper"
-            className="flex h-9 items-center gap-2 border-b px-3">
+            className="border-line-strong flex h-9 items-center gap-3 border-b pr-12 pl-4">
             {loading ? (
-                <Loader2Icon className="size-4 shrink-0 animate-spin" />
+                <Loader2Icon className="size-5 shrink-0 animate-spin" />
             ) : (
-                <SearchIcon className="size-4 shrink-0 opacity-50" />
+                <SearchIcon className="text-muted-foreground size-5 shrink-0" />
             )}
 
             <CommandPrimitive.Input
@@ -124,7 +127,7 @@ function CommandGroup({
         <CommandPrimitive.Group
             data-slot="command-group"
             className={cn(
-                "text-foreground [&_[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium",
+                "text-foreground [&_[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm",
                 className
             )}
             {...props}
@@ -150,7 +153,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         <CommandPrimitive.Item
             data-slot="command-item"
             className={cn(
-                "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+                "data-[selected=true]:bg-accent data-[selected=true]:border-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-pointer items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
                 className
             )}
             {...props}

@@ -68,7 +68,7 @@ export const ActivityClusterBlock = ({
     }
 
     return (
-        <div className="border-line bg-muted/15 overflow-hidden border">
+        <div className="border-line bg-muted/15 overflow-hidden rounded-md border">
             <button
                 type="button"
                 onClick={() => setExpanded(value => !value)}
@@ -138,7 +138,7 @@ export const ActivityClusterBlock = ({
 }
 
 const ClusterStatPill = ({ label, value }: { label: string; value: string | number }) => (
-    <span className="border-line bg-muted/20 inline-flex items-center gap-1 border px-2 py-0.5 text-xs tabular-nums sm:text-sm">
+    <span className="border-line bg-muted/20 inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs tabular-nums sm:text-sm">
         <span className="text-muted-foreground">{label}</span>
 
         <span className="text-foreground font-medium">{value}</span>
@@ -146,7 +146,7 @@ const ClusterStatPill = ({ label, value }: { label: string; value: string | numb
 )
 
 const ClusterThumb = ({ activityId, versionId }: { activityId: number; versionId: number }) => (
-    <div className="border-line relative size-11 shrink-0 overflow-hidden border sm:size-12">
+    <div className="border-line relative size-11 shrink-0 overflow-hidden rounded-sm border sm:size-12">
         <CloudflareActivitySplash
             activityId={activityId}
             versionId={versionId}

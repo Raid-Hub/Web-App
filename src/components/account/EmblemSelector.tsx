@@ -101,7 +101,7 @@ export function EmblemSelector({ destinyMembershipId, destinyMembershipType }: P
                         onChange={e => setSearch(e.target.value)}
                         className="max-w-sm"
                     />
-                    <ul className="border-line grid max-h-80 grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2 overflow-y-auto border p-2">
+                    <ul className="border-line grid max-h-80 grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2 overflow-y-auto rounded-md border p-2">
                         {visible.map(emblem => (
                             <li key={emblem.hash}>
                                 <button
@@ -144,7 +144,7 @@ function EmblemPreview({ emblem }: { emblem: DestinyInventoryItemDefinition | nu
     return (
         <div
             aria-hidden
-            className="border-line bg-raise h-14 w-40 shrink-0 border bg-cover bg-center"
+            className="border-line bg-raise h-14 w-40 shrink-0 rounded-md border bg-cover bg-center"
             style={
                 emblem ? { backgroundImage: `url(${bungieBannerEmblemUrl(emblem)})` } : undefined
             }

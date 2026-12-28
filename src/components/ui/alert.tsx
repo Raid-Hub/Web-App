@@ -3,7 +3,7 @@ import * as React from "react"
 
 import { cn } from "~/lib/tw"
 
-const alertVariants = cva("block border px-4 py-2 text-sm leading-relaxed", {
+const alertVariants = cva("block border rounded-md px-4 py-2 text-sm leading-relaxed", {
     variants: {
         variant: {
             info: "border-status-info/40 bg-status-info/15 text-foreground",

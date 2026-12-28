@@ -52,7 +52,7 @@ export function PlayerSearch() {
     return (
         <div className="flex w-full max-w-2xl flex-col gap-8">
             <Command shouldFilter={false} className="h-auto gap-3 overflow-visible bg-transparent">
-                <div className="bg-panel border-line-strong focus-within:border-ring flex items-center gap-3 border px-4 transition-colors">
+                <div className="bg-panel border-line-strong focus-within:border-ring flex items-center gap-3 rounded-md border px-4 transition-colors">
                     {isLoading ? (
                         <Loader2 className="text-muted-foreground size-6 shrink-0 animate-spin" />
                     ) : (
@@ -74,7 +74,7 @@ export function PlayerSearch() {
                     {!!players.length && (
                         <CommandGroup
                             heading={t(value ? "results" : "recentSearches")}
-                            className="bg-panel border-line border p-1">
+                            className="bg-panel border-line rounded-md border p-1">
                             {players.map(({ player, date }) => (
                                 <PlayerCommandItem
                                     key={player.membershipId}

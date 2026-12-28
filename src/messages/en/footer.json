@@ -1,7 +1,20 @@
 {
-    "developedBy": "Developed by {author}",
-    "search": "Search",
+    "label": "Footer",
+    "tagline": "Raid stats and leaderboards for Destiny 2.",
+    "discord": "Join our Discord",
+    "language": "Language",
+    "playerSearch": "Player Search",
+    "support": "Support",
     "faq": "FAQ",
+    "email": "Email us",
+    "kofi": "Ko-fi",
+    "legal": "Legal",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "status.ok": "Raid tracking is up to date",
+    "status.delayed": "Raid tracking is delayed",
+    "status.stopped": "Raid tracking is stopped",
+    "status.unknown": "Can't check raid tracking",
+    "developedBy": "Developed by {author}",
+    "disclaimer": "RaidHub is an independent project and is not affiliated with or endorsed by Bungie. Destiny 2 and its artwork belong to Bungie."
 }

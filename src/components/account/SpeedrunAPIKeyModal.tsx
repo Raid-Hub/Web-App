@@ -61,7 +61,7 @@ export default React.forwardRef<HTMLDialogElement, { refetchSocials: () => void 
 
         return (
             <dialog
-                className="bg-panel text-foreground border-line backdrop:bg-background/80 [&_a]:text-raidhub fixed z-10 w-full max-w-[700px] border p-6 [&_em]:font-medium [&_li]:py-0.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-3"
+                className="bg-panel text-foreground border-line backdrop:bg-background/80 [&_a]:text-raidhub fixed z-10 w-full max-w-[700px] rounded-lg border p-6 [&_em]:font-medium [&_li]:py-0.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-3"
                 ref={ref}>
                 <Button
                     variant="ghost"

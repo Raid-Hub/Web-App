@@ -64,7 +64,7 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
                     </div>
                 }
             />
-            <pre className="border-line text-subtle overflow-x-auto border p-3 text-xs">
+            <pre className="border-line text-subtle overflow-x-auto rounded-md border p-3 text-xs">
                 {JSON.stringify(error, null, 2)}
             </pre>
         </PageWrapper>

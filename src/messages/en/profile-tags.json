@@ -15,6 +15,5 @@
     "fresh": "Full",
     "guidedGames": "Guided Games",
     "allFeats": "Max Feats",
-    "wishWall": "Wish Wall",
-    "withRank": "{label} #{rank}"
+    "wishWall": "Wish Wall"
 }

@@ -1,24 +1,17 @@
 "use client"
 
+import { CircleUserRound } from "lucide-react"
 import Image from "next/image"
-import QuestionMark from "~/components/icons/QuestionMark"
-import UserIcon from "~/components/icons/UserIcon"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import header from "~/messages/en/header.json"
 
 export const AccountIconContent = () => {
     const { t } = useTranslations("header", header)
-    const { data: session, status } = useSession()
+    const { data: session } = useSession()
 
-    if (status === "loading") return <QuestionMark color="white" className="size-8" />
-    else if (status === "unauthenticated") return <UserIcon color="white" className="size-8" />
-    else if (status === "authenticated") {
-        const icon = session.user.image
-        if (!icon) return <UserIcon color="white" className="size-8" />
+    const icon = session?.user.image
+    if (!icon) return <CircleUserRound className="size-5" />
 
-        return <Image src={icon} alt={t("profileImageAlt")} unoptimized width={32} height={32} />
-    } else {
-        throw new Error("Invalid status")
-    }
+    return <Image src={icon} alt={t("profileImageAlt")} unoptimized width={32} height={32} />
 }

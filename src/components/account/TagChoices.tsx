@@ -140,7 +140,7 @@ function RaidGroup({
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpen(v => !v)}
-                    className="border-line relative flex min-h-20 w-full items-center justify-between gap-2 overflow-hidden border px-3 py-2 text-left">
+                    className="border-line relative flex min-h-20 w-full items-center justify-between gap-2 overflow-hidden rounded-md border px-3 py-2 text-left">
                     <CloudflareActivitySplash
                         activityId={activityId}
                         versionId={versionId}
@@ -181,7 +181,7 @@ function TagPill({ choice }: { choice: TagChoice }) {
     })
 
     return label ? (
-        <span className="border-line flex items-center border bg-black/50 px-1.5 py-0.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
+        <span className="border-line flex items-center rounded-sm border bg-black/50 px-1.5 py-0.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
             {label}
         </span>
     ) : null
@@ -226,7 +226,7 @@ function TagChoiceRow({
     })
 
     return (
-        <li className="border-line flex flex-col gap-2 border p-3">
+        <li className="border-line flex flex-col gap-2 rounded-md border p-3">
             <div className="flex flex-wrap items-center gap-3">
                 <h4>
                     <Badge variant="orange" className="uppercase">
@@ -315,7 +315,7 @@ function CandidateRow({
         <li
             ref={rowRef}
             className={cn(
-                "border-line flex flex-col gap-2 border p-2",
+                "border-line flex flex-col gap-2 rounded-md border p-2",
                 primary && "border-foreground bg-white/5 p-3"
             )}>
             <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1">
@@ -435,7 +435,7 @@ function TeamPlayerLine({
             <CardBanner
                 image={emblemDefinition ? bungieBannerEmblemUrl(emblemDefinition) : undefined}
                 faded={!player.completed}
-                className="border-line flex min-h-9 items-center gap-2 border px-2 py-1 text-sm">
+                className="border-line flex min-h-9 items-center gap-2 rounded-md border px-2 py-1 text-sm">
                 <Avatar className="size-6 shrink-0 rounded-sm">
                     <AvatarImage
                         src={bungieProfileIconUrl(emblemDefinition?.secondaryOverlay)}

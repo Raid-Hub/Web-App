@@ -48,7 +48,7 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     return (
         <div
             role="tooltip"
-            className="bg-background/90 pointer-events-none absolute flex -translate-y-1/2 flex-col flex-nowrap justify-center border p-2 text-center text-xs text-white tabular-nums transition-opacity duration-200 ease-in-out select-none hover:hidden"
+            className="bg-background/90 pointer-events-none absolute flex -translate-y-1/2 flex-col flex-nowrap justify-center rounded-md border p-2 text-center text-xs text-white tabular-nums transition-opacity duration-200 ease-in-out select-none hover:hidden"
             style={{
                 top: `${(offset.y / FULL_HEIGHT) * 100}%`,
                 left: `${offset.x}px`,

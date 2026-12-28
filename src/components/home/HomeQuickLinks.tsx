@@ -11,11 +11,10 @@ import {
     Users,
     type LucideIcon
 } from "lucide-react"
-import Link from "next/link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { cn } from "~/lib/tw"
 import home from "~/messages/en/home.json"
-import { Button } from "~/shad/button"
+import { SectionHeading } from "./SectionHeading"
+import { SlotLink } from "./SlotLink"
 
 type HomeKey = keyof typeof home
 
@@ -70,36 +69,32 @@ const navGroups: { label: HomeKey; links: QuickLink[] }[] = [
     }
 ]
 
-export const HomeQuickLinks = ({ className }: { className?: string }) => {
+export const HomeQuickLinks = () => {
     const { t } = useTranslations("home", home)
 
     return (
         <nav
-            aria-labelledby="home-quick-links"
-            className={cn("border-line divide-line flex flex-col divide-y border-t", className)}>
-            <span id="home-quick-links" className="sr-only">
-                {t("quickLinks.label")}
-            </span>
+            aria-label={t("quickLinks.label")}
+            className="grid gap-x-4 gap-y-8 xl:grid-cols-[5fr_3fr]">
             {navGroups.map(group => (
-                <div
-                    key={group.label}
-                    className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:gap-4">
-                    <span className="text-subtle text-xs font-semibold tracking-wider whitespace-nowrap uppercase sm:w-44">
-                        {t(group.label)}
-                    </span>
-                    <ul className="flex flex-wrap gap-2">
+                <section key={group.label} aria-labelledby={group.label} className="flex flex-col">
+                    <SectionHeading id={group.label}>{t(group.label)}</SectionHeading>
+                    <ul className="flex grow flex-wrap gap-2">
                         {group.links.map(link => (
-                            <li key={link.href}>
-                                <Button variant="outline" size="sm" asChild>
-                                    <Link href={link.href}>
-                                        <link.icon />
-                                        {t(link.title)}
-                                    </Link>
-                                </Button>
+                            <li key={link.href} className="grow basis-36">
+                                <SlotLink
+                                    href={link.href}
+                                    className="select-frame h-full flex-col items-start justify-between gap-3 p-3">
+                                    <link.icon
+                                        aria-hidden
+                                        className="text-muted-foreground size-5"
+                                    />
+                                    {t(link.title)}
+                                </SlotLink>
                             </li>
                         ))}
                     </ul>
-                </div>
+                </section>
             ))}
         </nav>
     )

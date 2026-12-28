@@ -3,6 +3,7 @@ import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import profileRaids from "~/messages/en/profile-raids.json"
+import { Badge } from "~/shad/badge"
 
 const ENTRIES_PER_PAGE = 50
 
@@ -14,10 +15,11 @@ export const SherpaRankLabel = ({ rank }: { rank: number }) => {
     const path = getUrlPathForActivity(raidId)
 
     return path ? (
-        <Link
-            className="absolute top-0 right-0 h-min cursor-pointer bg-purple-700 px-2.5 py-1.5 text-sm font-bold tracking-wider whitespace-nowrap text-white uppercase"
-            href={`/leaderboards/individual/${path}/sherpas?page=${Math.ceil(rank / ENTRIES_PER_PAGE)}`}>
-            {t("card.sherpaRank", { rank })}
-        </Link>
+        <Badge variant="splash" className="absolute top-4 right-4 text-purple-200" asChild>
+            <Link
+                href={`/leaderboards/individual/${path}/sherpas?page=${Math.ceil(rank / ENTRIES_PER_PAGE)}`}>
+                {t("card.sherpaRank", { rank })}
+            </Link>
+        </Badge>
     ) : null
 }

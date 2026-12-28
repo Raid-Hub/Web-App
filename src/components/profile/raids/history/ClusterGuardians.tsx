@@ -42,7 +42,7 @@ export const ClusterGuardians = ({
                 <GuardianChip key={guardian.playerInfo.membershipId} guardian={guardian} />
             ))}
             {overflow > 0 && (
-                <span className="border-line bg-muted/20 text-muted-foreground inline-flex items-center border px-1.5 py-0.5 text-xs tabular-nums">
+                <span className="border-line bg-muted/20 text-muted-foreground inline-flex items-center rounded-sm border px-1.5 py-0.5 text-xs tabular-nums">
                     +{overflow}
                 </span>
             )}

@@ -19,6 +19,7 @@ const badgeVariants = cva(
                 orange: "bg-tag-orange text-tag-orange-foreground rounded-tag border-transparent font-semibold",
                 yellow: "bg-tag-yellow text-tag-yellow-foreground rounded-tag border-transparent font-semibold",
                 green: "bg-tag-green text-tag-green-foreground rounded-tag border-transparent font-semibold",
+                splash: "border-0 bg-black/55 text-white text-sm px-2.5 py-1 backdrop-blur-md [a&]:hover:bg-black/80",
                 grey: "bg-tag-grey text-tag-grey-foreground rounded-tag border-transparent font-semibold"
             }
         },

@@ -22,7 +22,7 @@ import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { Toaster } from "~/shad/sonner"
 import { TooltipProvider } from "~/shad/tooltip"
-import Footer from "./footer"
+import { Footer } from "./footer/Footer"
 import "./global.css"
 import { Header } from "./header/Header"
 import { HeaderContent } from "./header/HeaderContent"
@@ -47,9 +47,9 @@ export default async function RootLayout(params: { children: ReactNode }) {
                 <meta name="discord:site" content="https://discord.raidhub.io" />
             </head>
             <Script
-                id="appearance-theme-boot"
+                id="appearance-boot"
                 strategy="beforeInteractive"
-                dangerouslySetInnerHTML={{ __html: AppearanceSettings.themeBootScript }}
+                dangerouslySetInnerHTML={{ __html: AppearanceSettings.bootScript }}
             />
             <body className={`relative m-0 flex min-h-[100svh] flex-col ${manrope.className}`}>
                 <SiteLanguageProvider>

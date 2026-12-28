@@ -1,8 +1,7 @@
 "use client"
 
 import { ChevronRight } from "lucide-react"
-import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import type { SiteLanguage } from "~/lib/i18n/siteLanguages"
@@ -18,11 +17,10 @@ import home from "~/messages/en/home.json"
 import type { RaidHubActivityDefinition } from "~/services/raidhub/types"
 import { Card, CardArt, CardArtCaption } from "~/shad/card"
 import { CloudflareActivitySplash } from "../CloudflareImage"
+import { SlotLink } from "./SlotLink"
 
 type LinkItem = { href: string; label: string; accent?: "gold" }
 type LinkSection = { title: string; links: LinkItem[] }
-
-const collapseClass = "overflow-hidden transition-all duration-200"
 
 export const Buckets = () => {
     const {
@@ -107,6 +105,7 @@ function SplashHeader({
     versionId,
     releaseDate,
     expanded,
+    linksId,
     onToggle,
     className
 }: {
@@ -116,13 +115,14 @@ function SplashHeader({
     versionId?: number | null
     releaseDate?: string | null
     expanded: boolean
+    linksId: string
     onToggle: () => void
 }) {
     const { language } = useTranslations("home", home)
     const formattedReleaseDate = formatReleaseDate(releaseDate, language)
 
     return (
-        <CardArt className={cn("cursor-pointer md:cursor-default", className)} onClick={onToggle}>
+        <CardArt className={className}>
             {activityId ? (
                 <CloudflareActivitySplash
                     activityId={activityId}
@@ -146,44 +146,39 @@ function SplashHeader({
                     expanded && "rotate-90"
                 )}
             />
+            <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={linksId}
+                aria-label={title}
+                onClick={onToggle}
+                className="focus-visible:border-foreground absolute inset-0 z-2 cursor-pointer border border-transparent outline-none md:hidden"
+            />
         </CardArt>
     )
 }
 
-function LinkRow({ href, label, accent }: LinkItem) {
+function SlotSection({ title, links, wide = false }: LinkSection & { wide?: boolean }) {
     return (
-        <Link
-            href={href}
-            className={cn(
-                "hover:text-foreground whitespace-nowrap hover:underline",
-                accent === "gold" ? "text-raidhub" : "text-foreground"
-            )}>
-            {label}
-        </Link>
-    )
-}
-
-function SplitLinkSection({
-    title,
-    links,
-    row = false,
-    wideLabel = false
-}: LinkSection & { row?: boolean; wideLabel?: boolean }) {
-    return (
-        <div className={cn("min-w-0 px-3 py-2.5", row && "flex items-baseline gap-4 px-4 py-2")}>
-            <div
-                className={cn(
-                    "text-muted-foreground text-xs leading-5 font-semibold tracking-wider uppercase",
-                    row ? cn("shrink-0", wideLabel ? "w-40" : "w-24") : "mb-1"
-                )}>
-                {title}
-            </div>
-            <div className="flex flex-col text-sm leading-6">
+        <section>
+            <h3 className="text-muted-foreground mb-1.5 text-sm">{title}</h3>
+            <ul className="flex flex-wrap gap-1">
                 {links.map(link => (
-                    <LinkRow key={link.href} {...link} />
+                    <li
+                        key={link.href}
+                        className={cn("grow basis-[calc(50%-0.25rem)]", wide && "2xl:basis-56")}>
+                        <SlotLink
+                            href={link.href}
+                            className={cn(
+                                "h-full min-h-9 px-3 py-1.5",
+                                link.accent === "gold" && "text-raidhub"
+                            )}>
+                            {link.label}
+                        </SlotLink>
+                    </li>
                 ))}
-            </div>
-        </div>
+            </ul>
+        </section>
     )
 }
 
@@ -191,30 +186,30 @@ function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     const { t } = useTranslations("home", home)
     const { resprisedRaidIds, getVersionsForActivity } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
+    const linksId = useId()
     const sections = useMemo(
         () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity, t),
         [raid, resprisedRaidIds, getVersionsForActivity, t]
     )
 
     return (
-        <Card className="gap-0">
+        <Card className="gap-0 overflow-hidden">
             <SplashHeader
                 title={raid.name}
                 activityId={raid.id}
                 releaseDate={raid.releaseDate}
                 expanded={expanded}
-                onToggle={() => setExpanded(e => !e)}
+                linksId={linksId}
+                onToggle={() => setExpanded(isExpanded => !isExpanded)}
             />
             <div
+                id={linksId}
                 className={cn(
-                    "border-line divide-line flex flex-col divide-y border-t",
-                    collapseClass,
-                    expanded
-                        ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
+                    "border-line flex flex-col gap-4 border-t p-3",
+                    !expanded && "max-md:hidden"
                 )}>
                 {sections.map(section => (
-                    <SplitLinkSection key={section.title} row {...section} />
+                    <SlotSection key={section.title} {...section} />
                 ))}
             </div>
         </Card>
@@ -235,6 +230,7 @@ function PantheonCard({
     const { t } = useTranslations("home", home)
     const { getActivityDefinition, getVersionString, getUrlPathForVersion } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
+    const linksId = useId()
     const title =
         (activityId != null ? getActivityDefinition(activityId)?.name : null) ??
         t("raids.pantheonTitle")
@@ -283,7 +279,7 @@ function PantheonCard({
     }, [versions, getVersionString, getUrlPathForVersion, includeCommunityRace, t])
 
     return (
-        <Card className={cn("gap-0", wide && "md:col-span-full md:flex-row")}>
+        <Card className={cn("gap-0 overflow-hidden", wide && "md:col-span-full md:flex-row")}>
             <SplashHeader
                 className={cn(
                     wide &&
@@ -293,19 +289,18 @@ function PantheonCard({
                 activityId={activityId}
                 releaseDate={releaseDate}
                 expanded={expanded}
-                onToggle={() => setExpanded(e => !e)}
+                linksId={linksId}
+                onToggle={() => setExpanded(isExpanded => !isExpanded)}
             />
             <div
+                id={linksId}
                 className={cn(
-                    "border-line divide-line flex flex-col divide-y border-t",
-                    wide && "md:flex-1 md:border-t-0 md:border-l",
-                    collapseClass,
-                    expanded
-                        ? "max-md:max-h-[2000px] max-md:opacity-100"
-                        : "max-md:h-0 max-md:max-h-0 max-md:border-t-0 max-md:opacity-0"
+                    "border-line flex flex-col gap-4 border-t p-3",
+                    wide && "md:flex-1 md:justify-center md:border-t-0 md:border-l md:p-4",
+                    !expanded && "max-md:hidden"
                 )}>
                 {versionGroups.map(group => (
-                    <SplitLinkSection key={group.title} row wideLabel {...group} />
+                    <SlotSection key={group.title} wide={wide} {...group} />
                 ))}
             </div>
         </Card>
