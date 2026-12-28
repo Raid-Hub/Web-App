@@ -26,6 +26,7 @@
     "card.fastest": "Fastest",
     "card.average": "Average",
     "card.notAvailable": "N/A",
+    "card.flawless": "Flawless",
     "loadout.link": "Loadout",
     "loadout.titleNote": "DIM loadout: {note}",
     "loadout.titleOpen": "Open this loadout in DIM",

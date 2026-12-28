@@ -22,6 +22,7 @@ import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import BigNumberStatItem from "./BigNumberStatItem"
 import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
+import { FlawlessTriumphMark } from "./FlawlessTriumphMark"
 import RaceTagLabel from "./RaceTagLabel"
 import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
@@ -178,11 +179,14 @@ export default function RaidCard({
                             </div>
                         ))}
                     </div>
-                    <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
-                        {activityDefinition?.isRaid
-                            ? activityDefinition.name
-                            : getVersionString(displayVersionId)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
+                            {activityDefinition?.isRaid
+                                ? activityDefinition.name
+                                : getVersionString(displayVersionId)}
+                        </span>
+                        <FlawlessTriumphMark />
+                    </div>
                 </div>
             </div>
             <div className="h-full bg-black/20 px-6">
