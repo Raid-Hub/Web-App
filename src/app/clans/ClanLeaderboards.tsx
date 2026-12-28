@@ -123,10 +123,10 @@ export const ClanLeaderboards = () => {
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="max-lg:bg-background left-0 z-10 w-10 max-lg:sticky">
+                        <TableHead className="max-lg:bg-site left-0 z-10 w-10 max-lg:sticky">
                             #
                         </TableHead>
-                        <TableHead className="max-lg:bg-background left-10 z-10 max-lg:sticky">
+                        <TableHead className="max-lg:bg-site left-10 z-10 max-lg:sticky">
                             {t("column.clan")}
                         </TableHead>
                         <TH
@@ -178,14 +178,14 @@ export const ClanLeaderboards = () => {
                                   <TableRow key={entry.clan.groupId}>
                                       <TableCell
                                           className={cn(
-                                              "max-lg:bg-background left-0 z-10 py-2 tabular-nums max-lg:sticky",
+                                              "max-lg:bg-site left-0 z-10 py-2 tabular-nums max-lg:sticky",
                                               rank <= 3
                                                   ? "text-raidhub font-semibold"
                                                   : "text-subtle"
                                           )}>
                                           {rank}
                                       </TableCell>
-                                      <TableCell className="max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky">
+                                      <TableCell className="max-lg:bg-site left-10 z-10 overflow-hidden py-2 max-lg:sticky">
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
                                               className="text-inherit">
@@ -239,10 +239,10 @@ export const ClanLeaderboards = () => {
                           })
                         : Array.from({ length: ROWS_PER_PAGE }, (_, idx) => (
                               <TableRow key={idx}>
-                                  <TableCell className="max-lg:bg-background text-subtle left-0 z-10 py-2 tabular-nums max-lg:sticky">
+                                  <TableCell className="max-lg:bg-site text-subtle left-0 z-10 py-2 tabular-nums max-lg:sticky">
                                       {(page - 1) * ROWS_PER_PAGE + idx + 1}
                                   </TableCell>
-                                  <TableCell className="max-lg:bg-background left-10 z-10 py-2 max-lg:sticky">
+                                  <TableCell className="max-lg:bg-site left-10 z-10 py-2 max-lg:sticky">
                                       <Skeleton className="h-10 w-40" />
                                   </TableCell>
                                   {Array.from({ length: 10 }, (_, col) => (

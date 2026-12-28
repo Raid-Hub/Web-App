@@ -33,7 +33,7 @@ export const ActivityHistoryView = memo(
 
         if (activities.size === 0 && !isLoading) {
             return (
-                <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
+                <div className="border-line bg-card/40 text-muted-foreground rounded-lg border px-4 py-10 text-center text-sm">
                     {t("empty")}
                 </div>
             )

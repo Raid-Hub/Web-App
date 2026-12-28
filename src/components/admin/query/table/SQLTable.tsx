@@ -48,7 +48,9 @@ export function SQLTable<T extends string[]>({
                 {isEditing ? t("tableSave") : t("tableEdit")}
             </Button>
 
-            <div ref={ref} className="border-line bg-panel relative w-full max-w-full border p-4">
+            <div
+                ref={ref}
+                className="border-line bg-panel relative w-full max-w-full rounded-md border p-4">
                 <Image
                     src="/logo.png"
                     alt={t("tableLogoAlt")}

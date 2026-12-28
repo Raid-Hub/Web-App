@@ -1,10 +1,8 @@
 import { PageWrapper } from "~/components/PageWrapper"
 import { Buckets } from "~/components/home/HomeBuckets"
-import { HomeLogo } from "~/components/home/HomeLogo"
+import { HomeHero } from "~/components/home/HomeHero"
 import { HomeQuickLinks } from "~/components/home/HomeQuickLinks"
 import { HomeRaidsHeading } from "~/components/home/HomeRaidsHeading"
-import { HomeRecentlyVisited } from "~/components/home/HomeRecentlyVisited"
-import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 
@@ -24,19 +22,15 @@ export async function generateMetadata() {
 }
 export default async function Page() {
     return (
-        <PageWrapper className="max-w-[120rem]">
-            <div className="mb-8 flex flex-col items-center gap-5 pt-2">
-                <h1>
-                    <HomeLogo />
-                </h1>
-                <HomeSearchButton />
-                <HomeRecentlyVisited />
-            </div>
-            <HomeQuickLinks />
-            <section aria-labelledby="home-raids" className="border-line border-t pt-5">
-                <HomeRaidsHeading />
-                <Buckets />
-            </section>
-        </PageWrapper>
+        <>
+            <HomeHero />
+            <PageWrapper className="relative mt-10 max-w-[120rem]">
+                <HomeQuickLinks />
+                <section aria-labelledby="home-raids" className="mt-10">
+                    <HomeRaidsHeading />
+                    <Buckets />
+                </section>
+            </PageWrapper>
+        </>
     )
 }

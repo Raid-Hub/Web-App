@@ -1,6 +1,5 @@
 "use client"
 
-import { History } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
@@ -12,6 +11,7 @@ import {
     type VisitedVisual
 } from "~/lib/storage/recentlyVisited"
 import recentlyVisited from "~/messages/en/recently-visited.json"
+import { SectionHeading } from "./SectionHeading"
 import { VisitedEntryIcon } from "./VisitedEntryIcon"
 
 export const HomeRecentlyVisited = () => {
@@ -28,24 +28,23 @@ export const HomeRecentlyVisited = () => {
     if (!pages.length) return null
 
     return (
-        <section aria-labelledby="home-recent" className="w-full max-w-xl">
-            <div className="border-line mb-1 flex items-center justify-between border-b pb-1.5">
-                <h2
-                    id="home-recent"
-                    className="text-subtle flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
-                    <History className="size-3.5" />
-                    {t("heading")}
-                </h2>
-                <button
-                    type="button"
-                    className="text-subtle hover:text-foreground text-xs transition-colors"
-                    onClick={() => {
-                        RecentlyVisited.clear()
-                        setPages([])
-                    }}>
-                    {t("clear")}
-                </button>
-            </div>
+        <section aria-labelledby="home-recent" className="w-full max-w-2xl">
+            <SectionHeading
+                id="home-recent"
+                className="mb-1"
+                action={
+                    <button
+                        type="button"
+                        className="text-muted-foreground hover:text-foreground cursor-pointer text-sm transition-colors"
+                        onClick={() => {
+                            RecentlyVisited.clear()
+                            setPages([])
+                        }}>
+                        {t("clear")}
+                    </button>
+                }>
+                {t("heading")}
+            </SectionHeading>
             <ul>
                 {pages.map(page => {
                     const visual = visuals[page.path]
@@ -53,21 +52,21 @@ export const HomeRecentlyVisited = () => {
                         <li key={page.path}>
                             <Link
                                 href={page.path}
-                                className="hover:bg-raise grid grid-cols-[1.5rem_minmax(0,1fr)_8rem] items-center gap-3 px-1 py-1.5 text-sm transition-colors">
+                                className="hover:bg-raise hover:border-foreground focus-visible:border-foreground grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-transparent px-2 py-1.5 text-sm outline-none">
                                 <VisitedEntryIcon
                                     kind={page.kind}
                                     path={page.path}
                                     visual={visual}
                                 />
-                                <span className="min-w-0">
+                                <span className="min-w-0 font-medium">
                                     {RecentlyVisited.displayTitle(page)}
                                     {visual?.type === "activity" && (
-                                        <span className="text-subtle block text-xs">
+                                        <span className="text-muted-foreground block text-xs font-normal">
                                             {RecentlyVisited.activityDetail(visual, locale, t)}
                                         </span>
                                     )}
                                 </span>
-                                <span className="text-subtle text-right text-xs tabular-nums">
+                                <span className="text-muted-foreground text-xs tabular-nums">
                                     {formattedTimeSince(new Date(page.visitedAt), locale)}
                                 </span>
                             </Link>

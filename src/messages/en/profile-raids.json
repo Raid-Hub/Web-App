@@ -20,6 +20,7 @@
     "reorder.later": "Move later",
     "reorder.earlierNamed": "Move {name} earlier",
     "reorder.laterNamed": "Move {name} later",
+    "card.raid": "Raid",
     "card.totalClears": "Total\nClears",
     "card.clears": "Clears",
     "card.recent": "Recent",

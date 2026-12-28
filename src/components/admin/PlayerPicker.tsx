@@ -172,7 +172,7 @@ export const PlayerPicker = forwardRef<HTMLInputElement, PlayerPickerProps>(func
                 </Button>
             </div>
             {isShowingResults && results.size > 0 && (
-                <div className="border-line-strong bg-popover absolute top-full z-10 mt-1 max-h-96 w-full overflow-auto border p-2">
+                <div className="border-line-strong bg-popover absolute top-full z-10 mt-1 max-h-96 w-full overflow-auto rounded-md border p-2">
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))]">
                         {results.map(player => (
                             <SinglePlayerSearchResult

@@ -9,6 +9,7 @@ import { DropdownButton, DropdownLink } from "./DropdownItem"
 
 const variants = {
     open: {
+        visibility: "visible",
         scaleY: 1,
         opacity: 1,
         transition: {
@@ -21,7 +22,8 @@ const variants = {
         opacity: 0,
         transition: {
             when: "afterChildren"
-        }
+        },
+        transitionEnd: { visibility: "hidden" }
     }
 } satisfies Variants
 
@@ -37,7 +39,7 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     return (
         <m.div
-            className="bg-panel border-line [&_a]:text-foreground fixed top-16 right-2 z-[101] w-[250px] origin-top border"
+            className="bg-panel border-line [&_a]:text-foreground absolute top-full right-0 z-[101] w-[250px] origin-top rounded-b-lg border"
             initial={"closed"}
             animate={animate}
             variants={variants}>

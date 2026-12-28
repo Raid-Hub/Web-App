@@ -145,8 +145,11 @@ export default function RaidCard({
                     activityId={raidId}
                     versionId={versionId}
                 />
-                <div className="from-background/90 absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t to-transparent" />
-                <div className="absolute top-0 w-full">
+                <div
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-0 h-2 bg-white/15 backdrop-blur-sm"
+                />
+                <div className="absolute top-4 left-4">
                     {firstContestClear && (
                         <RaceTagLabel
                             rank={firstContestClear.rank}
@@ -165,8 +168,8 @@ export default function RaidCard({
                         />
                     )}
                 </div>
-                <div className="absolute bottom-4 px-4">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                <div className="absolute bottom-5 px-4">
+                    <div className="flex flex-wrap items-center gap-2">
                         {tags?.map(tag => (
                             <div key={tag.activity.instanceId} className="flex items-stretch">
                                 <RaidTagLabel
@@ -190,16 +193,20 @@ export default function RaidCard({
                         ))}
                         <FlawlessTriumphTag tags={tags ?? []} />
                     </div>
-                    <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
+                </div>
+            </div>
+            <div className="h-full px-5">
+                <div className="border-line border-b pt-4 pb-4">
+                    <p className="text-subtle text-xs tracking-[0.25em] uppercase">
+                        {t(activityDefinition?.isRaid ? "card.raid" : "tabs.pantheon")}
+                    </p>
+                    <h3 className="mt-1 text-xl font-bold">
                         {activityDefinition?.isRaid
                             ? activityDefinition.name
                             : getVersionString(displayVersionId)}
-                    </span>
+                    </h3>
                 </div>
-            </div>
-            <div className="h-full bg-black/20 px-6">
-                <div className="relative flex items-stretch justify-between gap-2">
-                    {" "}
+                <div className="relative flex items-stretch justify-between gap-2 pt-2">
                     {isLoadingActivities ? (
                         <div className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
                             <Skeleton className="h-full w-full rounded-[inherit] bg-[rgb(20_20_20/0.75)]" />
@@ -217,8 +224,8 @@ export default function RaidCard({
                     </div>
                 </div>
 
-                <div className="border-line @container border-t py-4">
-                    <div className="-mx-3 grid grid-cols-2 items-start gap-x-2 gap-y-4 text-center @[280px]:flex @[280px]:justify-around">
+                <div className="pt-2 pb-5">
+                    <div className="-mx-2 grid grid-cols-4 items-start gap-x-1">
                         <BigNumberStatItem
                             displayValue={
                                 recentClear

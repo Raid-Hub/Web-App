@@ -1,6 +1,5 @@
 "use client"
 
-import { Clock } from "lucide-react"
 import Link from "next/link"
 import { useMemo } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
@@ -13,15 +12,14 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
-import { formattedTimeSince } from "~/lib/presentation/dates"
+import { toCustomDateString } from "~/lib/presentation/dates"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import type { ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
 import profileActivity from "~/messages/en/profile-activity.json"
 import { useRaidHubActivtiesFirstPage, useRaidHubInstance } from "~/services/raidhub/hooks"
 import { Badge } from "~/shad/badge"
-import { Card, CardContent } from "~/shad/card"
-import { Latest } from "./Latest"
+import { ActivityStrip } from "./ActivityStrip"
 
 export const LatestRaid = () => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
@@ -98,102 +96,70 @@ const LatestRaidCard = ({
     const profileCompleted = profilePlayer?.completed ?? false
 
     return (
-        <Latest playerCount={latestActivity.playerCount}>
-            <Link href={`/pgcr/${latestActivity.instanceId}`} className="block h-full text-inherit">
-                <Card className="hover:border-line-strong bg-card/65 h-full flex-col gap-0 overflow-hidden py-0 transition-colors">
-                    <div className="relative h-24 shrink-0 overflow-hidden sm:h-28">
-                        <CloudflareActivitySplash
-                            activityId={latestActivity.activityId}
-                            versionId={latestActivity.versionId}
-                            fill
-                            priority
-                            sizes="(min-width: 1024px) 800px, 100vw"
-                            alt={t("raidAlt")}
-                            className="object-cover object-[center_30%] brightness-[0.8]"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15 backdrop-blur-[2px]" />
-
-                        <div className="absolute top-2.5 right-3 left-3 z-10 flex items-start justify-between gap-2">
-                            <span className="text-sm font-medium tracking-wide text-white/60 uppercase tabular-nums">
-                                {formattedTimeSince(new Date(latestActivity.dateCompleted), locale)}
-                            </span>
-                            <div
-                                className={cn(
-                                    "shrink-0",
-                                    profileCompleted ? "text-status-success" : "text-status-error"
-                                )}
-                                aria-label={profileCompleted ? t("cleared") : t("notCleared")}>
-                                {profileCompleted ? <Checkmark sx={18} /> : <Xmark sx={18} />}
-                            </div>
-                        </div>
-
-                        <div className="absolute right-3 bottom-2.5 left-3 z-10 min-w-0">
+        <Link
+            href={`/pgcr/${latestActivity.instanceId}`}
+            className="select-frame block rounded-lg text-inherit">
+            <ActivityStrip
+                image={
+                    <CloudflareActivitySplash
+                        activityId={latestActivity.activityId}
+                        versionId={latestActivity.versionId}
+                        fill
+                        priority
+                        sizes="(min-width: 768px) 256px, 100vw"
+                        alt={t("raidAlt")}
+                    />
+                }
+                duration={secondsToHMS(latestActivity.duration, false)}
+                label={
+                    <time dateTime={latestActivity.dateCompleted} suppressHydrationWarning>
+                        {toCustomDateString(new Date(latestActivity.dateCompleted), locale)}
+                    </time>
+                }
+                title={
+                    <>
+                        <span
+                            role="img"
+                            className="shrink-0"
+                            aria-label={profileCompleted ? t("cleared") : t("notCleared")}>
+                            {profileCompleted ? <Checkmark sx={18} /> : <Xmark sx={18} />}
+                        </span>
+                        <h3 className="min-w-0 text-lg font-bold">
                             {isPantheon && (
-                                <span className="mb-0.5 block truncate text-sm tracking-wide text-white/60 [text-shadow:2px_2px_3px_rgb(0_0_0/0.6)]">
+                                <span className="text-muted-foreground block text-sm font-normal">
                                     {activityName}
                                 </span>
                             )}
-                            <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <h3 className="truncate text-lg font-bold text-white/95 [text-shadow:2px_2px_3px_rgb(0_0_0/0.6)] sm:text-xl">
-                                    {display?.title ?? activityName}
-                                </h3>
-                                {display?.versionLabel && (
-                                    <Badge
-                                        variant="outline"
-                                        className="border-line h-7 shrink-0 bg-black/40 px-2 py-0 text-sm font-medium text-white/90 sm:text-base">
-                                        {display.versionLabel}
-                                    </Badge>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    <CardContent className="px-3 py-2.5">
-                        <div className="text-muted-foreground flex items-center gap-1.5 text-base sm:text-lg">
-                            <Clock className="size-4 shrink-0" aria-hidden />
-                            <span className="tabular-nums">
-                                {secondsToHMS(latestActivity.duration, false)}
-                            </span>
-                        </div>
-
-                        {playersToDisplay && playersToDisplay.length > 0 && (
-                            <div className="mt-2 flex min-w-0 flex-wrap gap-1">
-                                {playersToDisplay.map(player => (
-                                    <span
-                                        key={player.playerInfo.membershipId}
-                                        className={cn(
-                                            "border-line bg-muted/20 inline-flex max-w-full min-w-0 items-center gap-1 border py-0.5 pr-1.5 pl-1 text-base",
-                                            !player.completed && "opacity-70"
-                                        )}>
-                                        <span
-                                            className={cn(
-                                                "flex size-4 shrink-0 items-center justify-center",
-                                                player.completed
-                                                    ? "text-status-success"
-                                                    : "text-status-error"
-                                            )}
-                                            aria-hidden>
-                                            {player.completed ? (
-                                                <Checkmark sx={14} />
-                                            ) : (
-                                                <Xmark sx={14} />
-                                            )}
-                                        </span>
-                                        <span className="text-muted-foreground max-w-[9rem] min-w-0 truncate font-normal sm:max-w-[11rem]">
-                                            {getBungieDisplayName(player.playerInfo)}
-                                        </span>
-                                    </span>
-                                ))}
-                                {!!hiddenPlayers && (
-                                    <span className="text-muted-foreground self-center text-base tabular-nums">
-                                        +{hiddenPlayers}
-                                    </span>
-                                )}
-                            </div>
+                            {display?.title ?? activityName}
+                        </h3>
+                        {display?.versionLabel && (
+                            <Badge variant="outline">{display.versionLabel}</Badge>
                         )}
-                    </CardContent>
-                </Card>
-            </Link>
-        </Latest>
+                    </>
+                }>
+                <ul className="flex min-w-0 flex-wrap gap-1 lg:max-w-[60%] lg:justify-end">
+                    {playersToDisplay?.map(player => (
+                        <li
+                            key={player.playerInfo.membershipId}
+                            className={cn(
+                                "border-line bg-muted/20 text-muted-foreground flex max-w-48 items-center gap-1 rounded-sm border py-0.5 pr-1.5 pl-1 text-sm",
+                                !player.completed && "opacity-70"
+                            )}>
+                            <span aria-hidden className="shrink-0">
+                                {player.completed ? <Checkmark sx={14} /> : <Xmark sx={14} />}
+                            </span>
+                            <span className="truncate">
+                                {getBungieDisplayName(player.playerInfo)}
+                            </span>
+                        </li>
+                    ))}
+                    {!!hiddenPlayers && (
+                        <li className="text-muted-foreground self-center text-sm tabular-nums">
+                            +{hiddenPlayers}
+                        </li>
+                    )}
+                </ul>
+            </ActivityStrip>
+        </Link>
     )
 }

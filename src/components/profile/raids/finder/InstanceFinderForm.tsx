@@ -98,7 +98,7 @@ export const InstanceFinderForm = ({
     return (
         <FormProvider {...form}>
             <form
-                className="border-line flex flex-row flex-wrap gap-4 border p-4"
+                className="border-line flex flex-row flex-wrap gap-4 rounded-lg border p-4"
                 onSubmit={form.handleSubmit(({ players, ...restOfData }) => {
                     onSubmit({
                         ...restOfData,
@@ -207,7 +207,7 @@ function SinglePlayerDisplay({
     children?: React.ReactNode
 }) {
     return (
-        <div className="border-line flex items-center justify-start gap-3 border [&_button]:mr-3 [&_button]:ml-auto">
+        <div className="border-line flex items-center justify-start gap-3 rounded-md border [&_button]:mr-3 [&_button]:ml-auto">
             <Image
                 src={bungieProfileIconUrl(player.iconPath)}
                 unoptimized
@@ -236,7 +236,7 @@ function Input({
             <Label>{label}</Label>
             <input
                 type={type}
-                className="border-input bg-background focus-visible:ring-ring h-9 border px-3 text-sm outline-none focus-visible:ring-1"
+                className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-1"
                 {...register(field)}
             />
         </div>
@@ -261,7 +261,7 @@ function Select<T extends keyof FormState>({
         <div className="flex flex-col">
             <Label>{label}</Label>
             <select
-                className="border-input bg-background focus-visible:ring-ring h-9 border px-2 text-sm outline-none focus-visible:ring-1"
+                className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-2 text-sm outline-none focus-visible:ring-1"
                 {...register(field)}>
                 <option value="">{t("form.notSelected")}</option>
                 {options.map(option => (

@@ -170,7 +170,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
     const { t } = useTranslations("analytics-population", population)
     if (active && payload?.length) {
         return (
-            <div className="border-line-strong bg-panel border px-3 py-2 text-sm tabular-nums">
+            <div className="border-line-strong bg-panel rounded-md border px-3 py-2 text-sm tabular-nums">
                 <p>{new Date(label as number).toLocaleString(locale)}</p>
                 {payload
                     .toSorted((a, b) => b.value! - a.value!)

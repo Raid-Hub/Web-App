@@ -43,7 +43,7 @@ export const LeaderboardSearch = (args: {
             />
             {isShowingResults && !!results.size && (
                 <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
-                    <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto border p-2">
+                    <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto rounded-md border p-2">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] max-md:grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))]">
                             {results.map((result, idx) => (
                                 <SinglePlayerSearchResult

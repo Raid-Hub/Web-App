@@ -151,10 +151,10 @@ export function UserCard() {
             : Lock
 
     return (
-        <Card className="w-full gap-0">
+        <Card className="@container relative w-full gap-0">
             <VisitedVisualRecorder visual={icon ? { type: "icon", url: icon } : null} />
             <CardHeader
-                className="relative aspect-[474/96] overflow-hidden bg-(image:--emblem-nameplate) bg-cover bg-center p-0 md:aspect-auto md:h-30 md:bg-(image:--emblem-banner) md:bg-auto"
+                className="relative aspect-[474/96] overflow-hidden rounded-t-[inherit] bg-(image:--emblem-nameplate) bg-cover bg-center p-0 md:aspect-auto md:h-30 md:bg-(image:--emblem-banner) md:bg-auto"
                 style={
                     {
                         "--emblem-nameplate": `url(${bungieEmblemUrl(emblemDefinition)})`,
@@ -168,75 +168,73 @@ export function UserCard() {
                         className="absolute top-2 right-2 z-30 max-md:right-auto max-md:left-2"
                     />
                 )}
-                {emblemDefinition?.secondaryOverlay && (
-                    <Image
-                        src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
-                        alt=""
-                        aria-hidden
-                        width={96}
-                        height={96}
-                        unoptimized
-                        className="pointer-events-none absolute top-1/2 right-7 size-22 -translate-y-1/2 object-contain drop-shadow-lg max-md:hidden"
-                    />
-                )}
-                {!!badges.length && (
-                    <div className="absolute top-1/2 right-2 z-20 flex -translate-y-1/2 items-center gap-2 rounded-md bg-black/25 px-2 py-1 md:hidden">
-                        {badges.map(badge => (
-                            <ProfileBadge key={badge.id} {...badge} size={24} />
-                        ))}
-                    </div>
-                )}
+                <div className="absolute inset-y-0 right-2 flex items-center gap-4 lg:right-7">
+                    {!!badges.length && (
+                        <div className="border-line flex items-center gap-2 rounded-md border bg-black/55 px-2 py-1.5">
+                            {badges.map(badge => (
+                                <ProfileBadge key={badge.id} {...badge} size={24} />
+                            ))}
+                        </div>
+                    )}
+                    {emblemDefinition?.secondaryOverlay && (
+                        <Image
+                            src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
+                            alt=""
+                            aria-hidden
+                            width={96}
+                            height={96}
+                            unoptimized
+                            className="pointer-events-none size-22 object-contain max-md:hidden"
+                        />
+                    )}
+                </div>
             </CardHeader>
+            <div aria-hidden className="bg-line-strong h-1" />
 
-            <div className="flex w-full flex-col gap-4 p-4">
-                <div className="flex gap-4">
+            <div className="flex w-full flex-col gap-4 p-4 @min-[1180px]:flex-row @min-[1180px]:items-center @min-[1180px]:justify-between">
+                <div className="flex min-w-0 gap-4">
                     <ProfileBorderFrame
                         border={ProfileBorders.find(profileBorderId ?? null)}
-                        className="z-10 size-20 md:-mt-12 md:size-28">
-                        <Avatar className="border-line size-full border">
+                        className="z-10 size-20 md:-mt-14 md:size-28">
+                        <Avatar className="border-line-strong bg-card size-full rounded-md border">
                             <AvatarImage src={icon} alt={t("avatarAlt")} className="object-cover" />
                         </Avatar>
                     </ProfileBorderFrame>
-                    <PageHeader
-                        className="mb-0 min-w-0 flex-1 items-start max-md:gap-1"
-                        description={
-                            clan && (
-                                <Link
-                                    href={`/clan/${clan.groupId}`}
-                                    className="hover:text-foreground">
-                                    {clanTitle}
-                                </Link>
-                            )
-                        }
-                        title={
-                            <span className="flex items-center gap-2 max-md:text-xl">
-                                {isPrivate && (
-                                    <span
-                                        title={t("privateTitle")}
-                                        aria-label={t("privateLabel")}
-                                        className="inline-flex">
-                                        <PrivacyLockIcon className="text-raidhub size-5" />
-                                    </span>
-                                )}
-                                <span className="min-w-0 break-words">
-                                    {displayName}
-                                    {displayNameCode && (
-                                        <span className="text-subtle font-normal whitespace-nowrap">
-                                            #{displayNameCode}
+                    <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                        <PageHeader
+                            className="mb-0 min-w-0"
+                            description={
+                                clan && (
+                                    <Link
+                                        href={`/clan/${clan.groupId}`}
+                                        className="hover:text-foreground">
+                                        {clanTitle}
+                                    </Link>
+                                )
+                            }
+                            title={
+                                <span className="flex items-center gap-2 max-md:text-xl">
+                                    {isPrivate && (
+                                        <span
+                                            title={t("privateTitle")}
+                                            aria-label={t("privateLabel")}
+                                            className="inline-flex">
+                                            <PrivacyLockIcon className="text-raidhub size-5" />
                                         </span>
                                     )}
-                                </span>
-                                {!!badges.length && (
-                                    <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
-                                        {badges.map(badge => (
-                                            <ProfileBadge key={badge.id} {...badge} size={28} />
-                                        ))}
+                                    <span className="min-w-0 break-words">
+                                        {displayName}
+                                        {displayNameCode && (
+                                            <span className="text-subtle font-normal whitespace-nowrap">
+                                                #{displayNameCode}
+                                            </span>
+                                        )}
                                     </span>
-                                )}
-                            </span>
-                        }
-                        actions={<ProfileLinks className="max-md:-ml-1" />}
-                    />
+                                </span>
+                            }
+                        />
+                        <ProfileLinks className="lg:border-line max-md:-ml-1 lg:absolute lg:top-10 lg:left-36 lg:z-20 lg:rounded-md lg:border lg:bg-black/55 lg:px-1" />
+                    </div>
                 </div>
 
                 <UserRanks />

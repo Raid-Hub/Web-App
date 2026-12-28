@@ -13,7 +13,7 @@ export const HomeSearchButton = () => {
         <Button
             type="button"
             variant="outline"
-            className="text-subtle h-12 w-full max-w-xl justify-start px-4 text-base font-normal"
+            className="bg-raise text-muted-foreground hover:bg-accent select-frame h-14 w-full max-w-2xl justify-start gap-3 px-4 text-base font-normal"
             onClick={e => {
                 e.preventDefault()
                 setOpen(true)

@@ -20,7 +20,7 @@ export const HoverNote = (props: {
                 <span
                     role="tooltip"
                     style={{ left: position.x + 12, top: position.y + 16 }}
-                    className="bg-popover text-popover-foreground border-line pointer-events-none fixed z-50 max-w-64 border px-2.5 py-1.5 text-xs shadow-lg">
+                    className="bg-popover text-popover-foreground border-line pointer-events-none fixed z-50 max-w-64 rounded-md border px-2.5 py-1.5 text-xs shadow-lg">
                     {props.note}
                 </span>
             )}

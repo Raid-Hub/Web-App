@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { cn } from "~/lib/tw"
 
-const cardVariants = cva("text-card-foreground flex flex-col border", {
+const cardVariants = cva("text-card-foreground flex flex-col rounded-lg border", {
     variants: {
         variant: {
             default: "bg-card border-line gap-2",
@@ -86,7 +86,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 const cardArtVariants = cva("relative overflow-hidden", {
     variants: {
-        size: { default: "h-28", tall: "h-40" }
+        size: { default: "h-32", tall: "h-40" }
     },
     defaultVariants: { size: "default" }
 })
@@ -160,12 +160,8 @@ function CardArtCaption({
                 className
             )}
             {...props}>
-            {label && (
-                <span className="text-xs font-medium tracking-wider text-white/60 uppercase tabular-nums">
-                    {label}
-                </span>
-            )}
-            <span className="truncate text-base font-bold text-white">{title}</span>
+            <span className="truncate text-lg leading-6 font-bold text-white">{title}</span>
+            {label && <span className="text-sm text-white/80 tabular-nums">{label}</span>}
         </div>
     )
 }

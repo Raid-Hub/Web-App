@@ -141,7 +141,7 @@ function LoadoutFields({
                 <label className="flex flex-col gap-1 text-sm">
                     {t("player")}
                     <select
-                        className="bg-background border-input h-9 border px-3 text-sm"
+                        className="bg-background border-input h-9 rounded-md border px-3 text-sm"
                         value={membershipId}
                         onChange={e => onMembershipChange(e.target.value)}>
                         {players.map(player => (

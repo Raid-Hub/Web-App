@@ -86,13 +86,13 @@ export const DataView = ({
         }
         if (mutation.data.type === "EXPLAIN") {
             return (
-                <div className="border-line bg-panel relative w-full max-w-full overflow-auto border p-3 text-sm">
+                <div className="border-line bg-panel relative w-full max-w-full overflow-auto rounded-md border p-3 text-sm">
                     <pre>{mutation.data.data.join("\n")}</pre>
                 </div>
             )
         } else if (!mutation.data.data.length) {
             return (
-                <div className="border-line bg-panel relative w-full max-w-full overflow-auto border p-3 text-sm">
+                <div className="border-line bg-panel relative w-full max-w-full overflow-auto rounded-md border p-3 text-sm">
                     {t("noRows")}
                 </div>
             )

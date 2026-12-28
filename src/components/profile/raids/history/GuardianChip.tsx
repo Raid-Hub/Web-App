@@ -22,13 +22,13 @@ export const GuardianChip = ({ guardian }: { guardian: ClusterGuardian }) => {
             title={title}
             className="focus-visible:ring-ring outline-none focus-visible:ring-2"
             onClick={event => event.stopPropagation()}>
-            <span className="border-line bg-muted/20 hover:bg-raise inline-flex max-w-full items-center gap-1 border py-0.5 pr-1.5 pl-0.5 text-xs transition-colors">
-                <Avatar className="size-6 shrink-0 rounded-none">
+            <span className="border-line bg-muted/20 hover:bg-raise inline-flex max-w-full items-center gap-1 rounded-sm border py-0.5 pr-1.5 pl-0.5 text-xs transition-colors">
+                <Avatar className="size-6 shrink-0 rounded-xs">
                     <AvatarImage
                         src={bungieProfileIconUrl(guardian.playerInfo.iconPath)}
                         alt={displayName}
                     />
-                    <AvatarFallback className="rounded-none text-xs">
+                    <AvatarFallback className="rounded-xs text-xs">
                         {displayName.charAt(0).toLocaleUpperCase()}
                     </AvatarFallback>
                 </Avatar>

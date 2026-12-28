@@ -34,10 +34,10 @@ type LinkItem = {
     color?: keyof typeof iconColor
 }
 
-const iconClass = "size-7"
+const iconClass = "size-6"
 
 const Logo = ({ src }: { src: string }) => (
-    <Image src={src} alt="" width={28} height={28} unoptimized className="size-7" />
+    <Image src={src} alt="" width={24} height={24} unoptimized className="size-6" />
 )
 
 export const ProfileLinks = ({ className }: { className?: string }) => {
@@ -95,13 +95,10 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
     return (
         <nav
             aria-label={t("links.label")}
-            className={cn(
-                "flex flex-wrap items-center gap-0.5 md:justify-end md:gap-1",
-                className
-            )}>
+            className={cn("flex flex-wrap items-center gap-0.5", className)}>
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
-                    "h-10 min-w-9 md:h-11 md:min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",
+                    "h-10 min-w-9 px-0 has-[>svg]:px-0 hover:opacity-80",
                     item.color && iconColor[item.color]
                 )
 
@@ -123,7 +120,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                         title={item.title}
                         aria-label={item.title}
                         className={cn(
-                            "inline-flex h-10 min-w-10 items-center justify-center md:h-11 md:min-w-11",
+                            "inline-flex h-10 min-w-10 items-center justify-center",
                             item.color && iconColor[item.color]
                         )}>
                         {item.icon}

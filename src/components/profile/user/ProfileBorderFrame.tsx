@@ -9,24 +9,27 @@ type Props = {
     children: ReactNode
 }
 
-/** Draws a border as a ring layer behind its child, inside the child's own box. The default draws nothing. */
+/** Draws a border as a layer behind its child, inside the child's own box. The layer is oversized and clipped so its corners stay covered while it turns. The default draws nothing. */
 export function ProfileBorderFrame({ border, className, children }: Props) {
     return (
         <div className={cn("relative shrink-0", className)}>
             {border.id !== null && (
                 <span
                     aria-hidden
-                    className={cn(
-                        "pointer-events-none absolute inset-0 rounded-full",
-                        border.ring,
-                        border.animated &&
-                            "animate-[spin_10s_linear_infinite] motion-reduce:animate-none"
-                    )}
-                />
+                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+                    <span
+                        className={cn(
+                            "absolute -inset-1/4",
+                            border.ring,
+                            border.animated &&
+                                "animate-[spin_10s_linear_infinite] motion-reduce:animate-none"
+                        )}
+                    />
+                </span>
             )}
             <div
                 className={cn(
-                    "absolute overflow-hidden rounded-full",
+                    "absolute overflow-hidden rounded-md",
                     border.id === null ? "inset-0" : "inset-[3px]"
                 )}>
                 {children}
@@ -34,7 +37,7 @@ export function ProfileBorderFrame({ border, className, children }: Props) {
             {border.id !== null && (
                 <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-[3px] rounded-full shadow-[inset_0_0_8px_2px_rgba(0,0,0,0.55)]"
+                    className="pointer-events-none absolute inset-[3px] rounded-md shadow-[inset_0_0_8px_2px_rgba(0,0,0,0.55)]"
                 />
             )}
         </div>

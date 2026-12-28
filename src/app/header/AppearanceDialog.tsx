@@ -90,18 +90,26 @@ export default function AppearanceDialog(props: {
                                 aria-pressed={settings.theme === id}
                                 onClick={() => update({ ...settings, theme: id })}
                                 className={cn(
-                                    "border-line flex cursor-pointer flex-col gap-1 border p-1 text-xs",
+                                    "border-line flex cursor-pointer flex-col gap-1 rounded-md border p-1 text-xs",
                                     settings.theme === id && "border-foreground"
                                 )}>
-                                <span
-                                    className="flex h-8 w-full items-end"
-                                    style={{ backgroundImage: "var(--site-gradient)" }}>
-                                    <span className="bg-logo h-1 w-full" />
+                                <span className="bg-panel flex h-8 w-full items-end overflow-hidden rounded-sm bg-(image:--site-gradient)">
+                                    <span className="bg-logo h-2 w-full" />
                                 </span>
                                 {id === "default" ? "RaidHub" : t(THEME_LABEL_KEYS[id])}
                             </button>
                         ))}
                     </div>
+                    <label className="flex items-center gap-3 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={settings.roundedCorners}
+                            onChange={event =>
+                                update({ ...settings, roundedCorners: event.target.checked })
+                            }
+                        />
+                        <span>{t("theme.roundedCorners")}</span>
+                    </label>
                 </section>
 
                 <section aria-labelledby="appearance-dots" className="space-y-2">
@@ -128,7 +136,7 @@ export default function AppearanceDialog(props: {
                                     aria-label={t("dots.colorLabel", {
                                         kind: t(DOT_LABEL_KEYS[kind])
                                     })}
-                                    className="h-8 w-10 cursor-pointer border-0 bg-transparent p-0"
+                                    className="h-8 w-10 cursor-pointer border-0 bg-transparent p-0 [&::-moz-color-swatch]:rounded-sm [&::-webkit-color-swatch]:rounded-sm"
                                     value={
                                         settings.dotColors[kind] ??
                                         AppearanceSettings.defaultDotColor(kind)

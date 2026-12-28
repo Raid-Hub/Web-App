@@ -1,10 +1,9 @@
 "use client"
 
-import { ChevronRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { bungieProfileIconUrl } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { cn } from "~/lib/tw"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
@@ -26,7 +25,7 @@ export const PlayerCommandItem = ({
 
     return (
         <CommandItem
-            className={cn("group gap-3", large && "gap-4 px-4 py-3")}
+            className={cn("gap-3", large && "gap-4 px-4 py-3")}
             key={player.membershipId}
             value={`${player.bungieGlobalDisplayName}#${player.bungieGlobalDisplayNameCode}:${player.membershipId}`}
             onSelect={() => {
@@ -36,29 +35,24 @@ export const PlayerCommandItem = ({
             <Link href={`/profile/${player.membershipId}`}>
                 <Image
                     src={bungieProfileIconUrl(player.iconPath)}
-                    alt={getBungieDisplayName(player)}
+                    alt=""
                     className={large ? "size-11" : "size-8"}
                     unoptimized
                     width={96}
                     height={96}
                 />
-                <div className="min-w-0">
-                    <div className={cn("truncate", large && "text-base font-semibold")}>
-                        {player.bungieGlobalDisplayName ?? player.displayName}
-                        {player.bungieGlobalDisplayNameCode && (
-                            <span className="text-muted-foreground font-normal">
-                                #{player.bungieGlobalDisplayNameCode}
-                            </span>
-                        )}
-                    </div>
-                    {date && (
-                        <div className="text-muted-foreground text-xs">
-                            {formattedTimeSince(date, locale)}
-                        </div>
+                <div className={cn("min-w-0 truncate font-medium", large && "text-base")}>
+                    {player.bungieGlobalDisplayName ?? player.displayName}
+                    {player.bungieGlobalDisplayNameCode && (
+                        <span className="text-muted-foreground font-normal">
+                            #{player.bungieGlobalDisplayNameCode}
+                        </span>
                     )}
                 </div>
-                {large && (
-                    <ChevronRight className="ml-auto size-5 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
+                {date && (
+                    <span className="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums">
+                        {formattedTimeSince(date, locale)}
+                    </span>
                 )}
             </Link>
         </CommandItem>
