@@ -4495,7 +4495,8 @@ export interface components {
      *   "membershipType": 3,
      *   "lastSeen": "2021-05-01T00:00:00.000Z",
      *   "isPrivate": false,
-     *   "cheatLevel": 0
+     *   "cheatLevel": 0,
+     *   "isTaxi": false
      * }
      */
     readonly PlayerInfo: {
@@ -4513,6 +4514,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      readonly isTaxi: boolean;
     };
     /**
      * Format: int64
@@ -5141,7 +5143,8 @@ export interface components {
      *   "membershipType": 3,
      *   "lastSeen": "2021-05-01T00:00:00.000Z",
      *   "isPrivate": false,
-     *   "cheatLevel": 0
+     *   "cheatLevel": 0,
+     *   "isTaxi": false
      * }
      */
     readonly PlayerBasicResponse: {
@@ -5159,10 +5162,10 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      readonly isTaxi: boolean;
     };
     readonly PlayerProfileResponse: {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
-      readonly isTaxi: boolean;
       readonly stats: {
         readonly global: components["schemas"]["PlayerProfileGlobalStats"];
         readonly activity: {

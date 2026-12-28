@@ -1,6 +1,7 @@
 "use client"
 
-import { CarTaxiFront, CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
+import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
+import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
@@ -96,11 +97,11 @@ export const PGCRHeader = () => {
                                     <MapPin className="size-4" />
                                 </StatusIcon>
                             )}
-                            {data.taxis.length > 0 && (
+                            {(data.taxis?.length ?? 0) > 0 && (
                                 <StatusIcon
                                     note={t("status.taxi")}
                                     className="bg-tag-yellow/20 text-tag-yellow">
-                                    <CarTaxiFront className="size-4" />
+                                    <TaxiIcon className="size-4" />
                                 </StatusIcon>
                             )}
                             {data.isBlacklisted && (

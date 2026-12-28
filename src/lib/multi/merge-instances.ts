@@ -153,7 +153,7 @@ export function mergeRaidHubInstances(
 
     const taxis = new Map(
         sorted
-            .flatMap(instance => instance.taxis)
+            .flatMap(instance => instance.taxis ?? [])
             .filter(taxi => !playerMap.has(taxi.membershipId))
             .map(taxi => [taxi.membershipId, taxi])
     )
