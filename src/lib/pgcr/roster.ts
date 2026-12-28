@@ -4,6 +4,14 @@ import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 
 type Player = RaidHubInstanceExtended["players"][number]
 
+/** True only when the API marked this run player as an excluded taxi. Missing counts as false. */
+export const isExcludedTaxiPlayer = (player: { isExcludedTaxi?: boolean | null }) =>
+    player.isExcludedTaxi === true
+
+/** Run players who count as the team: everyone except an excluded taxi. */
+export const teamPlayers = <T extends { isExcludedTaxi?: boolean | null }>(players: readonly T[]) =>
+    players.filter(player => !isExcludedTaxiPlayer(player))
+
 export const mergeCharacterStats = (player: Player): PlayerStats =>
     player.characters.reduce(
         (acc, character) => ({

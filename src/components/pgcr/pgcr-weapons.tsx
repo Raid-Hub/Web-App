@@ -7,6 +7,7 @@ import { useMemo } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import players from "~/messages/en/pgcr-players.json"
 import { HoverNote } from "./hover-note"
@@ -140,7 +141,7 @@ const WeaponRow = ({
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
     const userNames = Array.from(users)
         .map(id => {
-            const player = data.players.find(p => p.playerInfo.membershipId === id)
+            const player = teamPlayers(data.players).find(p => p.playerInfo.membershipId === id)
             return player ? getBungieDisplayName(player.playerInfo, { excludeCode: true }) : null
         })
         .filter((name): name is string => name != null)
@@ -192,7 +193,7 @@ export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
     const { data, weaponsMap } = usePGCRContext()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<number, WeaponData>()
-        data.players.forEach(player => {
+        teamPlayers(data.players).forEach(player => {
             player.characters.forEach(character => {
                 character.weapons.forEach(weapon => {
                     const hash = weapon.canonicalWeaponHash

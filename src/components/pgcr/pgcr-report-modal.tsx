@@ -6,6 +6,7 @@ import type z from "zod"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { PgcrReportSchema, pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"
 import { trpc } from "~/lib/trpc"
 import common from "~/messages/en/common.json"
@@ -72,7 +73,7 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
         mutate({
             ...values,
             instanceId: data.instanceId,
-            selfParticipation: data.players.some(player =>
+            selfParticipation: teamPlayers(data.players).some(player =>
                 reporterProfiles.includes(player.playerInfo.membershipId)
             )
         })
@@ -150,7 +151,7 @@ export const ReportModal = ({ open, onOpenChange, reporterProfiles }: ReportModa
                                 />
 
                                 <MultiSelect
-                                    options={data.players.map(player => ({
+                                    options={teamPlayers(data.players).map(player => ({
                                         id: player.playerInfo.membershipId,
                                         value: player.playerInfo.membershipId,
                                         label: getBungieDisplayName(player.playerInfo)

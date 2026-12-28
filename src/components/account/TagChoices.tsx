@@ -14,6 +14,7 @@ import { useTagCandidateTeam, useTagCandidateTeams } from "~/hooks/profile/useTa
 import { useAttributedRaidName } from "~/hooks/useAttributedRaidName"
 import { useDebounce } from "~/hooks/util/useDebounce"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { TagChoiceListing, type TagChoice } from "~/lib/profile/TagChoiceListing"
 import { TagClearSearch } from "~/lib/profile/TagClearSearch"
@@ -399,7 +400,7 @@ function CandidateTeam({
         return <p className="text-muted-foreground text-xs">{t("teamError")}</p>
     }
 
-    const players = data.players.toSorted(
+    const players = teamPlayers(data.players).toSorted(
         (a, b) =>
             Number(b.playerInfo.membershipId === destinyMembershipId) -
             Number(a.playerInfo.membershipId === destinyMembershipId)
