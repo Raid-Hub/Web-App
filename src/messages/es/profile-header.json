@@ -10,5 +10,7 @@
     "ranks.sherpas": "Sherpas",
     "ranks.inRaidTime": "Tiempo en incursión",
     "ranks.unranked": "Sin rango",
-    "ranks.rank": "Rango {rank}"
+    "ranks.rank": "Rango {rank}",
+    "admin.menu": "Opciones de administrador",
+    "admin.standing": "Estado del jugador"
 }

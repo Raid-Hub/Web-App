@@ -26,6 +26,7 @@
     "card.fastest": "Fastest",
     "card.average": "Average",
     "card.sherpaRank": "Sherpa #{rank}",
+    "card.sherpas": "Sherpas",
     "card.notAvailable": "N/A",
     "loadout.link": "Loadout",
     "loadout.titleNote": "DIM loadout: {note}",
