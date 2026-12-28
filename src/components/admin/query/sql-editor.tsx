@@ -86,5 +86,5 @@ export default function SqlEditor({
         view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
     }, [value])
 
-    return <div ref={hostRef} className="border-input w-full overflow-hidden border" />
+    return <div ref={hostRef} className="border-input w-full overflow-hidden rounded-md border" />
 }

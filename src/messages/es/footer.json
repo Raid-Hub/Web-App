@@ -1,7 +1,20 @@
 {
-    "developedBy": "Hecho por {author}",
-    "search": "Buscar",
-    "faq": "FAQ",
+    "label": "Pie de página",
+    "tagline": "Estadísticas y clasificaciones de incursiones de Destiny 2.",
+    "discord": "Únete a nuestro Discord",
+    "language": "Idioma",
+    "playerSearch": "Buscar jugadores",
+    "support": "Ayuda",
+    "faq": "Preguntas frecuentes",
+    "email": "Escríbenos",
+    "kofi": "Ko-fi",
+    "legal": "Legal",
     "privacy": "Privacidad",
-    "terms": "Términos"
+    "terms": "Términos",
+    "status.ok": "El registro de incursiones está al día",
+    "status.delayed": "El registro de incursiones va con retraso",
+    "status.stopped": "El registro de incursiones está detenido",
+    "status.unknown": "No se puede comprobar el registro",
+    "developedBy": "Hecho por {author}",
+    "disclaimer": "RaidHub es un proyecto independiente, sin afiliación ni respaldo de Bungie. Destiny 2 y su material gráfico pertenecen a Bungie."
 }

@@ -16,7 +16,7 @@ export const UserRanks = () => {
 
     return (
         playerQuery.data && (
-            <div className="border-line grid grid-cols-5 gap-x-6 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
+            <div className="border-line grid shrink-0 grid-cols-2 gap-x-6 gap-y-3 border-t pt-3 md:grid-cols-5 @min-[1180px]:flex @min-[1180px]:gap-0 @min-[1180px]:border-t-0 @min-[1180px]:pt-0">
                 <StatCard
                     title={t("ranks.wfrScore")}
                     leaderboardPath="world-first-rankings"
@@ -117,20 +117,18 @@ const StatCard = ({
     const Comp = leaderboardPath ? Link : "div"
     return (
         <Comp
-            className="group flex min-w-0 flex-col gap-0.5"
+            className="group border-line flex min-w-0 flex-col gap-0.5 @min-[1180px]:border-l @min-[1180px]:px-5 @min-[1180px]:first:border-l-0 @min-[1180px]:last:pr-0"
             href={`/leaderboards/individual/global/${leaderboardPath}?player=${destinyMembershipId}`}>
-            <span className="text-subtle group-hover:text-foreground text-xs font-semibold tracking-wider uppercase transition-colors">
+            <span className="text-subtle group-hover:text-foreground text-xs font-medium tracking-widest whitespace-nowrap uppercase transition-colors">
                 {title}
             </span>
-            <span className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
-                <span
-                    className={cn(
-                        "font-semibold",
-                        TIER_TEXT_COLORS[tierColor] ?? "text-foreground"
-                    )}>
-                    {tierName}
-                </span>
-                <span className="text-muted-foreground">{value}</span>
+            <span className="font-bold tabular-nums">{value}</span>
+            <span
+                className={cn(
+                    "text-sm font-semibold tabular-nums",
+                    TIER_TEXT_COLORS[tierColor] ?? "text-foreground"
+                )}>
+                {tierName}
             </span>
         </Comp>
     )

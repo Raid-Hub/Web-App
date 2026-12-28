@@ -17,12 +17,7 @@ const TransitorySuspense = ({
 }) => (
     <Suspense
         key={`${slot}-${destinyMembershipId}`}
-        fallback={
-            <Skeleton
-                className="h-full min-h-[250px] w-full min-w-[200px] rounded-[inherit] bg-[rgb(20_20_20/0.75)]"
-                style={{ width: "min(100%, 800px)", minHeight: "250px" }}
-            />
-        }>
+        fallback={<Skeleton className="bg-card/65 h-24 w-full" />}>
         {children}
     </Suspense>
 )
@@ -32,7 +27,7 @@ export const ProfilePage = ({ destinyMembershipId }: { destinyMembershipId: stri
         <div className="flex max-w-full min-w-full flex-col items-stretch justify-start gap-4">
             <LinkedAccountNotice />
             <UserCard />
-            <div className="flex grow basis-full flex-row flex-wrap items-stretch justify-start gap-4">
+            <div className="flex flex-col gap-4">
                 <TransitorySuspense destinyMembershipId={destinyMembershipId} slot="current">
                     <CurrentActivity />
                 </TransitorySuspense>

@@ -149,7 +149,7 @@ const WeaponRow = ({
     return (
         <HoverNote note={showUsers ? userNames : null} className="block">
             <div className="flex items-center gap-3 px-3 py-2.5">
-                <div className="bg-rule flex size-9 shrink-0 items-center justify-center overflow-hidden">
+                <div className="bg-rule flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-sm">
                     {imageUrl && (
                         <Image
                             unoptimized

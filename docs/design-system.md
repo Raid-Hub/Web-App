@@ -36,8 +36,8 @@ The layout is dense. Things are relatively square-ish, spacing is tight, and the
 
 ## Rules
 
-- Corners are square everywhere except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) are zero, so `rounded-sm`, `rounded-md`, `rounded-lg` and `rounded-xl` render square.
-- No pills or stat tiles. Status words are plain colored text, with one exception: the solid `Badge` tags described under "Badge (solid tags)", which exist because a filled tag reads at a glance on the PGCR page, where a row can carry a placement, a feat count, an MVP mark and a first-clear mark at once. They are the only element with a radius (6px, `rounded-tag`); every other corner stays square.
+- Corners are square by default except avatars and round icons. The radius tokens (`--radius-xs` through `--radius-xl`) scale from `--radius`, which is zero until the visitor turns on "Rounded corners" in the Appearance dialog. Give every new bordered or filled box a radius class (`rounded-lg` for cards and dialogs, `rounded-md` for controls and boxes, `rounded-sm` for chips and list items) so it follows that setting, and clip art that touches a corner.
+- No pills or stat tiles. Status words are plain colored text, with one exception: the solid `Badge` tags described under "Badge (solid tags)", which exist because a filled tag reads at a glance on the PGCR page, where a row can carry a placement, a feat count, an MVP mark and a first-clear mark at once. They are the only element with a fixed radius (6px, `rounded-tag`); every other corner follows the visitor's setting.
 - The brand accent (`raidhub`, peach `#ffc7b4`) is the one accent color and it is for text only: links, stat values, the wordmark, and highlighted or important labels. It is never a fill, border, underline or ring. Active tabs, the filled `default` `Button`, a checked `Checkbox`, focus rings and selection use `foreground` (near white) instead. `hyperlink` is an alias of `raidhub`, not a second color. Row hover is the neutral `hover:bg-raise`. Use the token, never raw hex or arbitrary values.
 - Numbers use tabular figures (`tabular-nums`).
 - Colors come from tokens. Never write a hex or rgb value, never use the raw gray palette (`gray-*`, `zinc-*`, `neutral-*`), and never use arbitrary pixel text sizes such as `text-[13px]`.
@@ -98,7 +98,7 @@ Do not hand-style a `<button>` or add `rounded-*` or a fill color through `class
 
 ### Input, Textarea, Select, Checkbox
 
-These share one square style: `input` token border, `background` fill, and a 1px `foreground` ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
+These share one style: `input` token border, `background` fill, and a 1px `foreground` ring on focus. Set `aria-invalid` to switch the border to `destructive`. `Select` is the Radix select, so it is subject to the ESLint rule that keeps Radix select and tooltip out of profile and PGCR routes; there, use a native `<select>`.
 
 ```tsx
 import { Checkbox } from "~/shad/checkbox"

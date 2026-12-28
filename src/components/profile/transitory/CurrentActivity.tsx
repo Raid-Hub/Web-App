@@ -24,8 +24,7 @@ import {
     playersBasicByMembershipId
 } from "~/services/raidhub/fetchPlayersBasic"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
-import { Card } from "~/shad/card"
-import { Latest } from "./Latest"
+import { ActivityStrip } from "./ActivityStrip"
 
 const commonTransitoryQuerySettings = {
     refetchInterval: 45000,
@@ -159,49 +158,42 @@ const CurrentActivityCard = (props: {
     })
 
     return (
-        <Latest playerCount={props.partyMembers.length}>
-            <Card className="hover:border-line-strong bg-card/65 h-full overflow-hidden transition-colors">
-                <div className="relative min-h-[80px]">
-                    <Image
-                        src={bungiePgcrImageUrl(activity?.pgcrImage)}
-                        unoptimized
-                        fill
-                        priority
-                        alt={t("pgcrAlt")}
-                        style={{ objectFit: "cover" }}
+        <ActivityStrip
+            image={
+                <Image
+                    src={bungiePgcrImageUrl(activity?.pgcrImage)}
+                    unoptimized
+                    fill
+                    priority
+                    alt={t("pgcrAlt")}
+                    className="object-cover"
+                />
+            }
+            duration={formatElapsedTime(elapsedTime)}
+            label={
+                <Link
+                    target="_blank"
+                    className="hover:text-foreground flex items-center gap-2"
+                    href={`https://guardian.report?${new URLSearchParams({
+                        view: "LOADOUT",
+                        guardians: props.partyMembers.map(pm => pm.membershipId).join(","),
+                        referrer: "raidhub"
+                    }).toString()}`}>
+                    <span aria-hidden className="bg-status-error size-1.5 rotate-45" />
+                    {t("inGame")}
+                </Link>
+            }
+            title={<h3 className="min-w-0 text-lg font-bold">{activityName}</h3>}>
+            <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-2 lg:max-w-[60%] lg:justify-end">
+                {props.partyMembers.map(pm => (
+                    <PartyMember
+                        key={pm.membershipId}
+                        partyMember={pm}
+                        resolvedPlayer={resolvedById.get(pm.membershipId)}
                     />
-                </div>
-                <div className="flex flex-col items-start justify-center gap-1 p-4">
-                    <Link
-                        target="_blank"
-                        href={`https://guardian.report?${new URLSearchParams({
-                            view: "LOADOUT",
-                            guardians: props.partyMembers.map(pm => pm.membershipId).join(","),
-                            referrer: "raidhub"
-                        }).toString()}`}>
-                        <h4 className="text-subtle my-1 text-base font-light tracking-[0.25cap] uppercase">
-                            <div className="flex items-center justify-center gap-4">
-                                {t("inGame")}
-                                <svg width={8} height={8}>
-                                    <circle r={3} className="fill-status-error" cx="50%" cy="50%" />
-                                </svg>
-                                {formatElapsedTime(elapsedTime)}
-                            </div>
-                        </h4>
-                    </Link>
-                    {activityName}
-                    <div className="mt-6 grid min-w-full grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-6 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
-                        {props.partyMembers.map(pm => (
-                            <PartyMember
-                                key={pm.membershipId}
-                                partyMember={pm}
-                                resolvedPlayer={resolvedById.get(pm.membershipId)}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </Card>
-        </Latest>
+                ))}
+            </div>
+        </ActivityStrip>
     )
 }
 
@@ -221,14 +213,12 @@ const PartyMember = ({
         : bungieEmblemUrl(emblem)
 
     return (
-        <div className="relative">
-            <Link href={`/profile/${partyMember.membershipId}`} style={{ color: "unset" }}>
-                <div className="flex items-center justify-start gap-4">
-                    <Image src={iconSrc} unoptimized width={32} height={32} alt={displayName} />
-                    <span>{displayName}</span>
-                </div>
-            </Link>
-        </div>
+        <Link
+            href={`/profile/${partyMember.membershipId}`}
+            className="flex items-center gap-2 text-sm">
+            <Image src={iconSrc} unoptimized width={24} height={24} alt="" />
+            {displayName}
+        </Link>
     )
 }
 

@@ -65,7 +65,7 @@ export const RaidCompactCard = () => {
                         ))}
                         <FlawlessTriumphTag tags={tags ?? []} />
                     </div>
-                    <span className="block truncate text-sm font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
+                    <span className="block truncate text-base font-bold text-white [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
                         {activityDefinition?.isRaid
                             ? activityDefinition.name
                             : getVersionString(versionId ?? raidId)}

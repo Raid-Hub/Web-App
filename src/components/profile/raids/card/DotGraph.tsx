@@ -7,7 +7,7 @@ import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
 
 export const DOTS_CONTAINER_CLASS =
-    "my-[1em] max-h-full min-w-[200px] flex-1 overflow-x-auto overflow-y-hidden [direction:rtl] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--subtle)_transparent] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:bg-line-strong [&::-webkit-scrollbar-thumb:hover]:bg-subtle [&::-webkit-scrollbar-track]:bg-transparent"
+    "my-[1em] max-h-full min-w-[180px] flex-1 overflow-x-auto overflow-y-hidden [direction:rtl] supports-[-moz-appearance:none]:[scrollbar-color:var(--foreground)_var(--raise)] supports-[-moz-appearance:none]:[scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:bg-foreground [&::-webkit-scrollbar-track]:bg-raise"
 
 // constants used to manage the height of the graph
 const CANVAS_HEIGHT = 60

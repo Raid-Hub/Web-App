@@ -6,6 +6,7 @@ import BasicDiamond from "~/components/icons/BasicDiamond"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
+import { Badge } from "~/shad/badge"
 
 const RaidTagLabel = ({
     instanceId,
@@ -38,23 +39,16 @@ const RaidTagLabel = ({
     })
     const label = parts ? tagLabels.labels(parts.tags) : null
 
-    function InnerTag() {
-        return (
-            <>
-                {isBestPossible && <BasicDiamond sx={15} color="white" />}
-                <span>{label}</span>
-            </>
-        )
-    }
-
     return label ? (
-        <Link
-            className="border-line flex h-full cursor-pointer items-center justify-center gap-1.5 border bg-black/50 px-1.5 py-0.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase"
-            href={`/pgcr/${instanceId}`}
-            onMouseEnter={handleHover}
-            onMouseLeave={handleLeave}>
-            <InnerTag />
-        </Link>
+        <Badge variant="splash" asChild>
+            <Link
+                href={`/pgcr/${instanceId}`}
+                onMouseEnter={handleHover}
+                onMouseLeave={handleLeave}>
+                {isBestPossible && <BasicDiamond sx={15} color="white" />}
+                {label}
+            </Link>
+        </Badge>
     ) : null
 }
 

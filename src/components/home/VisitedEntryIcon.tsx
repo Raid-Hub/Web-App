@@ -20,21 +20,21 @@ export const VisitedEntryIcon = ({
                 width={48}
                 height={48}
                 unoptimized
-                className="size-6 shrink-0 object-cover"
+                className="size-8 shrink-0 rounded-sm object-cover"
             />
         )
     }
 
     if (visual?.type === "clanBanner" && visual.banner) {
         return (
-            <span className="flex h-7 w-6 shrink-0 justify-center overflow-hidden">
+            <span className="flex size-8 shrink-0 justify-center overflow-hidden rounded-sm">
                 <ClanBannerSvg id={`recent-${path}`} bannerData={visual.banner} sx={1.4} />
             </span>
         )
     }
 
     return (
-        <span className="flex size-6 shrink-0 items-center justify-center">
+        <span className="bg-raise flex size-8 shrink-0 items-center justify-center rounded-sm">
             <VisitedKindIcon kind={kind} />
         </span>
     )

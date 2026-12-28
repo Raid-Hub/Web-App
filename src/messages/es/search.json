@@ -6,5 +6,8 @@
     "empty": "No se encontraron jugadores",
     "recentSearches": "Búsquedas recientes",
     "recentlyVisited": "Visitado recientemente",
-    "results": "Resultados"
+    "results": "Resultados",
+    "hintMove": "Mover",
+    "hintOpen": "Abrir",
+    "hintClose": "Cerrar"
 }

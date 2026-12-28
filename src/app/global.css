@@ -11,15 +11,28 @@
 
 body {
     background-color: var(--background);
-    background-image: var(--site-gradient);
+
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: 100vh;
+        z-index: -1;
+        @apply bg-site;
+    }
+}
+
+/* Fixed to the viewport, so the header and sticky table cells show the same slice of gradient as the page behind them. */
+@utility bg-site {
+    background: var(--site-gradient) 0 0 / 100vw 100vh no-repeat fixed var(--background);
 }
 
 @theme inline {
-    --radius-sm: 0;
-    --radius-md: 0;
-    --radius-lg: 0;
-    --radius-xl: 0;
-    --radius-xs: 0;
+    --radius-xs: calc(var(--radius) * 0.25);
+    --radius-sm: calc(var(--radius) * 0.5);
+    --radius-md: calc(var(--radius) * 0.75);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.5);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -113,7 +126,6 @@ body {
     --color-social-discord: rgb(104, 118, 167);
 
     --spacing-header: var(--header-height);
-    --spacing-footer: var(--footer-height);
     --spacing-body: var(--min-body-height);
 
     --breakpoint-4xl: 128rem;
@@ -140,11 +152,10 @@ html body[data-scroll-locked] {
 
 :root {
     /* main colors */
-    --background: #0b0b0b;
     --foreground: #fafafa;
-    --card: #141414;
+    --card: var(--panel);
     --card-foreground: #fafafa;
-    --popover: #141414;
+    --popover: var(--panel);
     --popover-foreground: #fafafa;
     /* text colors */
     --primary: oklch(0.922 0 0);
@@ -152,10 +163,9 @@ html body[data-scroll-locked] {
     --secondary: oklch(0.74 0 none);
     --secondary-foreground: oklch(0.985 0 0);
     /* muted */
-    --muted: #1b1b1b;
+    --muted: var(--raise);
     --muted-foreground: #b9b9b9;
     /* accent */
-    --accent: #242424;
     --accent-foreground: #fafafa;
     /* theme colors */
     --destructive: #f3453f;
@@ -164,15 +174,15 @@ html body[data-scroll-locked] {
     --ring: rgb(255 255 255 / 0.45);
     --hyperlink: var(--raidhub);
     /* custom colors */
-    --raidhub: #ffc7b4;
-    --logo: #f0802f;
-    --panel: #141414;
-    --raise: #1b1b1b;
     --line: rgb(255 255 255 / 0.09);
     --line-strong: rgb(255 255 255 / 0.16);
     --subtle: #8c8c8c;
-    --deep: #09090b;
-    --rule: #27272a;
+    /* Destiny item rarities, for achievement medals */
+    --rarity-exotic: #d9b95b;
+    --rarity-legendary: #b595d1;
+    --medal-week-one: #c9ced6;
+    --rarity-uncommon: #8dbb94;
+    --medal-challenge: #dd8a6c;
     --tag-orange: #bf530a;
     --tag-orange-foreground: #ffffff;
     --tag-yellow: #f0b100;
@@ -189,49 +199,91 @@ html body[data-scroll-locked] {
     --chart-5: oklch(0.645 0.246 16.439);
     /* sidebar */
     --sidebar: oklch(0.29 0 0 0.08);
-    --sidebar-background: oklch(0.21 0 none);
+    --sidebar-background: var(--panel);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.205 0 0);
+    --sidebar-border: var(--rule);
     --sidebar-ring: oklch(0.79 0.1379 49.9);
     --sidebar-accent: oklch(0.38 0.0014 17.22 / 0.19);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     /* sizing */
-    --radius: 0;
-    --header-height: 4rem;
-    --footer-height: 5rem;
-    --min-body-height: calc(100svh - (var(--header-height)) - (var(--footer-height)));
+    /* needs a unit: calc() on a bare 0 is not a length */
+    --radius: 0px;
+    --header-height: 5.25rem;
+    --min-body-height: calc(100svh - var(--header-height));
 }
 
-:root,
+@media (width >= 64rem) {
+    :root {
+        --header-height: 4rem;
+    }
+}
+
+[data-corners="rounded"] {
+    --radius: 0.5rem;
+}
+
+:root:not([data-theme]),
 [data-theme="default"] {
+    --background: #0d0810;
+    --panel: #18121b;
+    /* see-through, so cards pick up the gradient behind them */
+    --card: rgb(255 255 255 / 0.035);
+    --raise: rgb(255 255 255 / 0.055);
+    --accent: rgb(255 255 255 / 0.08);
+    --deep: #0a050d;
+    --rule: #2f2832;
+    --site-gradient: linear-gradient(115deg, #0c0d1a, #100b14, #11090f, #13090b, #150a08);
     --raidhub: #ffc7b4;
     --logo: #f0802f;
-    --site-gradient: linear-gradient(135deg, #010011 0%, #17010d 48%, #130301 100%);
 }
-/* theme presets: set by AppearanceSettings via data-theme on the root element */
+/* theme presets: set by AppearanceSettings via data-theme on the root element. Surfaces are lightness steps of one hue. */
 [data-theme="midnight"] {
-    --site-gradient: linear-gradient(135deg, #01031a 0%, #020b24 48%, #010a1c 100%);
+    --background: #040a17;
+    --panel: #0d1522;
+    --raise: #151d2b;
+    --accent: #1c2533;
+    --deep: #030713;
+    --rule: #232b3a;
+    --site-gradient: linear-gradient(180deg, #09101e 0%, #040a17 100%);
     --raidhub: #a5d8ff;
     --logo: #4aa3ff;
     --tag-orange: #1d6fd1;
     --tag-orange-foreground: #ffffff;
 }
 [data-theme="forest"] {
-    --site-gradient: linear-gradient(135deg, #010a05 0%, #03140a 48%, #020d06 100%);
+    --background: #040c08;
+    --panel: #0e1712;
+    --raise: #16201a;
+    --accent: #1d2721;
+    --deep: #030905;
+    --rule: #242e28;
+    --site-gradient: linear-gradient(180deg, #09130e 0%, #040c08 100%);
     --raidhub: #b8f0c8;
     --logo: #3fc47a;
     --tag-orange: #3fc47a;
     --tag-orange-foreground: #04130a;
 }
 [data-theme="crimson"] {
-    --site-gradient: linear-gradient(135deg, #14010a 0%, #240108 48%, #170205 100%);
+    --background: #130607;
+    --panel: #1f1011;
+    --raise: #281819;
+    --accent: #301f20;
+    --deep: #100405;
+    --rule: #372627;
+    --site-gradient: linear-gradient(180deg, #1a0c0d 0%, #130607 100%);
     --raidhub: #ffb4bf;
     --logo: #f0475f;
     --tag-orange: #c8283f;
     --tag-orange-foreground: #ffffff;
 }
 [data-theme="mono"] {
-    --site-gradient: linear-gradient(135deg, #050505 0%, #111111 48%, #0a0a0a 100%);
+    --background: #0a0a0a;
+    --panel: #151515;
+    --raise: #1d1d1d;
+    --accent: #242424;
+    --deep: #070707;
+    --rule: #2b2b2b;
+    --site-gradient: linear-gradient(180deg, #101010 0%, #0a0a0a 100%);
     --raidhub: #e4e4e7;
     --logo: #d4d4d8;
     --tag-orange: #d4d4d8;
@@ -240,6 +292,82 @@ html body[data-scroll-locked] {
 
 /* colors for profile ranks */
 @source inline('bg-{pink,violet,sky,teal,yellow,gray,orange,stone}-{400,500}/80');
+
+/* Destiny's inventory highlight: a thin frame set off from the edge. */
+@utility select-frame {
+    outline: 1px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color 150ms;
+
+    &:hover,
+    &:focus-visible {
+        outline-color: var(--foreground);
+    }
+}
+
+/* Styles a native select's open list. Browsers without base-select keep their own list. */
+@utility menu-select {
+    & option {
+        background-color: var(--popover);
+        color: var(--foreground);
+    }
+
+    @supports (appearance: base-select) {
+        &,
+        &::picker(select) {
+            appearance: base-select;
+        }
+
+        &::picker-icon {
+            content: "";
+            width: 0.4rem;
+            height: 0.4rem;
+            align-self: center;
+            border: solid var(--muted-foreground);
+            border-width: 0 1.5px 1.5px 0;
+            transform: translateY(-25%) rotate(45deg);
+        }
+
+        &:open::picker-icon {
+            transform: translateY(25%) rotate(225deg);
+        }
+
+        align-items: center;
+
+        &::picker(select) {
+            position-area: block-end span-inline-start;
+            position-try-order: normal;
+            margin-block: 6px;
+            padding: 0;
+            border: 1px solid var(--line-strong);
+            border-top: 3px solid var(--foreground);
+            background-color: var(--popover);
+        }
+
+        & option {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid transparent;
+            color: var(--muted-foreground);
+            outline: none;
+        }
+
+        & option::checkmark {
+            display: none;
+        }
+
+        & option:checked {
+            background-color: var(--accent);
+            color: var(--foreground);
+            font-weight: 600;
+        }
+
+        & option:hover,
+        & option:focus-visible {
+            border-color: var(--foreground);
+            color: var(--foreground);
+        }
+    }
+}
 
 @layer base {
     * {

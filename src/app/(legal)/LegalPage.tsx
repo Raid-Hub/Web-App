@@ -22,7 +22,7 @@ export const LegalPage = (props: { title: string; effectiveDate: Date; children:
             {language !== "en" && (
                 <p
                     role="note"
-                    className="border-line text-muted-foreground mb-6 max-w-3xl border p-3 text-sm">
+                    className="border-line text-muted-foreground mb-6 max-w-3xl rounded-md border p-3 text-sm">
                     {t("translationNotice")}
                 </p>
             )}

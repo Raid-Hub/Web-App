@@ -65,7 +65,7 @@ export function ReportingDashboard() {
                 description={t("pageDescription")}
             />
             <div className="flex min-h-0 max-w-full flex-1 flex-col flex-wrap gap-2 md:flex-row">
-                <div className="border-line bg-panel flex max-h-full max-w-full flex-col border md:flex-1 md:basis-64">
+                <div className="border-line bg-panel flex max-h-full max-w-full flex-col overflow-hidden rounded-lg border md:flex-1 md:basis-64">
                     <ReportingTabs
                         activeTab={activeTab}
                         onTabChange={v => setActiveTab(v as "all" | PGCRReportStatus)}
@@ -110,7 +110,7 @@ export function ReportingDashboard() {
                     </div>
                 </div>
 
-                <div className="border-line bg-panel flex max-h-full min-h-0 max-w-full flex-1 border md:min-w-120 md:flex-3 lg:flex-4 xl:flex-5">
+                <div className="border-line bg-panel flex max-h-full min-h-0 max-w-full flex-1 overflow-hidden rounded-lg border md:min-w-120 md:flex-3 lg:flex-4 xl:flex-5">
                     {selectedReportId && selectedInstanceId ? (
                         <ReportPanel reportId={selectedReportId} instanceId={selectedInstanceId} />
                     ) : (

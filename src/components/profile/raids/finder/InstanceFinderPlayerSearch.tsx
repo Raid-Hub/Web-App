@@ -39,7 +39,7 @@ export const FinderPlayerSearch = memo(
                     }}
                 />
                 {isShowingResults && (
-                    <div className="bg-panel border-line absolute top-full z-[1] mt-2 w-full border">
+                    <div className="bg-panel border-line absolute top-full z-[1] mt-2 w-full rounded-md border">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-0 max-md:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]">
                             {results.map((player, idx) => (
                                 <SinglePlayerSearchResult
