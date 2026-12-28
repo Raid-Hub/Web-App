@@ -9,7 +9,7 @@ import { type EmblemImages } from "./EmblemArt"
 export const PGCR_OG_SIZE = { width: 1200, height: 630 }
 export const PGCR_OG_MAX_ROWS = 6
 
-type OgTagTone = "orange" | "yellow" | "green" | "grey"
+type OgTagTone = "orange" | "grey"
 
 export type OgStatusKind = "cleared" | "notCleared" | "checkpoint" | "uncertain" | "blacklisted"
 
@@ -46,7 +46,6 @@ export interface PgcrOgCardProps {
     }
     playerCountTag: string | null
     players: OgPlayer[]
-    mvp: { label: string; name: string } | null
     firstClear: { label: string; names: string[] } | null
 }
 
@@ -224,26 +223,16 @@ const PlayerRow = ({ player }: { player: OgPlayer }) => {
     )
 }
 
-const Banner = ({
-    tone,
-    label,
-    names,
-    grow
-}: {
-    tone: "yellow" | "green"
-    label: string
-    names: string[]
-    grow: boolean
-}) => (
+const FirstClearBanner = ({ label, names }: { label: string; names: string[] }) => (
     <div
         style={{
             display: "flex",
-            flex: grow ? 1 : "none",
             alignItems: "center",
             gap: 16,
+            height: BANNER_HEIGHT,
             padding: "0 24px",
             position: "relative",
-            overflow: "hidden"
+            borderTop: `1px solid ${OG_THEME.rule}`
         }}>
         <div
             style={{
@@ -253,7 +242,7 @@ const Banner = ({
                 right: 0,
                 bottom: 0,
                 opacity: 0.1,
-                backgroundColor: OG_THEME[`tag-${tone}`]
+                backgroundColor: OG_THEME["tag-green"]
             }}
         />
         <div
@@ -263,20 +252,18 @@ const Banner = ({
                 fontWeight: 700,
                 letterSpacing: 1,
                 textTransform: "uppercase",
-                color: OG_THEME[`tag-${tone}`]
+                color: OG_THEME["tag-green"]
             }}>
             {label}
         </div>
         {names.map((name, i) => (
-            <div key={i} style={{ display: "flex", fontSize: 22, fontWeight: 500 }}>
-                {name}
+            <div key={i} style={{ display: "flex", gap: 16, fontSize: 22, fontWeight: 500 }}>
+                {i > 0 && <div style={{ display: "flex", color: OG_THEME.subtle }}>/</div>}
+                <div style={{ display: "flex" }}>{name}</div>
             </div>
         ))}
     </div>
 )
-
-const bannerHeight = ({ mvp, firstClear }: PgcrOgCardProps) =>
-    (mvp ?? firstClear) ? BANNER_HEIGHT : 0
 
 /** Keeps the title and its status icons on one line, left of the logo. */
 const titleSize = (title: string, icons: number) =>
@@ -312,7 +299,7 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
                         CARD_HEIGHT -
                         COLUMN_HEADER_HEIGHT -
                         props.players.length * ROW_HEIGHT -
-                        bannerHeight(props)
+                        (props.firstClear ? BANNER_HEIGHT : 0)
                     }
                     style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }}
                 />
@@ -426,31 +413,7 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
             {props.players.map(player => (
                 <PlayerRow key={player.id} player={player} />
             ))}
-            {(props.mvp ?? props.firstClear) && (
-                <div
-                    style={{
-                        display: "flex",
-                        height: BANNER_HEIGHT,
-                        borderTop: `1px solid ${OG_THEME.rule}`
-                    }}>
-                    {props.mvp && (
-                        <Banner
-                            tone="yellow"
-                            label={props.mvp.label}
-                            names={[props.mvp.name]}
-                            grow={!props.firstClear}
-                        />
-                    )}
-                    {props.firstClear && (
-                        <Banner
-                            tone="green"
-                            label={props.firstClear.label}
-                            names={props.firstClear.names}
-                            grow
-                        />
-                    )}
-                </div>
-            )}
+            {props.firstClear && <FirstClearBanner {...props.firstClear} />}
         </div>
     </div>
 )

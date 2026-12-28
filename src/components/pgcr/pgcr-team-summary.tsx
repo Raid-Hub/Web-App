@@ -92,15 +92,21 @@ export const FirstClearBanner = ({ players: firstClears }: FirstClearBannerProps
                 title={t("badge.firstClearDescription")}>
                 {t("badge.firstClear")}
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {firstClears.map(player => (
-                    <button
-                        key={player.playerInfo.membershipId}
-                        type="button"
-                        onClick={() => query.set("player", player.playerInfo.membershipId)}
-                        className="max-w-full cursor-pointer truncate text-sm font-medium hover:underline">
-                        {getBungieDisplayName(player.playerInfo, { excludeCode: true })}
-                    </button>
+            <div className="flex flex-wrap gap-x-2 gap-y-1">
+                {firstClears.map((player, index) => (
+                    <span key={player.playerInfo.membershipId} className="flex max-w-full gap-x-2">
+                        {index > 0 && (
+                            <span aria-hidden className="text-subtle text-sm">
+                                /
+                            </span>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => query.set("player", player.playerInfo.membershipId)}
+                            className="min-w-0 cursor-pointer truncate text-sm font-medium hover:underline">
+                            {getBungieDisplayName(player.playerInfo, { excludeCode: true })}
+                        </button>
+                    </span>
                 ))}
             </div>
         </div>

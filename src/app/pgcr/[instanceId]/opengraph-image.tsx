@@ -11,7 +11,7 @@ import {
     type OgStatusKind,
     type PgcrOgCardProps
 } from "~/lib/pgcr/og/PgcrOgCard"
-import { getKillShare, getMvpId, mergeCharacterStats, rankPlayers } from "~/lib/pgcr/roster"
+import { getKillShare, mergeCharacterStats, rankPlayers } from "~/lib/pgcr/roster"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { PGCR_TAG_MESSAGE_KEYS, getPgcrTags } from "~/lib/pgcr/tags"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
@@ -53,7 +53,6 @@ export default async function Image(props: PGCRPageProps) {
         new ServerBungieClient({ next: { revalidate: 86400 }, timeout: 4000 })
     )
     const ranked = rankPlayers(activity.players)
-    const mvpId = getMvpId(activity, ranked)
     const teamKills = activity.players.reduce(
         (total, player) => total + mergeCharacterStats(player).kills,
         0
@@ -112,7 +111,6 @@ export default async function Image(props: PGCRPageProps) {
             ? header["players.badge"].replace("{count}", String(activity.playerCount))
             : null
 
-    const mvpPlayer = activity.players.find(p => p.playerInfo.membershipId === mvpId)
     const firstClears = activity.players.filter(p => p.isFirstClear)
 
     const imageVariants = manifest.splashUrls[activity.activityId]
@@ -142,11 +140,6 @@ export default async function Image(props: PGCRPageProps) {
                 }}
                 playerCountTag={playerCountTag}
                 players={players}
-                mvp={
-                    mvpPlayer
-                        ? { label: playerMessages["badge.mvp"], name: displayName(mvpPlayer) }
-                        : null
-                }
                 firstClear={
                     firstClears.length
                         ? {
