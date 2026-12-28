@@ -23,6 +23,10 @@ export function toMediumDateString(date: Date, locale: string): string {
     return date.toLocaleDateString(locale, { dateStyle: "medium" })
 }
 
+export function toShortDateString(date: Date, locale: string): string {
+    return date.toLocaleDateString(locale, { dateStyle: "short" })
+}
+
 export function toTimeOfDayString(date: Date, locale: string): string {
     return date.toLocaleTimeString(locale, {
         timeZoneName: "short",

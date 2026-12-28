@@ -42,11 +42,5 @@
     "goals.noClear": "Aún no hay un tiempo que coincida",
     "goals.best": "Mejor {time}",
     "goals.bestRemaining": "Mejor {time}, faltan {remaining}",
-    "dot.ago.seconds": "hace {count} s",
-    "dot.ago.minutes": "hace {count} min",
-    "dot.ago.hours": "hace {count} h",
-    "dot.ago.days": "hace {count} d",
-    "dot.ago.weeks": "hace {count} sem",
-    "dot.ago.yearsWeeks": "hace {years} a {weeks} sem",
     "pantheon.heading": "Panteón"
 }
