@@ -5162,6 +5162,7 @@ export interface components {
     };
     readonly PlayerProfileResponse: {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
+      readonly isTaxi: boolean;
       readonly stats: {
         readonly global: components["schemas"]["PlayerProfileGlobalStats"];
         readonly activity: {
@@ -5190,6 +5191,8 @@ export interface components {
       readonly isGauntletRace: boolean;
       readonly metadata: components["schemas"]["InstanceMetadata"];
       readonly players: readonly components["schemas"]["InstancePlayerExtended"][];
+      /** @description Approved taxi accounts that dropped into the run and left early. They are not in players or playerCount. */
+      readonly taxis: readonly components["schemas"]["PlayerInfo"][];
     });
     readonly InstanceNotFoundError: {
       /** Format: int64 */

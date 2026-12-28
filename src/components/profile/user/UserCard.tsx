@@ -1,7 +1,7 @@
 "use client"
 
 import { type UserInfoCard } from "bungie-net-core/models"
-import { Lock, LockOpen } from "lucide-react"
+import { CarTaxiFront, Lock, LockOpen } from "lucide-react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
@@ -24,6 +24,7 @@ import { useClansForMember, useLinkedProfiles, useProfile } from "~/services/bun
 import { useRaidHubPlayer, useRaidHubResolvePlayer } from "~/services/raidhub/hooks"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Avatar, AvatarImage } from "~/shad/avatar"
+import { Badge } from "~/shad/badge"
 import { Card, CardHeader } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
 import { ProfileBadge } from "./ProfileBadge"
@@ -226,6 +227,12 @@ export function UserCard() {
                                         </span>
                                     )}
                                 </span>
+                                {playerData?.isTaxi && (
+                                    <Badge variant="yellow" className="tracking-wider uppercase">
+                                        <CarTaxiFront />
+                                        {t("taxi")}
+                                    </Badge>
+                                )}
                                 {!!badges.length && (
                                     <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
                                         {badges.map(badge => (

@@ -151,6 +151,13 @@ export function mergeRaidHubInstances(
         characters: [...acc.characters.values()]
     }))
 
+    const taxis = new Map(
+        sorted
+            .flatMap(instance => instance.taxis)
+            .filter(taxi => !playerMap.has(taxi.membershipId))
+            .map(taxi => [taxi.membershipId, taxi])
+    )
+
     const merged: RaidHubInstanceExtended = {
         ...first,
         instanceId: `multi:${multiId}`,
@@ -173,7 +180,8 @@ export function mergeRaidHubInstances(
         isBlacklisted: sorted.some(i => i.isBlacklisted),
         leaderboardRank: null,
         metadata: first.metadata,
-        players
+        players,
+        taxis: [...taxis.values()]
     }
 
     return { merged, timeline }
