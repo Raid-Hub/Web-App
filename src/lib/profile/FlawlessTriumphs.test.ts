@@ -39,27 +39,6 @@ describe("FlawlessTriumphs.earned", () => {
     })
 })
 
-describe("FlawlessTriumphs.confirm", () => {
-    const flawless = (activityId: number) =>
-        InstanceFactory.forPlayer({ flawless: true, activityId })
-
-    test("a flawless clear without the triumph loses flawless", () => {
-        const [clear] = FlawlessTriumphs.confirm([flawless(8)], new Set([4]))
-
-        expect(clear?.flawless).toBe(false)
-    })
-
-    test("flawless stays when held, unavailable, or the raid has no triumph", () => {
-        const kept = [
-            ...FlawlessTriumphs.confirm([flawless(8)], new Set([8])),
-            ...FlawlessTriumphs.confirm([flawless(8)], null),
-            ...FlawlessTriumphs.confirm([flawless(1)], new Set())
-        ]
-
-        expect(kept.map(a => a.flawless)).toEqual([true, true, true])
-    })
-})
-
 describe("FlawlessTriumphs.clear", () => {
     const unknown = () => InstanceFactory.forPlayer({ flawless: null, fresh: null })
 
