@@ -15,6 +15,7 @@
     "approve": "Approve",
     "reject": "Reject",
     "remove": "Remove",
+    "delete": "Delete",
     "seconds": "{seconds}s",
     "none": "None",
     "empty": "No accounts yet.",
