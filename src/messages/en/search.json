@@ -1,5 +1,6 @@
 {
     "title": "Search for a Guardian",
+    "pageHeading": "Search",
     "description": "Enter a Guardian's Bungie Name",
     "placeholder": "Enter a Guardian's Bungie Name",
     "empty": "No players found",

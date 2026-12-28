@@ -25,6 +25,8 @@
     "card.recent": "Reciente",
     "card.fastest": "Más rápida",
     "card.average": "Promedio",
+    "card.sherpaRank": "Sherpa #{rank}",
+    "card.sherpas": "Sherpas",
     "card.notAvailable": "N/D",
     "loadout.link": "Equipo",
     "loadout.titleNote": "Equipo de DIM: {note}",

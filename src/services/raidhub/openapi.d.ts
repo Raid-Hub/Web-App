@@ -4411,6 +4411,8 @@ export interface components {
       readonly freshClears: number;
       readonly clears: number;
       readonly sherpas: number;
+      /** @description Rank on the raid's sherpa leaderboard as of its last refresh; null without sherpas or a rank */
+      readonly sherpasRank: number | null;
       readonly fastestInstance: components["schemas"]["Instance"];
     };
     readonly GlobalStat: {
