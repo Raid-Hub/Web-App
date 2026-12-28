@@ -275,6 +275,9 @@ const Banner = ({
 const bannerHeight = ({ mvp, firstClear }: PgcrOgCardProps) =>
     (mvp ?? firstClear) ? BANNER_HEIGHT : 0
 
+/** Keeps the longest activity names on one line, clear of the status icons and the logo. */
+const titleSize = (title: string) => Math.min(54, Math.floor(1600 / title.length))
+
 export const PgcrOgCard = (props: PgcrOgCardProps) => (
     <div
         style={{
@@ -358,7 +361,13 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
                         {props.date}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-                        <div style={{ display: "flex", fontSize: 54, fontWeight: 700 }}>
+                        <div
+                            style={{
+                                display: "flex",
+                                fontSize: titleSize(props.title),
+                                fontWeight: 700,
+                                whiteSpace: "nowrap"
+                            }}>
                             {props.title}
                         </div>
                         {props.statuses.map(kind => (
