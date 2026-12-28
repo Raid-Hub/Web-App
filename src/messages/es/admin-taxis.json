@@ -15,6 +15,7 @@
     "approve": "Aprobar",
     "reject": "Rechazar",
     "remove": "Quitar",
+    "delete": "Eliminar",
     "seconds": "{seconds} s",
     "none": "Ninguno",
     "empty": "Todavía no hay cuentas.",
