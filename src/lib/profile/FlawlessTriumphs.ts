@@ -58,21 +58,6 @@ export class FlawlessTriumphs {
     }
 
     /**
-     * Drops flawless from clears of a raid whose triumph the player does not hold. Clears are left
-     * alone when the records are unavailable or the raid has no triumph.
-     */
-    static confirm(
-        activities: readonly RaidHubInstanceForPlayer[],
-        earned: ReadonlySet<number> | null | undefined
-    ) {
-        return activities.map(a =>
-            earned && a.flawless && a.activityId in RECORDS && !earned.has(a.activityId)
-                ? { ...a, flawless: false }
-                : a
-        )
-    }
-
-    /**
      * The clear to link for an earned triumph, from one raid's clears ordered oldest first. A null
      * flawless with a null fresh is a completed run with no deaths whose start is unknown.
      */
