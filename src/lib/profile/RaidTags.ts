@@ -337,9 +337,9 @@ export class RaidTags {
                 // normal desert perpetual - trio flawless
                 return RaidTags.matches(weight, Trio | Flawless)
             case 14:
-                // master flawless or duo master witness or solo witness
+                // trio flawless master or duo master witness or solo witness
                 return (
-                    RaidTags.matches(weight, Tier2Difficulty | Flawless) ||
+                    RaidTags.matches(weight, Trio | Flawless | Tier2Difficulty) ||
                     RaidTags.matches(weight, Duo | Tier2Difficulty) ||
                     RaidTags.matches(weight, Solo)
                 )
@@ -347,11 +347,8 @@ export class RaidTags {
                 // duo flawless master crota
                 return RaidTags.matches(weight, Duo | Flawless | Tier2Difficulty)
             case 12:
-                // solo flawless or duo flawless master ron
-                return (
-                    RaidTags.matches(weight, Solo | Flawless) ||
-                    RaidTags.matches(weight, Duo | Flawless | Tier2Difficulty)
-                )
+                // solo flawless master ron
+                return RaidTags.matches(weight, Solo | Flawless | Tier2Difficulty)
             case 11:
                 // duo master oryx or trio flawless master
                 return (
