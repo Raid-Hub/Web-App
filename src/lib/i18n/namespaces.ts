@@ -44,6 +44,7 @@ export const MESSAGE_NAMESPACES = [
     "profile-raids",
     "profile-tags",
     "profile-teammates",
+    "profile-together",
     "raids",
     "recently-visited",
     "search",

@@ -1,8 +1,6 @@
 {
     "title": "Buscador de instancias",
     "intro": "Esta herramienta te permite buscar incursiones específicas en las que has participado. Usa los filtros de abajo para acotar la búsqueda.",
-    "ownProfileOnly": "Por motivos de privacidad, esta función solo está disponible desde {link}",
-    "ownProfile": "tu propio perfil",
     "loading": "Cargando...",
     "loginRequired": "Debes iniciar sesión para ver esta página.",
     "logIn": "Iniciar sesión",

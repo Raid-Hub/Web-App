@@ -7,9 +7,11 @@ import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useSession } from "~/hooks/app/useSession"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
+import { SharedHistory } from "~/lib/profile/SharedHistory"
 import { SherpaRank } from "~/lib/profile/SherpaRank"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
@@ -36,8 +38,9 @@ import { Teammates } from "./Teammates"
 import RaidCard from "./card/RaidCard"
 import { RaidCompactCard } from "./card/RaidCompactCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
+import { TogetherView } from "./together/TogetherView"
 
-type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder"
+type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder" | "together"
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
@@ -166,7 +169,30 @@ export const RaidsWrapper = () => {
         [setTabLocal, set]
     )
 
-    const tab = validatedSearchParams.get("tab") ?? tabLocal
+    const session = useSession()
+    // Until the session loads the viewer may be the owner, so the Finder stands in
+    const searchTabs =
+        session.status === "loading"
+            ? { finder: true, together: false }
+            : SharedHistory.tabs(
+                  session.data
+                      ? {
+                            membershipIds: session.data.user.profiles.map(
+                                p => p.destinyMembershipId
+                            ),
+                            isAdmin: session.data.user.role === "ADMIN"
+                        }
+                      : null,
+                  destinyMembershipId
+              )
+
+    const requestedTab = validatedSearchParams.get("tab") ?? tabLocal
+    const tab =
+        requestedTab === "finder" && !searchTabs.finder
+            ? "together"
+            : requestedTab === "together" && !searchTabs.together
+              ? "finder"
+              : requestedTab
 
     const TabView = useMemo(() => {
         switch (tab) {
@@ -245,6 +271,14 @@ export const RaidsWrapper = () => {
                 return <Teammates />
             case "finder":
                 return <InstanceFinder />
+            case "together":
+                return (
+                    <TogetherView
+                        membershipIds={membershipIds}
+                        areMembershipsFetched={areMembershipsFetched}
+                        raidOrder={orderedRaidIds}
+                    />
+                )
             default:
                 return null
         }
@@ -289,7 +323,12 @@ export const RaidsWrapper = () => {
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
                         <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
                         <TabsTrigger value="teammates">{t("tabs.teammates")}</TabsTrigger>
-                        <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
+                        {searchTabs.together && (
+                            <TabsTrigger value="together">{t("tabs.together")}</TabsTrigger>
+                        )}
+                        {searchTabs.finder && (
+                            <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
+                        )}
                     </TabsList>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
                         {tab === "classic" && (

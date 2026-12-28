@@ -995,6 +995,137 @@ export interface paths {
       };
     };
   };
+  "/player/{membershipId}/shared-instances": {
+    /**
+     * /player/{membershipId}/shared-instances
+     * @description Every instance the player shares with another player, newest first. Requires authentication as the player.
+     */
+    get: {
+      parameters: {
+        query: {
+          membershipIds: readonly string[];
+          linkedMembershipIds?: readonly string[];
+        };
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["PlayerSharedInstancesResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "QueryValidationError";
+              readonly error: components["schemas"]["QueryValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerProtectedResourceError";
+              readonly error: components["schemas"]["PlayerProtectedResourceError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
   "/instance/{instanceId}": {
     /**
      * /instance/{instanceId}
@@ -4930,6 +5061,10 @@ export interface components {
       readonly rank: number;
       readonly isDayOne: boolean;
     };
+    readonly SharedInstance: components["schemas"]["InstanceForPlayer"] & {
+      /** @description Whether both players completed the instance */
+      readonly clearedTogether: boolean;
+    };
     readonly Teammate: {
       readonly estimatedTimePlayedSeconds: number;
       readonly clears: number;
@@ -5184,6 +5319,11 @@ export interface components {
       readonly message: string;
       /** Format: int64 */
       readonly membershipId: string;
+    };
+    readonly PlayerSharedInstancesResponse: {
+      readonly instances: readonly components["schemas"]["SharedInstance"][];
+      /** @description Whether older instances were left out, past 10000 */
+      readonly truncated: boolean;
     };
     readonly InstanceResponse: components["schemas"]["Instance"] & ({
       readonly leaderboardRank: number | null;

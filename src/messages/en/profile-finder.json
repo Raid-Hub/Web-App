@@ -1,8 +1,6 @@
 {
     "title": "Instance Finder",
     "intro": "This tool allows you to search for specific raids which you have participated in. Use the filters below to narrow down your search.",
-    "ownProfileOnly": "For privacy reasons, this feature is only available from {link}",
-    "ownProfile": "your own profile",
     "loading": "Loading...",
     "loginRequired": "You must be logged in to view this page.",
     "logIn": "Log In",
