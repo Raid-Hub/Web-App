@@ -63,6 +63,51 @@ describe("TagChoiceListing.forRaids", () => {
         expect(listing.forRaids([GOS, 8], [early], {}).every(c => c.raidId === GOS)).toBe(true)
     })
 
+    test("four complementary tags on one raid are all listed for the owner to choose from", () => {
+        const vog = (
+            instanceId: string,
+            overrides: {
+                playerCount: number
+                fresh?: boolean
+                flawless?: boolean
+                versionId?: number
+            }
+        ) =>
+            InstanceFactory.forPlayer({
+                instanceId,
+                activityId: 9,
+                dateStarted: "2025-06-01T00:00:00Z",
+                dateCompleted: "2025-06-01T01:00:00Z",
+                fresh: false,
+                flawless: false,
+                versionId: 1,
+                ...overrides
+            })
+
+        const listed = listing.forRaids(
+            [9],
+            [
+                vog("full-solo", { playerCount: 1, fresh: true }),
+                vog("duo-flawless", { playerCount: 2, flawless: true, fresh: true }),
+                vog("full-duo-master", { playerCount: 2, fresh: true, versionId: 4 }),
+                vog("trio-flawless-master", {
+                    playerCount: 3,
+                    flawless: true,
+                    fresh: true,
+                    versionId: 4
+                })
+            ],
+            {}
+        )
+
+        expect(listed.map(c => c.selected.instanceId)).toEqual([
+            "full-solo",
+            "duo-flawless",
+            "full-duo-master",
+            "trio-flawless-master"
+        ])
+    })
+
     test("a blacklisted clear is not offered, so the owner cannot pick a run the server would refuse", () => {
         const blacklisted = clear("bad", "2024-03-01T00:00:00Z", { isBlacklisted: true })
 

@@ -100,6 +100,131 @@ describe("RaidTags.select", () => {
 
         expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
     })
+
+    const vogClear = (
+        instanceId: string,
+        overrides: {
+            playerCount: number
+            fresh?: boolean
+            flawless?: boolean
+            versionId?: number
+        }
+    ) =>
+        InstanceFactory.forPlayer({
+            instanceId,
+            activityId: 9,
+            dateStarted: "2025-06-01T00:00:00Z",
+            dateCompleted: "2025-06-01T01:00:00Z",
+            fresh: false,
+            flawless: false,
+            versionId: 1,
+            ...overrides
+        })
+
+    test("four complementary Vault of Glass tags are all kept, lowest player count first", () => {
+        const tags = rules.select([
+            vogClear("trio-flawless-master", {
+                playerCount: 3,
+                flawless: true,
+                fresh: true,
+                versionId: 4
+            }),
+            vogClear("full-duo-master", { playerCount: 2, fresh: true, versionId: 4 }),
+            vogClear("duo-flawless", { playerCount: 2, flawless: true, fresh: true }),
+            vogClear("full-solo", { playerCount: 1, fresh: true })
+        ])
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual([
+            "full-solo",
+            "duo-flawless",
+            "full-duo-master",
+            "trio-flawless-master"
+        ])
+        expect(tags).toHaveLength(RaidTags.MAX_TAGS)
+    })
+
+    test("a Salvation's Edge full duo keeps the trio flawless master as the fourth tag", () => {
+        const clear = (
+            instanceId: string,
+            overrides: {
+                playerCount: number
+                fresh?: boolean
+                flawless?: boolean
+                versionId?: number
+            }
+        ) =>
+            InstanceFactory.forPlayer({
+                instanceId,
+                activityId: 14,
+                dateStarted: "2025-06-01T00:00:00Z",
+                dateCompleted: "2025-06-01T01:00:00Z",
+                fresh: false,
+                flawless: false,
+                versionId: 1,
+                ...overrides
+            })
+
+        const tags = rules.select([
+            clear("solo-witness", { playerCount: 1 }),
+            clear("duo-master-witness", { playerCount: 2, versionId: 4 }),
+            clear("trio-flawless-master", {
+                playerCount: 3,
+                flawless: true,
+                fresh: true,
+                versionId: 4
+            }),
+            clear("full-duo", { playerCount: 2, fresh: true })
+        ])
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual([
+            "solo-witness",
+            "full-duo",
+            "duo-master-witness",
+            "trio-flawless-master"
+        ])
+    })
+
+    test("a fifth covering tag is dropped after the four highest-priority tags", () => {
+        const tags = rules.select([
+            vogClear("trio-flawless-master", {
+                playerCount: 3,
+                flawless: true,
+                fresh: true,
+                versionId: 4
+            }),
+            vogClear("full-duo-master", { playerCount: 2, fresh: true, versionId: 4 }),
+            vogClear("duo-flawless", { playerCount: 2, flawless: true, fresh: true }),
+            vogClear("solo-master", { playerCount: 1, versionId: 4 }),
+            vogClear("full-solo", { playerCount: 1, fresh: true })
+        ])
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual([
+            "full-solo",
+            "solo-master",
+            "duo-flawless",
+            "full-duo-master"
+        ])
+        expect(tags.map(t => t.activity.instanceId)).not.toContain("trio-flawless-master")
+    })
+
+    test("three earned tags stay at three when a fourth clear does not cover a new shape", () => {
+        const tags = rules.select([
+            vogClear("full-solo", { playerCount: 1, fresh: true }),
+            vogClear("duo-flawless", { playerCount: 2, flawless: true, fresh: true }),
+            vogClear("trio-flawless-master", {
+                playerCount: 3,
+                flawless: true,
+                fresh: true,
+                versionId: 4
+            })
+        ])
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual([
+            "full-solo",
+            "duo-flawless",
+            "trio-flawless-master"
+        ])
+    })
 })
 
 describe("RaidTags.candidates", () => {

@@ -29,7 +29,7 @@ export const RaidCompactCard = () => {
     const clears = activities?.filter(a => a.player.completed).size ?? 0
 
     return (
-        <Card className="bg-card/65 relative h-36 gap-0 overflow-hidden">
+        <Card className="bg-card/65 relative min-h-36 gap-0 overflow-hidden">
             <CloudflareActivitySplash
                 className="absolute inset-0 h-full w-full object-cover opacity-80"
                 width={480}
@@ -39,7 +39,7 @@ export const RaidCompactCard = () => {
                 versionId={versionId}
             />
             <div className="from-background/95 via-background/50 absolute inset-0 bg-gradient-to-t to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
+            <div className="relative flex min-h-36 items-end justify-between gap-2 p-3">
                 <div className="min-w-0">
                     <div className="mb-1 flex flex-wrap items-center gap-1">
                         {tags.map(tag => (

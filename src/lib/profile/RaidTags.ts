@@ -54,7 +54,7 @@ export type RaidTag = {
 
 /** Which clears carry a raid's tags and which clear each tag links to, shared by the profile card and the server that validates an owner's choice. */
 export class RaidTags {
-    static readonly MAX_TAGS = 3
+    static readonly MAX_TAGS = 4
 
     /** The weight bits a clear must carry for a given shape; solo includes duo and trio, and a trio clear stands for any clear of three or fewer. */
     static readonly SHAPES = {
@@ -80,7 +80,7 @@ export class RaidTags {
     }
 
     /**
-     * Picks up to three tags from one raid's clears. A choice (category to instance id) replaces
+     * Picks up to four tags from one raid's clears. A choice (category to instance id) replaces
      * the automatic pick for its category only while that clear still qualifies for the category.
      */
     select(

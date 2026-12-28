@@ -165,7 +165,7 @@ export default function RaidCard({
                         />
                     )}
                 </div>
-                <div className="absolute bottom-4 px-4">
+                <div className="absolute inset-x-0 bottom-4 px-4">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {tags?.map(tag => (
                             <div key={tag.activity.instanceId} className="flex items-stretch">
