@@ -4,12 +4,13 @@
     "privateLabel": "Perfil privado",
     "links.label": "Enlaces del perfil",
     "links.social": "{label}: {name}",
-    "links.standing": "Estado del jugador",
     "ranks.wfrScore": "Puntaje WFR",
     "ranks.fullClears": "Completadas",
     "ranks.speedRank": "Rango de velocidad",
     "ranks.sherpas": "Sherpas",
     "ranks.inRaidTime": "Tiempo en incursión",
     "ranks.unranked": "Sin rango",
-    "ranks.rank": "Rango {rank}"
+    "ranks.rank": "Rango {rank}",
+    "admin.menu": "Opciones de administrador",
+    "admin.standing": "Estado del jugador"
 }
