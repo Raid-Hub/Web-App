@@ -132,7 +132,7 @@ export function UserCard() {
                 : null,
         [clan]
     )
-    const badges = raidHubUser?.badges.slice(0, 5) ?? []
+    const badges = raidHubUser?.badges.slice(0, 6) ?? []
     const isPrivate = "isPrivate" in userInfo && userInfo.isPrivate
 
     const [displayName, displayNameCode] = getBungieDisplayName(userInfo).split("#")
@@ -168,9 +168,9 @@ export function UserCard() {
                     />
                 )}
                 {!!badges.length && (
-                    <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
+                    <div className="absolute top-1/2 right-2 z-20 flex -translate-y-1/2 items-center gap-2 rounded-md bg-black/25 px-2 py-1 md:hidden">
                         {badges.map(badge => (
-                            <ProfileBadge key={badge.id} {...badge} size={32} />
+                            <ProfileBadge key={badge.id} {...badge} size={24} />
                         ))}
                     </div>
                 )}
@@ -186,7 +186,7 @@ export function UserCard() {
                         </Avatar>
                     </ProfileBorderFrame>
                     <PageHeader
-                        className="mb-0 min-w-0 flex-1 items-start"
+                        className="mb-0 min-w-0 flex-1 items-start max-md:gap-1"
                         description={
                             clan && (
                                 <Link
@@ -197,7 +197,7 @@ export function UserCard() {
                             )
                         }
                         title={
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 max-md:text-xl">
                                 {isPrivate && (
                                     <span
                                         title={t("privateTitle")}
@@ -209,7 +209,7 @@ export function UserCard() {
                                 <span className="min-w-0 break-words">
                                     {displayName}
                                     {displayNameCode && (
-                                        <span className="text-subtle font-normal">
+                                        <span className="text-subtle font-normal whitespace-nowrap">
                                             #{displayNameCode}
                                         </span>
                                     )}
@@ -223,11 +223,9 @@ export function UserCard() {
                                 )}
                             </span>
                         }
-                        actions={<ProfileLinks className="max-md:hidden" />}
+                        actions={<ProfileLinks className="max-md:-ml-1" />}
                     />
                 </div>
-
-                <ProfileLinks className="md:hidden" />
 
                 <UserRanks />
             </div>
