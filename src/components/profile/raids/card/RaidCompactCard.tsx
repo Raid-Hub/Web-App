@@ -11,6 +11,7 @@ import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import profileRaids from "~/messages/en/profile-raids.json"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
+import { FlawlessTriumphTag } from "./FlawlessTriumphTag"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 
@@ -62,6 +63,7 @@ export const RaidCompactCard = () => {
                                 )}
                             </div>
                         ))}
+                        <FlawlessTriumphTag tags={tags ?? []} />
                     </div>
                     <span className="block truncate text-sm font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
                         {activityDefinition?.isRaid
