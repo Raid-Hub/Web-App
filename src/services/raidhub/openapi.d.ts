@@ -2493,7 +2493,7 @@ export interface paths {
   "/developer/keys": {
     /**
      * /developer/keys
-     * @description List the API keys owned by the signed-in user. Key values are never returned after creation. Requires a user token.
+     * @description List the API keys owned by the signed-in user. Key values are never returned after creation. Requires a user token with the raidhub:keys scope.
      */
     get: {
       responses: {
@@ -2569,7 +2569,7 @@ export interface paths {
     };
     /**
      * /developer/keys
-     * @description Create an API key for the signed-in user. The key value is returned once and cannot be retrieved again. Each user may hold 3 active keys. Requires a user token.
+     * @description Create an API key for the signed-in user. The key value is returned once and cannot be retrieved again. Each user may hold 3 active keys. Requires a user token with the raidhub:keys scope.
      */
     post: {
       readonly requestBody: {
@@ -2693,7 +2693,7 @@ export interface paths {
   "/developer/keys/{keyId}": {
     /**
      * /developer/keys/{keyId}
-     * @description Revoke one of the signed-in user's API keys. Takes effect within a minute. Requires a user token.
+     * @description Revoke one of the signed-in user's API keys. Takes effect within a minute. Requires a user token with the raidhub:keys scope.
      */
     delete: {
       parameters: {
@@ -2875,6 +2875,338 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InsufficientPermissionsError";
               readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/admin/taxis/": {
+    /**
+     * /admin/taxis/
+     * @description List every account on the taxi list. Requires authentication.
+     */
+    get: {
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/admin/taxis/{membershipId}": {
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Get one account's taxi list status and the numbers to judge it by, whether or not it is registered. Requires authentication.
+     */
+    get: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Approve an account as a taxi, or reject it, which also removes an approved one. Past runs are recounted within 20 minutes. Requires authentication.
+     */
+    put: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": {
+            /** @enum {string} */
+            readonly status: "approved" | "rejected";
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "BodyValidationError";
+              readonly error: components["schemas"]["BodyValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
             };
           };
         };
@@ -4180,6 +4512,19 @@ export interface components {
       /** Format: date-time */
       readonly createdAt: string;
     };
+    readonly TaxiAccount: {
+      readonly playerInfo: components["schemas"]["PlayerInfo"];
+      /** @enum {string|null} */
+      readonly status: "candidate" | "approved" | "rejected" | null;
+      /** Format: date-time */
+      readonly decidedAt: string;
+      /** Format: date-time */
+      readonly recountedAt: string;
+      readonly runs: number;
+      readonly completions: number;
+      readonly medianSecondsPlayed: number | null;
+      readonly affectedRuns: number;
+    };
     readonly ClanBasic: {
       /** Format: int64 */
       readonly groupId: string;
@@ -4984,6 +5329,9 @@ export interface components {
       readonly message: string;
       readonly line?: string;
       readonly position?: number;
+    };
+    readonly AdminTaxisResponse: {
+      readonly accounts: readonly components["schemas"]["TaxiAccount"][];
     };
     readonly AdminReportingStandingResponse: {
       readonly instanceDetails: components["schemas"]["InstanceBasic"];
