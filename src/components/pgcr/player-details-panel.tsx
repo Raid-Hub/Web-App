@@ -26,7 +26,7 @@ import { Button } from "~/shad/button"
 import { Card } from "~/shad/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
-import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
+import { WeaponTable } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
 import { PlayerLoadoutLink } from "./player-loadout-link"
 
@@ -307,7 +307,6 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         }
     ]
 
-    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<
             number,
@@ -321,7 +320,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         const characters = activeCharacter ? [activeCharacter] : player.characters
         characters.forEach(character => {
             character.weapons.forEach(weapon => {
-                const hash = canonicalWeaponHash(weapon.weaponHash)
+                const hash = weapon.canonicalWeaponHash
                 const prev = weaponStats.get(hash)
                 weaponStats.set(hash, {
                     kills: (prev?.kills ?? 0) + weapon.kills,
@@ -343,7 +342,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             energyWeapons: byBucket(2465295065),
             powerWeapons: byBucket(953998645)
         }
-    }, [activeCharacter, player, weaponsMap, canonicalWeaponHash])
+    }, [activeCharacter, player, weaponsMap])
 
     const sortedCharacters = player.characters.toSorted((c1, c2) => {
         if (!c1.completed !== c2.completed) {
