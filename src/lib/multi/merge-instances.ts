@@ -1,4 +1,5 @@
 import type { MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import type {
     RaidHubInstanceCharacter,
     RaidHubInstanceExtended,
@@ -63,6 +64,7 @@ type PlayerMergeAcc = {
     playerInfo: RaidHubInstancePlayerExtended["playerInfo"]
     characters: Map<string, RaidHubInstanceCharacter>
     isFirstClear: boolean
+    isExcludedTaxi: boolean
     sherpas: number
     timePlayedSeconds: number
 }
@@ -122,11 +124,13 @@ export function mergeRaidHubInstances(
                     playerInfo: player.playerInfo,
                     characters: charMap,
                     isFirstClear: player.isFirstClear,
+                    isExcludedTaxi: player.isExcludedTaxi === true,
                     sherpas: player.sherpas,
                     timePlayedSeconds: player.timePlayedSeconds
                 })
             } else {
                 existing.isFirstClear = existing.isFirstClear || player.isFirstClear
+                existing.isExcludedTaxi = existing.isExcludedTaxi && player.isExcludedTaxi === true
                 existing.sherpas += player.sherpas
                 existing.timePlayedSeconds += player.timePlayedSeconds
                 existing.playerInfo = player.playerInfo
@@ -146,17 +150,11 @@ export function mergeRaidHubInstances(
         playerInfo: acc.playerInfo,
         completed: lastInstanceCompleted.get(acc.playerInfo.membershipId) ?? false,
         isFirstClear: acc.isFirstClear,
+        isExcludedTaxi: acc.isExcludedTaxi,
         sherpas: acc.sherpas,
         timePlayedSeconds: acc.timePlayedSeconds,
         characters: [...acc.characters.values()]
     }))
-
-    const taxis = new Map(
-        sorted
-            .flatMap(instance => instance.taxis ?? [])
-            .filter(taxi => !playerMap.has(taxi.membershipId))
-            .map(taxi => [taxi.membershipId, taxi])
-    )
 
     const merged: RaidHubInstanceExtended = {
         ...first,
@@ -164,7 +162,7 @@ export function mergeRaidHubInstances(
         completed: last.completed,
         flawless: mergeNullableBool(sorted.map(i => i.flawless)),
         fresh: mergeNullableBool(sorted.map(i => i.fresh)),
-        playerCount: players.length,
+        playerCount: teamPlayers(players).length,
         skullHashes: [...new Set(sorted.flatMap(i => [...i.skullHashes]))],
         score: sorted.reduce((s, i) => s + i.score, 0),
         dateStarted: first.dateStarted,
@@ -180,8 +178,7 @@ export function mergeRaidHubInstances(
         isBlacklisted: sorted.some(i => i.isBlacklisted),
         leaderboardRank: null,
         metadata: first.metadata,
-        players,
-        taxis: [...taxis.values()]
+        players
     }
 
     return { merged, timeline }

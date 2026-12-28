@@ -16,6 +16,7 @@ import {
     formatTeamSharePercentage,
     getActivityParticipationPercentage
 } from "~/lib/pgcr/formatting"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import common from "~/messages/en/common.json"
@@ -78,9 +79,9 @@ export const PlayerDetailsPanelWrapper = () => {
         query: { validatedSearchParams, tx }
     } = usePGCRContext()
     const selectedPlayer = validatedSearchParams.get("player")
+    const team = teamPlayers(data.players)
     const selectedPlayerData =
-        data.players.find(player => player.playerInfo.membershipId === selectedPlayer) ??
-        data.players[0]
+        team.find(player => player.playerInfo.membershipId === selectedPlayer) ?? team[0]
 
     const exitPlayerPanel = () => {
         tx(({ remove }) => {

@@ -11,7 +11,7 @@ import {
     type OgStatusKind,
     type PgcrOgCardProps
 } from "~/lib/pgcr/og/PgcrOgCard"
-import { getKillShare, mergeCharacterStats, rankPlayers } from "~/lib/pgcr/roster"
+import { getKillShare, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
 import { PGCR_TAG_MESSAGE_KEYS, getPgcrTags } from "~/lib/pgcr/tags"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
@@ -52,8 +52,9 @@ export default async function Image(props: PGCRPageProps) {
     const emblemArt = new EmblemArt(
         new ServerBungieClient({ next: { revalidate: 86400 }, timeout: 4000 })
     )
-    const ranked = rankPlayers(activity.players)
-    const teamKills = activity.players.reduce(
+    const playersOnTeam = teamPlayers(activity.players)
+    const ranked = rankPlayers(playersOnTeam)
+    const teamKills = playersOnTeam.reduce(
         (total, player) => total + mergeCharacterStats(player).kills,
         0
     )
@@ -111,7 +112,7 @@ export default async function Image(props: PGCRPageProps) {
             ? header["players.badge"].replace("{count}", String(activity.playerCount))
             : null
 
-    const firstClears = activity.players.filter(p => p.isFirstClear)
+    const firstClears = playersOnTeam.filter(p => p.isFirstClear)
 
     const imageVariants = manifest.splashUrls[activity.activityId]
     const splashUrl =

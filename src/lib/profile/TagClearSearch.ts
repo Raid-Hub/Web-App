@@ -1,4 +1,5 @@
 import { getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import {
     type RaidHubInstanceExtended,
     type RaidHubInstanceForPlayer
@@ -23,7 +24,7 @@ export class TagClearSearch {
     matches(team: RaidHubInstanceExtended, query: string) {
         const needle = query.trim().toLocaleLowerCase()
         if (!needle) return true
-        return team.players.some(player => {
+        return teamPlayers(team.players).some(player => {
             const names =
                 player.playerInfo.membershipId === this.ownerMembershipId
                     ? []
@@ -38,7 +39,7 @@ export class TagClearSearch {
 
     /** A real teammate name and class from one clear's team, for hinting what the search finds; the owner is never used. */
     example(team: RaidHubInstanceExtended | undefined) {
-        const teammate = team?.players.find(
+        const teammate = teamPlayers(team?.players ?? []).find(
             p => p.playerInfo.membershipId !== this.ownerMembershipId
         )
         if (!teammate) return null

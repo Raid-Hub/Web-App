@@ -3,7 +3,7 @@
 import { Collection } from "@discordjs/collection"
 import { ClientStateManager } from "~/hooks/pgcr/ClientStateManager"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
-import { getMvpId, mergeCharacterStats, rankPlayers } from "~/lib/pgcr/roster"
+import { getMvpId, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import { Card } from "~/shad/card"
 import { PGCRHeader } from "./pgcr-header"
@@ -25,7 +25,8 @@ export default function PGCR({
     multiTimeline,
     allowsReporting = true
 }: PGCRProps) {
-    const ranked = rankPlayers(data.players, sortScoreOptions)
+    const players = teamPlayers(data.players)
+    const ranked = rankPlayers(players, sortScoreOptions)
     const sortScores = new Collection(
         ranked.map(({ player, score }) => [
             player.playerInfo.membershipId,
@@ -34,7 +35,7 @@ export default function PGCR({
     )
 
     const playerMergedStats = new Collection(
-        data.players.map(
+        players.map(
             player => [player.playerInfo.membershipId, mergeCharacterStats(player)] as const
         )
     )

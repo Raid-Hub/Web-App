@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
-import { getMvpId, rankPlayers } from "./roster"
+import { getMvpId, rankPlayers, teamPlayers } from "./roster"
 
 const player = (membershipId: string, completed: boolean, kills: number) =>
     ({
@@ -32,5 +32,23 @@ describe("PGCR roster", () => {
 
     test("duos get no MVP", () => {
         expect(getMvpId({ completed: true, playerCount: 2 }, ranked)).toBeNull()
+    })
+
+    test("an excluded taxi is left off the team, so the run list does not count them as a player", () => {
+        const taxi = {
+            ...player("taxi", false, 0),
+            isExcludedTaxi: true
+        }
+        const teammate = player("finisher", true, 10)
+
+        expect(teamPlayers([taxi, teammate]).map(p => p.playerInfo.membershipId)).toEqual([
+            "finisher"
+        ])
+    })
+
+    test("a missing isExcludedTaxi stays on the team, so a stale API response still lists the player", () => {
+        expect(
+            teamPlayers([player("finisher", true, 10)]).map(p => p.playerInfo.membershipId)
+        ).toEqual(["finisher"])
     })
 })
