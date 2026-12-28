@@ -28,6 +28,7 @@ function mergeWeaponLists(
         const prev = map.get(w.weaponHash)
         map.set(w.weaponHash, {
             weaponHash: w.weaponHash,
+            canonicalWeaponHash: w.canonicalWeaponHash,
             kills: (prev?.kills ?? 0) + w.kills,
             precisionKills: (prev?.precisionKills ?? 0) + w.precisionKills
         })
