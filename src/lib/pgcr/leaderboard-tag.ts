@@ -1,7 +1,7 @@
 import { PANTHEON_COMMUNITY_RACE_VERSION_ID } from "~/lib/manifest/pantheon"
 import { Tag } from "~/models/tag"
 
-type LeaderboardTagActivity = {
+export type LeaderboardTagActivity = {
     isGauntletRace?: boolean
     isDayOne?: boolean
     isContest?: boolean
