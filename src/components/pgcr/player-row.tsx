@@ -8,6 +8,7 @@ import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getActivityParticipationPercentage } from "~/lib/pgcr/formatting"
+import { getKillShare } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import players from "~/messages/en/pgcr-players.json"
@@ -30,7 +31,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
         () => playerStatsMerged.reduce((total, playerStats) => total + playerStats.kills, 0),
         [playerStatsMerged]
     )
-    const killSharePct = teamKills > 0 ? ((stats.kills + stats.assists) / teamKills) * 100 : 0
+    const killSharePct = getKillShare(stats, teamKills)
     const timePlayed = Math.min(stats.timePlayedSeconds, data.duration)
     const activityPercentage = getActivityParticipationPercentage(
         stats.timePlayedSeconds,
