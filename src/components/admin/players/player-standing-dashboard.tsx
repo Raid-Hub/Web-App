@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
-import { PlayerPicker } from "~/components/admin/PlayerPicker"
+import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
@@ -60,15 +60,11 @@ export function PlayerStandingDashboard({ membershipId = null }: { membershipId?
                 description={t("pageDescription")}
             />
 
-            <div className="mb-6 max-w-xl">
-                <PlayerPicker
-                    aria-label={t("searchLabel")}
-                    disabled={query.isFetching}
-                    onPick={id => {
-                        if (id) router.push(`/admin/players/${id}`)
-                    }}
-                />
-            </div>
+            <AdminPlayerSearch
+                label={t("searchLabel")}
+                busy={query.isFetching}
+                onSelect={id => router.push(`/admin/players/${id}`)}
+            />
 
             {membershipId === null ? (
                 <Alert>{t("enterPlayer")}</Alert>
