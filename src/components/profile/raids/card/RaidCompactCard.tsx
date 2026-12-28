@@ -11,7 +11,7 @@ import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import profileRaids from "~/messages/en/profile-raids.json"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
-import { FlawlessTriumphMark } from "./FlawlessTriumphMark"
+import { FlawlessTriumphTag } from "./FlawlessTriumphTag"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 
@@ -63,15 +63,13 @@ export const RaidCompactCard = () => {
                                 )}
                             </div>
                         ))}
+                        <FlawlessTriumphTag tags={tags ?? []} />
                     </div>
-                    <div className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
-                            {activityDefinition?.isRaid
-                                ? activityDefinition.name
-                                : getVersionString(versionId ?? raidId)}
-                        </span>
-                        <FlawlessTriumphMark />
-                    </div>
+                    <span className="block truncate text-sm font-extrabold text-white uppercase [text-shadow:2px_2px_2px_rgb(0_0_0/0.6)]">
+                        {activityDefinition?.isRaid
+                            ? activityDefinition.name
+                            : getVersionString(versionId ?? raidId)}
+                    </span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end leading-none">
                     {isLoadingActivities ? (
