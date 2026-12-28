@@ -1,9 +1,12 @@
 "use client"
 
+import { UserSearch } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
 import { type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useSession } from "~/hooks/app/useSession"
 import { useSocialConnections } from "~/hooks/profile/useSocialConnections"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
@@ -44,6 +47,7 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
     const props = usePageProps<ProfileProps>()
     const { t } = useTranslations("profile-header", profileHeader)
     const socials = useSocialConnections() ?? []
+    const { data: session } = useSession()
 
     const membershipTypeS =
         memTypeToString[props.destinyMembershipType] ?? props.destinyMembershipType
@@ -99,6 +103,19 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
                 "flex flex-wrap items-center gap-0.5 md:justify-end md:gap-1",
                 className
             )}>
+            {session?.user.role === "ADMIN" && (
+                <Button
+                    variant="ghost"
+                    className="h-10 min-w-9 px-0 has-[>svg]:px-0 md:h-11 md:min-w-11"
+                    asChild>
+                    <Link
+                        href={`/admin/players/${props.destinyMembershipId}`}
+                        title={t("links.standing")}
+                        aria-label={t("links.standing")}>
+                        <UserSearch className={iconClass} aria-hidden />
+                    </Link>
+                </Button>
+            )}
             {[...socialItems, ...communityItems].map(item => {
                 const className = cn(
                     "h-10 min-w-9 md:h-11 md:min-w-11 px-0 has-[>svg]:px-0 hover:opacity-80",

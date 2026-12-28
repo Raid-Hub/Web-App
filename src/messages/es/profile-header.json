@@ -4,6 +4,7 @@
     "privateLabel": "Perfil privado",
     "links.label": "Enlaces del perfil",
     "links.social": "{label}: {name}",
+    "links.standing": "Estado del jugador",
     "ranks.wfrScore": "Puntaje WFR",
     "ranks.fullClears": "Completadas",
     "ranks.speedRank": "Rango de velocidad",
