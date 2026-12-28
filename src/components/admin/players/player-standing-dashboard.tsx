@@ -4,11 +4,15 @@ import { useQueryClient } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { useRef, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
+import { usePlayerSearch } from "~/hooks/usePlayerSearch"
+import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import {
     compactTimeSince,
@@ -49,23 +53,35 @@ const probabilityColor = (probability: number) =>
           ? "text-status-warning"
           : "text-muted-foreground"
 
-export function PlayerStandingDashboard() {
+export function PlayerStandingDashboard({ membershipId = null }: { membershipId?: string | null }) {
     const { t } = useTranslations("admin-players", adminPlayers)
-    const [searchInput, setSearchInput] = useState("")
-    const [membershipId, setMembershipId] = useState<string | null>(null)
-    const [inputError, setInputError] = useState(false)
+    const { value: searchInput, setValue, results, clearQuery } = usePlayerSearch()
+    const router = useRouter()
+    const [isShowingResults, setIsShowingResults] = useState(false)
+    const searchRef = useRef<HTMLFormElement>(null)
 
     const query = usePlayerStanding(membershipId)
 
-    const handleSearch = (e: FormEvent) => {
+    useClickOutside(searchRef, () => setIsShowingResults(false), {
+        lockout: 100,
+        enabled: isShowingResults
+    })
+
+    const lookUp = (id: string) => {
+        router.push(`/admin/players/${id}`)
+        setIsShowingResults(false)
+        clearQuery()
+    }
+
+    const handleSubmit = (e: FormEvent) => {
         e.preventDefault()
         const trimmed = searchInput.trim()
-        if (!membershipIdPattern.test(trimmed)) {
-            setInputError(true)
+        if (membershipIdPattern.test(trimmed)) {
+            lookUp(trimmed)
             return
         }
-        setInputError(false)
-        setMembershipId(trimmed)
+        const first = results.first()
+        if (first) lookUp(first.membershipId)
     }
 
     return (
@@ -76,29 +92,43 @@ export function PlayerStandingDashboard() {
                 description={t("pageDescription")}
             />
 
-            <form onSubmit={handleSearch} className="mb-6 flex max-w-xl gap-2">
-                <Input
-                    inputMode="numeric"
-                    aria-label={t("membershipIdLabel")}
-                    aria-invalid={inputError}
-                    placeholder={t("membershipIdPlaceholder")}
-                    value={searchInput}
-                    onChange={e => setSearchInput(e.target.value)}
-                />
-                <Button type="submit" disabled={query.isFetching}>
-                    <Search className="size-4" />
-                    {t("search")}
-                </Button>
+            <form ref={searchRef} onSubmit={handleSubmit} className="relative mb-6 max-w-xl">
+                <div className="flex gap-2">
+                    <Input
+                        autoComplete="off"
+                        aria-label={t("searchLabel")}
+                        placeholder={t("searchPlaceholder")}
+                        value={searchInput}
+                        onFocus={() => setIsShowingResults(true)}
+                        onChange={e => {
+                            setValue(e.target.value)
+                            setIsShowingResults(true)
+                        }}
+                    />
+                    <Button type="submit" disabled={query.isFetching}>
+                        <Search className="size-4" />
+                        {t("search")}
+                    </Button>
+                </div>
+                {isShowingResults && results.size > 0 && (
+                    <div className="border-line-strong bg-popover absolute top-full z-10 mt-1 max-h-96 w-full overflow-auto border p-2">
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))]">
+                            {results.map(player => (
+                                <SinglePlayerSearchResult
+                                    key={player.membershipId}
+                                    player={player}
+                                    size={1.2}
+                                    noLink
+                                    handleSelect={() => lookUp(player.membershipId)}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
             </form>
 
-            {inputError && (
-                <Alert variant="warning" className="mb-6">
-                    {t("membershipIdInvalid")}
-                </Alert>
-            )}
-
             {membershipId === null ? (
-                <Alert>{t("enterMembershipId")}</Alert>
+                <Alert>{t("enterPlayer")}</Alert>
             ) : query.isError ? (
                 <LookupError error={query.error} membershipId={membershipId} />
             ) : query.data ? (
