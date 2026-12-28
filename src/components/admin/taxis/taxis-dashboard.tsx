@@ -1,19 +1,20 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { getBungieDisplayName } from "~/lib/destiny"
-import adminBots from "~/messages/en/admin-bots.json"
+import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import adminTaxis from "~/messages/en/admin-taxis.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
-import type { RaidHubBotAccount } from "~/services/raidhub/types"
+import type { RaidHubTaxiAccount } from "~/services/raidhub/types"
 import {
-    useBotAccount,
-    useBotAccounts,
-    useDecideBotAccount
-} from "~/services/raidhub/useBotAccounts"
+    useDecideTaxiAccount,
+    useTaxiAccount,
+    useTaxiAccounts
+} from "~/services/raidhub/useTaxiAccounts"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent } from "~/shad/card"
@@ -27,11 +28,11 @@ const statusKeys = {
     rejected: "statusRejected"
 } as const
 
-export function BotsDashboard({ membershipId = null }: { membershipId?: string | null }) {
-    const { t } = useTranslations("admin-bots", adminBots)
+export function TaxisDashboard({ membershipId = null }: { membershipId?: string | null }) {
+    const { t } = useTranslations("admin-taxis", adminTaxis)
     const router = useRouter()
-    const selected = useBotAccount(membershipId)
-    const registry = useBotAccounts()
+    const selected = useTaxiAccount(membershipId)
+    const registry = useTaxiAccounts()
 
     const loadError = (error: unknown) =>
         error instanceof RaidHubError && error.errorCode === "PlayerNotFoundError" ? (
@@ -53,7 +54,7 @@ export function BotsDashboard({ membershipId = null }: { membershipId?: string |
                 placeholder={t("searchPlaceholder")}
                 submitLabel={t("search")}
                 busy={selected.isFetching}
-                onSelect={id => router.push(`/admin/bots/${id}`)}
+                onSelect={id => router.push(`/admin/taxis/${id}`)}
             />
 
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6">
@@ -91,9 +92,9 @@ export function BotsDashboard({ membershipId = null }: { membershipId?: string |
     )
 }
 
-function AccountsTable({ accounts }: { accounts: readonly RaidHubBotAccount[] }) {
-    const { t } = useTranslations("admin-bots", adminBots)
-    const decide = useDecideBotAccount({
+function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }) {
+    const { t } = useTranslations("admin-taxis", adminTaxis)
+    const decide = useDecideTaxiAccount({
         onSuccess: () => toast.success(t("toastUpdated")),
         onError: error => toast.error(t("toastUpdateFailed"), { description: error.message })
     })
@@ -119,9 +120,19 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubBotAccount[] })
                         <TableRow key={playerInfo.membershipId}>
                             <TableCell>
                                 <Link
-                                    className="text-hyperlink"
+                                    className="text-hyperlink flex items-center gap-2"
                                     href={`/profile/${playerInfo.membershipId}`}
                                     target="_blank">
+                                    {playerInfo.iconPath && (
+                                        <Image
+                                            unoptimized
+                                            src={bungieIconUrl(playerInfo.iconPath)}
+                                            alt=""
+                                            width={32}
+                                            height={32}
+                                            className="size-8 max-w-none shrink-0 rounded-full"
+                                        />
+                                    )}
                                     {getBungieDisplayName(playerInfo)}
                                 </Link>
                             </TableCell>

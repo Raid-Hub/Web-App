@@ -3,7 +3,7 @@
 import {
     Badge,
     BadgeCheck,
-    Bot,
+    CarTaxiFront,
     Database,
     FileWarning,
     Settings,
@@ -30,7 +30,7 @@ interface AdminRoute {
     nameKey:
         | "navReporting"
         | "navPlayers"
-        | "navBots"
+        | "navTaxis"
         | "navBadges"
         | "navVanity"
         | "navQuery"
@@ -50,9 +50,9 @@ const adminRoutes: AdminRoute[] = [
         Icon: UserSearch
     },
     {
-        nameKey: "navBots",
-        path: "/bots",
-        Icon: Bot
+        nameKey: "navTaxis",
+        path: "/taxis",
+        Icon: CarTaxiFront
     },
     {
         nameKey: "navBadges",

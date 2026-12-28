@@ -1,6 +1,6 @@
 {
     "pageLabel": "Admin",
-    "pageTitle": "Bots",
+    "pageTitle": "Taxis",
     "searchLabel": "Buscar una cuenta",
     "searchPlaceholder": "Nombre de Bungie o ID de miembro",
     "search": "Buscar",
@@ -20,7 +20,7 @@
     "seconds": "{seconds} s",
     "none": "Ninguno",
     "empty": "Todavía no hay cuentas.",
-    "toastUpdated": "Registro de bots actualizado",
+    "toastUpdated": "Lista de taxis actualizada",
     "toastUpdateFailed": "No se pudo actualizar",
     "playerNotFound": "No hay ningún jugador con el ID de miembro {membershipId}.",
     "loadError": "No se pudo cargar: {message}",

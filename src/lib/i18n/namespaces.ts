@@ -11,7 +11,7 @@ export const MESSAGE_NAMESPACES = [
     "account-tags",
     "admin",
     "admin-badges",
-    "admin-bots",
+    "admin-taxis",
     "admin-players",
     "admin-query",
     "admin-reporting",

@@ -2,38 +2,38 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSession } from "~/hooks/app/useSession"
 import { getRaidHubApi, postRaidHubApi } from "./common"
 
-const botAccountsQueryKey = ["raidhub", "bot-accounts"] as const
+const taxiAccountsQueryKey = ["raidhub", "taxi-accounts"] as const
 
 const useAdminHeaders = () => {
     const token = useSession().data?.raidHubAccessToken?.value
     return token ? { Authorization: `Bearer ${token}` } : undefined
 }
 
-export const useBotAccounts = () => {
+export const useTaxiAccounts = () => {
     const headers = useAdminHeaders()
     return useQuery({
-        queryKey: botAccountsQueryKey,
+        queryKey: taxiAccountsQueryKey,
         queryFn: () =>
-            getRaidHubApi("/admin/bots/", null, null, { headers }).then(
+            getRaidHubApi("/admin/taxis/", null, null, { headers }).then(
                 res => res.response.accounts
             ),
         enabled: !!headers
     })
 }
 
-export const useBotAccount = (membershipId: string | null) => {
+export const useTaxiAccount = (membershipId: string | null) => {
     const headers = useAdminHeaders()
     return useQuery({
-        queryKey: [...botAccountsQueryKey, membershipId] as const,
+        queryKey: [...taxiAccountsQueryKey, membershipId] as const,
         queryFn: () =>
-            getRaidHubApi("/admin/bots/{membershipId}", { membershipId: membershipId! }, null, {
+            getRaidHubApi("/admin/taxis/{membershipId}", { membershipId: membershipId! }, null, {
                 headers
             }).then(res => res.response),
         enabled: !!membershipId && !!headers
     })
 }
 
-export const useDecideBotAccount = (opts: {
+export const useDecideTaxiAccount = (opts: {
     onSuccess: () => void
     onError: (error: Error) => void
 }) => {
@@ -48,7 +48,7 @@ export const useDecideBotAccount = (opts: {
             status: "approved" | "rejected"
         }) =>
             postRaidHubApi(
-                "/admin/bots/{membershipId}",
+                "/admin/taxis/{membershipId}",
                 "put",
                 { status },
                 { membershipId },
@@ -56,7 +56,7 @@ export const useDecideBotAccount = (opts: {
                 { headers }
             ),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: botAccountsQueryKey })
+            await queryClient.invalidateQueries({ queryKey: taxiAccountsQueryKey })
             opts.onSuccess()
         },
         onError: opts.onError

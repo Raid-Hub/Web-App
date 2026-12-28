@@ -112,7 +112,7 @@ export type RaidHubMetricsPopulationRollingDayResponse =
     Component<"MetricsPopulationRollingDayResponse">
 export type RaidHubInstanceStandingResponse = Component<"AdminReportingStandingResponse">
 export type RaidHubPlayerStandingResponse = Component<"AdminReportingPlayerResponse">
-export type RaidHubBotAccount = Component<"BotAccount">
+export type RaidHubTaxiAccount = Component<"TaxiAccount">
 
 interface GetSchema {
     get: {
