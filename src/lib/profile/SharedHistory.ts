@@ -44,6 +44,52 @@ export class SharedHistory {
         return groups
     }
 
+    /**
+     * Raid cards the pair has history in, in Classic order (newest first), with each Pantheon
+     * at its release-date position in that same list.
+     */
+    orderedActivityIds(
+        raidOrder: readonly number[],
+        pantheonIds: readonly number[],
+        releaseDateOf: (activityId: number) => string | null
+    ) {
+        const present = this.byActivity()
+        const pantheon = new Set(pantheonIds)
+        const raids = raidOrder.filter(id => present.has(id) && !pantheon.has(id))
+        const remaining = pantheonIds
+            .filter(id => present.has(id))
+            .toSorted(
+                (a, b) =>
+                    SharedHistory.releaseTime(b, releaseDateOf) -
+                    SharedHistory.releaseTime(a, releaseDateOf)
+            )
+
+        const ordered: number[] = []
+        let nextPantheon = 0
+        for (const raidId of raids) {
+            const raidTime = SharedHistory.releaseTime(raidId, releaseDateOf)
+            while (
+                nextPantheon < remaining.length &&
+                SharedHistory.releaseTime(remaining[nextPantheon], releaseDateOf) >= raidTime
+            ) {
+                ordered.push(remaining[nextPantheon++])
+            }
+            ordered.push(raidId)
+        }
+        while (nextPantheon < remaining.length) ordered.push(remaining[nextPantheon++])
+        return ordered
+    }
+
+    private static releaseTime(
+        activityId: number,
+        releaseDateOf: (activityId: number) => string | null
+    ) {
+        const value = releaseDateOf(activityId)
+        if (!value) return Number.NEGATIVE_INFINITY
+        const time = Date.parse(value)
+        return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time
+    }
+
     stats(activityId?: number) {
         const activities = this.activities.filter(
             a => activityId === undefined || a.activityId === activityId

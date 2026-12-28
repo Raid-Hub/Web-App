@@ -110,3 +110,65 @@ describe("SharedHistory", () => {
         ).toEqual(["a", "b"])
     })
 })
+
+/** Classic `listedRaidIds`: newest first, sunset raids after the active ones. */
+const LISTED_RAID_IDS = [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 4, 6, 5, 3, 2, 1]
+/** Manifest `pantheonIds`, newest first. */
+const PANTHEON_IDS = [102, 101]
+const RELEASE_DATES: Record<number, string> = {
+    1: "2017-09-13T17:00:00.000Z",
+    2: "2017-12-08T18:00:00.000Z",
+    3: "2018-05-11T17:00:00.000Z",
+    4: "2018-09-14T17:00:00.000Z",
+    5: "2018-12-07T17:00:00.000Z",
+    6: "2019-06-04T23:00:00.000Z",
+    7: "2019-10-05T17:00:00.000Z",
+    8: "2020-11-21T18:00:00.000Z",
+    9: "2021-05-22T17:00:00.000Z",
+    10: "2022-03-05T18:00:00.000Z",
+    11: "2022-08-26T17:00:00.000Z",
+    12: "2023-03-10T17:00:00.000Z",
+    13: "2023-09-01T17:00:00.000Z",
+    14: "2024-06-07T17:00:00.000Z",
+    15: "2025-07-19T17:00:00.000Z",
+    16: "2025-09-27T17:00:00.000Z",
+    101: "2024-04-30T17:00:00.000Z",
+    102: "2026-06-09T17:00:00.000Z"
+}
+const releaseDateOf = (activityId: number) => RELEASE_DATES[activityId] ?? null
+
+describe("SharedHistory.orderedActivityIds", () => {
+    it("puts each Pantheon at its release date among the raids, newest first, instead of after every raid", () => {
+        const history = new SharedHistory([
+            shared({ activityId: 13 }),
+            shared({ activityId: 101 }),
+            shared({ activityId: 16 }),
+            shared({ activityId: 102 }),
+            shared({ activityId: 14 })
+        ])
+
+        expect(history.orderedActivityIds(LISTED_RAID_IDS, PANTHEON_IDS, releaseDateOf)).toEqual([
+            102, 16, 14, 101, 13
+        ])
+    })
+
+    it("keeps Classic raid order, including sunset raids after the active ones", () => {
+        const history = new SharedHistory([
+            shared({ activityId: 6 }),
+            shared({ activityId: 4 }),
+            shared({ activityId: 7 })
+        ])
+
+        expect(history.orderedActivityIds(LISTED_RAID_IDS, PANTHEON_IDS, releaseDateOf)).toEqual([
+            7, 4, 6
+        ])
+    })
+
+    it("omits raids and Pantheon the pair has no history in", () => {
+        const history = new SharedHistory([shared({ activityId: 14 }), shared({ activityId: 101 })])
+
+        expect(history.orderedActivityIds(LISTED_RAID_IDS, PANTHEON_IDS, releaseDateOf)).toEqual([
+            14, 101
+        ])
+    })
+})

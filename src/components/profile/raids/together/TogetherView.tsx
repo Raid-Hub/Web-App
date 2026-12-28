@@ -28,7 +28,7 @@ export const TogetherView = ({
 }) => {
     const session = useSession()
     const { t } = useTranslations("profile-together", profileTogether)
-    const { pantheonIds } = useRaidHubManifest()
+    const { pantheonIds, getActivityDefinition } = useRaidHubManifest()
 
     const viewerIds = useMemo(() => {
         const user = session.data?.user
@@ -80,7 +80,11 @@ export const TogetherView = ({
     if (history.activities.length === 0) return <p>{t("empty")}</p>
 
     const groups = history.byActivity()
-    const activityIds = [...raidOrder, ...pantheonIds].filter(id => groups.has(id))
+    const activityIds = history.orderedActivityIds(
+        raidOrder,
+        pantheonIds,
+        id => getActivityDefinition(id)?.releaseDate ?? null
+    )
 
     return (
         <div className="flex w-full max-w-full flex-col gap-4">
