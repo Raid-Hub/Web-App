@@ -23,6 +23,7 @@ export const FooterLegalLinks = () => {
     const { t } = useTranslations("footer", footer)
     return (
         <div className="flex items-center justify-center gap-2">
+            <Link href="/search">{t("search")}</Link>
             <Link href="/faq">{t("faq")}</Link>
             <Link href="/privacy">{t("privacy")}</Link>
             <Link href="/terms">{t("terms")}</Link>
