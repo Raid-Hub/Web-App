@@ -42,16 +42,20 @@ export const SKULL_FACTOR = 1.15
 type DotGraphWrapperProps = {
     activities: Collection<string, RaidHubInstanceForPlayer>
     targetDot: string | null
+    /** Shows every dot, for views that offer no control over the saved activity filter. */
+    unfiltered?: boolean
 }
 
 export default memo(function DotGraphWrapper({
     activities: unfilteredActivities,
-    targetDot
+    targetDot,
+    unfiltered = false
 }: DotGraphWrapperProps) {
     const { filter } = useFilterContext()
     const filterPredicate = useMemo(
-        () => filter?.filter.predicate.bind(filter.filter) ?? (() => true),
-        [filter]
+        () =>
+            (unfiltered ? undefined : filter?.filter.predicate.bind(filter.filter)) ?? (() => true),
+        [filter, unfiltered]
     )
     const activities = useMemo(
         () => unfilteredActivities.filter(filterPredicate),
