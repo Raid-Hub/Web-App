@@ -12,6 +12,7 @@ import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import type { RaidHubTaxiAccount } from "~/services/raidhub/types"
 import {
     useDecideTaxiAccount,
+    useDeleteTaxiAccount,
     useTaxiAccount,
     useTaxiAccounts
 } from "~/services/raidhub/useTaxiAccounts"
@@ -92,10 +93,14 @@ export function TaxisDashboard({ membershipId = null }: { membershipId?: string 
 
 function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }) {
     const { t } = useTranslations("admin-taxis", adminTaxis)
-    const decide = useDecideTaxiAccount({
+    const toasts = {
         onSuccess: () => toast.success(t("toastUpdated")),
-        onError: error => toast.error(t("toastUpdateFailed"), { description: error.message })
-    })
+        onError: (error: Error) =>
+            toast.error(t("toastUpdateFailed"), { description: error.message })
+    }
+    const decide = useDecideTaxiAccount(toasts)
+    const remove = useDeleteTaxiAccount(toasts)
+    const busy = decide.isLoading || remove.isLoading
 
     return (
         <Table>
@@ -111,7 +116,14 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {accounts.map(({ playerInfo, status, ...account }) => {
+                {accounts.map(({ playerInfo, status, decidedAt, recountedAt, ...account }) => {
+                    // A rejection keeps its row until the recount has restored its past runs.
+                    const deletable =
+                        status === "candidate" ||
+                        (status === "rejected" &&
+                            !!recountedAt &&
+                            !!decidedAt &&
+                            new Date(recountedAt) >= new Date(decidedAt))
                     const set = (next: "approved" | "rejected") =>
                         decide.mutate({ membershipId: playerInfo.membershipId, status: next })
                     return (
@@ -151,7 +163,7 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            disabled={decide.isLoading}
+                                            disabled={busy}
                                             onClick={() => set("rejected")}>
                                             {t("remove")}
                                         </Button>
@@ -159,7 +171,7 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                                         <>
                                             <Button
                                                 size="sm"
-                                                disabled={decide.isLoading}
+                                                disabled={busy}
                                                 onClick={() => set("approved")}>
                                                 {t("approve")}
                                             </Button>
@@ -167,12 +179,21 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    disabled={decide.isLoading}
+                                                    disabled={busy}
                                                     onClick={() => set("rejected")}>
                                                     {t("reject")}
                                                 </Button>
                                             )}
                                         </>
+                                    )}
+                                    {(status === "candidate" || status === "rejected") && (
+                                        <Button
+                                            size="sm"
+                                            variant="destructive"
+                                            disabled={busy || !deletable}
+                                            onClick={() => remove.mutate(playerInfo.membershipId)}>
+                                            {t("delete")}
+                                        </Button>
                                     )}
                                 </div>
                             </TableCell>

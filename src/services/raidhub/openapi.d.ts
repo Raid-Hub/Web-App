@@ -2912,7 +2912,7 @@ export interface paths {
   "/admin/taxis/": {
     /**
      * /admin/taxis/
-     * @description List every account on the taxi list. Requires authentication.
+     * @description List every account on the taxi list. Numbers cover the last 30 days. Requires authentication.
      */
     get: {
       responses: {
@@ -2990,7 +2990,7 @@ export interface paths {
   "/admin/taxis/{membershipId}": {
     /**
      * /admin/taxis/{membershipId}
-     * @description Get one account's taxi list status and the numbers to judge it by, whether or not it is registered. Requires authentication.
+     * @description Get one account's taxi list status and its numbers from the last 30 days, whether or not it is registered. Requires authentication.
      */
     get: {
       parameters: {
@@ -3207,6 +3207,135 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Delete a candidate, or a rejected account once its past runs have been recounted. It can be proposed again. Requires authentication.
+     */
+    delete: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description TaxiAccountInUseError */
+        409: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "TaxiAccountInUseError";
+              readonly error: components["schemas"]["TaxiAccountInUseError"];
             };
           };
         };
@@ -4236,7 +4365,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /** @enum {string} */
-    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
+    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
     readonly RaidHubResponse: OneOf<[{
       /** Format: date-time */
       readonly minted: string;
@@ -4524,6 +4653,9 @@ export interface components {
       readonly completions: number;
       readonly medianSecondsPlayed: number | null;
       readonly affectedRuns: number;
+    };
+    readonly TaxiAccountInUseError: {
+      readonly message: string;
     };
     readonly ClanBasic: {
       /** Format: int64 */

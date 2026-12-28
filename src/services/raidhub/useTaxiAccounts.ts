@@ -62,3 +62,27 @@ export const useDecideTaxiAccount = (opts: {
         onError: opts.onError
     })
 }
+
+export const useDeleteTaxiAccount = (opts: {
+    onSuccess: () => void
+    onError: (error: Error) => void
+}) => {
+    const headers = useAdminHeaders()
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (membershipId: string) =>
+            postRaidHubApi(
+                "/admin/taxis/{membershipId}",
+                "delete",
+                undefined as never,
+                { membershipId },
+                null,
+                { headers }
+            ),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: taxiAccountsQueryKey })
+            opts.onSuccess()
+        },
+        onError: opts.onError
+    })
+}
