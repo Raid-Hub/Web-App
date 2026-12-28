@@ -2,6 +2,7 @@
 
 import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useMemo, type CSSProperties } from "react"
@@ -29,6 +30,11 @@ import { ProfileBadge } from "./ProfileBadge"
 import { ProfileBorderFrame } from "./ProfileBorderFrame"
 import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
+
+const ProfileAdminMenu = dynamic(
+    () => import("./ProfileAdminMenu").then(mod => mod.ProfileAdminMenu),
+    { ssr: false }
+)
 
 export function UserCard() {
     const props = usePageProps<ProfileProps>()
@@ -156,6 +162,12 @@ export function UserCard() {
                     } as CSSProperties
                 }>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
+                {session?.user.role === "ADMIN" && (
+                    <ProfileAdminMenu
+                        destinyMembershipId={props.destinyMembershipId}
+                        className="absolute top-2 right-2 z-30 max-md:right-auto max-md:left-2"
+                    />
+                )}
                 {emblemDefinition?.secondaryOverlay && (
                     <Image
                         src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
