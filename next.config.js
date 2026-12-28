@@ -1,6 +1,8 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const reservedVanitySlugs = require("./routing/reserved-vanity-slugs.json")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
+const { productionVercelAliasRedirects } = require("./routing/production-vercel-alias-redirects")
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { withSentryConfig } = require("@sentry/nextjs")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
@@ -63,6 +65,9 @@ const nextConfig = {
     ],
     redirects: async () => {
         return [
+            // Canonicalize the production/main Vercel aliases before any path redirect.
+            // Preview branch and per-deployment hosts are intentionally excluded.
+            ...productionVercelAliasRedirects(),
             // Old profile URL with membershipType
             {
                 source: "/profile/:membershipType/:destinyMembershipId",
