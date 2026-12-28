@@ -1,11 +1,10 @@
 import { useMemo } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
-import { CompactAge } from "~/lib/presentation/CompactAge"
+import { toShortDateString } from "~/lib/presentation/dates"
 import { secondsToHMS, wrapText } from "~/lib/presentation/formatting"
 import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
-import profileRaids from "~/messages/en/profile-raids.json"
 import { Tag } from "~/models/tag"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { FULL_HEIGHT } from "./DotGraph"
@@ -21,14 +20,8 @@ export type DotTooltipProps = {
 
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
     const { getVersionString } = useRaidHubManifest()
-    const { t } = useTranslations("profile-raids", profileRaids)
+    const { locale } = useLocale()
     const tagLabels = useActivityTagLabels()
-    const dateString = useMemo(() => {
-        const age = CompactAge.measure(Date.now() - new Date(activity.dateCompleted).getTime())
-        return age.unit === "yearsWeeks"
-            ? t("dot.ago.yearsWeeks", { years: age.years, weeks: age.weeks })
-            : t(`dot.ago.${age.unit}`, { count: age.count })
-    }, [activity.dateCompleted, t])
 
     const versionString = useMemo(
         () => wrapText(getVersionString(activity.versionId), 18),
@@ -66,7 +59,9 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                 )
             }}>
             <div>{secondsToHMS(activity.duration, false)}</div>
-            <div className="text-muted-foreground">{dateString}</div>
+            <div className="text-muted-foreground whitespace-nowrap">
+                {toShortDateString(new Date(activity.dateCompleted), locale)}
+            </div>
             <hr className="border-line my-1" />
             <div className="flex flex-col">
                 <span>{lowman && tagLabels.label(lowman)}</span>
