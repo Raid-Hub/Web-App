@@ -97,7 +97,7 @@ export const ClientStateManager = ({
             dexie.items
                 .bulkGet(
                     data.players.flatMap(p =>
-                        p.characters.flatMap(c => c.weapons.map(w => w.weaponHash))
+                        p.characters.flatMap(c => c.weapons.map(w => w.canonicalWeaponHash))
                     )
                 )
                 .catch((): (DestinyInventoryItemDefinition | undefined)[] => []),
