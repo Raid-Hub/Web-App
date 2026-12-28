@@ -2493,7 +2493,7 @@ export interface paths {
   "/developer/keys": {
     /**
      * /developer/keys
-     * @description List the API keys owned by the signed-in user. Key values are never returned after creation. Requires a user token.
+     * @description List the API keys owned by the signed-in user. Key values are never returned after creation. Requires a user token with the raidhub:keys scope.
      */
     get: {
       responses: {
@@ -2569,7 +2569,7 @@ export interface paths {
     };
     /**
      * /developer/keys
-     * @description Create an API key for the signed-in user. The key value is returned once and cannot be retrieved again. Each user may hold 3 active keys. Requires a user token.
+     * @description Create an API key for the signed-in user. The key value is returned once and cannot be retrieved again. Each user may hold 3 active keys. Requires a user token with the raidhub:keys scope.
      */
     post: {
       readonly requestBody: {
@@ -2693,7 +2693,7 @@ export interface paths {
   "/developer/keys/{keyId}": {
     /**
      * /developer/keys/{keyId}
-     * @description Revoke one of the signed-in user's API keys. Takes effect within a minute. Requires a user token.
+     * @description Revoke one of the signed-in user's API keys. Takes effect within a minute. Requires a user token with the raidhub:keys scope.
      */
     delete: {
       parameters: {
@@ -2875,6 +2875,338 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InsufficientPermissionsError";
               readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/admin/bots/": {
+    /**
+     * /admin/bots/
+     * @description List every account in the bot registry. Requires authentication.
+     */
+    get: {
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminBotsResponse"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/admin/bots/{membershipId}": {
+    /**
+     * /admin/bots/{membershipId}
+     * @description Get one account's bot registry status and the numbers to judge it by, whether or not it is registered. Requires authentication.
+     */
+    get: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminBotsResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /admin/bots/{membershipId}
+     * @description Approve an account as a bot, or reject it, which also removes an approved one. Past runs are recounted within 20 minutes. Requires authentication.
+     */
+    put: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": {
+            /** @enum {string} */
+            readonly status: "approved" | "rejected";
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminBotsResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "BodyValidationError";
+              readonly error: components["schemas"]["BodyValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
             };
           };
         };
@@ -3952,12 +4284,64 @@ export interface components {
       readonly retryAfterSeconds: number;
     };
     /**
+     * @description The level of cheating detected on the account.
+     * 0: None
+     * 1: Suspicious
+     * 2: Moderate
+     * 3: Extreme
+     * 4: Blacklisted
+     * @enum {integer}
+     */
+    readonly CheatLevel: 0 | 1 | 2 | 3 | 4;
+    /** @enum {integer} */
+    readonly DestinyMembershipType: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1;
+    /**
+     * @example {
+     *   "bungieGlobalDisplayName": "Newo",
+     *   "bungieGlobalDisplayNameCode": "9010",
+     *   "membershipId": "4611686018488107374",
+     *   "displayName": "xx_newo_xx",
+     *   "iconPath": "/common/destiny2_content/icons/93844c8b76ea80683a880479e3506980.jpg",
+     *   "membershipType": 3,
+     *   "lastSeen": "2021-05-01T00:00:00.000Z",
+     *   "isPrivate": false,
+     *   "cheatLevel": 0
+     * }
+     */
+    readonly PlayerInfo: {
+      /** Format: int64 */
+      readonly membershipId: string;
+      /** @description The platform on which the player created their account. */
+      readonly membershipType: components["schemas"]["DestinyMembershipType"];
+      readonly iconPath: string | null;
+      /** @description The platform-specific display name of the player. No longer shown in-game. */
+      readonly displayName: string | null;
+      readonly bungieGlobalDisplayName: string | null;
+      readonly bungieGlobalDisplayNameCode: string | null;
+      /** Format: date-time */
+      readonly lastSeen: string;
+      /** @description Whether or not the player has chosen to hide their on Bungie.net. */
+      readonly isPrivate: boolean;
+      readonly cheatLevel: components["schemas"]["CheatLevel"];
+    };
+    readonly BotAccount: {
+      readonly playerInfo: components["schemas"]["PlayerInfo"];
+      /** @enum {string|null} */
+      readonly status: "candidate" | "approved" | "rejected" | null;
+      /** Format: date-time */
+      readonly decidedAt: string;
+      /** Format: date-time */
+      readonly recountedAt: string;
+      readonly runs: number;
+      readonly completions: number;
+      readonly medianSecondsPlayed: number | null;
+      readonly affectedRuns: number;
+    };
+    /**
      * @description MotT difficulty tier derived at read time from instance skull_hashes and activity_feat_definition. Adventure uses fixed skulls; Custom has selected feats; Standard is Custom with no feats.
      * @enum {string}
      */
     readonly DifficultyTier: "adventure" | "standard" | "custom";
-    /** @enum {integer} */
-    readonly DestinyMembershipType: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1;
     readonly Instance: {
       /** Format: int64 */
       readonly instanceId: string;
@@ -4013,45 +4397,6 @@ export interface components {
       readonly platformType: components["schemas"]["DestinyMembershipType"];
       /** Format: date-time */
       readonly dateResolved: string;
-    };
-    /**
-     * @description The level of cheating detected on the account.
-     * 0: None
-     * 1: Suspicious
-     * 2: Moderate
-     * 3: Extreme
-     * 4: Blacklisted
-     * @enum {integer}
-     */
-    readonly CheatLevel: 0 | 1 | 2 | 3 | 4;
-    /**
-     * @example {
-     *   "bungieGlobalDisplayName": "Newo",
-     *   "bungieGlobalDisplayNameCode": "9010",
-     *   "membershipId": "4611686018488107374",
-     *   "displayName": "xx_newo_xx",
-     *   "iconPath": "/common/destiny2_content/icons/93844c8b76ea80683a880479e3506980.jpg",
-     *   "membershipType": 3,
-     *   "lastSeen": "2021-05-01T00:00:00.000Z",
-     *   "isPrivate": false,
-     *   "cheatLevel": 0
-     * }
-     */
-    readonly PlayerInfo: {
-      /** Format: int64 */
-      readonly membershipId: string;
-      /** @description The platform on which the player created their account. */
-      readonly membershipType: components["schemas"]["DestinyMembershipType"];
-      readonly iconPath: string | null;
-      /** @description The platform-specific display name of the player. No longer shown in-game. */
-      readonly displayName: string | null;
-      readonly bungieGlobalDisplayName: string | null;
-      readonly bungieGlobalDisplayNameCode: string | null;
-      /** Format: date-time */
-      readonly lastSeen: string;
-      /** @description Whether or not the player has chosen to hide their on Bungie.net. */
-      readonly isPrivate: boolean;
-      readonly cheatLevel: components["schemas"]["CheatLevel"];
     };
     /**
      * Format: int64
@@ -4984,6 +5329,9 @@ export interface components {
       readonly message: string;
       readonly line?: string;
       readonly position?: number;
+    };
+    readonly AdminBotsResponse: {
+      readonly accounts: readonly components["schemas"]["BotAccount"][];
     };
     readonly AdminReportingStandingResponse: {
       readonly instanceDetails: components["schemas"]["InstanceBasic"];

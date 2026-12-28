@@ -3,6 +3,7 @@
 import {
     Badge,
     BadgeCheck,
+    Bot,
     Database,
     FileWarning,
     Settings,
@@ -26,7 +27,14 @@ import {
 } from "~/shad/sidebar"
 
 interface AdminRoute {
-    nameKey: "navReporting" | "navPlayers" | "navBadges" | "navVanity" | "navQuery" | "navCache"
+    nameKey:
+        | "navReporting"
+        | "navPlayers"
+        | "navBots"
+        | "navBadges"
+        | "navVanity"
+        | "navQuery"
+        | "navCache"
     path: string
     Icon: React.ComponentType<LucideProps>
 }
@@ -40,6 +48,11 @@ const adminRoutes: AdminRoute[] = [
         nameKey: "navPlayers",
         path: "/players",
         Icon: UserSearch
+    },
+    {
+        nameKey: "navBots",
+        path: "/bots",
+        Icon: Bot
     },
     {
         nameKey: "navBadges",

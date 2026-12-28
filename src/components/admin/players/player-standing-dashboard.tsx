@@ -1,18 +1,15 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { Search } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useRef, useState, type FormEvent } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
+import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
-import { usePlayerSearch } from "~/hooks/usePlayerSearch"
-import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import {
     compactTimeSince,
@@ -28,7 +25,6 @@ import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlaye
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
-import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { Skeleton } from "~/shad/skeleton"
@@ -44,8 +40,6 @@ const cheatLevelColor: Record<CheatLevel, string> = {
     4: "text-status-error"
 }
 
-const membershipIdPattern = /^\d{1,19}$/
-
 const probabilityColor = (probability: number) =>
     probability > 0.7
         ? "text-status-error"
@@ -55,34 +49,8 @@ const probabilityColor = (probability: number) =>
 
 export function PlayerStandingDashboard({ membershipId = null }: { membershipId?: string | null }) {
     const { t } = useTranslations("admin-players", adminPlayers)
-    const { value: searchInput, setValue, results, clearQuery } = usePlayerSearch()
     const router = useRouter()
-    const [isShowingResults, setIsShowingResults] = useState(false)
-    const searchRef = useRef<HTMLFormElement>(null)
-
     const query = usePlayerStanding(membershipId)
-
-    useClickOutside(searchRef, () => setIsShowingResults(false), {
-        lockout: 100,
-        enabled: isShowingResults
-    })
-
-    const lookUp = (id: string) => {
-        router.push(`/admin/players/${id}`)
-        setIsShowingResults(false)
-        clearQuery()
-    }
-
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault()
-        const trimmed = searchInput.trim()
-        if (membershipIdPattern.test(trimmed)) {
-            lookUp(trimmed)
-            return
-        }
-        const first = results.first()
-        if (first) lookUp(first.membershipId)
-    }
 
     return (
         <>
@@ -92,40 +60,13 @@ export function PlayerStandingDashboard({ membershipId = null }: { membershipId?
                 description={t("pageDescription")}
             />
 
-            <form ref={searchRef} onSubmit={handleSubmit} className="relative mb-6 max-w-xl">
-                <div className="flex gap-2">
-                    <Input
-                        autoComplete="off"
-                        aria-label={t("searchLabel")}
-                        placeholder={t("searchPlaceholder")}
-                        value={searchInput}
-                        onFocus={() => setIsShowingResults(true)}
-                        onChange={e => {
-                            setValue(e.target.value)
-                            setIsShowingResults(true)
-                        }}
-                    />
-                    <Button type="submit" disabled={query.isFetching}>
-                        <Search className="size-4" />
-                        {t("search")}
-                    </Button>
-                </div>
-                {isShowingResults && results.size > 0 && (
-                    <div className="border-line-strong bg-popover absolute top-full z-10 mt-1 max-h-96 w-full overflow-auto border p-2">
-                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))]">
-                            {results.map(player => (
-                                <SinglePlayerSearchResult
-                                    key={player.membershipId}
-                                    player={player}
-                                    size={1.2}
-                                    noLink
-                                    handleSelect={() => lookUp(player.membershipId)}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </form>
+            <AdminPlayerSearch
+                label={t("searchLabel")}
+                placeholder={t("searchPlaceholder")}
+                submitLabel={t("search")}
+                busy={query.isFetching}
+                onSelect={id => router.push(`/admin/players/${id}`)}
+            />
 
             {membershipId === null ? (
                 <Alert>{t("enterPlayer")}</Alert>
