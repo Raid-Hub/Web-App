@@ -27,10 +27,13 @@ import RaceTagLabel from "./RaceTagLabel"
 import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
+import { SherpaRankLabel } from "./SherpaRankLabel"
 
 export default function RaidCard({
-    leaderboardEntry
+    leaderboardEntry,
+    sherpaRank = null
 }: {
+    sherpaRank?: number | null
     leaderboardEntry:
         | (Omit<RaidHubWorldFirstEntry, "rank"> & {
               rank: number | null
@@ -132,7 +135,7 @@ export default function RaidCard({
     }, [activities])
 
     return (
-        <Card className="hover:border-line-strong bg-card/65 flex-1 basis-0 gap-0 overflow-hidden transition-colors">
+        <Card className="hover:border-line-strong bg-card/65 relative flex-1 basis-0 gap-0 overflow-hidden transition-colors">
             <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden">
                 <CloudflareActivitySplash
                     className="h-full max-h-full w-full scale-[1.15] object-cover opacity-95 transition-all duration-[600ms] ease-in-out hover:scale-[1.2]"
@@ -259,6 +262,7 @@ export default function RaidCard({
                 </div>
                 {versionId === undefined && <RaidGoals />}
             </div>
+            {sherpaRank && <SherpaRankLabel rank={sherpaRank} />}
         </Card>
     )
 }
