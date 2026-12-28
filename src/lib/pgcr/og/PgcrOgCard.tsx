@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text */
 import { type ReactNode } from "react"
-import { HUNTER_PATH } from "~/components/icons/Hunter"
-import { TITAN_PATH } from "~/components/icons/Titan"
-import { WARLOCK_PATH } from "~/components/icons/Warlock"
+import { HUNTER_PATH, HUNTER_VIEW_BOX } from "~/components/icons/Hunter"
+import { TITAN_PATH, TITAN_VIEW_BOX } from "~/components/icons/Titan"
+import { WARLOCK_PATH, WARLOCK_VIEW_BOX } from "~/components/icons/Warlock"
 import { OG_THEME } from "~/lib/og/theme"
 import { type EmblemImages } from "./EmblemArt"
 
@@ -50,20 +50,20 @@ export interface PgcrOgCardProps {
     firstClear: { label: string; names: string[] } | null
 }
 
-const CLASS_PATHS: Record<number, string> = {
-    3655393761: TITAN_PATH,
-    671679327: HUNTER_PATH,
-    2271682572: WARLOCK_PATH
+const CLASS_ICONS: Record<number, { path: string; viewBox: string }> = {
+    3655393761: { path: TITAN_PATH, viewBox: TITAN_VIEW_BOX },
+    671679327: { path: HUNTER_PATH, viewBox: HUNTER_VIEW_BOX },
+    2271682572: { path: WARLOCK_PATH, viewBox: WARLOCK_VIEW_BOX }
 }
 
 const STATUS = {
     cleared: {
         color: OG_THEME["color-status-success"],
-        path: "M22 11.08V12a10 10 0 1 1-5.93-9.14 M9 11l3 3L22 4"
+        path: "M20 6L9 17l-5-5"
     },
     notCleared: {
         color: OG_THEME["color-status-error"],
-        path: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20 M15 9l-6 6 M9 9l6 6"
+        path: "M18 6L6 18 M6 6l12 12"
     },
     checkpoint: {
         color: OG_THEME["color-status-checkpoint"],
@@ -94,33 +94,25 @@ const Tag = ({ tone, children }: { tone: OgTagTone; children: ReactNode }) => (
     </div>
 )
 
+/** Solid fill with a dark glyph, so the result still reads when the image is shown as a thumbnail. */
 const StatusIcon = ({ kind }: { kind: OgStatusKind }) => (
     <div
         style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            width: 48,
-            height: 48,
-            position: "relative"
+            width: 54,
+            height: 54,
+            borderRadius: 27,
+            backgroundColor: STATUS[kind].color
         }}>
-        <div
-            style={{
-                position: "absolute",
-                width: 48,
-                height: 48,
-                borderRadius: 24,
-                opacity: 0.3,
-                backgroundColor: STATUS[kind].color
-            }}
-        />
         <svg
-            width={28}
-            height={28}
+            width={36}
+            height={36}
             viewBox="0 0 24 24"
             fill="none"
-            stroke={STATUS[kind].color}
-            strokeWidth={2}
+            stroke={OG_THEME.deep}
+            strokeWidth={3}
             strokeLinecap="round"
             strokeLinejoin="round">
             <path d={STATUS[kind].path} />
@@ -170,6 +162,17 @@ const PlayerRow = ({ player }: { player: OgPlayer }) => {
                     }}
                 />
             )}
+            <div
+                style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundImage:
+                        "linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.55), rgba(0,0,0,0.9))"
+                }}
+            />
             <img
                 src={player.emblem?.icon ?? player.fallbackIcon}
                 width={40}
@@ -183,15 +186,15 @@ const PlayerRow = ({ player }: { player: OgPlayer }) => {
                     marginLeft: 16
                 }}>
                 {player.classHashes.map((hash, i) =>
-                    CLASS_PATHS[hash] ? (
-                        <svg key={i} width={30} height={30} viewBox="4 4 24 24">
+                    CLASS_ICONS[hash] ? (
+                        <svg key={i} width={30} height={30} viewBox={CLASS_ICONS[hash].viewBox}>
                             <path
                                 fill={
                                     player.completed
                                         ? OG_THEME["muted-foreground"]
                                         : OG_THEME.subtle
                                 }
-                                d={CLASS_PATHS[hash]}
+                                d={CLASS_ICONS[hash].path}
                             />
                         </svg>
                     ) : null
@@ -275,8 +278,9 @@ const Banner = ({
 const bannerHeight = ({ mvp, firstClear }: PgcrOgCardProps) =>
     (mvp ?? firstClear) ? BANNER_HEIGHT : 0
 
-/** Keeps the longest activity names on one line, clear of the status icons and the logo. */
-const titleSize = (title: string) => Math.min(54, Math.floor(1600 / title.length))
+/** Keeps the title and its status icons on one line, left of the logo. */
+const titleSize = (title: string, icons: number) =>
+    Math.min(54, Math.floor((930 - icons * 74) / (title.length * 0.51)))
 
 export const PgcrOgCard = (props: PgcrOgCardProps) => (
     <div
@@ -320,7 +324,7 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
                         right: 0,
                         bottom: 0,
                         backgroundImage:
-                            "linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.45), rgba(0,0,0,0.2))"
+                            "linear-gradient(to right, rgba(0,0,0,0.9), rgba(0,0,0,0.7), rgba(0,0,0,0.5))"
                     }}
                 />
                 <div
@@ -364,7 +368,7 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
                         <div
                             style={{
                                 display: "flex",
-                                fontSize: titleSize(props.title),
+                                fontSize: titleSize(props.title, props.statuses.length),
                                 fontWeight: 700,
                                 whiteSpace: "nowrap"
                             }}>
