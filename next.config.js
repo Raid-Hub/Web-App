@@ -53,6 +53,14 @@ const nextConfig = {
     images: {
         remotePatterns: [{ protocol: "https", hostname: "cdn.raidhub.io" }]
     },
+    // Result pages for a typed query stay out of search indexes.
+    headers: async () => [
+        {
+            source: "/search",
+            has: [{ type: "query", key: "q" }],
+            headers: [{ key: "X-Robots-Tag", value: "noindex" }]
+        }
+    ],
     redirects: async () => {
         return [
             // Old profile URL with membershipType
