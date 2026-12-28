@@ -10,6 +10,7 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
+import { SherpaRank } from "~/lib/profile/SherpaRank"
 import { RaidOrder } from "~/lib/profile/raidOrder"
 import { type ProfileProps } from "~/lib/profile/types"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
@@ -189,6 +190,7 @@ export const RaidsWrapper = () => {
                                         <RaidCompactCard />
                                     ) : (
                                         <RaidCard
+                                            sherpaRank={SherpaRank.best(players, raidId)}
                                             leaderboardEntry={
                                                 leaderboardEntriesByRaid?.get(raidId) ?? null
                                             }
@@ -247,6 +249,7 @@ export const RaidsWrapper = () => {
                 return null
         }
     }, [
+        players,
         tab,
         isCompact,
         orderedRaidIds,
