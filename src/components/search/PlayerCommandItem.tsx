@@ -9,6 +9,7 @@ import { formattedTimeSince } from "~/lib/presentation/dates"
 import { cn } from "~/lib/tw"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { CommandItem } from "~/shad/command"
+import { PlayerSearchFullClears } from "./PlayerSearchFullClears"
 
 export const PlayerCommandItem = ({
     player,
@@ -56,6 +57,7 @@ export const PlayerCommandItem = ({
                             {formattedTimeSince(date, locale)}
                         </div>
                     )}
+                    {large && <PlayerSearchFullClears membershipId={player.membershipId} />}
                 </div>
                 {large && (
                     <ChevronRight className="ml-auto size-5 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />

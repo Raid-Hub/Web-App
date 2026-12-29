@@ -7,12 +7,14 @@ import { bungieProfileIconUrl } from "~/lib/destiny"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
+import { PlayerSearchFullClears } from "./search/PlayerSearchFullClears"
 
 export const SinglePlayerSearchResult = (props: {
     size: number
     player: RaidHubPlayerInfo
     noLink?: boolean
     handleSelect?: () => void
+    showFullClears?: boolean
 }) => {
     const { locale } = useLocale()
     const containerClassName = "cursor-pointer hover:bg-raise"
@@ -47,6 +49,9 @@ export const SinglePlayerSearchResult = (props: {
                         style={{ fontSize: `${0.2 + props.size * 0.4}rem` }}>
                         {formattedTimeSince(new Date(props.player.lastSeen), locale)}
                     </span>
+                )}
+                {props.showFullClears && (
+                    <PlayerSearchFullClears membershipId={props.player.membershipId} />
                 )}
             </div>
         </div>
