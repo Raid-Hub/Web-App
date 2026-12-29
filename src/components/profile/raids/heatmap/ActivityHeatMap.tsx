@@ -7,7 +7,6 @@ import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManage
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityModeDefinition, useSeasons } from "~/hooks/dexie"
 import { RaidHeatMap, type DayTally } from "~/lib/activity/raidHeatMap"
-import { getLocalDateKey } from "~/lib/activity/sessions"
 import { bungieIconUrl } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
@@ -15,6 +14,9 @@ import profileHistory from "~/messages/en/profile-history.json"
 import { type HistoryStatus } from "~/services/raidhub/HistoryPages"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Skeleton } from "~/shad/skeleton"
+
+/** The name of a grid date, which is midnight UTC of its raid day. */
+const keyOf = (date: Date) => date.toISOString().slice(0, 10)
 
 const RAID_MODE_HASH = 2043403989
 
@@ -59,7 +61,7 @@ export const ActivityHeatMap = ({
                 listedRaidIds.flatMap(id => {
                     const raid = getActivityDefinition(id)
                     return raid?.releaseDate
-                        ? [[getLocalDateKey(new Date(raid.releaseDate)), raid.name] as const]
+                        ? [[RaidHeatMap.dayKey(Date.parse(raid.releaseDate)), raid.name] as const]
                         : []
                 })
             ),
@@ -100,20 +102,23 @@ export const ActivityHeatMap = ({
 
     return (
         <div className="flex flex-wrap items-stretch gap-3">
-            {RaidHeatMap.grids(seasons, seasonOf).map(({ season, days, dates }) => {
-                const { name } = seasonOf(season)
-                return (
-                    <SeasonHeatMap
-                        key={season}
-                        name={name ? name : t("heatMap.season", { number: season })}
-                        days={days}
-                        dates={dates}
-                        shades={shades}
-                        releases={releases}
-                        raidIcon={raidIcon}
-                    />
-                )
-            })}
+            {/* Oldest first, so time reads the same way across cards as within them */}
+            {RaidHeatMap.grids(seasons, seasonOf)
+                .reverse()
+                .map(({ season, days, dates }) => {
+                    const { name } = seasonOf(season)
+                    return (
+                        <SeasonHeatMap
+                            key={season}
+                            name={name ? name : t("heatMap.season", { number: season })}
+                            days={days}
+                            dates={dates}
+                            shades={shades}
+                            releases={releases}
+                            raidIcon={raidIcon}
+                        />
+                    )
+                })}
         </div>
     )
 }
@@ -138,21 +143,21 @@ const SeasonHeatMap = ({
     const { t } = useTranslations("profile-history", profileHistory)
     const [active, setActive] = useState<number | null>(null)
     const [focusable, setFocusable] = useState(() =>
-        dates.findLastIndex(date => days.has(getLocalDateKey(date)))
+        dates.findLastIndex(date => days.has(keyOf(date)))
     )
 
-    const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
-    const monthFormat = new Intl.DateTimeFormat(locale, { month: "short" })
-    const offset = dates[0].getDay()
+    const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" })
+    const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
+    const offset = dates[0].getUTCDay()
     const column = (index: number) => Math.floor((offset + index) / 7) + 1
     const tally = ({ seconds, clears }: DayTally) =>
         `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} · ${clears.toLocaleString(locale)} ${t("stats.clears")}`
-    const tallyOf = (date: Date) => days.get(getLocalDateKey(date)) ?? { seconds: 0, clears: 0 }
+    const tallyOf = (date: Date) => days.get(keyOf(date)) ?? { seconds: 0, clears: 0 }
     const label = (index: number) =>
         [
             dayFormat.format(dates[index]),
             tally(tallyOf(dates[index])),
-            releases.get(getLocalDateKey(dates[index]))
+            releases.get(keyOf(dates[index]))
         ]
             .filter(Boolean)
             .join(" · ")
@@ -162,7 +167,7 @@ const SeasonHeatMap = ({
     // A month that starts in the last weeks of the one before it has no room for both names
     const months = dates
         .map((date, index) => ({ date, index }))
-        .filter(({ date, index }) => index === 0 || date.getDate() === 1)
+        .filter(({ date, index }) => index === 0 || date.getUTCDate() === 1)
         .filter(({ index }, i, all) => !all[i + 1] || column(all[i + 1].index) - column(index) > 2)
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -219,13 +224,16 @@ const SeasonHeatMap = ({
                         }}
                         onBlur={() => setActive(null)}
                         onPointerEnter={() => setActive(index)}
-                        style={{ gridColumnStart: column(index), gridRowStart: date.getDay() + 2 }}
+                        style={{
+                            gridColumnStart: column(index),
+                            gridRowStart: date.getUTCDay() + 2
+                        }}
                         className={cn(
                             "hover:outline-foreground focus-visible:outline-foreground relative aspect-square w-full rounded-[2px] hover:outline focus-visible:outline-2",
-                            releases.has(getLocalDateKey(date)) && "ring-foreground/70 ring-1",
+                            releases.has(keyOf(date)) && "ring-foreground/70 ring-1",
                             colorOf(RaidHeatMap.level(tallyOf(date).seconds, shades))
                         )}>
-                        {raidIcon && releases.has(getLocalDateKey(date)) && (
+                        {raidIcon && releases.has(keyOf(date)) && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                                 src={bungieIconUrl(raidIcon)}

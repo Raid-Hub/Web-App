@@ -1,10 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { InstanceFactory } from "~/test/factories"
 import { RaidHeatMap } from "./raidHeatMap"
-import { getLocalDateKey } from "./sessions"
 
-const completedAt = (year: number, month: number, day: number, hour = 12) =>
-    new Date(year, month, day, hour).toISOString()
+const completedAt = (year: number, month: number, day: number, hour = 18) =>
+    new Date(Date.UTC(year, month, day, hour)).toISOString()
 
 const run = ({
     season = 27,
@@ -30,6 +29,15 @@ const tallies = (activities: ReturnType<typeof run>[]) =>
     RaidHeatMap.bySeason(activities).map(({ season, days }) => [season, [...days.values()]])
 
 describe("RaidHeatMap", () => {
+    test("a run before the 17:00 UTC reset belongs to the day before", () => {
+        const [{ days }] = RaidHeatMap.bySeason([
+            InstanceFactory.forPlayer({ dateCompleted: completedAt(2025, 6, 15, 16) }),
+            InstanceFactory.forPlayer({ dateCompleted: completedAt(2025, 6, 15, 17) })
+        ])
+
+        expect([...days.keys()]).toEqual(["2025-07-14", "2025-07-15"])
+    })
+
     test("a wipe adds its time but no clear, in its own season, newest season first", () => {
         expect(
             tallies([run({ season: 26 }), run(), run({ completed: false, played: 600 })])
@@ -71,7 +79,7 @@ describe("RaidHeatMap", () => {
             () => ({ startDate: completedAt(2025, 6, 15), endDate: completedAt(2025, 6, 17) })
         )
 
-        expect(grid.dates.map(getLocalDateKey)).toEqual([
+        expect(grid.dates.map(date => date.toISOString().slice(0, 10))).toEqual([
             "2025-07-14",
             "2025-07-15",
             "2025-07-16",
@@ -92,7 +100,7 @@ describe("RaidHeatMap", () => {
                     : undefined
         )
 
-        expect(getLocalDateKey(older.dates.at(-1)!)).toBe("2026-06-08")
+        expect(older.dates.at(-1)!.toISOString().slice(0, 10)).toBe("2026-06-08")
     })
 
     test("one marathon day does not flatten ordinary days into one shade", () => {

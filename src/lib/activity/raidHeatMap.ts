@@ -1,13 +1,24 @@
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
-import { getLocalDateKey, parseLocalDateKey } from "./sessions"
 
 /** Bungie's per-character time counter stops here, so a reading this high says nothing. */
 const TIME_PLAYED_CAP_SECONDS = 32767
 
+const DAY_MS = 24 * 60 * 60 * 1000
+/** A raid day starts at the 17:00 UTC daily reset. */
+const RESET_MS = 17 * 60 * 60 * 1000
+
+/** Raid days counted since the epoch. */
+const dayNumber = (time: number) => Math.floor((time - RESET_MS) / DAY_MS)
+
 export type DayTally = { seconds: number; clears: number }
 
 export class RaidHeatMap {
-    /** Time in raid and clears per local day of each season, newest season first. */
+    /** Time in raid and clears per raid day of each season, newest season first. */
+    /** A raid day is named by the UTC date it starts on. */
+    static dayKey(time: number) {
+        return new Date(dayNumber(time) * DAY_MS).toISOString().slice(0, 10)
+    }
+
     static bySeason(activities: Iterable<RaidHubInstanceForPlayer>) {
         const past = Array.from(activities).filter(a => Date.parse(a.dateCompleted) <= Date.now())
         const typical = this.typicalSeconds(past)
@@ -16,7 +27,7 @@ export class RaidHeatMap {
         for (const activity of past) {
             const { timePlayedSeconds, completed } = activity.player
             const days = seasons.get(activity.season) ?? new Map<string, DayTally>()
-            const key = getLocalDateKey(new Date(activity.dateCompleted))
+            const key = this.dayKey(Date.parse(activity.dateCompleted))
             const day = days.get(key) ?? { seconds: 0, clears: 0 }
 
             day.seconds += Math.min(
@@ -52,30 +63,29 @@ export class RaidHeatMap {
         seasons: readonly { season: number; days: ReadonlyMap<string, DayTally> }[],
         published: (season: number) => { startDate?: string; endDate?: string } | undefined
     ) {
-        let newerStart: Date | undefined
+        let newerFirst: number | undefined
+        const today = dayNumber(Date.now())
 
         return seasons.map(({ season, days }) => {
             const { startDate, endDate } = published(season) ?? {}
-            const cleared = Array.from(days.keys(), key => parseLocalDateKey(key).getTime())
-            const first = new Date(
-                Math.min(startDate ? Date.parse(startDate) : Infinity, ...cleared)
+            const played = Array.from(days.keys(), key => Date.parse(key) / DAY_MS)
+            const first = Math.min(
+                startDate ? dayNumber(Date.parse(startDate)) : Infinity,
+                ...played
             )
             // Bungie can date a season's end decades out, or not list the season at all
             const end = Math.min(
-                endDate ? Date.parse(endDate) : newerStart ? -Infinity : Date.now(),
-                newerStart ? newerStart.getTime() - 1 : Date.now()
+                endDate ? dayNumber(Date.parse(endDate) - 1) : newerFirst ? -Infinity : today,
+                newerFirst ? newerFirst - 1 : today
             )
-            const last = Math.max(end, ...cleared)
+            const last = Math.max(end, ...played)
+            newerFirst = first
 
-            const dates: Date[] = []
-            for (
-                let date = new Date(first.getFullYear(), first.getMonth(), first.getDate());
-                date.getTime() <= last;
-                date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
-            ) {
-                dates.push(date)
-            }
-            newerStart = dates[0]
+            // Midnight UTC of each raid day, so its UTC date is the day's name
+            const dates = Array.from(
+                { length: last - first + 1 },
+                (_, i) => new Date((first + i) * DAY_MS)
+            )
 
             return { season, days, dates }
         })
