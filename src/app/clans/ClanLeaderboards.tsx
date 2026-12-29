@@ -133,8 +133,19 @@ export const ClanLeaderboards = () => {
             />
             <ClanSearch
                 column={sortColumn ?? "weighted_contest_score"}
-                onFound={(groupId, position) => {
-                    setPage(Math.ceil(position / ROWS_PER_PAGE))
+                count={ROWS_PER_PAGE}
+                onFound={(groupId, foundPage, entries) => {
+                    queryClient.setQueryData(
+                        [
+                            "raidhub",
+                            "leaderboard",
+                            "clan",
+                            sortColumn ?? "weighted_contest_score",
+                            foundPage
+                        ],
+                        entries
+                    )
+                    setPage(foundPage)
                     setFound({ groupId })
                 }}
             />

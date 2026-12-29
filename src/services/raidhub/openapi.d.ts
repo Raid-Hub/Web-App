@@ -2003,12 +2003,13 @@ export interface paths {
   "/leaderboard/clan": {
     /**
      * /leaderboard/clan
-     * @description Get a page of the clan leaderboard based on query parameters
+     * @description Get a page of the clan leaderboard. Pass a group id as `search` to get the page holding that clan.
      */
     get: {
       parameters: {
         query?: {
           count?: number;
+          search?: string;
           page?: number;
           column?: "clears" | "average_clears" | "fresh_clears" | "average_fresh_clears" | "sherpas" | "average_sherpas" | "time_played_seconds" | "average_time_played_seconds" | "total_contest_score" | "weighted_contest_score";
         };
@@ -2068,107 +2069,7 @@ export interface paths {
             };
           };
         };
-        /** @description Too Many Requests */
-        429: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: false;
-              /** @enum {string} */
-              readonly code: "RateLimitError";
-              readonly error: components["schemas"]["RateLimitError"];
-            };
-          };
-        };
-        /** @description Internal Server Error */
-        500: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: false;
-              /** @enum {string} */
-              readonly code: "InternalServerError";
-              readonly error: components["schemas"]["InternalServerError"];
-            };
-          };
-        };
-      };
-    };
-  };
-  "/leaderboard/clan/position/{groupId}": {
-    /**
-     * /leaderboard/clan/position/{groupId}
-     * @description Get the 1-based position of a clan in the clan leaderboard. Null when the clan is not on it.
-     */
-    get: {
-      parameters: {
-        query?: {
-          column?: "clears" | "average_clears" | "fresh_clears" | "average_fresh_clears" | "sherpas" | "average_sherpas" | "time_played_seconds" | "average_time_played_seconds" | "total_contest_score" | "weighted_contest_score";
-        };
-        path: {
-          groupId: string;
-        };
-      };
-      responses: {
-        /** @description Success */
-        200: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: true;
-              readonly response: components["schemas"]["LeaderboardClanPositionResponse"];
-            };
-          };
-        };
-        /** @description Bad request */
-        400: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: false;
-              /** @enum {string} */
-              readonly code: "QueryValidationError";
-              readonly error: components["schemas"]["QueryValidationError"];
-            };
-          };
-        };
-        /** @description Unauthorized */
-        401: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: false;
-              /** @enum {string} */
-              readonly code: "ApiKeyError";
-              readonly error: components["schemas"]["ApiKeyError"];
-            };
-          };
-        };
-        /** @description Forbidden */
-        403: {
-          content: {
-            readonly "application/json": {
-              /** Format: date-time */
-              readonly minted: string;
-              /** @enum {boolean} */
-              readonly success: false;
-              /** @enum {string} */
-              readonly code: "InsufficientPermissionsError";
-              readonly error: components["schemas"]["InsufficientPermissionsError"];
-            };
-          };
-        };
-        /** @description Not found */
+        /** @description ClanNotOnLeaderboardError */
         404: {
           content: {
             readonly "application/json": {
@@ -2177,8 +2078,8 @@ export interface paths {
               /** @enum {boolean} */
               readonly success: false;
               /** @enum {string} */
-              readonly code: "PathValidationError";
-              readonly error: components["schemas"]["PathValidationError"];
+              readonly code: "ClanNotOnLeaderboardError";
+              readonly error: components["schemas"]["ClanNotOnLeaderboardError"];
             };
           };
         };
@@ -4709,7 +4610,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /** @enum {string} */
-    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
+    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "ClanNotOnLeaderboardError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
     readonly RaidHubResponse: OneOf<[{
       /** Format: date-time */
       readonly minted: string;
@@ -5134,6 +5035,17 @@ export interface components {
       /** @description True when this player is an approved taxi that left the run early. These players are not counted in playerCount; clients should hide them from the player list. */
       readonly isExcludedTaxi: boolean;
     };
+    /** @description Pagination parameters for leaderboard data */
+    readonly LeaderboardPagination: {
+      /** @default 50 */
+      readonly count?: number;
+      readonly search?: string;
+      /**
+       * @description Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1
+       * @default 1
+       */
+      readonly page?: number;
+    };
     readonly TeamLeaderboardEntry: {
       readonly position: number;
       readonly rank: number;
@@ -5150,17 +5062,6 @@ export interface components {
     };
     /** @enum {string} */
     readonly IndividualGlobalLeaderboardCategory: "clears" | "full-clears" | "sherpas" | "speedrun" | "world-first-rankings" | "in-raid-time";
-    /** @description Pagination parameters for leaderboard data */
-    readonly LeaderboardPagination: {
-      /** @default 50 */
-      readonly count?: number;
-      readonly search?: string;
-      /**
-       * @description Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1
-       * @default 1
-       */
-      readonly page?: number;
-    };
     /** @description The definition of an activity in the RaidHub database. */
     readonly ActivityDefinition: {
       readonly id: number;
@@ -5679,9 +5580,14 @@ export interface components {
       readonly count: number;
       readonly entries: readonly components["schemas"]["IndividualLeaderboardEntry"][];
     }]>;
-    readonly LeaderboardClanResponse: readonly components["schemas"]["ClanLeaderboardEntry"][];
-    readonly LeaderboardClanPositionResponse: {
-      readonly position: number | null;
+    readonly LeaderboardClanResponse: {
+      readonly page: number;
+      readonly count: number;
+      readonly entries: readonly components["schemas"]["ClanLeaderboardEntry"][];
+    };
+    readonly ClanNotOnLeaderboardError: {
+      /** Format: int64 */
+      readonly groupId: string;
     };
     /** @description A raw PGCR with a few redundant fields removed */
     readonly PgcrResponse: {

@@ -17,8 +17,13 @@ import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
 import clans from "~/messages/en/clans.json"
+import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
-import { type ClanStatsColumns, type RaidHubPlayerInfo } from "~/services/raidhub/types"
+import {
+    type ClanStatsColumns,
+    type RaidHubLeaderboardClanResponse,
+    type RaidHubPlayerInfo
+} from "~/services/raidhub/types"
 import { useClanSearch } from "~/services/raidhub/useClanSearch"
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "~/shad/command"
 import { YourClanButton } from "./YourClanButton"
@@ -28,7 +33,12 @@ type Target = { clan: Clan } | { player: RaidHubPlayerInfo }
 
 export const ClanSearch = (props: {
     column: ClanStatsColumns
-    onFound: (groupId: string, position: number) => void
+    count: number
+    onFound: (
+        groupId: string,
+        page: number,
+        entries: RaidHubLeaderboardClanResponse["entries"]
+    ) => void
 }) => {
     const { t } = useTranslations("clans", clans)
     const bungieClient = useBungieClient()
@@ -54,22 +64,32 @@ export const ClanSearch = (props: {
     const locate = useMutation({
         mutationFn: async (target: Target) => {
             const clan = "clan" in target ? target.clan : await clanOf(target.player)
-            if (!clan) return { clan: null, position: null }
+            if (!clan) return { clan: null, found: null }
 
-            const { response } = await getRaidHubApi(
-                "/leaderboard/clan/position/{groupId}",
-                { groupId: clan.groupId },
-                { column: props.column }
-            )
-            return { clan, position: response.position }
+            try {
+                const { response } = await getRaidHubApi("/leaderboard/clan", null, {
+                    column: props.column,
+                    count: props.count,
+                    search: clan.groupId
+                })
+                return { clan, found: response }
+            } catch (error) {
+                if (
+                    error instanceof RaidHubError &&
+                    error.errorCode === "ClanNotOnLeaderboardError"
+                ) {
+                    return { clan, found: null }
+                }
+                throw error
+            }
         }
     })
 
     const find = (target: Target) => {
         setIsOpen(false)
         locate.mutate(target, {
-            onSuccess: ({ clan, position }) => {
-                if (clan && position) props.onFound(clan.groupId, position)
+            onSuccess: ({ clan, found }) => {
+                if (clan && found) props.onFound(clan.groupId, found.page, found.entries)
             }
         })
     }
@@ -79,7 +99,7 @@ export const ClanSearch = (props: {
     const isLoading =
         players.isLoading || clanSearch.isFetching || locate.isLoading || query !== debouncedQuery
     const error = locate.error ?? clanSearch.error
-    const missed = locate.data && !locate.data.position ? locate.data : null
+    const missed = locate.data && !locate.data.found ? locate.data : null
 
     return (
         <div className="mb-3 flex flex-wrap items-start gap-2">
