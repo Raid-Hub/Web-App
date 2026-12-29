@@ -43,7 +43,7 @@ export class NewAuthSessions {
     }
 
     get cookieName() {
-        return this.config.secureCookies ? "__Secure-raidhub.session" : "raidhub.session"
+        return this.config.sessionCookieName
     }
 
     seal(stored: StoredSession) {

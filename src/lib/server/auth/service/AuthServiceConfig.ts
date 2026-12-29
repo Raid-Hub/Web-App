@@ -39,6 +39,10 @@ export class AuthServiceConfig {
         return new URL(this.redirectUri).origin
     }
 
+    get sessionCookieName() {
+        return this.secureCookies ? "__Secure-raidhub.session" : "raidhub.session"
+    }
+
     get secureCookies() {
         return this.origin.startsWith("https:")
     }

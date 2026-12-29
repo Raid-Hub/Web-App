@@ -1,6 +1,8 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const reservedVanitySlugs = require("./routing/reserved-vanity-slugs.json")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
+const sessionCookies = require("./routing/session-cookies.json")
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { withSentryConfig } = require("@sentry/nextjs")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
@@ -81,6 +83,12 @@ const nextConfig = {
         const vanityExclusion = reservedVanitySlugs.map(slug => `${slug}$`).join("|")
 
         return [
+            // A visitor with no session cookie has no session, so no function needs to run to say so.
+            {
+                source: "/api/auth/session",
+                destination: "/signed-out-session.json",
+                missing: sessionCookies.map(key => ({ type: "cookie", key }))
+            },
             {
                 destination: "/user/:vanity",
                 // Keep in sync with routing/reserved-vanity-slugs.json (see scripts/check-vanity-slugs.mjs).
