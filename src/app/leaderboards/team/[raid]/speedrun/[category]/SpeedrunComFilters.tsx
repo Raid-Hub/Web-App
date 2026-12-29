@@ -1,6 +1,6 @@
 "use client"
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import {
     SpeedrunExpansions,
@@ -19,7 +19,6 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
         patch: t("filter.patch")
     } as const
     const { board, selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
-    const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
 
@@ -27,7 +26,7 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
         const params = new URLSearchParams(searchParams.toString())
         params.set(key, value)
         const query = params.toString()
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+        window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname)
     }
 
     const activeBucket = [
