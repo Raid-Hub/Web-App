@@ -179,7 +179,7 @@ const SeasonHeatMap = ({
     }
 
     return (
-        <section className="border-line bg-panel flex max-w-full min-w-0 flex-col gap-2 border p-3">
+        <section className="border-line bg-card/30 flex max-w-full min-w-0 flex-col gap-2 border p-3">
             <div className="flex flex-col">
                 <h3 className="w-0 min-w-full truncate text-sm font-semibold">{name}</h3>
                 <p
