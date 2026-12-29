@@ -1,8 +1,8 @@
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
@@ -10,6 +10,7 @@ import profileHeader from "~/messages/en/profile-header.json"
 import { useRaidHubPlayer } from "~/services/raidhub/useRaidHubPlayers"
 
 export const UserRanks = () => {
+    const formatLocale = useFormatLocale()
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const playerQuery = useRaidHubPlayer(destinyMembershipId)
     const { t } = useTranslations("profile-header", profileHeader)
@@ -42,7 +43,11 @@ export const UserRanks = () => {
                     title={t("ranks.speedRank")}
                     value={
                         playerQuery.data.stats.global.sumOfBest.value
-                            ? secondsToHMS(playerQuery.data.stats.global.sumOfBest.value, true)
+                            ? secondsToHMS(
+                                  playerQuery.data.stats.global.sumOfBest.value,
+                                  true,
+                                  formatLocale
+                              )
                             : "--:--"
                     }
                     rank={playerQuery.data.stats.global.sumOfBest.rank ?? -1}
@@ -58,7 +63,11 @@ export const UserRanks = () => {
                 <StatCard
                     title={t("ranks.inRaidTime")}
                     leaderboardPath="in-raid-time"
-                    value={secondsToYDHMS(playerQuery.data.stats.global.totalTimePlayed.value, 3)}
+                    value={secondsToYDHMS(
+                        playerQuery.data.stats.global.totalTimePlayed.value,
+                        3,
+                        formatLocale
+                    )}
                     rank={playerQuery.data.stats.global.totalTimePlayed.rank ?? -1}
                     percentile={playerQuery.data.stats.global.totalTimePlayed.percentile ?? 0}
                 />

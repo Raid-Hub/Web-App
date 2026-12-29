@@ -1,7 +1,7 @@
 "use client"
 
 import { MoreVertical, UserSearch } from "lucide-react"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { cn } from "~/lib/tw"
 import profileHeader from "~/messages/en/profile-header.json"

@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale } from "~/components/providers/SiteLanguageProvider"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { toShortDateString } from "~/lib/presentation/dates"
 import { secondsToHMS, wrapText } from "~/lib/presentation/formatting"
@@ -19,6 +20,7 @@ export type DotTooltipProps = {
 }
 
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
+    const formatLocale = useFormatLocale()
     const { getVersionString } = useRaidHubManifest()
     const { locale } = useLocale()
     const tagLabels = useActivityTagLabels()
@@ -58,7 +60,7 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                             : "fail"
                 )
             }}>
-            <div>{secondsToHMS(activity.duration, false)}</div>
+            <div>{secondsToHMS(activity.duration, false, formatLocale)}</div>
             <div className="text-muted-foreground whitespace-nowrap">
                 {toShortDateString(new Date(activity.dateCompleted), locale)}
             </div>

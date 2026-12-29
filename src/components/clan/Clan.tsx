@@ -8,7 +8,7 @@ import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { ClanVisitedRecorder } from "~/components/clan/ClanVisitedRecorder"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -25,6 +25,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
  * @deprecated
  */
 export function ClanComponent(props: { groupId: string; clan: GroupResponse | null }) {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("clan", clanMessages)
     const {
@@ -201,10 +202,15 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 />
                                 <StatBox
                                     label={t("stat.timeInRaids")}
-                                    primaryValue={secondsToYDHMS(aggStats.timePlayedSeconds, 3)}
+                                    primaryValue={secondsToYDHMS(
+                                        aggStats.timePlayedSeconds,
+                                        3,
+                                        formatLocale
+                                    )}
                                     secondaryValue={secondsToYDHMS(
                                         aggStats.averageTimePlayedSeconds,
-                                        2
+                                        2,
+                                        formatLocale
                                     )}
                                     aggLabel={t("stat.average")}
                                     rank={aggRanks?.timePlayedSecondsRank}

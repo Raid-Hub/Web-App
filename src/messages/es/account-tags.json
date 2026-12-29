@@ -20,6 +20,5 @@
     "first": "Primero",
     "manual": "Tu elección",
     "viewClear": "Ver clear",
-    "optionsOne": "{count} clear",
-    "optionsOther": "{count} clears para elegir"
+    "options": "{count, plural, one {# completada para elegir} other {# completadas para elegir}}"
 }

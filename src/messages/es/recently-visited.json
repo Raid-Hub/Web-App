@@ -9,6 +9,5 @@
     "kindStats": "Estadísticas",
     "activityCleared": "Completada",
     "activityAttempt": "Intento",
-    "onePlayer": "1 jugador",
-    "manyPlayers": "{count} jugadores"
+    "players": "{count, plural, one {# jugador} other {# jugadores}}"
 }

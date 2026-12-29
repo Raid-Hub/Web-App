@@ -26,7 +26,7 @@ export function ReportList({
     selectedReportId,
     onSelectReport
 }: ReportListProps) {
-    const { t } = useTranslations("admin-reporting", adminReporting)
+    const { t, language } = useTranslations("admin-reporting", adminReporting)
     const [debouncedQuery] = useDebounce(searchQuery, 250)
     const {
         data: recentReports,
@@ -108,7 +108,7 @@ export function ReportList({
                     </div>
                     <div className="text-subtle flex justify-between text-xs tabular-nums">
                         <span>{t("instanceNumber", { id: report.instanceId })}</span>
-                        <span>{compactTimeSince(report.createdAt)}</span>
+                        <span>{compactTimeSince(report.createdAt, language)}</span>
                     </div>
                 </div>
             ))}

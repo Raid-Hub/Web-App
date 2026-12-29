@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { MessageFormat } from "~/lib/i18n/messageFormat"
 import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { getActivityParticipationPercentage, getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
 import { EmblemArt } from "~/lib/pgcr/og/EmblemArt"
@@ -110,7 +111,7 @@ export default async function Image(props: PGCRPageProps) {
     })
     const playerCountTag =
         activity.playerCount > 3 || !activity.completed
-            ? header["players.badge"].replace("{count}", String(activity.playerCount))
+            ? MessageFormat.format(header["players.badge"], { count: activity.playerCount })
             : null
 
     const firstClears = playersOnTeam.filter(p => p.isFirstClear)

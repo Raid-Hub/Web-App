@@ -1,6 +1,7 @@
 "use client"
 
 export * from "./useClan"
+export * from "./useClanBanner"
 export * from "./useClansForMember"
 export * from "./useCommonSettings"
 export * from "./useDestinyPlayerByBungieName"

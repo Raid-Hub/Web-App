@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "~/components/Link"
 import { cn } from "~/lib/tw"
 import { Skeleton } from "~/shad/skeleton"
 

@@ -34,7 +34,7 @@
     "form.notSelected": "Not Selected",
     "form.search": "Search",
     "form.clear": "Clear",
-    "table.createMulti": "Create multi-view for {count} instances",
+    "table.createMulti": "{count, plural, one {Create multi-view for # instance} other {Create multi-view for # instances}}",
     "table.instanceId": "Instance ID",
     "table.complete": "Complete",
     "table.activity": "Activity",
