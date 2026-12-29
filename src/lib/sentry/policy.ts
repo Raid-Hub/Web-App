@@ -132,9 +132,18 @@ function isBenignDomMutationError(error: unknown): boolean {
     return (
         (name === "NotFoundError" &&
             (message.includes("removeChild") ||
-                message.includes("The object can not be found here"))) ||
+                message.includes("The object can not be found here") ||
+                isBenignInsertBeforeNotFoundError(name, message))) ||
         (name === "TypeError" &&
             (message.includes("parentNode") || message.includes("parallelRoutes.get")))
+    )
+}
+
+function isBenignInsertBeforeNotFoundError(name: string, message: string): boolean {
+    return (
+        name === "NotFoundError" &&
+        message.includes("insertBefore") &&
+        message.includes("not a child of this node")
     )
 }
 
@@ -451,6 +460,15 @@ export function shouldDropClientEvent(event: ErrorEvent, hint?: EventHint): bool
     }
 
     if (text.includes("DataCloneError") || text.includes("The object can not be cloned")) {
+        return true
+    }
+
+    if (
+        !hasAppStackFrame &&
+        event.exception?.values?.some(value =>
+            isBenignInsertBeforeNotFoundError(value.type ?? "", value.value ?? "")
+        )
+    ) {
         return true
     }
 
