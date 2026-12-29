@@ -4,7 +4,8 @@ export class ReturnTarget {
         if (!candidate) return "/"
         try {
             const url = new URL(candidate, origin)
-            if (url.origin !== origin) return "/"
+            // A path such as /.//host resolves here as //host, which leaves the site when resolved again
+            if (url.origin !== origin || url.pathname.startsWith("//")) return "/"
             return `${url.pathname}${url.search}${url.hash}`
         } catch {
             return "/"

@@ -79,6 +79,16 @@ describe("ReturnTarget", () => {
         expect(ReturnTarget.resolve("//evil.example/steal", origin)).toBe("/")
         expect(ReturnTarget.resolve(null, origin)).toBe("/")
     })
+
+    // The result is resolved against the origin again, where a leading // names another host.
+    test.each([
+        "/.//evil.example",
+        "/..//evil.example",
+        "https://raidhub.io//evil.example",
+        "/.\\\\evil.example"
+    ])("does not return a protocol-relative path for %p", candidate => {
+        expect(ReturnTarget.resolve(candidate, origin)).toBe("/")
+    })
 })
 
 describe("AuthServiceClient", () => {
