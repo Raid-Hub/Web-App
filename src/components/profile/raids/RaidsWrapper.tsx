@@ -323,7 +323,8 @@ export const RaidsWrapper = () => {
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
-                    <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
+                    {/* Phones get a grid, so no tab hides past the edge of a scrolling row */}
+                    <TabsList className="max-sm:*:data-[state=active]:bg-raise w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-1 max-sm:overflow-visible max-sm:*:mb-0 max-sm:*:justify-center max-sm:*:py-2.5">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
                         <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
@@ -336,7 +337,7 @@ export const RaidsWrapper = () => {
                             <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
                         )}
                     </TabsList>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2 max-sm:w-full max-sm:justify-end">
                         {tab === "classic" && (
                             <>
                                 {storedRaidOrder.length > 0 && (
