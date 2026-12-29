@@ -17,6 +17,15 @@ const pathOn = (hosts: readonly string[], input: string) => {
     return pathname.slice(1).replace(/\/$/, "")
 }
 
+/** The path as it was typed, since URL parsing percent-encodes anything outside ASCII; null when the encoding is broken. */
+const decoded = (path: string) => {
+    try {
+        return decodeURIComponent(path)
+    } catch {
+        return null
+    }
+}
+
 const handle = (value: string, pattern: RegExp) => {
     const name = value.replace(/^@/, "")
     return pattern.test(name) ? name : null
@@ -44,24 +53,24 @@ export class SocialLinks {
         },
         youtube: input => {
             const path = pathOn(["youtube\\.com"], input)
-            const value = path ?? input
+            const value = path === null ? input : decoded(path)
+            if (value === null) return invalid
             // Only an @handle names a channel without asking YouTube
             if (/^(channel|c|user)\//.test(value) || /^[\w.-]+$/.test(input)) {
                 return { ok: false, reason: "youtubeHandle" }
             }
-            const name = value.startsWith("@") ? handle(value, /^[\p{L}\p{N}_.-]{3,30}$/u) : null
+            // Some scripts allow one-character handles, and many use combining marks
+            const name = value.startsWith("@")
+                ? handle(value, /^[\p{L}\p{M}\p{N}_.·-]{1,30}$/u)
+                : null
             return name
                 ? { ok: true, displayName: `@${name}`, url: `https://youtube.com/@${name}` }
                 : invalid
         },
         speedrun: input => {
             const path = pathOn(["speedrun\\.com"], input)
-            const value = path === null ? input : /^users\/([^/]+)$/.exec(path)?.[1]
-            if (value === undefined) return invalid
-            const name = handle(
-                path === null ? value : decodeURIComponent(value),
-                /^[\p{L}\p{N}_.-]{1,30}$/u
-            )
+            const value = path === null ? input : decoded(/^users\/([^/]+)$/.exec(path)?.[1] ?? "")
+            const name = value === null ? null : handle(value, /^[\p{L}\p{N}_.-]{1,30}$/u)
             return name && !/^\.+$/.test(name)
                 ? {
                       ok: true,

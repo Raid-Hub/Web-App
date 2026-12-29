@@ -10,6 +10,10 @@ const accepted: [SocialProvider, string, string, string | null][] = [
     ["twitch", "https://www.twitch.tv/raider", "raider", "https://twitch.tv/raider"],
     ["youtube", "@raid.er-1", "@raid.er-1", "https://youtube.com/@raid.er-1"],
     ["youtube", "youtube.com/@raider?si=abc", "@raider", "https://youtube.com/@raider"],
+    ["youtube", "@한글", "@한글", "https://youtube.com/@한글"],
+    ["youtube", "@ai·r", "@ai·r", "https://youtube.com/@ai·r"],
+    ["youtube", "@ผู้เล่น", "@ผู้เล่น", "https://youtube.com/@ผู้เล่น"],
+    ["youtube", "https://youtube.com/@%E3%82%89%E3%81%84", "@らい", "https://youtube.com/@らい"],
     ["speedrun", "darkid", "darkid", "https://speedrun.com/users/darkid"],
     [
         "speedrun",
@@ -35,6 +39,8 @@ const rejected: [SocialProvider, string][] = [
     ["youtube", "https://youtube.com/watch?v=abc"],
     ["speedrun", "https://speedrun.com/darkid"],
     ["speedrun", "../admin"],
+    ["speedrun", "speedrun.com/users/%zz"],
+    ["youtube", "youtube.com/@%E3%2F"],
     ["discord", "a".repeat(33)],
     ["discord", "https://discord.com/users/1"]
 ]
