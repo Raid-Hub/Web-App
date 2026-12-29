@@ -8,8 +8,7 @@ import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByDestinyMembershipId,
     prefetchRaidHubPlayerBasic,
-    prefetchRaidHubPlayerProfile,
-    prefetchRaidHubPlayerProfileAuthenticated
+    prefetchRaidHubPlayerProfileForViewer
 } from "~/lib/profile/prefetch"
 import { resolveProfile } from "~/lib/profile/resolveProfile"
 import { type ProfileProps } from "~/lib/profile/types"
@@ -44,18 +43,10 @@ export default async function Page(props: PageProps) {
     }
 
     // Find the app profile by id if it exists
-    const [appProfile, session, publicRaidHubProfile] = await Promise.all([
+    const [appProfile, raidHubProfile] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
-        getServerSession(),
-        prefetchRaidHubPlayerProfile(params.destinyMembershipId)
+        prefetchRaidHubPlayerProfileForViewer(params.destinyMembershipId, getServerSession())
     ])
-
-    const raidHubProfile = session?.raidHubAccessToken
-        ? await prefetchRaidHubPlayerProfileAuthenticated(
-              params.destinyMembershipId,
-              session.raidHubAccessToken.value
-          )
-        : publicRaidHubProfile
 
     const pageProps: ProfileProps = {
         ...params,

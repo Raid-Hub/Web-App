@@ -1,4 +1,5 @@
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
+import { type Session } from "next-auth"
 import { unstable_cache } from "next/cache"
 import "server-only"
 import { isMissingFromBungie } from "~/lib/destiny/bungieAbsence"
@@ -44,7 +45,7 @@ export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
 )
 
 // Get a player's profile from the RaidHub API
-export const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
+const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
     (membershipId: string, bearerToken: string) =>
         getRaidHubApi(
             "/player/{membershipId}/profile",
@@ -65,7 +66,7 @@ export const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
             .catch(() => null)
 )
 
-export const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: string) =>
+const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: string) =>
     getRaidHubApi(
         "/player/{membershipId}/profile",
         {
@@ -80,6 +81,17 @@ export const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: st
         .then(res => res.response)
         .catch(() => null)
 )
+
+/** The profile as the viewer may see it: authenticated when they are signed in, public otherwise. */
+export const prefetchRaidHubPlayerProfileForViewer = async (
+    membershipId: string,
+    session: Promise<Session | null>
+) => {
+    const token = (await session)?.raidHubAccessToken?.value
+    return token
+        ? prefetchRaidHubPlayerProfileAuthenticated(membershipId, token)
+        : prefetchRaidHubPlayerProfile(membershipId)
+}
 
 // Get a player's basic info from the RaidHub API (fast)
 export const prefetchRaidHubPlayerBasic = reactRequestDedupe(async (membershipId: string) =>
