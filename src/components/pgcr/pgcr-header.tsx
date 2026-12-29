@@ -4,7 +4,7 @@ import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react
 import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
@@ -39,6 +39,7 @@ const StatusIcon = ({
 )
 
 export const PGCRHeader = () => {
+    const formatLocale = useFormatLocale()
     const { data } = usePGCRContext()
     const { getVersionString } = useRaidHubManifest()
     const raidNames = useRaidNames()
@@ -140,7 +141,7 @@ export const PGCRHeader = () => {
                                     formatTimeRangeParts(startDate, endDate, locale)
                                 )}>
                                 <Clock className="size-4" />
-                                {secondsToHMS(data.duration, false)}
+                                {secondsToHMS(data.duration, false, formatLocale)}
                             </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
                                 <HoverNote

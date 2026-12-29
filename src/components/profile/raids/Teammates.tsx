@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useProfileErrorMessage } from "~/components/profile/ProfileError"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -18,6 +18,7 @@ import { Alert } from "~/shad/alert"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
 export const Teammates = () => {
+    const formatLocale = useFormatLocale()
     const session = useSession()
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const { t, rich } = useTranslations("profile-teammates", profileTeammates)
@@ -100,7 +101,11 @@ export const Teammates = () => {
                                 {teammate.instanceCount}
                             </TableCell>
                             <TableCell numeric className="text-sm sm:text-base">
-                                {secondsToYDHMS(teammate.estimatedTimePlayedSeconds, 3)}
+                                {secondsToYDHMS(
+                                    teammate.estimatedTimePlayedSeconds,
+                                    3,
+                                    formatLocale
+                                )}
                             </TableCell>
                         </TableRow>
                     ))}

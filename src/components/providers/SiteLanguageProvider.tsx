@@ -75,17 +75,26 @@ const useNamespaceCatalog = (namespace: MessageNamespace) => {
 
 const subscribeNever = () => () => undefined
 
+const useHydrated = () =>
+    useSyncExternalStore(
+        subscribeNever,
+        () => true,
+        () => false
+    )
+
+/** Locale for formatted values; English until hydrated, to match the server HTML. */
+export const useFormatLocale = () => {
+    const { language } = useContext(SiteLanguageContext)
+    return useHydrated() ? language : "en"
+}
+
 export const useTranslations = <English extends MessageCatalog>(
     namespace: MessageNamespace,
     english: English
 ) => {
     const { language, catalog } = useNamespaceCatalog(namespace)
     // A boundary that hydrates after its catalog arrived must still render English first: React does not repair attribute mismatches against the English server HTML.
-    const hydrated = useSyncExternalStore(
-        subscribeNever,
-        () => true,
-        () => false
-    )
+    const hydrated = useHydrated()
     const translator = useMemo(
         () => new Translator(english, hydrated ? (catalog ?? {}) : {}, language),
         [english, catalog, hydrated, language]

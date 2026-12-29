@@ -19,7 +19,7 @@ export class Translator<English extends MessageCatalog> {
     }
 
     readonly text = (key: keyof English & string, params?: MessageParams): string =>
-        MessageFormat.format(this.message(key), params, this.locale)
+        MessageFormat.format(this.message(key), params, this.catalog[key] ? this.locale : "en")
 
     /** Like text, but placeholders may be filled with elements such as links or bold spans. */
     readonly rich = (key: keyof English & string, params: RichMessageParams): ReactNode => {

@@ -4,7 +4,7 @@ import { Collection } from "@discordjs/collection"
 import { CheckCircle, ChevronLeft, ChevronRight, LinkIcon, X } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo } from "react"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -107,6 +107,7 @@ export const PlayerDetailsPanelWrapper = () => {
 }
 
 const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
+    const formatLocale = useFormatLocale()
     const {
         data,
         mvp,
@@ -230,7 +231,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
     const primaryStats: StatCell[] = [
         {
             label: t("stat.time"),
-            value: secondsToHMS(timePlayed, false),
+            value: secondsToHMS(timePlayed, false, formatLocale),
             detail: activityPercentage != null ? `${activityPercentage}%` : undefined,
             tooltip:
                 activityPercentage != null

@@ -5,7 +5,7 @@ import { formatActivityDisplayParts, getActivityDisplayParts } from "./display"
 const context = {
     getActivityString: (activityId: number) => (activityId === 4 ? "Último deseo" : "Oryx"),
     getVersionString: (versionId: number) => (versionId === 1 ? "Estándar" : "Maestro"),
-    hasVersion: (versionId: number) => [1, 3, 8].includes(versionId),
+    hasVersion: (versionId: number) => [1, 3, 4, 8].includes(versionId),
     getCheckpointName: () => null,
     pantheonVersions: [8]
 }
@@ -30,7 +30,7 @@ describe("getActivityDisplayParts", () => {
                 playerCount: 6,
                 fresh: true,
                 flawless: false,
-                versionId: 3,
+                versionId: 4,
                 isContest: false,
                 completed: true
             },
@@ -61,20 +61,35 @@ describe("getActivityDisplayParts", () => {
     })
 })
 
+describe("Prestige", () => {
+    test("is not tagged as Master", () => {
+        const prestige = getActivityDisplayParts(
+            {
+                activityId: 10,
+                playerCount: 6,
+                fresh: true,
+                flawless: false,
+                versionId: 3,
+                isContest: false,
+                completed: true
+            },
+            context
+        )
+
+        expect(prestige?.tags).not.toContain(Tag.MASTER)
+    })
+})
+
 describe("formatActivityDisplayParts", () => {
-    test("lets the locale format activity/version order and tag lists", () => {
+    test("the catalog decides activity/version order and each tag is translated", () => {
         expect(
             formatActivityDisplayParts(
                 { title: "Último deseo", versionLabel: "Desafío", tags: ["Solo", "Impecable"] },
                 {
                     formatActivityVersion: (activity, version) => `${activity} (${version})`,
-                    formatTags: tags =>
-                        new Intl.ListFormat("es", {
-                            type: "conjunction",
-                            style: "short"
-                        }).format(tags)
+                    formatTags: tags => tags.join(" ")
                 }
             )
-        ).toBe("Último deseo (Desafío) Solo e Impecable")
+        ).toBe("Último deseo (Desafío) Solo Impecable")
     })
 })

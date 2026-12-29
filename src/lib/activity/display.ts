@@ -1,4 +1,4 @@
-import { ELEVATED_DIFFICULTIES } from "~/lib/manifest/elevatedDifficulties"
+import { MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
 import { getPantheonDisplayName } from "~/lib/pgcr/formatting"
 import { Tag } from "~/models/tag"
 
@@ -35,7 +35,7 @@ const getIntrinsicVersionLabel = (
     isContest: boolean,
     hasVersion: boolean
 ): string | null => {
-    if (isContest || ELEVATED_DIFFICULTIES.includes(versionId)) {
+    if (isContest || versionId === MASTER_VERSION_ID) {
         return null
     }
 
@@ -87,7 +87,7 @@ export const getActivityDisplayParts = (
         }
     }
 
-    if (ELEVATED_DIFFICULTIES.includes(activity.versionId)) {
+    if (activity.versionId === MASTER_VERSION_ID) {
         tags.push(Tag.MASTER)
     } else if (activity.isContest) {
         tags.push(Tag.CONTEST)
@@ -130,7 +130,6 @@ export const getActivityDisplayParts = (
 export const formatActivityDisplayParts = (
     { title, versionLabel, tags }: ActivityDisplayParts,
     opts?: {
-        locale?: string
         formatActivityVersion?: (activity: string, version: string) => string
         formatTags?: (tags: readonly string[]) => string
     }
@@ -138,11 +137,7 @@ export const formatActivityDisplayParts = (
     const titleText = versionLabel
         ? (opts?.formatActivityVersion?.(title, versionLabel) ?? [title, versionLabel].join(" "))
         : title
-    const formattedTags =
-        opts?.formatTags?.(tags) ??
-        new Intl.ListFormat(opts?.locale ?? "en", { type: "conjunction", style: "short" }).format(
-            tags
-        )
+    const formattedTags = opts?.formatTags?.(tags) ?? tags.join(" ")
 
     if (!titleText) {
         return formattedTags

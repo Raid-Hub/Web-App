@@ -1,16 +1,12 @@
 import { round } from "../math"
 
-const getLocale = (locale?: string) =>
-    locale ??
-    (typeof document === "undefined" ? undefined : document.documentElement.lang || undefined)
-
 const formatDurationUnit = (
     count: number,
     unit: Intl.NumberFormatOptions["unit"],
-    locale?: string,
+    locale: string,
     unitDisplay: Intl.NumberFormatOptions["unitDisplay"] = "narrow"
 ) =>
-    new Intl.NumberFormat(getLocale(locale), {
+    new Intl.NumberFormat(locale, {
         style: "unit",
         unit,
         unitDisplay
@@ -30,7 +26,7 @@ export function truncatedNumber(num: number, locale: string): string {
     }
 }
 
-export function secondsToString(seconds: number, locale?: string): string {
+export function secondsToString(seconds: number, locale = "en"): string {
     const time = Math.round(seconds)
     if (time < 60) {
         return formatDurationUnit(time, "second", locale, "long")
@@ -44,7 +40,7 @@ export function secondsToString(seconds: number, locale?: string): string {
 export function secondsToHMS(
     seconds: number,
     alwaysIncludeSeconds: boolean,
-    locale?: string
+    locale = "en"
 ): string {
     let time = Math.round(seconds)
     const hours = Math.floor(time / 3600)
@@ -60,7 +56,7 @@ export function secondsToHMS(
         .join(" ")
 }
 
-export function secondsToYDHMS(totalSeconds: number, count = 5, locale?: string): string {
+export function secondsToYDHMS(totalSeconds: number, count = 5, locale = "en"): string {
     let time = Math.round(totalSeconds)
     const seconds = time % 60
     time -= seconds

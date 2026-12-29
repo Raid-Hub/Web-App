@@ -39,12 +39,9 @@ export function toTimestampString(date: Date, locale: string): string {
     return date.toLocaleString(locale, { timeZoneName: "short" })
 }
 
-export function compactTimeSince(date: Date, locale?: string) {
+export function compactTimeSince(date: Date, locale = "en") {
     const age = CompactAge.measure(Date.now() - date.getTime())
-    const rtf = new Intl.RelativeTimeFormat(
-        locale ?? (typeof document === "undefined" ? undefined : document.documentElement.lang),
-        { numeric: "always", style: "narrow" }
-    )
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "narrow" })
     switch (age.unit) {
         case "seconds":
             return rtf.format(-age.count, "second")

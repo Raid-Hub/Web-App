@@ -19,7 +19,7 @@ export const useAttributedRaidName = (
         excludeRaidName?: boolean
     }
 ): string | null => {
-    const { t, language } = useTranslations("profile-tags", profileTags)
+    const { t } = useTranslations("profile-tags", profileTags)
     const tagLabels = useActivityTagLabels()
     const parts = useActivityDisplayParts(tag, {
         includeFresh: opts?.includeFresh,
@@ -32,7 +32,6 @@ export const useAttributedRaidName = (
     }
 
     return formatActivityDisplayParts(parts, {
-        locale: language,
         formatActivityVersion: (activity, version) => t("activityVersion", { activity, version }),
         formatTags: tags => tagLabels.labels(tags)
     })

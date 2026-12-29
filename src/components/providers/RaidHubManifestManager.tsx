@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidNames } from "~/hooks/useRaidNames"
-import { ELEVATED_DIFFICULTIES } from "~/lib/manifest/elevatedDifficulties"
+import { ELEVATED_DIFFICULTIES, MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
 import {
     findPantheonVersionByPath as findPantheonVersionByPathInManifest,
     getActivePantheonIds,
@@ -101,7 +101,7 @@ export function RaidHubManifestManager(props: {
                 const definition = data.versionDefinitions[versionId]
                 if (!definition) return tagText("unknown")
                 if (versionId === 1) return tagText("standard")
-                if (ELEVATED_DIFFICULTIES.includes(versionId)) return tagText("master")
+                if (versionId === MASTER_VERSION_ID) return tagText("master")
                 return definition.name
             },
             hasVersion(versionId) {

@@ -2,7 +2,7 @@
 
 import { type UseMutationResult } from "@tanstack/react-query"
 import Link from "next/link"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { o } from "~/lib/o"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import adminQuery from "~/messages/en/admin-query.json"
@@ -24,6 +24,7 @@ export const DataView = ({
     title: string
     mutation: UseMutationResult<RaidHubAdminQueryResponse, unknown, RaidHubAdminQueryBody>
 }) => {
+    const formatLocale = useFormatLocale()
     const { t, rich } = useTranslations("admin-query", adminQuery)
 
     if (mutation.isLoading) {
@@ -78,7 +79,15 @@ export const DataView = ({
                     <div>{t("highCostWarning")}</div>
                     <div>
                         {rich("estimatedDuration", {
-                            duration: <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
+                            duration: (
+                                <b>
+                                    {secondsToHMS(
+                                        mutation.data.estimatedDuration,
+                                        false,
+                                        formatLocale
+                                    )}
+                                </b>
+                            )
                         })}
                     </div>
                 </Alert>

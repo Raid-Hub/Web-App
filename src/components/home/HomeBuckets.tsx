@@ -359,7 +359,7 @@ function buildRaidSections(
         team.push({
             href: `/leaderboards/team/${path}/first/${version.path}`,
             label: t("raids.firstVersion", {
-                version: getVersionString(version.id)
+                version: version.id === 1 ? t("raids.normalContest") : getVersionString(version.id)
             })
         })
     }
