@@ -18,16 +18,7 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
     const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
-    const metadata = (
-        standing.instanceDetails as typeof standing.instanceDetails & {
-            metadata?: {
-                activityName: string
-                versionName: string
-                isRaid: boolean
-            }
-        }
-    ).metadata
-    const isRaid = metadata?.isRaid ?? defs?.activity?.isRaid
+    const isRaid = defs?.activity?.isRaid
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -53,14 +44,8 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             <span className="text-muted-foreground">{t("labelActivity")}</span>
                             <span>
                                 {t("activitySummary", {
-                                    activity:
-                                        metadata?.activityName ??
-                                        defs?.activity?.name ??
-                                        t("unknown"),
-                                    version:
-                                        metadata?.versionName ??
-                                        defs?.version?.name ??
-                                        t("unknown"),
+                                    activity: defs?.activity?.name ?? t("unknown"),
+                                    version: defs?.version?.name ?? t("unknown"),
                                     mode: t(standing.instanceDetails.fresh ? "fresh" : "checkpoint")
                                 })}
                             </span>
