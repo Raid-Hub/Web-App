@@ -12,6 +12,7 @@ import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import { DotActivityState } from "~/lib/storage/dotActivityState"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RADIUS, SKULL_FACTOR, SPACING, STAR_OFFSETS } from "./DotGraph"
 import { type DotTooltipProps } from "./DotTooltip"
@@ -21,10 +22,18 @@ type DotProps = {
     centerX: number
     centerY: number
     isTargeted: boolean
+    navigationIds: readonly string[]
     setTooltip: Dispatch<SetStateAction<DotTooltipProps | null>>
 }
 
-const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setTooltip }: DotProps) {
+const Dot = memo(function Dot({
+    centerX,
+    activity,
+    centerY,
+    isTargeted,
+    navigationIds,
+    setTooltip
+}: DotProps) {
     const { raidId } = useRaidCardContext()
     const { getActivityDefinition } = useRaidHubManifest()
     const isRaid = !!getActivityDefinition(raidId)?.isRaid
@@ -80,6 +89,7 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
             ref={ref}
+            onClick={() => DotActivityState.startNavigation(navigationIds, activity.instanceId)}
             onMouseEnter={handleHover}
             onMouseLeave={handleMouseLeave}
             className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">
