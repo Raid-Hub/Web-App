@@ -4,6 +4,7 @@ import { prisma } from "~/lib/server/prisma"
 import { AccessTokenClaimsReader, type AccessTokenClaims } from "./AccessTokenClaims"
 import { AuthServiceClient, type AuthServiceTokens } from "./AuthServiceClient"
 import { AuthServiceConfig } from "./AuthServiceConfig"
+import { BungieSessionAccess } from "./BungieSessionAccess"
 import { CookieSealer } from "./CookieSealer"
 
 const REFRESH_WINDOW_MS = 60_000
@@ -12,7 +13,9 @@ export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 const storedSessionSchema = z.object({
     accessToken: z.string(),
     refreshToken: z.string(),
-    accessExpiresAt: z.number()
+    accessExpiresAt: z.number(),
+    bungieAccess: z.object({ value: z.string(), expiresAt: z.number() }).optional(),
+    bungieError: z.enum(["reauth_required", "unavailable"]).optional()
 })
 
 export type StoredSession = z.infer<typeof storedSessionSchema>
@@ -86,7 +89,10 @@ export class NewAuthSessions {
         if (options.refresh && stored.accessExpiresAt - Date.now() <= REFRESH_WINDOW_MS) {
             const result = await this.client.refresh(stored.refreshToken)
             if (result.ok) {
-                current = rotated = this.fromTokens(result.tokens)
+                current = rotated = BungieSessionAccess.carryOver(
+                    this.fromTokens(result.tokens),
+                    stored
+                )
             } else if (result.reason === "rejected") {
                 return { session: null, rotated: null }
             } else {
@@ -160,7 +166,11 @@ export class NewAuthSessions {
                       expires: new Date(stored.accessExpiresAt).toISOString()
                   }
                 : undefined,
-            errors: refreshUnavailable ? ["RaidHubAuthorizationError"] : [],
+            bungieAccessToken: BungieSessionAccess.token(stored),
+            errors: [
+                ...(refreshUnavailable ? ["RaidHubAuthorizationError"] : []),
+                ...BungieSessionAccess.errors(stored)
+            ],
             expires: new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000)
         } as unknown as Session
     }
