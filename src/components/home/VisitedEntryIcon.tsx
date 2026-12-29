@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { ClanBannerSvg } from "~/components/clan/ClanBanner"
+import { ClanBannerSvg } from "~/components/clan/ClanBannerSvg"
 import { type VisitedKind, type VisitedVisual } from "~/lib/storage/recentlyVisited"
 import { VisitedKindIcon } from "./VisitedKindIcon"
 
