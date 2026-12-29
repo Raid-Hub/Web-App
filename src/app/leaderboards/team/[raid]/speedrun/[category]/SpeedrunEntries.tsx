@@ -56,6 +56,7 @@ export const SpeedrunEntries = (props: {
                         if (player.rel === "guest") {
                             return {
                                 id: `guest:${player.name}`,
+                                isGuest: true,
                                 displayName: player.name
                             }
                         }
@@ -72,7 +73,11 @@ export const SpeedrunEntries = (props: {
         }
     })
     const speedrunPlayerIds = [
-        ...new Set(query.data?.flatMap(entry => entry.team.map(player => player.id)) ?? [])
+        ...new Set(
+            query.data?.flatMap(entry =>
+                entry.team.flatMap(player => ("isGuest" in player ? [] : player.id))
+            ) ?? []
+        )
     ]
     const linkedPlayers = trpc.speedrun.getDestinyPlayers.useQuery(
         { playerIds: speedrunPlayerIds },
