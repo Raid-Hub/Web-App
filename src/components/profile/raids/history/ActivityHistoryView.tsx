@@ -19,13 +19,15 @@ export const ActivityHistoryView = memo(
         visibleSessionCount,
         onLoadMore,
         isLoading,
-        profileMembershipIds
+        profileMembershipIds,
+        isFilteredOut
     }: {
         activities: Collection<string, RaidHubInstanceForPlayer>
         visibleSessionCount: number
         onLoadMore: () => void
         isLoading: boolean
         profileMembershipIds: readonly string[]
+        isFilteredOut: boolean
     }) => {
         const { dayGroups, hasMore } = useActivitySessions(activities, visibleSessionCount)
         const { locale } = useLocale()
@@ -34,7 +36,7 @@ export const ActivityHistoryView = memo(
         if (activities.size === 0 && !isLoading) {
             return (
                 <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
-                    {t("empty")}
+                    {t(isFilteredOut ? "noMatches" : "empty")}
                 </div>
             )
         }
