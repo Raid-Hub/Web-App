@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { usePathname, useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import { useSession } from "~/hooks/app/useSession"
@@ -10,13 +11,21 @@ import {
     shouldIgnoreKeyboardShortcut,
     type ProfileTab
 } from "~/lib/navigation/shortcuts"
-import { ShortcutsDialog } from "./ShortcutsDialog"
+
+const ShortcutsDialog = dynamic(() => import("./ShortcutsDialog").then(m => m.ShortcutsDialog), {
+    ssr: false
+})
 
 export function GlobalHotkeys() {
     const router = useRouter()
     const pathname = usePathname()
     const { data: session } = useSession()
     const [shortcutsOpen, setShortcutsOpen] = useState(false)
+    const [hasOpenedShortcuts, setHasOpenedShortcuts] = useState(false)
+
+    useEffect(() => {
+        if (shortcutsOpen) setHasOpenedShortcuts(true)
+    }, [shortcutsOpen])
 
     const navigateToProfileTab = useCallback(
         (tab: ProfileTab) => {
@@ -86,5 +95,7 @@ export function GlobalHotkeys() {
         return () => document.removeEventListener("keydown", handleKeyDown)
     }, [navigateToProfileTab, router, session])
 
-    return <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+    return hasOpenedShortcuts ? (
+        <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+    ) : null
 }

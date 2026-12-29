@@ -1,6 +1,5 @@
 "use client"
 
-import { LazyMotion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { useEffect, type ReactNode } from "react"
 import "~/lib/polyfills"
@@ -13,11 +12,5 @@ export const ClientComponentManager = (props: { children: ReactNode }) => {
         router.prefetch = () => {}
     }, [router])
 
-    return (
-        <LazyMotion
-            features={async () => import("framer-motion").then(module => module.domAnimation)}
-            strict>
-            {props.children}
-        </LazyMotion>
-    )
+    return props.children
 }
