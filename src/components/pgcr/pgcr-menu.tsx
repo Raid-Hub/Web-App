@@ -69,28 +69,29 @@ export const PGCRMenu = () => {
         toast.success(t("linkCopied"))
     }
 
+    const imagePath = `/pgcr/${encodeURIComponent(data.instanceId)}/opengraph-image`
+
+    const fetchImage = async () => {
+        const response = await fetch(imagePath)
+        if (!response.ok) throw new Error("Failed to fetch activity image")
+        return response.blob()
+    }
+
     const copyImage = async () => {
+        const toastId = toast.loading(t("imageCopying"))
         try {
-            if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
-                throw new Error("Image clipboard is not supported")
-            }
-            const response = await fetch(
-                `/pgcr/${encodeURIComponent(data.instanceId)}/opengraph-image`
-            )
-            if (!response.ok) throw new Error("Failed to fetch activity image")
-            const image = await response.blob()
-            await navigator.clipboard.write([
-                new ClipboardItem({ "image/png": new Blob([image], { type: "image/png" }) })
-            ])
-            toast.success(t("imageCopied"))
+            // Safari only allows a clipboard write made synchronously in the click, so the
+            // item takes the pending image instead of waiting for it
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": fetchImage() })])
+            toast.success(t("imageCopied"), { id: toastId })
         } catch {
-            toast.error(t("imageCopyFailed"))
+            toast.error(t("imageCopyFailed"), { id: toastId })
         }
     }
 
     const downloadImage = () => {
         const link = document.createElement("a")
-        link.href = `/pgcr/${encodeURIComponent(data.instanceId)}/opengraph-image`
+        link.href = imagePath
         link.download = `raidhub-run-${data.instanceId}.png`
         document.body.appendChild(link)
         link.click()
@@ -123,6 +124,7 @@ export const PGCRMenu = () => {
     )
 
     const canReport = isSignedIn && allowsReporting
+
     return (
         <div className="flex items-center gap-2">
             <Button
@@ -145,9 +147,7 @@ export const PGCRMenu = () => {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem
-                        className="cursor-pointer"
-                        onClick={() => void copyImage()}>
+                    <DropdownMenuItem className="cursor-pointer" onClick={() => void copyImage()}>
                         <Copy className="mr-2 h-4 w-4" />
                         <span>{t("copyImage")}</span>
                     </DropdownMenuItem>

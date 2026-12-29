@@ -9,6 +9,7 @@
     "removeBlacklist": "Remove from Blacklist",
     "blacklist": "Blacklist Instance",
     "linkCopied": "Link copied to clipboard",
+    "imageCopying": "Copying run image",
     "imageCopied": "Run image copied to clipboard",
     "imageCopyFailed": "Could not copy the run image",
     "unblacklisted": "Instance {instanceId} has been removed from the blacklist",

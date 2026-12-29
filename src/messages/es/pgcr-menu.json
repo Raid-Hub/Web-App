@@ -9,6 +9,7 @@
     "removeBlacklist": "Quitar de la lista negra",
     "blacklist": "Añadir a la lista negra",
     "linkCopied": "Enlace copiado al portapapeles",
+    "imageCopying": "Copiando imagen de la actividad",
     "imageCopied": "Imagen de la actividad copiada al portapapeles",
     "imageCopyFailed": "No se pudo copiar la imagen de la actividad",
     "unblacklisted": "La instancia {instanceId} se quitó de la lista negra",
