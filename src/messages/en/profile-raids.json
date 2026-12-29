@@ -45,9 +45,5 @@
     "goals.noClear": "No matching clear yet",
     "goals.best": "Best {time}",
     "goals.bestRemaining": "Best {time}, {remaining} to go",
-    "summary.flawless": "Flawless",
-    "summary.duo": "Duo clears",
-    "summary.trio": "Trio clears",
-    "summary.streak": "Clear streak",
     "pantheon.heading": "Pantheon"
 }

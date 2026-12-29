@@ -11,7 +11,6 @@ import { useSession } from "~/hooks/app/useSession"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
-import { RaidSummary } from "~/lib/profile/RaidSummary"
 import { SharedHistory } from "~/lib/profile/SharedHistory"
 import { SherpaRank } from "~/lib/profile/SherpaRank"
 import { RaidOrder } from "~/lib/profile/raidOrder"
@@ -28,7 +27,6 @@ import {
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
-import { Skeleton } from "~/shad/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
@@ -46,7 +44,7 @@ type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder" | "t
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
-    const { t, language } = useTranslations("profile-raids", profileRaids)
+    const { t } = useTranslations("profile-raids", profileRaids)
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
         membershipId: destinyMembershipId
@@ -71,21 +69,11 @@ export const RaidsWrapper = () => {
     const {
         activities,
         isLoading: isLoadingActivities,
-        historyStatus,
         refresh: refreshActivities
     } = useRaidHubActivities(membershipIds)
 
-    const { activityDefinitions, listedRaidIds, pantheonIds, getActivityDefinition } =
-        useRaidHubManifest()
-    const raidActivityIds = useMemo(
-        () =>
-            new Set(
-                Object.values(activityDefinitions)
-                    .filter(activity => activity.isRaid)
-                    .map(activity => activity.id)
-            ),
-        [activityDefinitions]
-    )
+    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
 
@@ -166,11 +154,6 @@ export const RaidsWrapper = () => {
         })
         return coll
     }, [activities, isLoadingActivities])
-
-    const raidTotals = useMemo(
-        () => RaidSummary.totals(Array.from(activities.values()), raidActivityIds),
-        [activities, raidActivityIds]
-    )
 
     const { validatedSearchParams, set } = useQueryParams<{
         tab: TabTitle
@@ -334,24 +317,6 @@ export const RaidsWrapper = () => {
                 }
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
-                <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1">
-                    {(["flawless", "duo", "trio", "streak"] as const).map(stat => (
-                        <div key={stat} className="flex items-center gap-2">
-                            <dt className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                                {t(`summary.${stat}`)}
-                            </dt>
-                            <dd className="text-sm font-semibold tabular-nums">
-                                {!areMembershipsFetched || historyStatus === "loading" ? (
-                                    <Skeleton className="h-4 w-8" />
-                                ) : historyStatus === "failed" ? (
-                                    "—"
-                                ) : (
-                                    raidTotals[stat].toLocaleString(language)
-                                )}
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>

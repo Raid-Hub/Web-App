@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "bun:test"
+import { describe, expect, it } from "bun:test"
 import { HistoryPages } from "./HistoryPages"
 
 const held = new Set(["2025-01-21T19:01:51.000Z", "2023-06-02T11:00:00.000Z"])
@@ -14,26 +14,5 @@ describe("HistoryPages.moved", () => {
 
     it("drops older pages when the history now fits in the first page", () => {
         expect(HistoryPages.moved(held, null)).toBe(true)
-    })
-})
-
-describe("HistoryPages.status", () => {
-    const page = (nextCursor: string | null) => ({
-        data: { membershipId: "1", nextCursor },
-        isError: false
-    })
-    const followed = new Map([["1", new Set(["a"])]])
-
-    test("a history with older pages still coming is not reported as complete", () => {
-        expect(HistoryPages.status([page("a")], new Map())).toBe("loading")
-        expect(HistoryPages.status([page("a"), { isError: false }], followed)).toBe("loading")
-    })
-
-    test("a failed older page is not reported as a complete history", () => {
-        expect(HistoryPages.status([page("a"), { isError: true }], followed)).toBe("failed")
-    })
-
-    test("a fully followed history is complete", () => {
-        expect(HistoryPages.status([page("a"), page(null)], followed)).toBe("complete")
     })
 })

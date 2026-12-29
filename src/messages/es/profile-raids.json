@@ -45,9 +45,5 @@
     "goals.noClear": "Aún no hay un tiempo que coincida",
     "goals.best": "Mejor {time}",
     "goals.bestRemaining": "Mejor {time}, faltan {remaining}",
-    "summary.flawless": "Impecables",
-    "summary.duo": "En dúo",
-    "summary.trio": "En trío",
-    "summary.streak": "Racha",
     "pantheon.heading": "Panteón"
 }

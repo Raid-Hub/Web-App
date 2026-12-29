@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSession } from "~/hooks/app/useSession"
-import { HistoryPages, type HistoryStatus } from "./HistoryPages"
+import { HistoryPages } from "./HistoryPages"
 import { RaidHubError } from "./RaidHubError"
 import { getRaidHubApi } from "./common"
 import { type RaidHubInstanceForPlayer, type RaidHubPlayerHistoryResponse } from "./types"
@@ -103,7 +103,6 @@ export const useRaidHubActivities = (
     refresh: () => void
     activities: Collection<string, RaidHubInstanceForPlayer>
     isLoading: boolean
-    historyStatus: HistoryStatus
 } => {
     const queryClient = useQueryClient()
     // Collection of membership IDs and their cursors
@@ -218,7 +217,6 @@ export const useRaidHubActivities = (
         }
     }
     const activities = mergedRef.current.activities
-    const historyStatus = HistoryPages.status(queries, cursors)
 
     return useMemo(
         () => ({
@@ -250,9 +248,8 @@ export const useRaidHubActivities = (
                 ])
             },
             activities,
-            isLoading,
-            historyStatus
+            isLoading
         }),
-        [membershipIds, activities, isLoading, historyStatus, queryClient, removeOlderPages]
+        [membershipIds, activities, isLoading, queryClient, removeOlderPages]
     )
 }
