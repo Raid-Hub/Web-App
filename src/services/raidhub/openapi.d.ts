@@ -2207,6 +2207,105 @@ export interface paths {
       };
     };
   };
+  "/clan/search": {
+    /**
+     * /clan/search
+     * @description Search for clans in the RaidHub database by name.
+     * Only clans with a highly ranked player are stored, so most clans do not appear.
+     */
+    get: {
+      parameters: {
+        query: {
+          query: string;
+          count?: number;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["ClanSearchResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "QueryValidationError";
+              readonly error: components["schemas"]["QueryValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
   "/clan/{groupId}": {
     /**
      * /clan/{groupId}
@@ -4645,6 +4744,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      /** @description Whether this account is an approved taxi (a bot account that drops into runs and leaves early). */
       readonly isTaxi: boolean;
     };
     /**
@@ -4818,6 +4918,13 @@ export interface components {
       readonly lastUpdated: string;
       readonly knownMemberCount: number;
     };
+    readonly ClanSearchResult: {
+      /** Format: int64 */
+      readonly groupId: string;
+      readonly name: string;
+      readonly callSign: string;
+      readonly clanBannerData: components["schemas"]["ClanBannerData"];
+    };
     readonly ClanLeaderboardAggregateStats: {
       readonly clears: number;
       readonly averageClears: number;
@@ -4910,6 +5017,7 @@ export interface components {
     readonly InstancePlayerExtended: components["schemas"]["InstancePlayer"] & {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
       readonly characters: readonly components["schemas"]["InstanceCharacter"][];
+      /** @description True when this player is an approved taxi that left the run early. These players are not counted in playerCount; clients should hide them from the player list. */
       readonly isExcludedTaxi: boolean;
     };
     readonly TeamLeaderboardEntry: {
@@ -5298,6 +5406,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      /** @description Whether this account is an approved taxi (a bot account that drops into runs and leaves early). */
       readonly isTaxi: boolean;
     };
     readonly PlayerProfileResponse: {
@@ -5536,6 +5645,9 @@ export interface components {
     readonly PGCRNotFoundError: {
       /** Format: int64 */
       readonly instanceId: string;
+    };
+    readonly ClanSearchResponse: {
+      readonly results: readonly components["schemas"]["ClanSearchResult"][];
     };
     readonly ClanResponse: {
       readonly aggregateStats: components["schemas"]["ClanAggregateStats"];
