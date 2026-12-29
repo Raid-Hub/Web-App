@@ -18,6 +18,16 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
     const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
+    const metadata = (
+        standing.instanceDetails as typeof standing.instanceDetails & {
+            metadata?: {
+                activityName: string
+                versionName: string
+                isRaid: boolean
+            }
+        }
+    ).metadata
+    const isRaid = metadata?.isRaid ?? defs?.activity?.isRaid
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -43,8 +53,14 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             <span className="text-muted-foreground">{t("labelActivity")}</span>
                             <span>
                                 {t("activitySummary", {
-                                    activity: defs?.activity?.name ?? t("unknown"),
-                                    version: defs?.version?.name ?? t("unknown"),
+                                    activity:
+                                        metadata?.activityName ??
+                                        defs?.activity?.name ??
+                                        t("unknown"),
+                                    version:
+                                        metadata?.versionName ??
+                                        defs?.version?.name ??
+                                        t("unknown"),
                                     mode: t(standing.instanceDetails.fresh ? "fresh" : "checkpoint")
                                 })}
                             </span>
@@ -53,6 +69,12 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             ) : (
                                 <X className="text-status-error size-4" />
                             )}
+                        </div>
+                        <div className="flex justify-start gap-2">
+                            <span className="text-muted-foreground">{t("labelIsRaid")}</span>
+                            <span>
+                                {isRaid === undefined ? t("unknown") : t(isRaid ? "yes" : "no")}
+                            </span>
                         </div>
                         <div className="flex justify-start gap-2">
                             <span className="text-muted-foreground">{t("labelPlayers")}</span>
