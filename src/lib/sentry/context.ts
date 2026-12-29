@@ -189,7 +189,7 @@ export function classifyAuthError(err: { name?: string; message?: string; cause?
     // handling the provider's callback, and every Auth.js message links errors.authjs.dev.
     const likelyUserAction =
         name === "AccessDenied" ||
-        combinedText.includes("State cookie was missing") ||
+        /(state|pkceCodeVerifier) cookie was missing/i.test(combinedText) ||
         combinedText.includes("access_denied")
 
     const extra: Record<string, unknown> = {
