@@ -2,6 +2,7 @@ import { type Collection } from "@discordjs/collection"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFilterContext } from "~/components/profile/raids/FilterContext"
 import { median } from "~/lib/math"
+import { matchesDotActivity } from "~/lib/profile/DotActivityFilter"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
@@ -51,15 +52,13 @@ export default memo(function DotGraphWrapper({
     targetDot,
     unfiltered = false
 }: DotGraphWrapperProps) {
-    const { filter } = useFilterContext()
-    const filterPredicate = useMemo(
-        () =>
-            (unfiltered ? undefined : filter?.filter.predicate.bind(filter.filter)) ?? (() => true),
-        [filter, unfiltered]
-    )
+    const { dotFilters } = useFilterContext()
     const activities = useMemo(
-        () => unfilteredActivities.filter(filterPredicate),
-        [filterPredicate, unfilteredActivities]
+        () =>
+            unfiltered
+                ? unfilteredActivities
+                : unfilteredActivities.filter(activity => matchesDotActivity(activity, dotFilters)),
+        [dotFilters, unfiltered, unfilteredActivities]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(
@@ -142,6 +141,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
     const targetted = targetDot ? dots.get(targetDot) : null
 
     const dotArr = useMemo(() => Array.from(dots.values()), [dots])
+    const navigationIds = useMemo(() => dotArr.map(activity => activity.instanceId), [dotArr])
 
     return (
         <div ref={containerRef} className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
@@ -169,6 +169,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={a.instanceId === targetDot}
+                        navigationIds={navigationIds}
                     />
                 ))}
                 {/* Ensure the target dot is rendered */}
@@ -183,6 +184,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={true}
+                        navigationIds={navigationIds}
                     />
                 )}
             </svg>

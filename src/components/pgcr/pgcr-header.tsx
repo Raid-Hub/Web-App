@@ -16,6 +16,7 @@ import { Badge } from "~/shad/badge"
 import { CardArt } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
 import { CloudflareActivitySplash } from "../CloudflareImage"
+import { DotNavigation } from "./dot-navigation"
 import { HoverNote } from "./hover-note"
 import { PGCRDate } from "./pgcr-date"
 import { PGCRFeats } from "./pgcr-feats"
@@ -62,10 +63,11 @@ export const PGCRHeader = () => {
                 sizes="1096px"
                 className="object-cover object-[center_30%]"
             />
-            <div className="absolute top-3 right-3 z-20">
+            <div className="absolute top-3 right-3 z-20 flex gap-2">
+                <DotNavigation />
                 <PGCRMenu />
             </div>
-            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
+            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pt-14 md:p-6 md:pr-32">
                 <PageHeader
                     size="hero"
                     className="mb-0"

@@ -2,7 +2,7 @@
 
 import { Collection } from "@discordjs/collection"
 import { RefreshCw } from "lucide-react"
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -29,8 +29,8 @@ import {
 import { Button } from "~/shad/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
+import { DotActivityFilterMenu } from "./DotActivityFilterControls"
 import { FilterContextProvider } from "./FilterContext"
-import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
 import { RaidCardContext } from "./RaidCardContext"
 import { RaidReorderBar } from "./RaidReorderBar"
@@ -317,7 +317,7 @@ export const RaidsWrapper = () => {
                 }
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
-                <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
+                <div className="border-line relative flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
@@ -362,13 +362,7 @@ export const RaidsWrapper = () => {
                                 </Button>
                             </>
                         )}
-                        {(tab === "classic" || tab === "pantheon") && (
-                            <>
-                                <ToolbarItem label={t("toolbar.filter")}>
-                                    <FilterSelect />
-                                </ToolbarItem>
-                            </>
-                        )}
+                        {(tab === "classic" || tab === "pantheon") && <DotActivityFilterMenu />}
                         {tab !== "teammates" && (
                             <Button
                                 variant="ghost"
@@ -390,10 +384,3 @@ export const RaidsWrapper = () => {
         </FilterContextProvider>
     )
 }
-
-const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
-    <div className="flex items-center gap-2">
-        <span className="text-subtle text-xs font-semibold tracking-wider uppercase">{label}</span>
-        {children}
-    </div>
-)
