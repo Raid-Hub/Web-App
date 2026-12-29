@@ -2,10 +2,10 @@ import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { type Session } from "next-auth"
 import { unstable_cache } from "next/cache"
 import "server-only"
+import { isMissingFromBungie } from "~/lib/destiny/bungieAbsence"
 import { prisma } from "~/lib/server/prisma"
 import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { ProfileDirectoryFactory } from "~/lib/server/profiles/ProfileDirectoryFactory"
-import { BungiePlatformError } from "~/models/BungieAPIError"
 
 import { reactRequestDedupe } from "~/lib/react-cache"
 import { pageReadFetch } from "~/lib/server/saferFetch"
@@ -28,14 +28,10 @@ const cachedProfileByDestinyMembershipId = (destinyMembershipId: string) =>
         { revalidate: 600, tags: [ProfileCache.idTag(destinyMembershipId)] }
     )()
 
-// A failed lookup must reject inside unstable_cache so it is not cached; it degrades to null outside.
+// A failed lookup must reject inside unstable_cache so it is not cached. By vanity it stays rejected, because
+// null means no such player and becomes a 404. By id the app profile is optional, so it degrades to null.
 export const getUniqueProfileByVanity = reactRequestDedupe((vanity: string) =>
-    cachedProfileByVanity(vanity)
-        .then(stored => stored && directory().withEarnedBorder(stored))
-        .catch(err => {
-            console.error(err)
-            return null
-        })
+    cachedProfileByVanity(vanity).then(stored => stored && directory().withEarnedBorder(stored))
 )
 
 export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
@@ -120,6 +116,7 @@ const bungieClient = new ServerBungieClient({
     timeout: 5000
 })
 
+/** null means Bungie says there is no such account. Every other failure throws. */
 export const prefetchDestinyLinkedProfiles = reactRequestDedupe((membershipId: string) =>
     getLinkedProfiles(bungieClient, {
         membershipType: -1,
@@ -127,19 +124,8 @@ export const prefetchDestinyLinkedProfiles = reactRequestDedupe((membershipId: s
         getAllMemberships: true
     })
         .then(res => res.Response)
-        .catch(e => {
-            if (e instanceof BungiePlatformError) {
-                return null
-            }
-
-            if (e instanceof DOMException && e.name === "AbortError") {
-                return null
-            }
-
-            if (e instanceof Error && (e.name === "AbortError" || e.message.includes("aborted"))) {
-                return null
-            }
-
-            throw e
+        .catch((error: unknown) => {
+            if (isMissingFromBungie(error)) return null
+            throw error
         })
 )
