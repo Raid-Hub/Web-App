@@ -36,7 +36,7 @@
     "goals.tier.master": "Master",
     "goals.heading": "{tier} · {size}",
     "goals.solo": "Solo",
-    "goals.players": "{count} players",
+    "goals.players": "{count, plural, one {# player} other {# players}}",
     "goals.met": "Goal met {time}",
     "goals.yours": "Your goal {time}",
     "goals.progressLabel": "Best clear against your goal",

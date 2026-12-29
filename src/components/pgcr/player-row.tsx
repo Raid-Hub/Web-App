@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useMemo } from "react"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -23,6 +23,7 @@ interface PlayerRowProps {
 }
 
 export default function PlayerRow({ player }: PlayerRowProps) {
+    const formatLocale = useFormatLocale()
     const { data, playerStatsMerged, query } = usePGCRContext()
     const { t } = useTranslations("pgcr-players", players)
 
@@ -148,7 +149,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                         : t("row.timeCapped")
                 }>
                 <span className={cn(statClassName, "block text-sm md:text-base")}>
-                    {secondsToHMS(timePlayed, false)}
+                    {secondsToHMS(timePlayed, false, formatLocale)}
                 </span>
                 {activityPercentage != null && (
                     <span className="text-subtle block text-xs">{activityPercentage}%</span>

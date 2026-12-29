@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 
@@ -31,6 +31,7 @@ export const ActivityClusterBlock = ({
 
     profileMembershipIds: readonly string[]
 }) => {
+    const formatLocale = useFormatLocale()
     const { t } = useTranslations("profile-history", profileHistory)
 
     const stats = getActivityClusterStats(cluster)
@@ -103,7 +104,11 @@ export const ActivityClusterBlock = ({
                                 {stats.bestClear && (
                                     <ClusterStatPill
                                         label={t("stats.best")}
-                                        value={secondsToHMS(stats.bestClear.duration, false)}
+                                        value={secondsToHMS(
+                                            stats.bestClear.duration,
+                                            false,
+                                            formatLocale
+                                        )}
                                     />
                                 )}
                             </div>

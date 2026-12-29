@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { useRaidTagRules } from "~/hooks/profile/useRaidTags"
@@ -235,7 +235,7 @@ function TagChoiceRow({
                     </Badge>
                 </h4>
                 <span className="text-muted-foreground text-sm tabular-nums">
-                    {t(choice.candidates.length === 1 ? "optionsOne" : "optionsOther", {
+                    {t("options", {
                         count: choice.candidates.length
                     })}
                 </span>
@@ -296,6 +296,7 @@ function CandidateRow({
     isSaving: boolean
     onChoose: () => void
 }) {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("account-tags", accountTags)
     const [seen, setSeen] = useState(primary)
@@ -327,7 +328,7 @@ function CandidateRow({
                     <Link
                         href={`/pgcr/${candidate.instanceId}`}
                         className="text-hyperlink text-base font-semibold tabular-nums hover:underline">
-                        {secondsToHMS(candidate.duration, false).trim()}
+                        {secondsToHMS(candidate.duration, false, formatLocale).trim()}
                     </Link>
                 </div>
                 <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">

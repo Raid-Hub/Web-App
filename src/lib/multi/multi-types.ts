@@ -5,6 +5,6 @@ export type MultiInstanceTimelineSegment = {
     start: Date
     end: Date
     activityName: string
-    versionName: string
+    versionId: number
     completed: boolean
 }
