@@ -1,6 +1,5 @@
 "use client"
 
-import { AnimatePresence, m } from "framer-motion"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
@@ -39,14 +38,8 @@ export const DonationBanner = () => {
     }, [setKofiBannerNotShown, shouldShowBanner])
 
     return (
-        <AnimatePresence>
-            {shouldShowBanner && (
-                <m.div
-                    className="bg-panel border-line text-foreground border p-4 text-sm min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-88"
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 50 }}
-                    transition={{ duration: 0.5, delay: 1 }}>
+        {shouldShowBanner && (
+                <div className="bg-panel border-line text-foreground animate-in fade-in slide-in-from-bottom-12 delay-1000 duration-500 border p-4 text-sm min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-88">
                     <h3 className="mb-2 text-lg font-semibold">{t("donationBanner.title")}</h3>
                     <p className="text-muted-foreground mb-4">
                         {rich("donationBanner.body", {
@@ -70,8 +63,7 @@ export const DonationBanner = () => {
                             {t("donationBanner.dismiss")}
                         </Button>
                     </div>
-                </m.div>
-            )}
-        </AnimatePresence>
+                </div>
+        )}
     )
 }
