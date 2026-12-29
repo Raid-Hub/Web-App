@@ -74,11 +74,10 @@ export const RaidsWrapper = () => {
     } = useRaidHubActivities(membershipIds)
 
     const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
-    const {
-        weeklyClears,
-        isLoading: isLoadingWeeklyClears,
-        refresh: refreshWeeklyClears
-    } = useWeeklyRaidClears({ destinyMembershipId, destinyMembershipType }, listedRaidIds, ready)
+    const { weeklyClears, refresh: refreshWeeklyClears } = useWeeklyRaidClears(
+        { destinyMembershipId, destinyMembershipType },
+        ready
+    )
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
@@ -218,7 +217,6 @@ export const RaidsWrapper = () => {
                                         isLoadingActivities || !areMembershipsFetched
                                     }
                                     weeklyClears={weeklyClears?.get(raidId) ?? null}
-                                    isLoadingWeeklyClears={isLoadingWeeklyClears}
                                     raidId={raidId}>
                                     {isCompact ? (
                                         <RaidCompactCard />
@@ -306,7 +304,6 @@ export const RaidsWrapper = () => {
         activities,
         activitiesByRaid,
         weeklyClears,
-        isLoadingWeeklyClears,
         leaderboardEntriesByRaid,
         gauntletRaceEntry,
         pantheonVersionFirstEntries,
