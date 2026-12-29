@@ -1,5 +1,6 @@
 import { getClanBannerSource } from "bungie-net-core/endpoints/Destiny2"
 import { getGroup } from "bungie-net-core/endpoints/GroupV2"
+import { isMissingFromBungie } from "~/lib/destiny/bungieAbsence"
 import { reactRequestDedupe } from "~/lib/react-cache"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
@@ -23,7 +24,16 @@ export const getClan = reactRequestDedupe(async (groupId: string) =>
             }
             return res.Response
         })
-        .catch(() => null)
+        .catch((error: unknown) => {
+            // A group that is not a clan is rethrown above with a success code.
+            if (
+                isMissingFromBungie(error) ||
+                (error instanceof BungiePlatformError && error.ErrorCode === 1)
+            ) {
+                return null
+            }
+            throw error
+        })
 )
 
 const bannerClient = new ServerBungieClient({
