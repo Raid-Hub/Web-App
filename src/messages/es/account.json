@@ -19,6 +19,7 @@
     "linkService": "Vincular {service}",
     "linkInvalid": "Eso no parece un nombre de usuario ni un enlace de perfil de este servicio.",
     "linkYoutubeHandle": "Usa tu enlace con @: abre tu canal y copia la barra de direcciones.",
+    "linkChannelNotFound": "No encontramos ese canal. Inténtalo de nuevo o usa tu enlace con @.",
     "linkFailed": "No se pudo guardar el enlace. Inténtalo de nuevo.",
     "linkPlaceholder.discord": "raider",
     "linkPlaceholder.twitter": "x.com/raider",

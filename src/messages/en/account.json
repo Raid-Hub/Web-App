@@ -19,6 +19,7 @@
     "linkService": "Link {service}",
     "linkInvalid": "That does not look like a username or profile link for this service.",
     "linkYoutubeHandle": "Use your @handle link: open your channel and copy the address bar.",
+    "linkChannelNotFound": "Couldn't find that channel. Try again, or use your @handle link.",
     "linkFailed": "Could not save the link. Try again.",
     "linkPlaceholder.discord": "raider",
     "linkPlaceholder.twitter": "x.com/raider",

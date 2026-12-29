@@ -46,6 +46,17 @@ const rejected: [SocialProvider, string][] = [
 ]
 
 describe("SocialLinks.parse", () => {
+    test("asks for the name of a channel link, which does not carry one", () => {
+        const channel = "UCabc_DEF-12345678901234".slice(0, 24)
+
+        expect(SocialLinks.parse("youtube", `https://www.youtube.com/channel/${channel}`)).toEqual({
+            ok: true,
+            displayName: null,
+            url: `https://youtube.com/channel/${channel}`,
+            youtubeChannelId: channel
+        })
+    })
+
     test.each(accepted)("reads %s input %p", (provider, input, displayName, url) => {
         expect(SocialLinks.parse(provider, input)).toEqual({ ok: true, displayName, url })
     })
