@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client"
 import { TRPCError } from "@trpc/server"
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { z } from "zod"
+import { zVanity } from "~/lib/profile/ProfileNames"
 import { isUniqueViolation } from "~/lib/server/prismaErrors"
 import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
@@ -14,7 +15,7 @@ export const createVanity = adminProcedure
                 .string()
                 .regex(/^\d+$/)
                 .refine(s => s.length === 19),
-            vanity: z.string().transform(s => s.toLowerCase())
+            vanity: zVanity
         })
     )
     .mutation(async ({ ctx, input }) => {

@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server"
 import { z } from "zod"
+import { zDisplayName } from "~/lib/profile/ProfileNames"
 import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { ProfilePictureStorage } from "~/lib/server/profiles/ProfilePictureStorage"
 import { protectedProcedure } from "../.."
@@ -9,7 +10,7 @@ export const updateUser = protectedProcedure
         z.object({
             destinyMembershipId: z.string(),
             data: z.object({
-                name: z.string().optional(),
+                name: zDisplayName.optional(),
                 image: z.string().nullable().optional()
             })
         })
