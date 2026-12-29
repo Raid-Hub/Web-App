@@ -1,7 +1,9 @@
 import type { Viewport } from "next"
 import { Manrope } from "next/font/google"
+import Script from "next/script"
 import NextTopLoader from "nextjs-toploader"
 import { type ReactNode } from "react"
+import { AppearanceApplier } from "~/components/navigation/AppearanceApplier"
 import { GlobalHotkeys } from "~/components/navigation/GlobalHotkeys"
 import { RecentlyVisitedTracker } from "~/components/navigation/RecentlyVisitedTracker"
 import { DestinyServiceStatusBanner } from "~/components/overlays/DestinyServiceStatusBanner"
@@ -11,20 +13,21 @@ import { ClientComponentManager } from "~/components/providers/ClientComponentMa
 import { LocaleManager } from "~/components/providers/LocaleManager"
 import { QueryManager } from "~/components/providers/QueryManager"
 import { RaidHubManifestManager } from "~/components/providers/RaidHubManifestManager"
+import { SiteLanguageProvider } from "~/components/providers/SiteLanguageProvider"
 import { BungieClientProvider } from "~/components/providers/session/BungieClientProvider"
 import { ClientSessionManager } from "~/components/providers/session/ClientSessionManager"
-import { SearchCommand } from "~/components/search/search-command"
+import { LazySearchCommand } from "~/components/search/LazySearchCommand"
 import { SearchProvider } from "~/components/search/search-provider"
+import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { Toaster } from "~/shad/sonner"
-import { TooltipProvider } from "~/shad/tooltip"
 import Footer from "./footer"
 import "./global.css"
 import { Header } from "./header/Header"
 import { HeaderContent } from "./header/HeaderContent"
 
 const manrope = Manrope({
-    subsets: ["latin", "latin-ext", "cyrillic", "vietnamese"],
+    subsets: ["latin"],
     display: "swap"
 })
 
@@ -42,10 +45,15 @@ export default async function RootLayout(params: { children: ReactNode }) {
             <head>
                 <meta name="discord:site" content="https://discord.raidhub.io" />
             </head>
+            <Script
+                id="appearance-theme-boot"
+                strategy="beforeInteractive"
+                dangerouslySetInnerHTML={{ __html: AppearanceSettings.themeBootScript }}
+            />
             <body className={`relative m-0 flex min-h-[100svh] flex-col ${manrope.className}`}>
-                <QueryManager>
-                    <BungieClientProvider>
-                        <TooltipProvider delayDuration={400} disableHoverableContent>
+                <SiteLanguageProvider>
+                    <QueryManager>
+                        <BungieClientProvider>
                             <ClientSessionManager>
                                 <LocaleManager>
                                     <ClientComponentManager>
@@ -66,18 +74,19 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                                 <RaidHubStatusBanner />
                                                 {params.children}
                                                 <Footer />
-                                                <SearchCommand />
+                                                <LazySearchCommand />
                                                 <GlobalHotkeys />
                                                 <RecentlyVisitedTracker />
+                                                <AppearanceApplier />
                                                 <Toaster />
                                             </SearchProvider>
                                         </RaidHubManifestManager>
                                     </ClientComponentManager>
                                 </LocaleManager>
                             </ClientSessionManager>
-                        </TooltipProvider>
-                    </BungieClientProvider>
-                </QueryManager>
+                        </BungieClientProvider>
+                    </QueryManager>
+                </SiteLanguageProvider>
             </body>
         </html>
     )

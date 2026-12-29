@@ -1,5 +1,8 @@
+import { MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
 import { getPantheonDisplayName } from "~/lib/pgcr/formatting"
 import { Tag } from "~/models/tag"
+
+const LAST_WISH_ACTIVITY_ID = 4
 
 export type ActivityDisplayInput = {
     activityId: number
@@ -14,6 +17,7 @@ export type ActivityDisplayInput = {
 export type ActivityDisplayContext = {
     getActivityString: (activityId: number) => string
     getVersionString: (versionId: number) => string
+    hasVersion: (versionId: number) => boolean
     getCheckpointName: (activityId: number, versionId?: number) => string | null
     pantheonVersions: readonly number[]
 }
@@ -28,13 +32,14 @@ export type ActivityDisplayParts = {
 const getIntrinsicVersionLabel = (
     versionId: number,
     versionName: string,
-    isContest: boolean
+    isContest: boolean,
+    hasVersion: boolean
 ): string | null => {
-    if (isContest || versionName === Tag.CONTEST || versionName === Tag.MASTER) {
+    if (isContest || versionId === MASTER_VERSION_ID) {
         return null
     }
 
-    if (versionId === 1 || versionName === "Unknown") {
+    if (versionId === 1 || !hasVersion) {
         return null
     }
 
@@ -57,7 +62,7 @@ export const getActivityDisplayParts = (
     const tags: string[] = []
 
     const wishWall =
-        activityName === "Last Wish" &&
+        activity.activityId === LAST_WISH_ACTIVITY_ID &&
         activity.playerCount <= 2 &&
         activity.fresh &&
         activity.completed
@@ -82,14 +87,14 @@ export const getActivityDisplayParts = (
         }
     }
 
-    if (versionName === "Master") {
+    if (activity.versionId === MASTER_VERSION_ID) {
         tags.push(Tag.MASTER)
     } else if (activity.isContest) {
         tags.push(Tag.CONTEST)
     }
 
     if (wishWall) {
-        tags.push("Wish Wall")
+        tags.push(Tag.WISH_WALL)
     } else if (!activity.fresh && !activity.flawless) {
         if (activity.completed && activity.playerCount <= 3) {
             const checkpointName = ctx.getCheckpointName(activity.activityId, activity.versionId)
@@ -114,25 +119,31 @@ export const getActivityDisplayParts = (
     const versionLabel = getIntrinsicVersionLabel(
         activity.versionId,
         versionName,
-        activity.isContest
+        activity.isContest,
+        ctx.hasVersion(activity.versionId)
     )
     const showVersionLabel = versionLabel && !isPantheon ? versionLabel : null
 
     return { title: baseTitle, versionLabel: showVersionLabel, tags }
 }
 
-export const formatActivityDisplayParts = ({
-    title,
-    versionLabel,
-    tags
-}: ActivityDisplayParts): string => {
-    const titleText = [title, versionLabel].filter(Boolean).join(" ")
+export const formatActivityDisplayParts = (
+    { title, versionLabel, tags }: ActivityDisplayParts,
+    opts?: {
+        formatActivityVersion?: (activity: string, version: string) => string
+        formatTags?: (tags: readonly string[]) => string
+    }
+): string => {
+    const titleText = versionLabel
+        ? (opts?.formatActivityVersion?.(title, versionLabel) ?? [title, versionLabel].join(" "))
+        : title
+    const formattedTags = opts?.formatTags?.(tags) ?? tags.join(" ")
 
     if (!titleText) {
-        return tags.join(" ")
+        return formattedTags
     }
-    if (tags.length === 0) {
+    if (!formattedTags) {
         return titleText
     }
-    return [titleText, ...tags].join(" ")
+    return `${titleText} ${formattedTags}`
 }

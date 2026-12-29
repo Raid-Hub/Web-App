@@ -116,6 +116,7 @@ function mapUserInfoCardToSearchResult(res: UserInfoCard): RaidHubPlayerInfo {
                   bungieGlobalDisplayNameCode: null
               }),
         isPrivate: false,
-        cheatLevel: 0
+        cheatLevel: 0,
+        isTaxi: false
     }
 }

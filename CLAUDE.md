@@ -10,13 +10,13 @@
 
 CI enforces this: the "Verified test plan" check fails any non-draft PR that lacks the section, has empty entries, or contains "not verified".
 
-Next.js 15 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
+Next.js 16 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/components/ui`), tRPC v10, Prisma on libSQL/Turso, bun. Direction: Tailwind + shadcn only; hosting is moving from Vercel to Cloudflare (#402).
 
 ## Setup and checks
 
 - `bun install --frozen-lockfile`
 - Typecheck: `npx tsc --noEmit` (clean on main; keep it clean)
-- Lint: `npx next lint` (clean on main; keep it clean)
+- Lint: `bun run lint` (clean on main; keep it clean)
 - Format: `bun run format:check`
 - Tests: `bun run test` (bun's built-in runner; `*.test.ts` next to the code, data builders in `src/test/`)
 - Dead code: `npx knip --no-progress` (reports unused deps and files; verify by grep before deleting)
@@ -29,6 +29,8 @@ Next.js 15 App Router, React 19, TypeScript, Tailwind v4 + shadcn (`src/componen
 2. `local-environments/data.sh` loads your most recent real raid instances from Bungie, so `/profile/<id>` and `/pgcr/<id>` render real content.
 
 Both need Docker and the `op` CLI signed in to the personal 1Password account; the Bungie key is in the vault `RaidHub`. Known local gaps (the `/status` banner error, empty splash-image lists) are listed in that README.
+
+Owner-only features (account page, `user.*` mutations) need a signed-in session. Bungie sign-in needs the owner's interactive platform login, so agents seed a session row for a real player with `infra/local-environments/seed-session.sh` and set the `authjs.session-token` cookie; the steps and limits are in that README ("Signing in locally").
 
 Gotchas outside those scripts:
 
@@ -46,16 +48,25 @@ Gotchas outside those scripts:
 - Secrets live in the host's env store, never in source or `next.config.js` defaults.
 - Required environment variables are declared in `src/lib/server/env.ts`; `bun run build` checks them first (`scripts/check-env.ts`) and the server checks them at startup (`src/instrumentation.ts`). Add a new required variable to that schema.
 
+## Adding translated text
+
+User-visible text in shared chrome and pages comes from message keys, not string literals. Messages live in namespaces, one per surface: `src/messages/<language>/<namespace>.json`. English (`en`) is the source; every other language needs the same files, the same keys and the same `{placeholders}`. To add text, add the key to the surface's English file (named by place and meaning, such as `privacy` in `footer`), then to the same file in every other language, and read it with `const { t, rich } = useTranslations("footer", footer)` after `import footer from "~/messages/en/footer.json"` (use `rich` when a placeholder holds an element). Importing the English file in the component is what bundles it with that route only. Components that render text must be client components. To add a namespace, create `en/<name>.json` and the matching file in each other language, then add the name to `MESSAGE_NAMESPACES` in `src/lib/i18n/namespaces.ts`, the only registry. `bun run test` fails on a missing or extra file, key or placeholder, on an unregistered file, and on a `useTranslations` call whose English import does not match its namespace. Destiny item, activity and raid names are not catalog text; they come from the manifest language.
+
+## Adding a profile setting
+
+Follow #577; the emblem selector (#244) is the reference. A nullable column on `Profile` (own migration, `bun migrate:drift` clean), a new optional field on `user.updateProfile`, validation and the write in `ProfileSettings` (`src/lib/server/profiles`), parsing into a typed value in `ProfileDirectory.findUnique`, and the editor in `src/components/account`. Null means today's behavior.
+
 ## Verifying a change
 
 Unit tests cover pure logic only (`bun run test`), so verification is layered, and a PR is only marked ready once the layers it needs have actually been run by the author (human or agent) and the results are written in the PR body. Typecheck and lint are not verification of behavior.
 
-1. Static gate, always: `npx tsc --noEmit`, `npx next lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps), `bun run test`.
-2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table and "First Load JS" for the changed routes next to the same numbers from main.
-3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots.
+1. Static gate, always: `npx tsc --noEmit`, `bun run lint`, `bun run format:check`, `npx knip --no-progress` (no new unused files or deps), `bun run test`.
+2. Build gate, for anything touching dependencies, config, layout or routes: a green production build. Paste the route table next to main's, and the `bun run analyze` sizes for changed routes (Next 16 no longer prints First Load JS).
+3. Visual gate, for any UI or styling change: load the real site (the PR's preview deployment, or a local production build with real secrets) on main and on the branch, screenshot the same routes at 1440px and 390px with the chrome-devtools MCP, and compare. Routes: `/`, `/profile/<a known membership id>`, `/pgcr/<a known instance id>`, `/leaderboards`, `/clans`, `/clan/<id>`, `/analytics/weapon-meta`, `/faq`. Check the console for hydration and runtime errors on each. Attach the screenshots with `gh pr edit <number> --attach './after.png#What it shows'` (gh 2.99 or later); a `--body-file` that references the local path places the image there.
 4. Runtime gate, for hosting or caching changes: on a preview deployment, confirm ISR revalidation, auth sign-in, and the OG image routes.
 
 Rules:
+
 - Never substitute mocks or stubs for the real API to claim a gate passed.
 - Check the PR's deployment status before declaring anything verified. Previews work again (#414); reach a protected preview with `npx vercel curl <path> --deployment <url> --scope raidhub -- -s -o <file> -w '%{http_code} %{content_type} %{size_download}'` (the CLI is logged in as raidhub-admin).
 - A local `next start` does not prove a Vercel function works: file tracing, the function filesystem and env differ. Anything that reads files at runtime, adds a runtime dependency, or changes the database client needs its Vercel preview exercised (a Prisma change shipped without this and every database read failed in production, because the engine's wasm was not traced into the functions).
@@ -68,4 +79,4 @@ Rules:
 
 ## Performance work
 
-Measure before editing (#409): record bundle size from `bun run analyze` and route table from `next build` before and after each change, and put the numbers in the PR.
+Measure before editing (#409): record bundle size from `bun run analyze` and route table from `bun run build` before and after each change, and put the numbers in the PR.

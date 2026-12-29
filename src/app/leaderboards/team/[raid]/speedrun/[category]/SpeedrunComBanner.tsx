@@ -2,7 +2,9 @@
 
 import { type ReactNode } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { SpeedrunVariables, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
+import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { PageHeader } from "~/shad/page-header"
 
 export const SpeedrunComBanner = (props: {
@@ -11,6 +13,7 @@ export const SpeedrunComBanner = (props: {
     category?: RTABoardCategory
     actions?: ReactNode
 }) => {
+    const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
     const { getActivityString } = useRaidHubManifest()
 
     const title = getActivityString(props.raidId)
@@ -20,7 +23,7 @@ export const SpeedrunComBanner = (props: {
 
     return (
         <PageHeader
-            label="Speedrun Leaderboards"
+            label={t("label")}
             title={title}
             description={subtitle}
             actions={props.actions}

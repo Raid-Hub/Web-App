@@ -1,12 +1,17 @@
+"use client"
+
 import { memo, useCallback, useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
+import profileFinder from "~/messages/en/profile-finder.json"
 import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { Input } from "~/shad/input"
 
 export const FinderPlayerSearch = memo(
     ({ onSelect }: { onSelect: (player: RaidHubPlayerInfo) => void }) => {
+        const { t } = useTranslations("profile-finder", profileFinder)
         const hideResults = useCallback(() => setIsShowingResults(false), [])
 
         const { value: enteredText, results, setValue, clearQuery } = usePlayerSearch()
@@ -25,7 +30,7 @@ export const FinderPlayerSearch = memo(
                     name="search"
                     autoComplete="off"
                     className="h-10 w-full"
-                    placeholder="Search for a Friend..."
+                    placeholder={t("form.searchPlaceholder")}
                     value={enteredText}
                     onClick={() => setIsShowingResults(true)}
                     onChange={e => {

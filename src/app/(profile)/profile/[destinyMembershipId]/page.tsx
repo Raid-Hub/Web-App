@@ -1,5 +1,5 @@
 import { type Metadata } from "next"
-import { RedirectType, notFound, permanentRedirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import { ProfileClientWrapper } from "~/components/profile/ProfileClientWrapper"
 import { ProfilePage } from "~/components/profile/ProfilePage"
 import { bungieProfileIconUrl } from "~/lib/destiny"
@@ -7,11 +7,10 @@ import { isValidDestinyMembershipId } from "~/lib/destiny/routeParams"
 import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByDestinyMembershipId,
-    prefetchDestinyLinkedProfiles,
     prefetchRaidHubPlayerBasic,
-    prefetchRaidHubPlayerProfile,
-    prefetchRaidHubPlayerProfileAuthenticated
+    prefetchRaidHubPlayerProfileForViewer
 } from "~/lib/profile/prefetch"
+import { resolveProfile } from "~/lib/profile/resolveProfile"
 import { type ProfileProps } from "~/lib/profile/types"
 import { getServerSession } from "~/lib/server/auth"
 
@@ -23,94 +22,36 @@ type PageProps = {
     }>
 }
 
-function isBenignLinkedProfilesError(err: unknown): boolean {
-    if (err instanceof DOMException && err.name === "AbortError") {
-        return true
-    }
-
-    if (err instanceof Error) {
-        return (
-            err.name === "AbortError" ||
-            err.message.includes("aborted") ||
-            err.message.includes("Operation failed after")
-        )
-    }
-
-    return false
-}
-
 export default async function Page(props: PageProps) {
     const params = await props.params
-    if (!isValidDestinyMembershipId(params.destinyMembershipId)) {
-        notFound()
+    const { membershipType, basic } = await resolveProfile(params.destinyMembershipId)
+
+    if (!basic) {
+        const pageProps: ProfileProps = {
+            destinyMembershipId: params.destinyMembershipId,
+            destinyMembershipType: membershipType,
+            ssrRaidHubBasic: null,
+            ssrAppProfile: null,
+            ready: true
+        }
+
+        return (
+            <ProfileClientWrapper pageProps={pageProps}>
+                <ProfilePage destinyMembershipId={pageProps.destinyMembershipId} />
+            </ProfileClientWrapper>
+        )
     }
 
     // Find the app profile by id if it exists
-    const [appProfile, basicProfile, session, publicRaidHubProfile] = await Promise.all([
+    const [appProfile, raidHubProfile] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
-        prefetchRaidHubPlayerBasic(params.destinyMembershipId),
-        getServerSession(),
-        prefetchRaidHubPlayerProfile(params.destinyMembershipId)
+        prefetchRaidHubPlayerProfileForViewer(params.destinyMembershipId, getServerSession())
     ])
-
-    if (!basicProfile?.membershipType) {
-        // If the profile doesn't exist in the raidhub DB, we can assume
-        // that its a dead account
-
-        const linkedProfilesResponse = await prefetchDestinyLinkedProfiles(
-            params.destinyMembershipId
-        ).catch(err => {
-            if (isBenignLinkedProfilesError(err)) {
-                return null
-            }
-
-            throw err
-        })
-        const applicableMemberships = linkedProfilesResponse?.profiles.filter(
-            m => m.applicableMembershipTypes.length > 0
-        )
-
-        const primaryDestinyMembership = applicableMemberships?.sort(
-            (a, b) => new Date(b.dateLastPlayed).getTime() - new Date(a.dateLastPlayed).getTime()
-        )[0]
-
-        if (!primaryDestinyMembership || !linkedProfilesResponse) {
-            // If we don't have a primary membership, we can assume the account is dead
-            return notFound()
-        } else if (primaryDestinyMembership.membershipId !== params.destinyMembershipId) {
-            // First, try to redirect to another valid linked profile
-            permanentRedirect(
-                `/profile/${primaryDestinyMembership.membershipId}`,
-                RedirectType.replace
-            )
-        } else {
-            const pageProps: ProfileProps = {
-                destinyMembershipId: params.destinyMembershipId,
-                destinyMembershipType: primaryDestinyMembership.membershipType,
-                ssrRaidHubBasic: null,
-                ssrAppProfile: null,
-                ready: true
-            }
-
-            return (
-                <ProfileClientWrapper pageProps={pageProps}>
-                    <ProfilePage destinyMembershipId={pageProps.destinyMembershipId} />
-                </ProfileClientWrapper>
-            )
-        }
-    }
-
-    const raidHubProfile = session?.raidHubAccessToken
-        ? await prefetchRaidHubPlayerProfileAuthenticated(
-              params.destinyMembershipId,
-              session.raidHubAccessToken.value
-          )
-        : publicRaidHubProfile
 
     const pageProps: ProfileProps = {
         ...params,
-        destinyMembershipType: basicProfile.membershipType,
-        ssrRaidHubBasic: basicProfile,
+        destinyMembershipType: membershipType,
+        ssrRaidHubBasic: basic,
         ssrRaidHubProfile: raidHubProfile,
         ssrAppProfile: appProfile,
         ready: true

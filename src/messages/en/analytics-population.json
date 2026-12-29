@@ -1,0 +1,9 @@
+{
+    "title": "Hourly Player Population",
+    "axisHour": "Hour",
+    "axisPlayersPerHour": "Players per Hour",
+    "unknownRaid": "Unknown",
+    "tooltipEntry": "{name}: {value}",
+    "tooltipTotal": "Total: {value}",
+    "estimateNote": "Note: Values for recent hours are adjusted in order to compensate for incomplete data. Expect some skew at the beginning of the hour."
+}

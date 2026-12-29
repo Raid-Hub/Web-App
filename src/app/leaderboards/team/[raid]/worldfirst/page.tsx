@@ -4,8 +4,8 @@ import { LeaderboardSSR } from "~/app/leaderboards/LeaderboardSSR"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 import { type PathParamsForLeaderboardURL } from "~/services/raidhub/types"
-import { PageHeader } from "~/shad/page-header"
 import { Leaderboard } from "../../../Leaderboard"
+import { LeaderboardHeading } from "../../../LeaderboardHeading"
 import { tryGetRaidDefinition } from "../../../util"
 
 export const dynamicParams = true
@@ -59,15 +59,15 @@ export default async function Page(props: DynamicParams) {
     return (
         <Leaderboard
             heading={actions => (
-                <PageHeader
-                    label="World First Leaderboards"
-                    title={definition.name}
-                    description={
+                <LeaderboardHeading
+                    kind="worldFirst"
+                    raidName={definition.name}
+                    mode={
                         manifest.resprisedRaidIds.includes(definition.id)
-                            ? "Challenge"
+                            ? "challenge"
                             : manifest.contestRaidIds.includes(definition.id)
-                              ? "Contest"
-                              : "Normal"
+                              ? "contest"
+                              : "normal"
                     }
                     actions={actions}
                 />

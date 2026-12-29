@@ -37,7 +37,7 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
         KEY_MANIFEST_VERSION,
         null
     )
-    const { manifestLanguage } = useLocale()
+    const { manifestLanguage, isManifestLanguageResolved } = useLocale()
     const client = useBungieClient()
     const dexieDB = useDexie()
     const [cache, updateCache] = useState(
@@ -123,7 +123,7 @@ const DestinyManifestManager = ({ children }: { children: ReactNode }) => {
         queryKey: ["bungie", "manifest", manifestLanguage],
         queryFn: () => getDestinyManifest(client).then(res => res.Response),
         suspense: false,
-        enabled: manifestVersion !== undefined,
+        enabled: manifestVersion !== undefined && isManifestLanguageResolved,
         staleTime: 3600_000, // 1 hour
         refetchInterval: 3600_000,
         refetchIntervalInBackground: false,

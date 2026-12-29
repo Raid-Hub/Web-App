@@ -32,21 +32,18 @@ export async function generateStaticParams() {
 
     return Object.values(manifest.activityDefinitions)
         .filter(d => d.isRaid && SpeedrunVariables[d.path])
-        .map(def => {
-            const data = SpeedrunVariables[def.path]
-            if (!data?.variable) {
-                return [
-                    {
-                        raid: def.path,
-                        category: "all" as const
-                    }
-                ]
-            } else {
-                return Object.keys(data.variable.values).map(key => ({
-                    raid: def.path,
-                    category: key as RTABoardCategory
-                }))
-            }
+        .flatMap(({ path }) => {
+            const values = SpeedrunVariables[path]?.variable?.values
+            const categories = values
+                ? (Object.keys(values) as RTABoardCategory[])
+                : ["all" as const]
+            return categories
+                .filter(
+                    category =>
+                        isSpeedrunCategoryServed(path, category) &&
+                        !resolveLegacySpeedrunRedirect(path, category)
+                )
+                .map(category => ({ raid: path, category }))
         })
 }
 

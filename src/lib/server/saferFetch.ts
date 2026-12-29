@@ -84,8 +84,19 @@ async function fetchWithRetriableStatuses(
 export const saferFetch = withRetries(
     {
         maxAttempts: 5,
-        backoff: attempt => attempt ** 2 * 5,
+        // 6.5 seconds in all, long enough to outlast an API restart and inside the page read deadline
+        backoff: attempt => Math.min(500 * 2 ** (attempt - 1), 3000),
         retryOn: isRetriableFetchError
     },
     fetchWithRetriableStatuses
 )
+
+/**
+ * One deadline across every attempt, so a page read fails on its own before the 10 second function
+ * limit. Only for idempotent reads; writes keep saferFetch so a slow one is never cut off midway.
+ */
+export const withDeadline = (fetchFn: typeof fetch, timeoutMs: number) =>
+    ((request: RequestInfo | URL, options?: RequestInit) =>
+        fetchFn(request, { ...options, signal: AbortSignal.timeout(timeoutMs) })) as typeof fetch
+
+export const pageReadFetch = withDeadline(saferFetch, 8000)

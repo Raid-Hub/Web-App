@@ -1,50 +1,51 @@
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { unstable_cache } from "next/cache"
 import "server-only"
-import { trpcServer } from "~/lib/server/trpc/rpc"
-import { BungiePlatformError } from "~/models/BungieAPIError"
+import { type Session } from "~/lib/auth/session"
+import { isMissingFromBungie } from "~/lib/destiny/bungieAbsence"
+import { prisma } from "~/lib/server/prisma"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
+import { ProfileDirectoryFactory } from "~/lib/server/profiles/ProfileDirectoryFactory"
 
 import { reactRequestDedupe } from "~/lib/react-cache"
-import { saferFetch } from "~/lib/server/saferFetch"
+import { pageReadFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
 
-const cachedProfileByVanity = unstable_cache(
-    (vanity: string) => trpcServer.profile.getUnique.query({ vanity }),
-    ["profile-by-vanity"],
-    {
-        revalidate: 600,
-        tags: ["vanity"]
-    }
-)
+const directory = () => ProfileDirectoryFactory.create(prisma)
 
-const cachedProfileByDestinyMembershipId = unstable_cache(
-    (destinyMembershipId: string) => trpcServer.profile.getUnique.query({ destinyMembershipId }),
-    ["profile-by-destinymembershipid"],
-    {
-        revalidate: 600,
-        tags: ["vanity"]
-    }
-)
+const cachedProfileByVanity = (vanity: string) =>
+    unstable_cache(
+        () => directory().findStored({ vanity: vanity.toLowerCase() }),
+        ["profile-by-vanity", vanity],
+        { revalidate: 600, tags: [ProfileCache.vanityTag(vanity)] }
+    )()
 
-// A failed lookup must reject inside unstable_cache so it is not cached; it degrades to null outside.
+const cachedProfileByDestinyMembershipId = (destinyMembershipId: string) =>
+    unstable_cache(
+        () => directory().findStored({ destinyMembershipId }),
+        ["profile-by-destinymembershipid", destinyMembershipId],
+        { revalidate: 600, tags: [ProfileCache.idTag(destinyMembershipId)] }
+    )()
+
+// A failed lookup must reject inside unstable_cache so it is not cached. By vanity it stays rejected, because
+// null means no such player and becomes a 404. By id the app profile is optional, so it degrades to null.
 export const getUniqueProfileByVanity = reactRequestDedupe((vanity: string) =>
-    cachedProfileByVanity(vanity).catch(err => {
-        console.error(err)
-        return null
-    })
+    cachedProfileByVanity(vanity).then(stored => stored && directory().withEarnedBorder(stored))
 )
 
 export const getUniqueProfileByDestinyMembershipId = reactRequestDedupe(
     (destinyMembershipId: string) =>
-        cachedProfileByDestinyMembershipId(destinyMembershipId).catch(err => {
-            console.error(err)
-            return null
-        })
+        cachedProfileByDestinyMembershipId(destinyMembershipId)
+            .then(stored => stored && directory().withEarnedBorder(stored))
+            .catch(err => {
+                console.error(err)
+                return null
+            })
 )
 
 // Get a player's profile from the RaidHub API
-export const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
+const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
     (membershipId: string, bearerToken: string) =>
         getRaidHubApi(
             "/player/{membershipId}/profile",
@@ -59,13 +60,13 @@ export const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
                 },
                 cache: "no-store"
             },
-            saferFetch
+            pageReadFetch
         )
             .then(res => res.response)
             .catch(() => null)
 )
 
-export const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: string) =>
+const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: string) =>
     getRaidHubApi(
         "/player/{membershipId}/profile",
         {
@@ -75,11 +76,22 @@ export const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: st
         {
             cache: "no-store"
         },
-        saferFetch
+        pageReadFetch
     )
         .then(res => res.response)
         .catch(() => null)
 )
+
+/** The profile as the viewer may see it: authenticated when they are signed in, public otherwise. */
+export const prefetchRaidHubPlayerProfileForViewer = async (
+    membershipId: string,
+    session: Promise<Session | null>
+) => {
+    const token = (await session)?.raidHubAccessToken?.value
+    return token
+        ? prefetchRaidHubPlayerProfileAuthenticated(membershipId, token)
+        : prefetchRaidHubPlayerProfile(membershipId)
+}
 
 // Get a player's basic info from the RaidHub API (fast)
 export const prefetchRaidHubPlayerBasic = reactRequestDedupe(async (membershipId: string) =>
@@ -94,7 +106,7 @@ export const prefetchRaidHubPlayerBasic = reactRequestDedupe(async (membershipId
                 revalidate: 6 * 3600
             }
         },
-        saferFetch
+        pageReadFetch
     )
         .then(res => res.response)
         .catch(() => null)
@@ -104,6 +116,7 @@ const bungieClient = new ServerBungieClient({
     timeout: 5000
 })
 
+/** null means Bungie says there is no such account. Every other failure throws. */
 export const prefetchDestinyLinkedProfiles = reactRequestDedupe((membershipId: string) =>
     getLinkedProfiles(bungieClient, {
         membershipType: -1,
@@ -111,19 +124,8 @@ export const prefetchDestinyLinkedProfiles = reactRequestDedupe((membershipId: s
         getAllMemberships: true
     })
         .then(res => res.Response)
-        .catch(e => {
-            if (e instanceof BungiePlatformError) {
-                return null
-            }
-
-            if (e instanceof DOMException && e.name === "AbortError") {
-                return null
-            }
-
-            if (e instanceof Error && (e.name === "AbortError" || e.message.includes("aborted"))) {
-                return null
-            }
-
-            throw e
+        .catch((error: unknown) => {
+            if (isMissingFromBungie(error)) return null
+            throw error
         })
 )

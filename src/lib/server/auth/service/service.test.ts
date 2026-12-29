@@ -79,11 +79,21 @@ describe("ReturnTarget", () => {
         expect(ReturnTarget.resolve("//evil.example/steal", origin)).toBe("/")
         expect(ReturnTarget.resolve(null, origin)).toBe("/")
     })
+
+    // The result is resolved against the origin again, where a leading // names another host.
+    test.each([
+        "/.//evil.example",
+        "/..//evil.example",
+        "https://raidhub.io//evil.example",
+        "/.\\\\evil.example"
+    ])("does not return a protocol-relative path for %p", candidate => {
+        expect(ReturnTarget.resolve(candidate, origin)).toBe("/")
+    })
 })
 
 describe("AuthServiceClient", () => {
-    // Without raidhub:admin in the request an admin's token is read-only and every /admin call returns 403.
-    test("the authorization URL asks for the admin scope along with read and player", async () => {
+    // A scope missing here means 403: raidhub:keys for the developer key page, raidhub:admin for every /admin call.
+    test("the authorization URL asks for every scope the site needs", async () => {
         const config = AuthServiceConfig.fromEnv({
             NODE_ENV: "test",
             AUTH_ISSUER: "https://auth.raidhub.io",
@@ -100,7 +110,70 @@ describe("AuthServiceClient", () => {
         const url = await client.authorizationUrl({ state: "s", codeChallenge: "c" })
 
         expect(new URL(url).searchParams.get("scope")).toBe(
-            "raidhub:read raidhub:player raidhub:admin"
+            "raidhub:read raidhub:player raidhub:keys raidhub:admin"
         )
+    })
+
+    const refreshAnswering = (status: number) => {
+        const config = AuthServiceConfig.fromEnv({
+            NODE_ENV: "test",
+            AUTH_ISSUER: "https://auth.raidhub.io",
+            AUTH_CLIENT_ID: "rhc_site",
+            AUTH_REDIRECT_URI: "https://raidhub.io/api/auth/new/callback",
+            AUTH_SECRET: "secret"
+        })
+        const fetchFn = async (input: string | URL | Request) =>
+            new Request(input).url.endsWith("/token")
+                ? new Response(null, { status })
+                : Response.json({
+                      authorization_endpoint: "https://auth.raidhub.io/authorize",
+                      token_endpoint: "https://auth.raidhub.io/token"
+                  })
+        return new AuthServiceClient(config, fetchFn as typeof fetch).refresh("r")
+    }
+
+    // All website users share the server's IPs, so reading a throttled refresh as rejected signs them out together.
+    test.each([408, 429, 503])("treats a %i refresh as temporary", async status => {
+        expect(await refreshAnswering(status)).toEqual({ ok: false, reason: "unavailable" })
+    })
+
+    // A revoked or reused refresh token must end the session.
+    test.each([400, 401])("treats a %i refresh as rejected", async status => {
+        expect(await refreshAnswering(status)).toEqual({ ok: false, reason: "rejected" })
+    })
+})
+
+describe("AuthServiceClient sign-out and removal", () => {
+    const config = () =>
+        AuthServiceConfig.fromEnv({
+            NODE_ENV: "test",
+            AUTH_ISSUER: "https://auth.raidhub.io",
+            AUTH_CLIENT_ID: "rhc_site",
+            AUTH_REDIRECT_URI: "https://raidhub.io/api/auth/new/callback",
+            AUTH_SECRET: "secret"
+        })
+
+    test("removal is not reported done when the auth service refuses, so the account is not deleted with access left behind", async () => {
+        const client = new AuthServiceClient(
+            config(),
+            async () => new Response(null, { status: 400 })
+        )
+
+        expect(await client.disconnect("t")).toBe(false)
+    })
+
+    test("removal is not reported done when the auth service cannot be reached", async () => {
+        const client = new AuthServiceClient(config(), async () => {
+            throw new Error("offline")
+        })
+
+        expect(await client.disconnect("t")).toBe(false)
+    })
+
+    test("the logout link names this client, so the auth service will return the browser to the site", () => {
+        const url = new AuthServiceClient(config()).logoutUrl(new URL("https://raidhub.io/"))
+
+        expect(url.searchParams.get("client_id")).toBe("rhc_site")
+        expect(url.searchParams.get("return_to")).toBe("https://raidhub.io/")
     })
 })

@@ -1,3 +1,5 @@
+import { type Translator } from "~/lib/i18n/translator"
+import type messages from "~/messages/en/recently-visited.json"
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
 export type VisitedKind = "player" | "activity" | "clan" | "multi" | "board" | "stats"
@@ -10,21 +12,15 @@ export type ResolvedClanBanner = Record<
 export type VisitedVisual =
     | { type: "icon"; url: string }
     | { type: "clanBanner"; banner: ResolvedClanBanner }
+    | { type: "activity"; completed: boolean; playerCount: number; dateCompleted: string }
+
+export type ActivityVisual = Extract<VisitedVisual, { type: "activity" }>
 
 export type VisitedPage = {
     path: string
     title: string
     kind: VisitedKind
     visitedAt: string
-}
-
-export const RECENTLY_VISITED_LABELS: Record<VisitedKind, string> = {
-    player: "Player",
-    activity: "Activity",
-    clan: "Clan",
-    multi: "Multi-activity report",
-    board: "Leaderboard",
-    stats: "Stats"
 }
 
 const STORAGE_KEY = "recentlyVisitedV1"
@@ -53,6 +49,20 @@ export class RecentlyVisited {
         let title = isBoard ? page.title.replace(/\s+Leaderboards?$/, "") : page.title
         title = title.replace(/\s+\d{9,}$/, "").replace(/^Pantheon: [^:]+: /, "")
         return page.path.startsWith("/leaderboards/individual/global/") ? `Global ${title}` : title
+    }
+
+    static activityDetail(
+        visual: ActivityVisual,
+        locale: string,
+        t: Translator<typeof messages>["text"]
+    ): string {
+        const players = t("players", { count: visual.playerCount })
+        const date = new Date(visual.dateCompleted).toLocaleDateString(locale, {
+            dateStyle: "medium"
+        })
+        return [t(visual.completed ? "activityCleared" : "activityAttempt"), players, date].join(
+            " · "
+        )
     }
 
     static merge(previous: readonly VisitedPage[], visit: VisitedPage): VisitedPage[] {

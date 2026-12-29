@@ -2,12 +2,13 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { Buckets } from "~/components/home/HomeBuckets"
 import { HomeLogo } from "~/components/home/HomeLogo"
 import { HomeQuickLinks } from "~/components/home/HomeQuickLinks"
+import { HomeRaidsHeading } from "~/components/home/HomeRaidsHeading"
 import { HomeRecentlyVisited } from "~/components/home/HomeRecentlyVisited"
 import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 
-export const revalidate = 180 // static revalidation (5 minutes in seconds)
+export const revalidate = 86400
 
 export async function generateMetadata() {
     const manifest = await prefetchManifest()
@@ -33,11 +34,7 @@ export default async function Page() {
             </div>
             <HomeQuickLinks />
             <section aria-labelledby="home-raids" className="border-line border-t pt-5">
-                <h2
-                    id="home-raids"
-                    className="text-subtle mb-4 text-xs font-semibold tracking-wider uppercase">
-                    Raids
-                </h2>
+                <HomeRaidsHeading />
                 <Buckets />
             </section>
         </PageWrapper>

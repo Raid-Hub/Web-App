@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ProfileDirectory } from "~/lib/server/profiles/ProfileDirectory"
+import { ProfileDirectoryFactory } from "~/lib/server/profiles/ProfileDirectoryFactory"
 import { publicProcedure } from "../.."
 
 export const getProfile = publicProcedure
@@ -13,4 +13,4 @@ export const getProfile = publicProcedure
             })
         ])
     )
-    .query(({ input, ctx }) => new ProfileDirectory(ctx.prisma).findUnique(input))
+    .query(({ input, ctx }) => ProfileDirectoryFactory.create(ctx.prisma).findUnique(input))

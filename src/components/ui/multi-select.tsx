@@ -31,6 +31,8 @@ interface MultiSelectProps<F extends FieldValues, K extends FieldPathsForArray<F
     description?: string
     showSelectAllButton?: boolean
     showUnselectAllButton?: boolean
+    selectAllLabel?: string
+    unselectAllLabel?: string
 }
 
 function MultiSelect<F extends FieldValues, K extends FieldPathsForArray<F>>({
@@ -40,7 +42,9 @@ function MultiSelect<F extends FieldValues, K extends FieldPathsForArray<F>>({
     label,
     description,
     showSelectAllButton = false,
-    showUnselectAllButton = false
+    showUnselectAllButton = false,
+    selectAllLabel = "Select All",
+    unselectAllLabel = "Unselect All"
 }: MultiSelectProps<F, K>) {
     return (
         <FormField
@@ -97,7 +101,7 @@ function MultiSelect<F extends FieldValues, K extends FieldPathsForArray<F>>({
                                         const newValue = options.map(o => o.id)
                                         field.onChange(newValue)
                                     }}>
-                                    Select All
+                                    {selectAllLabel}
                                 </Button>
                             </FormLabel>
                         )}
@@ -111,7 +115,7 @@ function MultiSelect<F extends FieldValues, K extends FieldPathsForArray<F>>({
                                     onClick={() => {
                                         field.onChange([])
                                     }}>
-                                    Unselect All
+                                    {unselectAllLabel}
                                 </Button>
                             </FormLabel>
                         )}

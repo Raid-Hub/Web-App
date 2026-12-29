@@ -9,12 +9,14 @@ import {
     ChevronsUpDown,
     RefreshCw
 } from "lucide-react"
-import Link from "next/link"
 import { useCallback, useState } from "react"
+import Link from "~/components/Link"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import clans from "~/messages/en/clans.json"
 import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
 import { Alert } from "~/shad/alert"
@@ -22,6 +24,7 @@ import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
+import { ClanSearch } from "./ClanSearch"
 
 type THParams = {
     title: string
@@ -32,15 +35,15 @@ type THParams = {
 
 const ROWS_PER_PAGE = 50
 
-const headerProps = {
-    label: "Clans",
-    title: "Clan Leaderboards",
-    description:
-        "Clan leaderboards refresh once per week prior to reset on Monday. Clans with at least one player in the top 1000 of an individual leaderboard are included in the clan leaderboard."
-}
-
 export const ClanLeaderboards = () => {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
+    const { t } = useTranslations("clans", clans)
+    const headerProps = {
+        label: t("label"),
+        title: t("title"),
+        description: t("description")
+    }
 
     const [page, setPage] = useState(1)
     const isFirstPage = page === 1
@@ -54,15 +57,19 @@ export const ClanLeaderboards = () => {
     })
     const queryClient = useQueryClient()
 
+    const [found, setFound] = useState<{ groupId: string } | null>(null)
+    // A new ref for each find, so finding the same clan again scrolls back to it
+    const scrollToFound = useCallback(
+        (row: HTMLTableRowElement | null) => {
+            if (found) row?.scrollIntoView({ behavior: "smooth", block: "center" })
+        },
+        [found]
+    )
+
     const registerHeading = useCallback(
-        (columnName: ClanStatsColumns, title?: string): THParams => ({
+        (columnName: ClanStatsColumns, title: string): THParams => ({
             isActive: (sortColumn ?? "weighted_contest_score") === columnName,
-            title:
-                title ??
-                columnName
-                    .split("_")
-                    .map(s => s.charAt(0).toUpperCase() + s.substring(1))
-                    .join(" "),
+            title,
             setSortColumn: () => setSortColumn(old => (columnName !== old ? columnName : undefined))
         }),
         [sortColumn]
@@ -72,7 +79,7 @@ export const ClanLeaderboards = () => {
         return (
             <>
                 <PageHeader {...headerProps} />
-                <Alert variant="error">Something went wrong. {error.message}</Alert>
+                <Alert variant="error">{t("error", { message: error.message })}</Alert>
             </>
         )
     }
@@ -86,7 +93,7 @@ export const ClanLeaderboards = () => {
                         <Button
                             variant="ghost"
                             size="icon"
-                            aria-label="Refresh"
+                            aria-label={t("controls.refresh")}
                             onClick={() =>
                                 queryClient.refetchQueries([
                                     "raidhub",
@@ -101,7 +108,7 @@ export const ClanLeaderboards = () => {
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="First page"
+                            aria-label={t("controls.firstPage")}
                             disabled={isFirstPage}
                             onClick={() => setPage(1)}>
                             <ChevronsLeft />
@@ -109,7 +116,7 @@ export const ClanLeaderboards = () => {
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="Previous page"
+                            aria-label={t("controls.previousPage")}
                             disabled={!canGoBack}
                             onClick={() => setPage(page => Math.max(1, page - 1))}>
                             <ChevronLeft />
@@ -117,12 +124,30 @@ export const ClanLeaderboards = () => {
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="Next page"
+                            aria-label={t("controls.nextPage")}
                             onClick={() => setPage(page => page + 1)}>
                             <ChevronRight />
                         </Button>
                     </div>
                 }
+            />
+            <ClanSearch
+                column={sortColumn ?? "weighted_contest_score"}
+                count={ROWS_PER_PAGE}
+                onFound={(groupId, foundPage, entries) => {
+                    queryClient.setQueryData(
+                        [
+                            "raidhub",
+                            "leaderboard",
+                            "clan",
+                            sortColumn ?? "weighted_contest_score",
+                            foundPage
+                        ],
+                        entries
+                    )
+                    setPage(foundPage)
+                    setFound({ groupId })
+                }}
             />
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
@@ -131,32 +156,46 @@ export const ClanLeaderboards = () => {
                             #
                         </TableHead>
                         <TableHead className="max-lg:bg-background left-10 z-10 max-lg:sticky">
-                            Clan
+                            {t("column.clan")}
                         </TableHead>
                         <TH
                             width="w-28"
                             {...registerHeading(
                                 "weighted_contest_score",
-                                "Weighted World First Score"
+                                t("column.weightedContestScore")
                             )}
                         />
                         <TH
                             width="w-28"
-                            {...registerHeading("total_contest_score", "Total World First Score")}
+                            {...registerHeading(
+                                "total_contest_score",
+                                t("column.totalContestScore")
+                            )}
                         />
-                        <TH {...registerHeading("fresh_clears", "Full Clears")} />
-                        <TH {...registerHeading("average_fresh_clears", "Avg Full Clears")} />
-                        <TH {...registerHeading("clears")} />
-                        <TH {...registerHeading("average_clears", "Avg Clears")} />
-                        <TH {...registerHeading("sherpas")} />
-                        <TH {...registerHeading("average_sherpas", "Avg Sherpas")} />
+                        <TH {...registerHeading("fresh_clears", t("column.freshClears"))} />
+                        <TH
+                            {...registerHeading(
+                                "average_fresh_clears",
+                                t("column.averageFreshClears")
+                            )}
+                        />
+                        <TH {...registerHeading("clears", t("column.clears"))} />
+                        <TH {...registerHeading("average_clears", t("column.averageClears"))} />
+                        <TH {...registerHeading("sherpas", t("column.sherpas"))} />
+                        <TH {...registerHeading("average_sherpas", t("column.averageSherpas"))} />
                         <TH
                             width="w-28"
-                            {...registerHeading("time_played_seconds", "In Raid Time")}
+                            {...registerHeading(
+                                "time_played_seconds",
+                                t("column.timePlayedSeconds")
+                            )}
                         />
                         <TH
                             width="w-28"
-                            {...registerHeading("average_time_played_seconds", "Avg In Raid Time")}
+                            {...registerHeading(
+                                "average_time_played_seconds",
+                                t("column.averageTimePlayedSeconds")
+                            )}
                         />
                     </TableRow>
                 </TableHeader>
@@ -164,18 +203,28 @@ export const ClanLeaderboards = () => {
                     {!isLoading && !isFetching
                         ? data.map((entry, idx) => {
                               const rank = (page - 1) * ROWS_PER_PAGE + idx + 1
+                              const isFound = found?.groupId === entry.clan.groupId
                               return (
-                                  <TableRow key={entry.clan.groupId}>
+                                  <TableRow
+                                      key={entry.clan.groupId}
+                                      ref={isFound ? scrollToFound : undefined}
+                                      aria-current={isFound || undefined}
+                                      className={cn(isFound && "bg-muted")}>
                                       <TableCell
                                           className={cn(
                                               "max-lg:bg-background left-0 z-10 py-2 tabular-nums max-lg:sticky",
+                                              isFound && "max-lg:bg-muted",
                                               rank <= 3
                                                   ? "text-raidhub font-semibold"
                                                   : "text-subtle"
                                           )}>
                                           {rank}
                                       </TableCell>
-                                      <TableCell className="max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky">
+                                      <TableCell
+                                          className={cn(
+                                              "max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky",
+                                              isFound && "max-lg:bg-muted"
+                                          )}>
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
                                               className="text-inherit">
@@ -219,10 +268,14 @@ export const ClanLeaderboards = () => {
                                           {formattedNumber(entry.averageSherpas, locale, 0)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.timePlayedSeconds, 3)}
+                                          {secondsToYDHMS(entry.timePlayedSeconds, 3, formatLocale)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.averageTimePlayedSeconds, 3)}
+                                          {secondsToYDHMS(
+                                              entry.averageTimePlayedSeconds,
+                                              3,
+                                              formatLocale
+                                          )}
                                       </TableCell>
                                   </TableRow>
                               )

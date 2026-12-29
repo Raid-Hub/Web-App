@@ -4,7 +4,7 @@ import { type BungieMembershipType } from "bungie-net-core/models"
 import { type DestinyProfileResponse } from "bungie-net-core/models/Destiny/Responses/DestinyProfileResponse"
 import { useBungieClient } from "~/components/providers/session/BungieClientProvider"
 
-type UseLiveProfileQueryData = DestinyProfileResponse<[204, 205, 305]>
+type UseLiveProfileQueryData = DestinyProfileResponse<[204]>
 
 const getUseProfileQueryKey = (destinyMembershipId: string, membershipType: BungieMembershipType) =>
     ["bungie", "profile", "live data", destinyMembershipId, membershipType] as const
@@ -33,9 +33,7 @@ export const useProfileLiveData = <T = UseLiveProfileQueryData>(
             getProfile(bungieClient, {
                 destinyMembershipId: queryKey[3],
                 membershipType: queryKey[4],
-                components: [
-                    204 /*CharacterActivities*/, 205 /*CharacterEquipment*/, 305 /*ItemSockets*/
-                ]
+                components: [204 /*CharacterActivities*/]
             }).then(res => res.Response),
         ...opts,
         enabled: isClient && (opts?.enabled ?? true)

@@ -3,8 +3,9 @@
 import { Collection } from "@discordjs/collection"
 import { ClientStateManager } from "~/hooks/pgcr/ClientStateManager"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
-import { generateSortScore } from "~/lib/pgcr/riis"
+import { getMvpId, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
+import { Card } from "~/shad/card"
 import { PGCRHeader } from "./pgcr-header"
 import { PGCRMultiTimeline } from "./pgcr-multi-timeline"
 import { PGCRPlayers } from "./pgcr-players"
@@ -24,54 +25,22 @@ export default function PGCR({
     multiTimeline,
     allowsReporting = true
 }: PGCRProps) {
+    const players = teamPlayers(data.players)
+    const ranked = rankPlayers(players, sortScoreOptions)
     const sortScores = new Collection(
-        data.players.map(p => [
-            p.playerInfo.membershipId,
-            {
-                completed: p.completed,
-                score: generateSortScore(p, sortScoreOptions)
-            }
+        ranked.map(({ player, score }) => [
+            player.playerInfo.membershipId,
+            { completed: player.completed, score }
         ])
-    ).toSorted((a, b) => {
-        if (a.completed === b.completed) {
-            return b.score - a.score
-        } else {
-            return a.completed ? -1 : 1
-        }
-    })
+    )
 
     const playerMergedStats = new Collection(
-        data.players.map(
-            player =>
-                [
-                    player.playerInfo.membershipId,
-                    player.characters.reduce(
-                        (acc, character) => ({
-                            kills: acc.kills + character.kills,
-                            deaths: acc.deaths + character.deaths,
-                            assists: acc.assists + character.assists,
-                            precisionKills: acc.precisionKills + character.precisionKills,
-                            superKills: acc.superKills + character.superKills,
-                            meleeKills: acc.meleeKills + character.meleeKills,
-                            grenadeKills: acc.grenadeKills + character.grenadeKills,
-                            timePlayedSeconds: acc.timePlayedSeconds + character.timePlayedSeconds
-                        }),
-                        {
-                            kills: 0,
-                            deaths: 0,
-                            assists: 0,
-                            precisionKills: 0,
-                            superKills: 0,
-                            meleeKills: 0,
-                            grenadeKills: 0,
-                            timePlayedSeconds: 0
-                        }
-                    )
-                ] as const
+        players.map(
+            player => [player.playerInfo.membershipId, mergeCharacterStats(player)] as const
         )
     )
 
-    const mvp = data.completed && data.playerCount > 2 ? sortScores.firstKey()! : null
+    const mvp = getMvpId(data, ranked)
 
     return (
         <ClientStateManager
@@ -80,7 +49,7 @@ export default function PGCR({
             scores={Array.from(sortScores.entries())}
             playerStatsMerged={Array.from(playerMergedStats.entries())}
             allowsReporting={allowsReporting}>
-            <div className="space-y-8">
+            <Card variant="ledger" className="mx-auto w-full max-w-274 gap-0">
                 <PGCRHeader />
 
                 {multiTimeline && multiTimeline.length > 1 && (
@@ -93,7 +62,7 @@ export default function PGCR({
                     sortScores={sortScores}
                     mvp={mvp}
                 />
-            </div>
+            </Card>
 
             <PlayerDetailsPanelWrapper />
         </ClientStateManager>

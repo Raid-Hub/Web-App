@@ -8,10 +8,12 @@ import { StatBox } from "~/app/clan/StatBox"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { ClanVisitedRecorder } from "~/components/clan/ClanVisitedRecorder"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { urlHighlight } from "~/lib/presentation/urlHighlight"
+import clanMessages from "~/messages/en/clan.json"
 import { useClan, useMembersOfGroup } from "~/services/bungie/hooks"
 import { type RaidHubClanMemberStats, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanStats } from "~/services/raidhub/useClanStats"
@@ -23,7 +25,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
  * @deprecated
  */
 export function ClanComponent(props: { groupId: string; clan: GroupResponse | null }) {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
+    const { t } = useTranslations("clan", clanMessages)
     const {
         data: clan,
         isLoading,
@@ -127,7 +131,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
         <div>
             <ClanVisitedRecorder banner={clan.detail.clanInfo.clanBannerData} />
             <PageHeader
-                label="Clan"
+                label={t("label")}
                 title={
                     <>
                         {clanName}{" "}
@@ -149,7 +153,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                         {aggStats && (
                             <>
                                 <StatBox
-                                    label="WFR Score"
+                                    label={t("stat.wfrScore")}
                                     primaryValue={formattedNumber(
                                         aggStats.weightedContestScore,
                                         locale,
@@ -160,68 +164,75 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                         locale,
                                         3
                                     )}
-                                    aggLabel="Total"
+                                    aggLabel={t("stat.total")}
                                     rank={aggRanks?.weightedContestScoreRank}
                                 />
                                 <StatBox
-                                    label="Full Clears"
+                                    label={t("stat.fullClears")}
                                     primaryValue={formattedNumber(aggStats.freshClears, locale, 0)}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageFreshClears,
                                         locale,
                                         0
                                     )}
-                                    aggLabel="Avg"
+                                    aggLabel={t("stat.average")}
                                     rank={aggRanks?.freshClearsRank}
                                 />
                                 <StatBox
-                                    label="Clears"
+                                    label={t("stat.clears")}
                                     primaryValue={formattedNumber(aggStats.clears, locale, 0)}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageClears,
                                         locale,
                                         0
                                     )}
-                                    aggLabel="Avg"
+                                    aggLabel={t("stat.average")}
                                     rank={aggRanks?.clearsRank}
                                 />
                                 <StatBox
-                                    label="Sherpas"
+                                    label={t("stat.sherpas")}
                                     primaryValue={formattedNumber(aggStats.sherpas, locale, 0)}
                                     secondaryValue={formattedNumber(
                                         aggStats.averageSherpas,
                                         locale,
                                         0
                                     )}
-                                    aggLabel="Avg"
+                                    aggLabel={t("stat.average")}
                                     rank={aggRanks?.sherpasRank}
                                 />
                                 <StatBox
-                                    label="Time in Raids"
-                                    primaryValue={secondsToYDHMS(aggStats.timePlayedSeconds, 3)}
+                                    label={t("stat.timeInRaids")}
+                                    primaryValue={secondsToYDHMS(
+                                        aggStats.timePlayedSeconds,
+                                        3,
+                                        formatLocale
+                                    )}
                                     secondaryValue={secondsToYDHMS(
                                         aggStats.averageTimePlayedSeconds,
-                                        2
+                                        2,
+                                        formatLocale
                                     )}
-                                    aggLabel="Avg"
+                                    aggLabel={t("stat.average")}
                                     rank={aggRanks?.timePlayedSecondsRank}
                                 />
                             </>
                         )}
                         <StatBox
-                            label="Founded"
+                            label={t("stat.founded")}
                             primaryValue={new Date(clan.detail.creationDate).toLocaleDateString(
                                 locale
                             )}
-                            secondaryValue={`${Math.floor(
-                                (Date.now() - new Date(clan.detail.creationDate).getTime()) /
-                                    86400000
-                            )} days`}
-                            aggLabel="Age"
+                            secondaryValue={t("stat.ageDays", {
+                                count: Math.floor(
+                                    (Date.now() - new Date(clan.detail.creationDate).getTime()) /
+                                        86400000
+                                )
+                            })}
+                            aggLabel={t("stat.age")}
                         />
                         {clanLevelProgression && (
                             <StatBox
-                                label="Clan Level"
+                                label={t("stat.level")}
                                 primaryValue={formattedNumber(
                                     clanLevelProgression.level,
                                     locale,
@@ -239,8 +250,8 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                 }
                                 aggLabel={
                                     clanLevelProgression.level === clanLevelProgression.levelCap
-                                        ? "Max"
-                                        : "To next"
+                                        ? t("stat.maxLevel")
+                                        : t("stat.toNextLevel")
                                 }
                             />
                         )}
@@ -255,17 +266,18 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                 <section className="mt-6">
                     <div className="border-line mb-4 flex flex-wrap items-center justify-between gap-4 border-y py-2">
                         <h2 key={"title"} className="text-lg font-semibold">
-                            Members (
-                            {isLoadingClanMembers || clanBannerMembersError
-                                ? "?"
-                                : allClanMembers.length}{" "}
-                            / 100)
+                            {t("members.title", {
+                                count:
+                                    isLoadingClanMembers || clanBannerMembersError
+                                        ? "?"
+                                        : allClanMembers.length
+                            })}
                         </h2>
                         <div className="flex items-center gap-3">
                             <label
                                 htmlFor="clan-member-sort"
                                 className="text-subtle text-xs font-semibold tracking-wider uppercase">
-                                Sort by
+                                {t("members.sortBy")}
                             </label>
                             <Select
                                 value={sortKey}
@@ -276,14 +288,18 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="lastSeen">Last Seen</SelectItem>
-                                    <SelectItem value="joinDate">Join Date</SelectItem>
-                                    <SelectItem value="contestScore">WFR Score</SelectItem>
-                                    <SelectItem value="freshClears">Full Clears</SelectItem>
-                                    <SelectItem value="clears">Clears</SelectItem>
-                                    <SelectItem value="sherpas">Sherpas</SelectItem>
+                                    <SelectItem value="lastSeen">{t("sort.lastSeen")}</SelectItem>
+                                    <SelectItem value="joinDate">{t("sort.joinDate")}</SelectItem>
+                                    <SelectItem value="contestScore">
+                                        {t("sort.contestScore")}
+                                    </SelectItem>
+                                    <SelectItem value="freshClears">
+                                        {t("sort.freshClears")}
+                                    </SelectItem>
+                                    <SelectItem value="clears">{t("sort.clears")}</SelectItem>
+                                    <SelectItem value="sherpas">{t("sort.sherpas")}</SelectItem>
                                     <SelectItem value="totalTimePlayedSeconds">
-                                        In Raid Time
+                                        {t("sort.totalTimePlayedSeconds")}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>

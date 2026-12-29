@@ -3,8 +3,10 @@ import { Check, Flag, Shield, ShieldCheck, Trash, TriangleAlert, X } from "lucid
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { getBungieDisplayName } from "~/lib/destiny"
 import { trpc } from "~/lib/trpc"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubBlacklist } from "~/services/raidhub/useRaidHubBlacklist"
 import { Button } from "~/shad/button"
@@ -29,40 +31,41 @@ export function ActionsTab({
     report: PGCRReportDetails
     standing: RaidHubInstanceStandingResponse
 }) {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [isCurrentlyBlacklisted, setIsCurrentlyBlacklisted] = useState(!!standing.blacklist)
 
     const trpcUtils = trpc.useUtils()
     const closeMutation = trpc.admin.reporting.close.useMutation({
         onSuccess: () => {
-            toast.success("Report closed successfully")
+            toast.success(t("toastClosed"))
             void trpcUtils.admin.reporting.details.invalidate({ reportId: report.reportId })
             void trpcUtils.admin.reporting.recent.invalidate()
         },
         onError: err => {
-            toast.error("Failed to close the report", {
+            toast.error(t("toastCloseFailed"), {
                 description: err.message
             })
         }
     })
     const closeManyMutation = trpc.admin.reporting.closeMany.useMutation({
         onSuccess: () => {
-            toast.success("Reports closed successfully")
+            toast.success(t("toastClosedMany"))
             void trpcUtils.admin.reporting.details.invalidate({ reportId: report.reportId })
             void trpcUtils.admin.reporting.recent.invalidate()
         },
         onError: err => {
-            toast.error("Failed to close the reports", {
+            toast.error(t("toastCloseManyFailed"), {
                 description: err.message
             })
         }
     })
     const deleteMutation = trpc.admin.reporting.delete.useMutation({
         onSuccess: () => {
-            toast.success("Report deleted successfully")
+            toast.success(t("toastDeleted"))
         },
         onError: err => {
-            toast.error("Failed to delete report", {
+            toast.error(t("toastDeleteFailed"), {
                 description: err.message
             })
             void trpcUtils.admin.reporting.details.invalidate({ reportId: report.reportId })
@@ -76,7 +79,9 @@ export function ActionsTab({
             setIsCurrentlyBlacklisted(isBlacklisted)
             setIsDialogOpen(false)
             toast.success(
-                `Successfully ${isBlacklisted ? "blacklisted" : "unblacklisted"} instance ${standing.instanceDetails.instanceId}`
+                t(isBlacklisted ? "toastBlacklisted" : "toastUnblacklisted", {
+                    instanceId: standing.instanceDetails.instanceId
+                })
             )
             blacklistForm.reset()
             void queryClient.invalidateQueries({
@@ -85,7 +90,9 @@ export function ActionsTab({
         },
         onError: error => {
             toast.error(
-                `Failed to ${isCurrentlyBlacklisted ? "unblacklist" : "blacklist"} instance ${standing.instanceDetails.instanceId}`,
+                t(isCurrentlyBlacklisted ? "toastUnblacklistFailed" : "toastBlacklistFailed", {
+                    instanceId: standing.instanceDetails.instanceId
+                }),
                 {
                     description: error.message
                 }
@@ -131,15 +138,15 @@ export function ActionsTab({
         <div className="flex flex-wrap gap-4">
             <ReportPanelItemBox
                 className="min-w-56"
-                title="Instance Actions"
-                description="Change the standing of this instance">
+                title={t("instanceActionsTitle")}
+                description={t("instanceActionsDescription")}>
                 <div className="space-y-2">
                     <Button
                         onClick={() => setIsDialogOpen(true)}
                         variant="outline"
                         className="w-full justify-start">
                         <Shield className="size-4" />
-                        Blacklist Instance
+                        {t("blacklistInstance")}
                     </Button>
                     <Button
                         onClick={handleUnblacklist}
@@ -147,15 +154,15 @@ export function ActionsTab({
                         variant="outline"
                         className="w-full justify-start">
                         <ShieldCheck className="size-4" />
-                        Clear Instance
+                        {t("clearInstance")}
                     </Button>
                 </div>
             </ReportPanelItemBox>
 
             <ReportPanelItemBox
                 className="min-w-56"
-                title="Update Report Status"
-                description="Change the current status of this report">
+                title={t("updateStatusTitle")}
+                description={t("updateStatusDescription")}>
                 <div className="flex flex-col gap-2">
                     <Button
                         disabled={report.status === "ACCEPTED"}
@@ -164,7 +171,7 @@ export function ActionsTab({
                             closeMutation.mutate({ reportId: report.reportId, status: "ACCEPTED" })
                         }>
                         <Check className="size-4" />
-                        Accept Report
+                        {t("acceptReport")}
                     </Button>
                     <Button
                         variant="constructive"
@@ -175,7 +182,7 @@ export function ActionsTab({
                             })
                         }>
                         <Check className="size-4" />
-                        Accept All Similar Reports
+                        {t("acceptSimilar")}
                     </Button>
                     <Button
                         disabled={report.status === "REJECTED"}
@@ -184,14 +191,14 @@ export function ActionsTab({
                             closeMutation.mutate({ reportId: report.reportId, status: "REJECTED" })
                         }>
                         <X className="size-4" />
-                        Reject Report
+                        {t("rejectReport")}
                     </Button>
                     <Button
                         variant="destructive"
                         className="mt-4"
                         onClick={() => deleteMutation.mutate({ reportId: report.reportId })}>
                         <Trash className="size-4" />
-                        Delete Report
+                        {t("deleteReport")}
                     </Button>
                 </div>
             </ReportPanelItemBox>
@@ -201,10 +208,9 @@ export function ActionsTab({
                     <Form {...blacklistForm}>
                         <form onSubmit={handleConfirmBlacklist} className="space-y-4">
                             <DialogHeader>
-                                <DialogTitle>Blacklist Instance</DialogTitle>
+                                <DialogTitle>{t("blacklistInstance")}</DialogTitle>
                                 <DialogDescription>
-                                    Add this instance to the blacklist. This will prevent it from
-                                    appearing in leaderboards or tags on a user&apos;s profile.
+                                    {t("blacklistDialogDescription")}
                                 </DialogDescription>
                             </DialogHeader>
                             <FormField
@@ -214,12 +220,12 @@ export function ActionsTab({
                                     <Textarea
                                         {...field}
                                         className="text-sm"
-                                        placeholder="Enter reason for blacklisting this instance..."
+                                        placeholder={t("blacklistReasonPlaceholder")}
                                     />
                                 )}
                             />
                             <MultiSelect
-                                label="Players Involved"
+                                label={t("playersInvolved")}
                                 control={blacklistForm.control}
                                 options={standing.players.map(player => ({
                                     id: player.playerInfo.membershipId,
@@ -251,14 +257,14 @@ export function ActionsTab({
                                         setIsDialogOpen(false)
                                         blacklistForm.reset()
                                     }}>
-                                    Cancel
+                                    {t("cancel")}
                                 </Button>
                                 <Button
                                     type="submit"
                                     onClick={handleConfirmBlacklist}
                                     variant="destructive"
                                     disabled={blacklistInstanceMutation.isLoading || !isValid}>
-                                    Blacklist Instance
+                                    {t("blacklistInstance")}
                                 </Button>
                             </DialogFooter>
                         </form>

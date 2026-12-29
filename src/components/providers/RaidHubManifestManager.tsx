@@ -2,12 +2,16 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidNames } from "~/hooks/useRaidNames"
+import { ELEVATED_DIFFICULTIES, MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
 import {
     findPantheonVersionByPath as findPantheonVersionByPathInManifest,
     getActivePantheonIds,
     getPantheonCheckpointName,
     isPantheonVersionSunset as isPantheonVersionSunsetInManifest
 } from "~/lib/manifest/pantheon"
+import profileTags from "~/messages/en/profile-tags.json"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import type {
     ImageContentData,
@@ -26,6 +30,7 @@ type ManifestContextData = RaidHubManifestResponse & {
     elevatedDifficulties: readonly number[]
     milestoneHashes: Map<number, RaidHubActivityDefinition>
     getVersionString(versionId: number): string
+    hasVersion(versionId: number): boolean
     getActivityString(activityId: number): string
     getUrlPathForActivity(activityId: number): string | null
     getUrlPathForVersion(versionId: number): string | null
@@ -58,6 +63,19 @@ export function RaidHubManifestManager(props: {
         staleTime: 1000 * 3600 // 1 hour
     })
 
+    const raidNames = useRaidNames()
+    const { t: tagText } = useTranslations("profile-tags", profileTags)
+    const activityDefinitions = useMemo(
+        () =>
+            Object.fromEntries(
+                Object.entries(data.activityDefinitions).map(([id, definition]) => [
+                    id,
+                    { ...definition, name: raidNames.localize(definition.name) }
+                ])
+            ) as RaidHubManifestResponse["activityDefinitions"],
+        [data.activityDefinitions, raidNames]
+    )
+
     const value = useMemo((): ManifestContextData => {
         const activePantheonIds = getActivePantheonIds(data)
         const activePantheonVersions = data.pantheonVersionIds ?? []
@@ -66,26 +84,34 @@ export function RaidHubManifestManager(props: {
 
         return {
             ...data,
+            activityDefinitions,
             listedVerions: Object.keys(data.versionDefinitions).map(Number),
             activeRaids: data.listedRaidIds.filter(id => !data.sunsetRaidIds.includes(id)),
             activePantheonIds,
             pantheonVersions,
             activePantheonVersions,
             pantheonSunsetVersions,
-            elevatedDifficulties: [3, 4],
+            elevatedDifficulties: ELEVATED_DIFFICULTIES,
             milestoneHashes: new Map(
-                Object.entries(data.activityDefinitions)
+                Object.entries(activityDefinitions)
                     .filter(([, value]) => !!value.milestoneHash)
                     .map(([, value]) => [Number(value.milestoneHash!), value])
             ),
             getVersionString(versionId) {
-                return data.versionDefinitions[versionId]?.name ?? "Unknown"
+                const definition = data.versionDefinitions[versionId]
+                if (!definition) return tagText("unknown")
+                if (versionId === 1) return tagText("standard")
+                if (versionId === MASTER_VERSION_ID) return tagText("master")
+                return definition.name
+            },
+            hasVersion(versionId) {
+                return versionId in data.versionDefinitions
             },
             getActivityString(activityId) {
-                return data.activityDefinitions[activityId]?.name ?? "Unknown"
+                return activityDefinitions[activityId]?.name ?? tagText("unknown")
             },
             getUrlPathForActivity(activityId) {
-                return data.activityDefinitions[activityId]?.path ?? null
+                return activityDefinitions[activityId]?.path ?? null
             },
             getUrlPathForVersion(activityId) {
                 return data.versionDefinitions[activityId]?.path ?? null
@@ -101,7 +127,7 @@ export function RaidHubManifestManager(props: {
                 if (!obj) return null
 
                 return {
-                    activity: data.activityDefinitions[obj.activityId],
+                    activity: activityDefinitions[obj.activityId],
                     version: data.versionDefinitions[obj.versionId]
                 }
             },
@@ -114,7 +140,7 @@ export function RaidHubManifestManager(props: {
                 return findPantheonVersionByPathInManifest(data, versionPath)
             },
             getActivityDefinition(activityId) {
-                return data.activityDefinitions[activityId] ?? null
+                return activityDefinitions[activityId] ?? null
             },
             isChallengeMode(versionId) {
                 return data.versionDefinitions[versionId]?.isChallengeMode ?? false
@@ -141,7 +167,7 @@ export function RaidHubManifestManager(props: {
                 return variants ?? []
             }
         }
-    }, [data])
+    }, [data, activityDefinitions, tagText])
 
     return <ManifestContext.Provider value={value}>{props.children}</ManifestContext.Provider>
 }

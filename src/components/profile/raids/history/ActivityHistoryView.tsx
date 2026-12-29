@@ -3,9 +3,11 @@
 import { type Collection } from "@discordjs/collection"
 import { memo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivitySessions } from "~/hooks/useActivitySessions"
 import { parseLocalDateKey } from "~/lib/activity/sessions"
 import { formattedTimeSince, toCustomDateString } from "~/lib/presentation/dates"
+import profileHistory from "~/messages/en/profile-history.json"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
@@ -17,21 +19,24 @@ export const ActivityHistoryView = memo(
         visibleSessionCount,
         onLoadMore,
         isLoading,
-        profileMembershipIds
+        profileMembershipIds,
+        isFilteredOut
     }: {
         activities: Collection<string, RaidHubInstanceForPlayer>
         visibleSessionCount: number
         onLoadMore: () => void
         isLoading: boolean
         profileMembershipIds: readonly string[]
+        isFilteredOut: boolean
     }) => {
         const { dayGroups, hasMore } = useActivitySessions(activities, visibleSessionCount)
         const { locale } = useLocale()
+        const { t } = useTranslations("profile-history", profileHistory)
 
         if (activities.size === 0 && !isLoading) {
             return (
                 <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
-                    No activity history yet.
+                    {t(isFilteredOut ? "noMatches" : "empty")}
                 </div>
             )
         }
@@ -68,7 +73,7 @@ export const ActivityHistoryView = memo(
                             disabled={isLoading}
                             onClick={onLoadMore}
                             className="w-full sm:w-auto">
-                            Load more
+                            {t("loadMore")}
                         </Button>
                     )}
                 </div>

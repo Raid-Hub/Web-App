@@ -1,14 +1,17 @@
 import { WeaponIcon } from "~/components/WeaponIcon"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { formattedNumber } from "~/lib/presentation/formatting"
+import weaponMeta from "~/messages/en/analytics-weapon-meta.json"
 import { type RaidHubWeaponMetric } from "~/services/raidhub/types"
 import { TableCell, TableRow } from "~/shad/table"
 
 export const WeaponTableRow = ({ weapon, rank }: { weapon: RaidHubWeaponMetric; rank: number }) => {
     const { locale } = useLocale()
+    const { t } = useTranslations("analytics-weapon-meta", weaponMeta)
     const definition = useItemDefinition(weapon.hash)
-    const displayName = definition?.displayProperties.name ?? "Unknown"
+    const displayName = definition?.displayProperties.name ?? t("unknownWeapon")
     return (
         <TableRow>
             <TableCell className="h-12 py-1">{rank}</TableCell>

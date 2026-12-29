@@ -1,0 +1,8 @@
+{
+    "loading": "Loading Teammates... This might take a couple of seconds",
+    "error": "Error loading Teammates: {code}",
+    "player": "Player",
+    "clears": "Clears",
+    "instances": "Instances",
+    "duration": "Duration"
+}

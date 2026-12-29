@@ -1,8 +1,11 @@
 import { useMemo } from "react"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { compactTimeSince } from "~/lib/presentation/dates"
+import { useFormatLocale } from "~/components/providers/SiteLanguageProvider"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
+import { toShortDateString } from "~/lib/presentation/dates"
 import { secondsToHMS, wrapText } from "~/lib/presentation/formatting"
-import { DotBlacklisted, DotFail, DotFlawless, DotSuccess, DotTaxi } from "~/lib/profile/constants"
+import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { Tag } from "~/models/tag"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { FULL_HEIGHT } from "./DotGraph"
@@ -17,11 +20,10 @@ export type DotTooltipProps = {
 }
 
 const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
+    const formatLocale = useFormatLocale()
     const { getVersionString } = useRaidHubManifest()
-    const dateString = useMemo(
-        () => compactTimeSince(new Date(activity.dateCompleted)),
-        [activity.dateCompleted]
-    )
+    const { locale } = useLocale()
+    const tagLabels = useActivityTagLabels()
 
     const versionString = useMemo(
         () => wrapText(getVersionString(activity.versionId), 18),
@@ -46,22 +48,26 @@ const DotTooltip = ({ offset, isShowing, activity }: DotTooltipProps) => {
                 top: `${(offset.y / FULL_HEIGHT) * 100}%`,
                 left: `${offset.x}px`,
                 opacity: isShowing ? 1 : 0,
-                borderColor: activity.isBlacklisted
-                    ? DotBlacklisted
-                    : activity.player.completed
-                      ? activity.flawless
-                          ? DotFlawless
-                          : DotSuccess
-                      : activity.completed
-                        ? DotTaxi
-                        : DotFail
+                borderColor: AppearanceSettings.dotPaint(
+                    activity.isBlacklisted
+                        ? "blacklisted"
+                        : activity.player.completed
+                          ? activity.flawless
+                              ? "flawless"
+                              : "success"
+                          : activity.completed
+                            ? "taxi"
+                            : "fail"
+                )
             }}>
-            <div>{secondsToHMS(activity.duration, false)}</div>
-            <div className="text-muted-foreground">{dateString}</div>
+            <div>{secondsToHMS(activity.duration, false, formatLocale)}</div>
+            <div className="text-muted-foreground whitespace-nowrap">
+                {toShortDateString(new Date(activity.dateCompleted), locale)}
+            </div>
             <hr className="border-line my-1" />
             <div className="flex flex-col">
-                <span>{lowman}</span>
-                <span>{activity.flawless && Tag.FLAWLESS}</span>
+                <span>{lowman && tagLabels.label(lowman)}</span>
+                <span>{activity.flawless && tagLabels.label(Tag.FLAWLESS)}</span>
                 <span className="whitespace-pre-line">{versionString}</span>
             </div>
         </div>

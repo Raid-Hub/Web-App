@@ -1,28 +1,32 @@
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { type ProfileProps } from "~/lib/profile/types"
 import { cn } from "~/lib/tw"
+import profileHeader from "~/messages/en/profile-header.json"
 import { useRaidHubPlayer } from "~/services/raidhub/useRaidHubPlayers"
 
 export const UserRanks = () => {
+    const formatLocale = useFormatLocale()
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const playerQuery = useRaidHubPlayer(destinyMembershipId)
+    const { t } = useTranslations("profile-header", profileHeader)
 
     return (
         playerQuery.data && (
             <div className="border-line grid grid-cols-5 gap-x-6 border-t pt-3 max-md:grid-cols-2 max-md:gap-y-3">
                 <StatCard
-                    title="WFR Score"
+                    title={t("ranks.wfrScore")}
                     leaderboardPath="world-first-rankings"
                     value={playerQuery.data.stats.global.contest.value.toFixed(3)}
                     rank={playerQuery.data.stats.global.contest.rank ?? -1}
                     percentile={playerQuery.data.stats.global.contest.percentile ?? 0}
                 />
                 <StatCard
-                    title="Full Clears"
+                    title={t("ranks.fullClears")}
                     leaderboardPath="full-clears"
                     value={playerQuery.data.stats.global.freshClears.value.toLocaleString()}
                     rank={playerQuery.data.stats.global.freshClears.rank ?? -1}
@@ -36,26 +40,34 @@ export const UserRanks = () => {
                 /> */}
 
                 <StatCard
-                    title="Speed Rank"
+                    title={t("ranks.speedRank")}
                     value={
                         playerQuery.data.stats.global.sumOfBest.value
-                            ? secondsToHMS(playerQuery.data.stats.global.sumOfBest.value, true)
+                            ? secondsToHMS(
+                                  playerQuery.data.stats.global.sumOfBest.value,
+                                  true,
+                                  formatLocale
+                              )
                             : "--:--"
                     }
                     rank={playerQuery.data.stats.global.sumOfBest.rank ?? -1}
                     percentile={playerQuery.data.stats.global.sumOfBest.percentile ?? 0}
                 />
                 <StatCard
-                    title="Sherpas"
+                    title={t("ranks.sherpas")}
                     leaderboardPath="sherpas"
                     value={playerQuery.data.stats.global.sherpas.value.toLocaleString()}
                     rank={playerQuery.data.stats.global.sherpas.rank ?? -1}
                     percentile={playerQuery.data.stats.global.sherpas.percentile ?? 0}
                 />
                 <StatCard
-                    title="In Raid Time"
+                    title={t("ranks.inRaidTime")}
                     leaderboardPath="in-raid-time"
-                    value={secondsToYDHMS(playerQuery.data.stats.global.totalTimePlayed.value, 3)}
+                    value={secondsToYDHMS(
+                        playerQuery.data.stats.global.totalTimePlayed.value,
+                        3,
+                        formatLocale
+                    )}
                     rank={playerQuery.data.stats.global.totalTimePlayed.rank ?? -1}
                     percentile={playerQuery.data.stats.global.totalTimePlayed.percentile ?? 0}
                 />
@@ -90,18 +102,15 @@ const StatCard = ({
 }) => {
     const { destinyMembershipId } = usePageProps<ProfileProps>()
     const { rankingTiers } = useRaidHubManifest()
+    const { t, rich } = useTranslations("profile-header", profileHeader)
     const { tierName, tierColor } = useMemo(() => {
         if (rank == -1) {
-            return { tierName: "Unranked", tierColor: "bg-gray-500/80" }
+            return { tierName: t("ranks.unranked"), tierColor: "bg-gray-500/80" }
         }
 
         if (rank <= 500)
             return {
-                tierName: (
-                    <span>
-                        Rank <b>#{rank}</b>
-                    </span>
-                ),
+                tierName: <span>{rich("ranks.rank", { rank: <b>#{rank}</b> })}</span>,
                 tierColor: "bg-pink-400/80"
             }
 
@@ -112,7 +121,7 @@ const StatCard = ({
         }
 
         return rankingTiers[rankingTiers.length - 1]
-    }, [rank, percentile, rankingTiers])
+    }, [rank, percentile, rankingTiers, t, rich])
 
     const Comp = leaderboardPath ? Link : "div"
     return (

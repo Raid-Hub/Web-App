@@ -1,23 +1,24 @@
 "use client"
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import {
     SpeedrunExpansions,
     speedrunAllExpansionsKey,
     type RTABoardCategory
 } from "~/lib/speedrun/speedrun-com-mappings"
+import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { useSpeedrunBoardSelection } from "./useSpeedrunBoardSelection"
 
-const filterLabel = {
-    version: "Version",
-    ruleset: "Ruleset",
-    patch: "Patch"
-} as const
-
 export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoardCategory }) => {
+    const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
+    const filterLabel = {
+        version: t("filter.version"),
+        ruleset: t("filter.ruleset"),
+        patch: t("filter.patch")
+    } as const
     const { board, selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
-    const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
 
@@ -25,7 +26,7 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
         const params = new URLSearchParams(searchParams.toString())
         params.set(key, value)
         const query = params.toString()
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+        window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname)
     }
 
     const activeBucket = [
@@ -34,7 +35,7 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
             return key ? filter.values[key]?.displayName : undefined
         }),
         SpeedrunExpansions.find(expansion => expansion.key === selection.expansion)?.displayName ??
-            "All expansions"
+            t("filter.allExpansions")
     ]
         .filter(Boolean)
         .join(" · ")
@@ -62,15 +63,17 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
                     </label>
                 ))}
                 <label className="flex items-center gap-2 text-sm">
-                    <span className="text-muted-foreground">Expansion</span>
+                    <span className="text-muted-foreground">{t("filter.expansion")}</span>
                     <Select
                         value={selection.expansion}
                         onValueChange={value => setParam("expansion", value)}>
-                        <SelectTrigger size="sm" aria-label="Expansion">
+                        <SelectTrigger size="sm" aria-label={t("filter.expansion")}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={speedrunAllExpansionsKey}>All expansions</SelectItem>
+                            <SelectItem value={speedrunAllExpansionsKey}>
+                                {t("filter.allExpansions")}
+                            </SelectItem>
                             {SpeedrunExpansions.map(expansion => (
                                 <SelectItem key={expansion.key} value={expansion.key}>
                                     {expansion.displayName}
@@ -81,7 +84,7 @@ export const SpeedrunComFilters = (props: { raidPath: string; category?: RTABoar
                 </label>
             </div>
             <p className="text-muted-foreground text-sm" data-testid="speedrun-active-bucket">
-                Showing: {activeBucket}
+                {t("filter.showing", { bucket: activeBucket })}
             </p>
         </div>
     )

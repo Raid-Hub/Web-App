@@ -1,5 +1,7 @@
 "use client"
 
+import { useLocale } from "~/components/providers/LocaleManager"
+import { useFormatLocale } from "~/components/providers/SiteLanguageProvider"
 import {
     getPlaySessionEndAt,
     getPlaySessionSpanSeconds,
@@ -23,9 +25,11 @@ export const PlaySessionBlock = ({
 
     profileMembershipIds: readonly string[]
 }) => {
+    const formatLocale = useFormatLocale()
+    const { locale } = useLocale()
     const spanSeconds = getPlaySessionSpanSeconds(session)
 
-    const timeFormatter = new Intl.DateTimeFormat(undefined, {
+    const timeFormatter = new Intl.DateTimeFormat(locale, {
         hour: "numeric",
 
         minute: "2-digit"
@@ -45,7 +49,7 @@ export const PlaySessionBlock = ({
                             <Separator orientation="vertical" className="bg-line-strong h-3" />
 
                             <span className="text-foreground/80">
-                                {secondsToHMS(spanSeconds, false)}
+                                {secondsToHMS(spanSeconds, false, formatLocale)}
                             </span>
                         </>
                     )}

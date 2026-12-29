@@ -1,0 +1,13 @@
+{
+    "heading": "Visitado recientemente",
+    "clear": "Borrar",
+    "kindPlayer": "Jugador",
+    "kindActivity": "Actividad",
+    "kindClan": "Clan",
+    "kindMulti": "Informe de varias actividades",
+    "kindBoard": "Clasificación",
+    "kindStats": "Estadísticas",
+    "activityCleared": "Completada",
+    "activityAttempt": "Intento",
+    "players": "{count, plural, one {# jugador} other {# jugadores}}"
+}

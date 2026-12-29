@@ -1,13 +1,15 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { Search } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
-import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { toast } from "sonner"
+import Link from "~/components/Link"
+import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import {
     compactTimeSince,
@@ -15,6 +17,7 @@ import {
     toMediumDateString
 } from "~/lib/presentation/dates"
 import { cn } from "~/lib/tw"
+import adminPlayers from "~/messages/en/admin-players.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import type { CheatLevel, RaidHubPlayerStandingResponse } from "~/services/raidhub/types"
 import { playerStandingQueryKey, usePlayerStanding } from "~/services/raidhub/usePlayerStanding"
@@ -22,19 +25,12 @@ import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlaye
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
-import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 
-const cheatLevelStrings: Record<CheatLevel, string> = {
-    0: "None",
-    1: "Suspicious",
-    2: "Moderate",
-    3: "Extreme",
-    4: "Blacklisted"
-}
+const cheatLevels = [0, 1, 2, 3, 4] as const satisfies readonly CheatLevel[]
 
 const cheatLevelColor: Record<CheatLevel, string> = {
     0: "text-status-success",
@@ -44,8 +40,6 @@ const cheatLevelColor: Record<CheatLevel, string> = {
     4: "text-status-error"
 }
 
-const membershipIdPattern = /^\d{1,19}$/
-
 const probabilityColor = (probability: number) =>
     probability > 0.7
         ? "text-status-error"
@@ -53,55 +47,27 @@ const probabilityColor = (probability: number) =>
           ? "text-status-warning"
           : "text-muted-foreground"
 
-export function PlayerStandingDashboard() {
-    const [searchInput, setSearchInput] = useState("")
-    const [membershipId, setMembershipId] = useState<string | null>(null)
-    const [inputError, setInputError] = useState<string | null>(null)
-
+export function PlayerStandingDashboard({ membershipId = null }: { membershipId?: string | null }) {
+    const { t } = useTranslations("admin-players", adminPlayers)
+    const router = useRouter()
     const query = usePlayerStanding(membershipId)
-
-    const handleSearch = (e: FormEvent) => {
-        e.preventDefault()
-        const trimmed = searchInput.trim()
-        if (!membershipIdPattern.test(trimmed)) {
-            setInputError("A membership ID is 1 to 19 digits.")
-            return
-        }
-        setInputError(null)
-        setMembershipId(trimmed)
-    }
 
     return (
         <>
             <PageHeader
-                label="Admin"
-                title="Player Standing"
-                description="Look up a player by membership ID to see their cheat level, recent flags and blacklisted instances."
+                label={t("pageLabel")}
+                title={t("pageTitle")}
+                description={t("pageDescription")}
             />
 
-            <form onSubmit={handleSearch} className="mb-6 flex max-w-xl gap-2">
-                <Input
-                    inputMode="numeric"
-                    aria-label="Membership ID"
-                    aria-invalid={inputError !== null}
-                    placeholder="Destiny membership ID"
-                    value={searchInput}
-                    onChange={e => setSearchInput(e.target.value)}
-                />
-                <Button type="submit" disabled={query.isFetching}>
-                    <Search className="size-4" />
-                    Search
-                </Button>
-            </form>
-
-            {inputError && (
-                <Alert variant="warning" className="mb-6">
-                    {inputError}
-                </Alert>
-            )}
+            <AdminPlayerSearch
+                label={t("searchLabel")}
+                busy={query.isFetching}
+                onSelect={id => router.push(`/admin/players/${id}`)}
+            />
 
             {membershipId === null ? (
-                <Alert>Enter a membership ID to see a player&apos;s standing.</Alert>
+                <Alert>{t("enterPlayer")}</Alert>
             ) : query.isError ? (
                 <LookupError error={query.error} membershipId={membershipId} />
             ) : query.data ? (
@@ -118,13 +84,16 @@ export function PlayerStandingDashboard() {
 }
 
 function LookupError({ error, membershipId }: { error: unknown; membershipId: string }) {
+    const { t } = useTranslations("admin-players", adminPlayers)
     if (error instanceof RaidHubError && error.errorCode === "PlayerNotFoundError") {
-        return <Alert>No player with membership ID {membershipId} exists in RaidHub.</Alert>
+        return <Alert>{t("playerNotFound", { membershipId })}</Alert>
     }
     return (
         <Alert variant="error">
-            Could not load player {membershipId}:{" "}
-            {error instanceof Error ? error.message : "unknown error"}
+            {t("loadError", {
+                membershipId,
+                message: error instanceof Error ? error.message : t("unknownError")
+            })}
         </Alert>
     )
 }
@@ -140,6 +109,7 @@ function StandingSkeleton() {
 }
 
 function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
+    const { t } = useTranslations("admin-players", adminPlayers)
     const { locale } = useLocale()
     const { playerInfo } = data
     const [selected, setSelected] = useState<CheatLevel>(playerInfo.cheatLevel)
@@ -147,8 +117,11 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
 
     const updatePlayer = useRaidHubUpdatePlayer(playerInfo.membershipId, {
         onSuccess: (_message, { cheatLevel }) => {
-            toast.success("Player updated successfully", {
-                description: `${getBungieDisplayName(playerInfo)} is now ${cheatLevelStrings[cheatLevel]}`
+            toast.success(t("toastUpdated"), {
+                description: t("toastUpdatedDescription", {
+                    name: getBungieDisplayName(playerInfo),
+                    level: t(`cheatLevel${cheatLevel}`)
+                })
             })
             queryClient.setQueryData<RaidHubPlayerStandingResponse>(
                 playerStandingQueryKey(playerInfo.membershipId),
@@ -160,7 +133,7 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
             )
         },
         onError: error => {
-            toast.error("Failed to update player", { description: error.message })
+            toast.error(t("toastUpdateFailed"), { description: error.message })
         }
     })
 
@@ -192,12 +165,12 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
                 </div>
 
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-subtle">Last seen</dt>
+                    <dt className="text-subtle">{t("lastSeen")}</dt>
                     <dd className="tabular-nums">
                         {toCustomDateTimeString(new Date(playerInfo.lastSeen), locale)}
                     </dd>
-                    <dt className="text-subtle">Private profile</dt>
-                    <dd>{playerInfo.isPrivate ? "Yes" : "No"}</dd>
+                    <dt className="text-subtle">{t("privateProfile")}</dt>
+                    <dd>{playerInfo.isPrivate ? t("yes") : t("no")}</dd>
                 </dl>
 
                 <div className="flex items-center gap-2 md:ml-auto">
@@ -205,14 +178,14 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
                         value={String(selected)}
                         onValueChange={value => setSelected(Number(value) as CheatLevel)}
                         disabled={updatePlayer.isLoading}>
-                        <SelectTrigger size="sm" aria-label="Cheat level" className="w-52">
-                            <span className="text-subtle">Cheat level</span>
+                        <SelectTrigger size="sm" aria-label={t("cheatLevel")} className="w-52">
+                            <span className="text-subtle">{t("cheatLevel")}</span>
                             <SelectValue className={cheatLevelColor[selected]} />
                         </SelectTrigger>
                         <SelectContent>
-                            {Object.entries(cheatLevelStrings).map(([level, label]) => (
-                                <SelectItem key={level} value={level}>
-                                    {label}
+                            {cheatLevels.map(level => (
+                                <SelectItem key={level} value={String(level)}>
+                                    {t(`cheatLevel${level}`)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -221,7 +194,7 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
                         size="sm"
                         disabled={selected === playerInfo.cheatLevel || updatePlayer.isLoading}
                         onClick={() => updatePlayer.mutate({ cheatLevel: selected })}>
-                        {updatePlayer.isLoading ? "Saving..." : "Save"}
+                        {updatePlayer.isLoading ? t("saving") : t("save")}
                     </Button>
                 </div>
             </CardContent>
@@ -230,27 +203,26 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
 }
 
 function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["recentFlags"] }) {
+    const { t, language } = useTranslations("admin-players", adminPlayers)
     const { locale } = useLocale()
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-lg">Recent flags</CardTitle>
+                <CardTitle className="text-lg">{t("recentFlags")}</CardTitle>
             </CardHeader>
             <CardContent>
                 {flags.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">
-                        No recent flags for this player.
-                    </p>
+                    <p className="text-muted-foreground text-sm">{t("noRecentFlags")}</p>
                 ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Instance</TableHead>
-                                <TableHead>Instance date</TableHead>
-                                <TableHead>Flagged</TableHead>
-                                <TableHead numeric>Probability</TableHead>
-                                <TableHead>Detection</TableHead>
-                                <TableHead>Check version</TableHead>
+                                <TableHead>{t("headerInstance")}</TableHead>
+                                <TableHead>{t("headerInstanceDate")}</TableHead>
+                                <TableHead>{t("headerFlagged")}</TableHead>
+                                <TableHead numeric>{t("headerProbability")}</TableHead>
+                                <TableHead>{t("headerDetection")}</TableHead>
+                                <TableHead>{t("headerCheckVersion")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -269,7 +241,7 @@ function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["rec
                                         {toMediumDateString(new Date(flag.instanceDate), locale)}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
-                                        {compactTimeSince(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt), language)}
                                     </TableCell>
                                     <TableCell
                                         numeric
@@ -297,26 +269,25 @@ function BlacklistedInstancesTable({
 }: {
     instances: RaidHubPlayerStandingResponse["blacklistedInstances"]
 }) {
+    const { t } = useTranslations("admin-players", adminPlayers)
     const { locale } = useLocale()
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-lg">Blacklisted instances</CardTitle>
+                <CardTitle className="text-lg">{t("blacklistedInstances")}</CardTitle>
             </CardHeader>
             <CardContent>
                 {instances.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">
-                        No blacklisted instances for this player.
-                    </p>
+                    <p className="text-muted-foreground text-sm">{t("noBlacklistedInstances")}</p>
                 ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Instance</TableHead>
-                                <TableHead>Instance date</TableHead>
-                                <TableHead>Reason</TableHead>
-                                <TableHead>Player reason</TableHead>
-                                <TableHead>Blacklisted</TableHead>
+                                <TableHead>{t("headerInstance")}</TableHead>
+                                <TableHead>{t("headerInstanceDate")}</TableHead>
+                                <TableHead>{t("headerReason")}</TableHead>
+                                <TableHead>{t("headerPlayerReason")}</TableHead>
+                                <TableHead>{t("headerBlacklisted")}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -344,7 +315,7 @@ function BlacklistedInstancesTable({
                                             "whitespace-normal",
                                             !instance.individualReason && "text-subtle"
                                         )}>
-                                        {instance.individualReason ?? "None"}
+                                        {instance.individualReason ?? t("none")}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
                                         {toMediumDateString(new Date(instance.createdAt), locale)}

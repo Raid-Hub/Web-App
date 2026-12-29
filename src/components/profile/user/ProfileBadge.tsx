@@ -12,8 +12,8 @@ export function ProfileBadge(badge: {
             <CloudflareIcon
                 path={badge.icon}
                 alt={badge.name}
-                width={32}
-                height={32}
+                width={badge.size}
+                height={badge.size}
                 objectFit="contain"
             />
         </span>

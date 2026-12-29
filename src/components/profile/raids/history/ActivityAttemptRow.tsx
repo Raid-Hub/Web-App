@@ -1,9 +1,14 @@
-import Link from "next/link"
+"use client"
+
+import Link from "~/components/Link"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
+import profileHistory from "~/messages/en/profile-history.json"
 import { Tag } from "~/models/tag"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Badge } from "~/shad/badge"
@@ -15,6 +20,9 @@ export const ActivityAttemptRow = ({
     activity: RaidHubInstanceForPlayer
     compact?: boolean
 }) => {
+    const formatLocale = useFormatLocale()
+    const { t } = useTranslations("profile-history", profileHistory)
+    const tagLabels = useActivityTagLabels()
     const display = useActivityDisplayParts(activity, {
         includeFresh: false,
         excludeTitle: true
@@ -47,11 +55,11 @@ export const ActivityAttemptRow = ({
                                 "border-line bg-muted/20 h-5 px-1.5 py-0 text-[10px] font-medium",
                                 tag === Tag.CHECKPOINT && "border-line-strong text-foreground"
                             )}>
-                            {tag}
+                            {tagLabels.label(tag)}
                         </Badge>
                     ))
                 ) : (
-                    <span className="text-muted-foreground text-xs">Standard</span>
+                    <span className="text-muted-foreground text-xs">{t("standard")}</span>
                 )}
             </div>
 
@@ -65,7 +73,7 @@ export const ActivityAttemptRow = ({
             </div>
 
             <span className="text-muted-foreground w-14 shrink-0 text-right text-[11px] tabular-nums sm:text-xs">
-                {secondsToHMS(activity.duration, false)}
+                {secondsToHMS(activity.duration, false, formatLocale)}
             </span>
         </Link>
     )

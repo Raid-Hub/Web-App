@@ -12,7 +12,9 @@ import {
 } from "recharts"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedNumber } from "~/lib/presentation/formatting"
+import population from "~/messages/en/analytics-population.json"
 import { type RaidHubMetricsPopulationRollingDayResponse } from "~/services/raidhub/types"
 
 const colors: Record<number, string> = {
@@ -35,6 +37,7 @@ export const PopulationGraph = memo(function PopulationGraph({
     const [selectedLine, setSelectedLine] = useState<number | null>(null)
     const { locale, device } = useLocale()
     const { activeRaids, getActivityDefinition } = useRaidHubManifest()
+    const { t } = useTranslations("analytics-population", population)
 
     const isMobile = device.isMobile
     const height = isMobile ? 400 : 500
@@ -102,7 +105,7 @@ export const PopulationGraph = memo(function PopulationGraph({
                                 isMobile
                                     ? undefined
                                     : {
-                                          value: "Hour",
+                                          value: t("axisHour"),
                                           position: "insideBottom",
                                           fill: "var(--subtle)"
                                       }
@@ -127,7 +130,7 @@ export const PopulationGraph = memo(function PopulationGraph({
                                 isMobile
                                     ? undefined
                                     : {
-                                          value: "Players per Hour",
+                                          value: t("axisPlayersPerHour"),
                                           angle: -90,
                                           position: "insideLeft",
                                           fill: "var(--subtle)"
@@ -146,7 +149,7 @@ export const PopulationGraph = memo(function PopulationGraph({
                             <Line
                                 key={raidId}
                                 dataKey={`population.${raidId}`}
-                                name={getActivityDefinition(raidId)?.name ?? "Unknown"}
+                                name={getActivityDefinition(raidId)?.name ?? t("unknownRaid")}
                                 type="natural"
                                 stroke={colors[raidId] ?? "var(--foreground)"}
                                 strokeWidth={raidId === selectedLine ? 5 : 1}
@@ -157,16 +160,14 @@ export const PopulationGraph = memo(function PopulationGraph({
                     </LineChart>
                 </ResponsiveContainer>
             </div>
-            <p className="text-subtle text-sm">
-                Note: Values for recent hours are adjusted in order to compensate for incomplete
-                data. Expect some skew at the beginning of the hour.
-            </p>
+            <p className="text-subtle text-sm">{t("estimateNote")}</p>
         </div>
     )
 })
 
 const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     const { locale } = useLocale()
+    const { t } = useTranslations("analytics-population", population)
     if (active && payload?.length) {
         return (
             <div className="border-line-strong bg-panel border px-3 py-2 text-sm tabular-nums">
@@ -175,17 +176,21 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
                     .toSorted((a, b) => b.value! - a.value!)
                     .map(p => (
                         <p key={p.dataKey} style={{ color: p.stroke }}>
-                            {p.name}: {formattedNumber(p.value ?? 0, locale)}
+                            {t("tooltipEntry", {
+                                name: p.name ?? "",
+                                value: formattedNumber(p.value ?? 0, locale)
+                            })}
                         </p>
                     ))}
                 <hr className="border-line my-1" />
                 <p>
                     <strong>
-                        Total:{" "}
-                        {formattedNumber(
-                            payload.reduce((acc, p) => acc + (p.value ?? 0), 0),
-                            locale
-                        )}
+                        {t("tooltipTotal", {
+                            value: formattedNumber(
+                                payload.reduce((acc, p) => acc + (p.value ?? 0), 0),
+                                locale
+                            )
+                        })}
                     </strong>
                 </p>
             </div>

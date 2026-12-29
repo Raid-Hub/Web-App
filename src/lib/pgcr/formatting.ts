@@ -29,12 +29,29 @@ export const formatTeamSharePercentage = (
     return `${((playerValue / teamTotal) * 100).toFixed(fractionDigits)}%`
 }
 
-/** Player K/D lift relative to the team average K/D (0% = average). */
+type KillsAndDeaths = { kills: number; deaths: number }
+
+/**
+ * Player K/D lift relative to the team K/D (0% = average). Only defined when every player has at
+ * least one death: then team kills / team deaths is a deaths-weighted mean of the player ratios.
+ * A zero-death player is displayed as kills / 1, which breaks that relationship.
+ */
 export const formatKdRelativeToAveragePercentage = (
     playerKd: number,
-    teamAverageKd: number
+    teamPlayers: Iterable<KillsAndDeaths>
 ): string | null => {
-    if (teamAverageKd <= 0) {
+    let kills = 0
+    let deaths = 0
+    for (const player of teamPlayers) {
+        if (player.deaths <= 0) {
+            return null
+        }
+        kills += player.kills
+        deaths += player.deaths
+    }
+
+    const teamAverageKd = kills / deaths
+    if (!(teamAverageKd > 0)) {
         return null
     }
 

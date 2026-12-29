@@ -1,9 +1,12 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
+import adminBadges from "~/messages/en/admin-badges.json"
 
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -12,17 +15,24 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "~/shad/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 
-const formSchema = z.object({
-    destinyMembershipId: z.string().min(1, { message: "Membership ID is required" }),
-    badgeId: z.string().min(1, { message: "Badge is required" })
-})
-
-type FormValues = z.infer<typeof formSchema>
+type FormValues = {
+    destinyMembershipId: string
+    badgeId: string
+}
 
 export function RemoveBadgeForm() {
     const { mutate, isLoading, isError, error, isSuccess, data } =
         trpc.admin.removeBadge.useMutation()
     const { data: allBadges } = trpc.admin.listBadges.useQuery()
+    const { t } = useTranslations("admin-badges", adminBadges)
+    const formSchema = useMemo(
+        () =>
+            z.object({
+                destinyMembershipId: z.string().min(1, { message: t("membershipIdRequired") }),
+                badgeId: z.string().min(1, { message: t("badgeRequired") })
+            }),
+        [t]
+    )
 
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -39,10 +49,8 @@ export function RemoveBadgeForm() {
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>Remove a Badge</CardTitle>
-                <CardDescription>
-                    Remove a badge from a user by their Destiny Membership ID
-                </CardDescription>
+                <CardTitle>{t("removeTitle")}</CardTitle>
+                <CardDescription>{t("removeDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -52,11 +60,11 @@ export function RemoveBadgeForm() {
                             name="destinyMembershipId"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Destiny Membership ID</FormLabel>
+                                    <FormLabel>{t("membershipIdLabel")}</FormLabel>
                                     <FormControl>
                                         <Input
                                             type="number"
-                                            placeholder="Enter membership ID"
+                                            placeholder={t("membershipIdPlaceholder")}
                                             {...field}
                                         />
                                     </FormControl>
@@ -69,13 +77,13 @@ export function RemoveBadgeForm() {
                             name="badgeId"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Badge</FormLabel>
+                                    <FormLabel>{t("badgeLabel")}</FormLabel>
                                     <Select
                                         onValueChange={field.onChange}
                                         defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select a badge" />
+                                                <SelectValue placeholder={t("badgePlaceholder")} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
@@ -95,7 +103,7 @@ export function RemoveBadgeForm() {
                             disabled={isLoading}
                             variant="destructive"
                             className="w-full">
-                            {isLoading ? "Removing..." : "Remove Badge"}
+                            {isLoading ? t("removeSubmitting") : t("removeSubmit")}
                         </Button>
 
                         {isError && (
@@ -108,7 +116,9 @@ export function RemoveBadgeForm() {
 
                         {isSuccess && (
                             <Alert variant="info" className="mt-4 flex-col gap-1">
-                                <div className="font-medium">Remaining badges for {data.name}:</div>
+                                <div className="font-medium">
+                                    {t("removeSuccessTitle", { name: data.name ?? "" })}
+                                </div>
                                 {data.badges.length > 0 ? (
                                     <ul className="mt-2 list-inside list-disc">
                                         {data.badges.map(badge => (
@@ -117,7 +127,7 @@ export function RemoveBadgeForm() {
                                     </ul>
                                 ) : (
                                     <p className="text-muted-foreground mt-2">
-                                        No badges remaining
+                                        {t("removeNoneRemaining")}
                                     </p>
                                 )}
                             </Alert>

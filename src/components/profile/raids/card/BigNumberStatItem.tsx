@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "~/components/Link"
 import { cn } from "~/lib/tw"
 import { Skeleton } from "~/shad/skeleton"
 
@@ -8,6 +8,7 @@ type BigNumberStatProps = {
     displayValue: string | number
     extraLarge?: boolean
     href?: string
+    title?: string
 }
 
 const BigNumberStatItem = ({
@@ -15,7 +16,8 @@ const BigNumberStatItem = ({
     displayValue,
     name,
     extraLarge,
-    href
+    href,
+    title
 }: BigNumberStatProps) => {
     return (
         <div className="flex flex-col text-center">
@@ -23,6 +25,7 @@ const BigNumberStatItem = ({
                 <Skeleton className="flex min-h-8 w-full min-w-full bg-[rgb(20_20_20/0.75)]" />
             ) : (
                 <p
+                    title={title}
                     className={cn(
                         "my-2 font-extrabold tabular-nums",
                         extraLarge ? "text-[1.625rem]" : "text-base whitespace-nowrap"

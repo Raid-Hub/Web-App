@@ -1,0 +1,8 @@
+{
+    "title": "Cronología de la sesión",
+    "summary": "{duration} en la actividad, {elapsed} transcurridas",
+    "instance": "Instancia #{number}: {instanceId}",
+    "started": "Inicio: {time}",
+    "ended": "Fin: {time}",
+    "duration": "Duración: {duration}"
+}

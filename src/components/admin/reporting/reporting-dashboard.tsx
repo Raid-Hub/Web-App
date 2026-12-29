@@ -6,7 +6,9 @@ import { useState } from "react"
 import { ReportList } from "~/components/admin/reporting/report-list"
 import { ReportPanel } from "~/components/admin/reporting/report-panel"
 import { ReportingTabs } from "~/components/admin/reporting/reporting-tabs"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import adminReporting from "~/messages/en/admin-reporting.json"
 import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import {
@@ -27,6 +29,7 @@ const defaultSort: {
 }
 
 export function ReportingDashboard() {
+    const { t } = useTranslations("admin-reporting", adminReporting)
     const [selectedReportId, setSelectedReportId] = useState<number | null>(null)
     const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null)
     const [activeTab, setActiveTab] = useLocalStorage<"all" | PGCRReportStatus>(
@@ -57,9 +60,9 @@ export function ReportingDashboard() {
     return (
         <div className="flex h-full w-full flex-1 flex-col">
             <PageHeader
-                label="Admin"
-                title="PGCR Reports"
-                description="View and manage player reports submitted through the PGCR page."
+                label={t("pageLabel")}
+                title={t("pageTitle")}
+                description={t("pageDescription")}
             />
             <div className="flex min-h-0 max-w-full flex-1 flex-col flex-wrap gap-2 md:flex-row">
                 <div className="border-line bg-panel flex max-h-full max-w-full flex-col border md:flex-1 md:basis-64">
@@ -73,7 +76,7 @@ export function ReportingDashboard() {
                             <div className="relative flex-1">
                                 <Search className="text-subtle absolute top-2.5 left-2.5 size-4" />
                                 <Input
-                                    placeholder="Search by instance ID, membership ID, or category ID..."
+                                    placeholder={t("searchPlaceholder")}
                                     className="pl-8"
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
@@ -81,14 +84,14 @@ export function ReportingDashboard() {
                             </div>
                             <Select onValueChange={handleValueChange} defaultValue="newest">
                                 <SelectTrigger className="w-[180px]">
-                                    <SelectValue placeholder="Sort by" />
+                                    <SelectValue placeholder={t("sortPlaceholder")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectGroup>
-                                        <SelectItem value="newest">Newest First</SelectItem>
-                                        <SelectItem value="oldest">Oldest First</SelectItem>
+                                        <SelectItem value="newest">{t("sortNewest")}</SelectItem>
+                                        <SelectItem value="oldest">{t("sortOldest")}</SelectItem>
                                         <SelectItem value="recentlyclosed">
-                                            Recently Closed
+                                            {t("sortRecentlyClosed")}
                                         </SelectItem>
                                     </SelectGroup>
                                 </SelectContent>
@@ -113,9 +116,11 @@ export function ReportingDashboard() {
                     ) : (
                         <div className="flex-1 self-center px-4 py-8 text-center">
                             <FileWarning className="text-subtle mx-auto mb-2 size-6" />
-                            <h3 className="mb-1 text-lg font-semibold">No Report Selected</h3>
+                            <h3 className="mb-1 text-lg font-semibold">
+                                {t("noReportSelectedTitle")}
+                            </h3>
                             <p className="text-muted-foreground mx-auto max-w-md text-sm">
-                                Select a report from the list to view its details and take action.
+                                {t("noReportSelectedBody")}
                             </p>
                         </div>
                     )}

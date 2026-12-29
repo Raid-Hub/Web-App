@@ -1,0 +1,20 @@
+{
+    "label": "Clasificaciones de speedrun",
+    "link.page": "Página de Speedrun.com",
+    "link.rules": "Reglas de la categoría",
+    "link.submit": "Enviar partida",
+    "link.discord": "Discord de la comunidad de speedrun",
+    "rules.title": "Reglas de envío - {raid}",
+    "rules.error": "No se pudieron cargar las reglas de la categoría.",
+    "rules.errorWithMessage": "No se pudieron cargar las reglas de la categoría: {message}",
+    "filter.version": "Versión",
+    "filter.ruleset": "Reglas",
+    "filter.patch": "Parche",
+    "filter.expansion": "Expansión",
+    "filter.allExpansions": "Todas las expansiones",
+    "filter.showing": "Mostrando: {bucket}",
+    "error.title": "No se pudo cargar este tablero de Speedrun.com.",
+    "error.status": "Estado {status}: {message}",
+    "error.openBoard": "Abrir este tablero en speedrun.com",
+    "empty": "No hay partidas en este tablero."
+}

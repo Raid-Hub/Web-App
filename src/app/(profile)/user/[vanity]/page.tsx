@@ -6,8 +6,8 @@ import { bungieProfileIconUrl } from "~/lib/destiny"
 import { generatePlayerMetadata } from "~/lib/profile/metadata"
 import {
     getUniqueProfileByVanity,
-    prefetchRaidHubPlayerProfile,
-    prefetchRaidHubPlayerProfileAuthenticated
+    prefetchRaidHubPlayerBasic,
+    prefetchRaidHubPlayerProfileForViewer
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
 import { getServerSession } from "~/lib/server/auth"
@@ -30,17 +30,10 @@ export default async function Page(props: PageProps) {
         notFound()
     }
 
-    const [session, publicRaidHubProfile] = await Promise.all([
-        getServerSession(),
-        prefetchRaidHubPlayerProfile(appProfile.destinyMembershipId)
-    ])
-
-    const raidHubProfile = session?.raidHubAccessToken
-        ? await prefetchRaidHubPlayerProfileAuthenticated(
-              appProfile.destinyMembershipId,
-              session.raidHubAccessToken.value
-          )
-        : publicRaidHubProfile
+    const raidHubProfile = await prefetchRaidHubPlayerProfileForViewer(
+        appProfile.destinyMembershipId,
+        getServerSession()
+    )
 
     const pageProps: ProfileProps = {
         destinyMembershipId: appProfile.destinyMembershipId,
@@ -64,12 +57,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         return {}
     }
 
-    const raidhub = await prefetchRaidHubPlayerProfile(profile.destinyMembershipId)
+    const basic = await prefetchRaidHubPlayerBasic(profile.destinyMembershipId)
 
-    const username =
-        (raidhub?.playerInfo.bungieGlobalDisplayName
-            ? `${raidhub.playerInfo.bungieGlobalDisplayName}#${raidhub.playerInfo.bungieGlobalDisplayNameCode}`
-            : raidhub?.playerInfo.displayName) ?? null
+    const username = basic?.bungieGlobalDisplayName
+        ? `${basic.bungieGlobalDisplayName}#${basic.bungieGlobalDisplayNameCode}`
+        : (basic?.displayName ?? null)
     const displayName = (profile.user?.name ?? username ?? null)?.split("#")[0] ?? null
 
     if (!username || !displayName) {
@@ -81,7 +73,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         }
     }
 
-    const image = profile.user?.image ?? bungieProfileIconUrl(raidhub?.playerInfo.iconPath)
+    const image = profile.user?.image ?? bungieProfileIconUrl(basic?.iconPath)
 
     return generatePlayerMetadata({
         username,

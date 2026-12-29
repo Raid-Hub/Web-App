@@ -1,0 +1,13 @@
+{
+    "heading": "Recently visited",
+    "clear": "Clear",
+    "kindPlayer": "Player",
+    "kindActivity": "Activity",
+    "kindClan": "Clan",
+    "kindMulti": "Multi-activity report",
+    "kindBoard": "Leaderboard",
+    "kindStats": "Stats",
+    "activityCleared": "Cleared",
+    "activityAttempt": "Attempt",
+    "players": "{count, plural, one {# player} other {# players}}"
+}

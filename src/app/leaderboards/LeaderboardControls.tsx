@@ -4,8 +4,10 @@ import { useQueryClient, type QueryKey } from "@tanstack/react-query"
 import { ChevronLeft, ChevronRight, ChevronsLeft, RefreshCw } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { usePageProps } from "~/components/PageWrapper"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePage } from "~/hooks/util/usePage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
+import leaderboards from "~/messages/en/leaderboards.json"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import { type RaidHubLeaderboardURL } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
@@ -14,6 +16,7 @@ import { LeaderboardSearch } from "./LeaderboardSearch"
 import { LeaderboardWidthToggle } from "./LeaderboardWidth"
 
 export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boolean }) => {
+    const { t } = useTranslations("leaderboards", leaderboards)
     const { set, tx } = useQueryParams<{
         page: string
         position: string
@@ -85,7 +88,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Refresh"
+                    aria-label={t("controls.refresh")}
                     onClick={() => queryClient.refetchQueries(pagedQueryKey)}>
                     <RefreshCw />
                 </Button>
@@ -94,7 +97,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="First page"
+                            aria-label={t("controls.firstPage")}
                             disabled={isFirstPage}
                             onClick={handleGoToFirstPage}>
                             <ChevronsLeft />
@@ -102,7 +105,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="Previous page"
+                            aria-label={t("controls.previousPage")}
                             disabled={!canGoBack}
                             onClick={handleBackwards}>
                             <ChevronLeft />
@@ -110,7 +113,7 @@ export const LeaderboardControls = (props: { hasPages: boolean; hasSearch: boole
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="Next page"
+                            aria-label={t("controls.nextPage")}
                             disabled={!canGoForward}
                             onClick={handleForwards}>
                             <ChevronRight />

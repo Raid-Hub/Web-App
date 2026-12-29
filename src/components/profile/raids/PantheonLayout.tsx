@@ -1,8 +1,10 @@
 import { Collection } from "@discordjs/collection"
 import { useCallback, useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { PANTHEON_V2_FULL_VERSION_IDS } from "~/lib/manifest/pantheon"
 import { suppressesDayOnePlacement } from "~/lib/pgcr/leaderboard-tag"
+import profileRaids from "~/messages/en/profile-raids.json"
 import {
     type RaidHubGauntletRaceEntry,
     type RaidHubInstanceForPlayer,
@@ -12,22 +14,34 @@ import {
 import { RaidCardContext } from "./RaidCardContext"
 import RaidCard from "./card/RaidCard"
 
-const getPantheonSectionTitle = (activityName: string) => {
-    if (activityName === "Pantheon") return activityName
-    const prefix = "Pantheon: "
-    return activityName.startsWith(prefix) ? activityName.slice(prefix.length) : activityName
+const getPantheonSectionTitle = (activityName: string, isPantheon: boolean) => {
+    const separator = isPantheon ? activityName.indexOf(":") : -1
+    return {
+        title: separator < 0 ? activityName : activityName.slice(separator + 1).trim(),
+        showPantheonLabel: separator >= 0
+    }
 }
 
-const PantheonSectionHeader = ({ title }: { title: string }) => (
-    <header className="border-line border-b pb-3">
-        {title !== "Pantheon" && (
-            <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
-                Pantheon
-            </span>
-        )}
-        <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
-    </header>
-)
+const PantheonSectionHeader = ({
+    title,
+    showPantheonLabel
+}: {
+    title: string
+    showPantheonLabel: boolean
+}) => {
+    const { t } = useTranslations("profile-raids", profileRaids)
+
+    return (
+        <header className="border-line border-b pb-3">
+            {showPantheonLabel && (
+                <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
+                    {t("pantheon.heading")}
+                </span>
+            )}
+            <h3 className="truncate text-base font-semibold sm:text-lg">{title}</h3>
+        </header>
+    )
+}
 
 const toGauntletRaceLeaderboardEntry = (
     entry: RaidHubGauntletRaceEntry,
@@ -98,7 +112,6 @@ const PantheonModeGrid = ({
     modes,
     instancesByMode,
     isLoading,
-    isExpanded,
     getActivityIdForVersion,
     gauntletRaceEntry,
     pantheonVersionFirstEntries,
@@ -107,7 +120,6 @@ const PantheonModeGrid = ({
     modes: readonly number[]
     instancesByMode: Collection<number, Collection<string, RaidHubInstanceForPlayer>> | null
     isLoading: boolean
-    isExpanded: boolean
     getActivityIdForVersion: (versionId: number) => number
     gauntletRaceEntry: RaidHubGauntletRaceEntry | null
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
@@ -131,7 +143,6 @@ const PantheonModeGrid = ({
                             pantheonVersionFirstEntries,
                             getVersionString
                         )}
-                        isExpanded={isExpanded}
                     />
                 </RaidCardContext>
             ))}
@@ -141,12 +152,10 @@ const PantheonModeGrid = ({
 export const PantheonLayout = ({
     instances,
     isLoading,
-    isExpanded,
     gauntletRaceEntry,
     pantheonVersionFirstEntries
 }: {
     instances: Collection<string, RaidHubInstanceForPlayer>[]
-    isExpanded: boolean
     isLoading: boolean
     gauntletRaceEntry: RaidHubGauntletRaceEntry | null
     pantheonVersionFirstEntries: Collection<number, RaidHubPantheonVersionFirstEntry>
@@ -175,9 +184,13 @@ export const PantheonLayout = ({
                             versionDefinitions[versionId]?.associatedActivityId === activityId
                     )
                     const fullVersions = modes.filter(id => PANTHEON_V2_FULL_VERSION_IDS.has(id))
+                    const sectionTitle = getPantheonSectionTitle(
+                        getActivityString(activityId),
+                        pantheonIds.includes(activityId)
+                    )
                     return {
                         activityId,
-                        title: getPantheonSectionTitle(getActivityString(activityId)),
+                        ...sectionTitle,
                         modes: fullVersions.length > 0 ? fullVersions : modes
                     }
                 })
@@ -202,12 +215,14 @@ export const PantheonLayout = ({
         <div className="flex w-full flex-col gap-8">
             {pantheonSections.map(section => (
                 <section key={section.activityId} className="flex flex-col gap-4">
-                    <PantheonSectionHeader title={section.title} />
+                    <PantheonSectionHeader
+                        title={section.title}
+                        showPantheonLabel={section.showPantheonLabel}
+                    />
                     <PantheonModeGrid
                         modes={section.modes}
                         instancesByMode={instancesByMode}
                         isLoading={isLoading}
-                        isExpanded={isExpanded}
                         getActivityIdForVersion={getActivityIdForVersion}
                         gauntletRaceEntry={gauntletRaceEntry}
                         pantheonVersionFirstEntries={pantheonVersionFirstEntries}

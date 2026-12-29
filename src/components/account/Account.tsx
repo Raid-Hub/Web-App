@@ -1,137 +1,170 @@
 "use client"
 
-import Link from "next/link"
-import { useRef } from "react"
+import { useState } from "react"
+import Link from "~/components/Link"
 import { type SVGComponent } from "~/components/SVG"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import TwitchIcon from "~/components/icons/TwitchIcon"
 import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
+import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { AuthClient } from "~/lib/auth/AuthClient"
 import { type Session } from "~/lib/auth/session"
+import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
+import { SOCIAL_PROVIDERS, type SocialProvider } from "~/lib/profile/SocialLinks"
 import { trpc } from "~/lib/trpc"
+import account from "~/messages/en/account.json"
 import { Button } from "~/shad/button"
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "~/shad/table"
 import Connection from "./Connection"
+import { EmblemSelector } from "./EmblemSelector"
 import IconUploadForm from "./IconUploadForm"
-import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
+import { ProfileBorderSelector } from "./ProfileBorderSelector"
+import { TagSelector } from "./TagSelector"
 
-type AccountProps = {
-    session: Session
-}
+const CONNECTIONS = {
+    discord: { name: "Discord", Icon: DiscordIconOld },
+    twitter: { name: "Twitter", Icon: TwitterIcon },
+    twitch: { name: "Twitch", Icon: TwitchIcon },
+    youtube: { name: "YouTube", Icon: YoutubeIcon },
+    speedrun: { name: "Speedrun.com", Icon: props => <SpeedrunIcon {...props} /> }
+} satisfies Record<SocialProvider, { name: string; Icon: SVGComponent }>
 
-const linkedProviders: {
-    id: "discord" | "twitter" | "twitch" | "youtube"
-    name: string
-    Icon: SVGComponent
-}[] = [
-    { id: "discord", name: "Discord", Icon: DiscordIconOld },
-    { id: "twitter", name: "Twitter", Icon: TwitterIcon },
-    { id: "twitch", name: "Twitch", Icon: TwitchIcon },
-    { id: "youtube", name: "YouTube", Icon: YoutubeIcon }
-]
-
-const bungieMembershipTypeMap = {
-    "-1": "???",
-    0: "???",
-    1: "Xbox",
-    2: "PSN",
-    3: "Steam",
-    4: "Blizzard",
-    5: "Stadia",
-    6: "Epic",
-    10: "Demon",
-    254: "Bungie.net"
-}
-
-const Account = ({ session }: AccountProps) => {
+const Account = ({ session }: { session: Session }) => {
+    const { t } = useTranslations("account", account)
     const { data: socialNames, refetch: refetchSocials } = trpc.user.getConnections.useQuery()
-    const { mutate: unlinkAccountFromUser } = trpc.user.removeByAccount.useMutation({
-        onSuccess() {
-            void refetchSocials()
-        }
-    })
     const { mutate: deleteUserMutation } = trpc.user.delete.useMutation({
         onSuccess() {
-            window.location.href = "/"
+            void AuthClient.signOut({ callbackUrl: "/" })
         },
         onError(error) {
             console.error(error)
-            alert("An error occurred while deleting your account")
+            alert(t("deleteFailed"))
         }
     })
-    const speedrunAPIKeyModalRef = useRef<HTMLDialogElement | null>(null)
+    const [hasOpenedEmblemPicker, setHasOpenedEmblemPicker] = useState(false)
 
     return (
         <>
-            <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
             <section className="mb-8 flex flex-wrap gap-2">
                 {session.user.profiles.map(profile => (
                     <Button key={profile.destinyMembershipId} variant="outline" size="sm" asChild>
                         <Link href={`/profile/${profile.destinyMembershipId}`}>
-                            View Profile ({bungieMembershipTypeMap[profile.destinyMembershipType]})
+                            {t("viewProfile", {
+                                platform: PLATFORM_NAMES[profile.destinyMembershipType]
+                            })}
                         </Link>
                     </Button>
                 ))}
                 <Button variant="outline" size="sm" onClick={() => AuthClient.signIn()}>
-                    Sign in with a different bungie account
+                    {t("signInDifferent")}
                 </Button>
                 <Button
                     variant="outline"
                     size="sm"
                     onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}>
-                    Log Out
+                    {t("logOut")}
                 </Button>
                 <Button
                     variant="destructive"
                     size="sm"
                     onClick={() => {
-                        if (
-                            window.confirm("Are you sure you want to delete your RaidHub account?")
-                        ) {
+                        if (window.confirm(t("deleteConfirm"))) {
                             deleteUserMutation()
                         }
                     }}>
-                    Delete Account
+                    {t("deleteAccount")}
                 </Button>
             </section>
             <section className="mb-8">
-                <h2 className="mb-3 text-lg font-semibold">Manage Account</h2>
+                <h2 className="mb-3 text-lg font-semibold">{t("manageAccount")}</h2>
                 <IconUploadForm />
             </section>
+            <section className="mb-8">
+                <details
+                    onToggle={event => {
+                        if (event.currentTarget.open) setHasOpenedEmblemPicker(true)
+                    }}>
+                    <summary className="mb-3 cursor-pointer text-lg font-semibold">
+                        <h2 className="inline">{t("profileEmblem")}</h2>
+                    </summary>
+                    {hasOpenedEmblemPicker && (
+                        <DestinyManifestManager>
+                            <div className="flex flex-col gap-6">
+                                {session.user.profiles.map(profile => (
+                                    <div
+                                        key={profile.destinyMembershipId}
+                                        className="flex flex-col gap-2">
+                                        {session.user.profiles.length > 1 && (
+                                            <h3 className="text-muted-foreground text-sm font-semibold">
+                                                {PLATFORM_NAMES[profile.destinyMembershipType]}
+                                            </h3>
+                                        )}
+                                        <EmblemSelector
+                                            destinyMembershipId={profile.destinyMembershipId}
+                                            destinyMembershipType={profile.destinyMembershipType}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </DestinyManifestManager>
+                    )}
+                </details>
+            </section>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">{t("profileBorder")}</h2>
+                <div className="flex flex-col gap-6">
+                    {session.user.profiles.map(profile => (
+                        <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
+                            {session.user.profiles.length > 1 && (
+                                <h3 className="text-muted-foreground text-sm font-semibold">
+                                    {PLATFORM_NAMES[profile.destinyMembershipType]}
+                                </h3>
+                            )}
+                            <ProfileBorderSelector
+                                destinyMembershipId={profile.destinyMembershipId}
+                            />
+                        </div>
+                    ))}
+                </div>
+            </section>
+            <section className="mb-8">
+                <h2 className="mb-3 text-lg font-semibold">{t("tags")}</h2>
+                <div className="flex flex-col gap-6">
+                    {session.user.profiles.map(profile => (
+                        <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
+                            {session.user.profiles.length > 1 && (
+                                <h3 className="text-muted-foreground text-sm font-semibold">
+                                    {PLATFORM_NAMES[profile.destinyMembershipType]}
+                                </h3>
+                            )}
+                            <TagSelector destinyMembershipId={profile.destinyMembershipId} />
+                        </div>
+                    ))}
+                </div>
+            </section>
             <section>
-                <h2 className="mb-3 text-lg font-semibold">Manage Connections</h2>
+                <h2 className="mb-3 text-lg font-semibold">{t("manageConnections")}</h2>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Service</TableHead>
-                            <TableHead>Account</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
+                            <TableHead>{t("connectionsService")}</TableHead>
+                            <TableHead>{t("connectionsAccount")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {linkedProviders
-                            .filter(provider => socialNames?.get(provider.id))
-                            .map(provider => (
-                                <Connection
-                                    key={provider.id}
-                                    unlink={() =>
-                                        unlinkAccountFromUser({ providerId: provider.id })
-                                    }
-                                    link={() => undefined}
-                                    serviceName={provider.name}
-                                    username={socialNames?.get(provider.id) ?? null}
-                                    Icon={provider.Icon}
-                                />
-                            ))}
-                        <Connection
-                            unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
-                            link={() => speedrunAPIKeyModalRef.current?.showModal()}
-                            serviceName="Speedrun.com"
-                            username={socialNames?.get("speedrun") ?? null}
-                            Icon={props => <SpeedrunIcon {...props} />}
-                        />
+                        {SOCIAL_PROVIDERS.map(provider => (
+                            <Connection
+                                key={provider}
+                                provider={provider}
+                                serviceName={CONNECTIONS[provider].name}
+                                username={socialNames?.get(provider) ?? null}
+                                onChange={() => void refetchSocials()}
+                                Icon={CONNECTIONS[provider].Icon}
+                            />
+                        ))}
                     </TableBody>
                 </Table>
             </section>

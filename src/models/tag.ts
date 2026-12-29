@@ -14,5 +14,6 @@ export enum Tag {
     ABILITIES_ONLY = "Abilities Only",
     FRESH = "Full",
     GUIDEDGAMES = "Guided Games",
-    ALL_FEATS = "Max Feats"
+    ALL_FEATS = "Max Feats",
+    WISH_WALL = "Wish Wall"
 }
