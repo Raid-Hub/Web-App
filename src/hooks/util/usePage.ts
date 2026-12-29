@@ -16,7 +16,5 @@ export const parsePage = (pageString: string | null) => {
 export const usePage = () => {
     const searchParams = useSearchParams()
     const pageString = searchParams.get("page")
-    return useMemo(() => {
-        return parsePage(pageString)
-    }, [pageString])
+    return useMemo(() => parsePage(pageString), [pageString])
 }

@@ -62,7 +62,8 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
 
             ref.current.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], {
                 duration: 1000,
-                iterations: 3
+                easing: "ease-in-out",
+                iterations: 4
             })
         }
     }, [isTargeted])

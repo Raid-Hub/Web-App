@@ -16,7 +16,7 @@ import { RaidHubManifestManager } from "~/components/providers/RaidHubManifestMa
 import { SiteLanguageProvider } from "~/components/providers/SiteLanguageProvider"
 import { BungieClientProvider } from "~/components/providers/session/BungieClientProvider"
 import { ClientSessionManager } from "~/components/providers/session/ClientSessionManager"
-import { SearchCommand } from "~/components/search/search-command"
+import { LazySearchCommand } from "~/components/search/LazySearchCommand"
 import { SearchProvider } from "~/components/search/search-provider"
 import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
@@ -74,7 +74,7 @@ export default async function RootLayout(params: { children: ReactNode }) {
                                                 <RaidHubStatusBanner />
                                                 {params.children}
                                                 <Footer />
-                                                <SearchCommand />
+                                                <LazySearchCommand />
                                                 <GlobalHotkeys />
                                                 <RecentlyVisitedTracker />
                                                 <AppearanceApplier />

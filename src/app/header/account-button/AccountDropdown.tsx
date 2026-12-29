@@ -16,7 +16,7 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
 
     return (
         <div
-            className={`bg-panel border-line [&_a]:text-foreground fixed top-16 right-2 z-[101] w-[250px] origin-top border transition-[opacity,transform] duration-200 ${
+            className={`bg-panel border-line [&_a]:text-foreground fixed top-16 right-2 z-[101] w-[250px] origin-top border transition-[opacity,scale] duration-200 ${
                 props.isDropdownOpen
                     ? "scale-y-100 opacity-100"
                     : "pointer-events-none scale-y-0 opacity-0"
