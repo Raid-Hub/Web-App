@@ -3,6 +3,7 @@ import "server-only"
 import { type Adapter } from "@auth/core/adapters"
 import { Prisma } from "@prisma/client"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { getDiscordProfile } from "./providers/discord"
 import { getTwitchProfile } from "./providers/twitch"
 import { getTwitterProfile } from "./providers/twitter"
@@ -268,6 +269,10 @@ export const PrismaAdapter = (prisma: PrismaClientWithExtensions): Adapter => ({
                             : `https://youtube.com/channel/${youtubeProfile.id}`
                     }
                 })
+        }
+
+        if (account.provider !== "bungie") {
+            await ProfileCache.invalidateOwnedBy(prisma, rawAccount.userId)
         }
     },
     async createSession(session) {

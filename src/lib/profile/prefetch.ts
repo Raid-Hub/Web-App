@@ -1,6 +1,7 @@
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
 import { unstable_cache } from "next/cache"
 import "server-only"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { trpcServer } from "~/lib/server/trpc/rpc"
 import { BungiePlatformError } from "~/models/BungieAPIError"
 
@@ -9,23 +10,19 @@ import { saferFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
 
-const cachedProfileByVanity = unstable_cache(
-    (vanity: string) => trpcServer.profile.getUnique.query({ vanity }),
-    ["profile-by-vanity"],
-    {
-        revalidate: 600,
-        tags: ["vanity"]
-    }
-)
+const cachedProfileByVanity = (vanity: string) =>
+    unstable_cache(
+        () => trpcServer.profile.getUnique.query({ vanity }),
+        ["profile-by-vanity", vanity],
+        { revalidate: 600, tags: [ProfileCache.vanityTag(vanity)] }
+    )()
 
-const cachedProfileByDestinyMembershipId = unstable_cache(
-    (destinyMembershipId: string) => trpcServer.profile.getUnique.query({ destinyMembershipId }),
-    ["profile-by-destinymembershipid"],
-    {
-        revalidate: 600,
-        tags: ["vanity"]
-    }
-)
+const cachedProfileByDestinyMembershipId = (destinyMembershipId: string) =>
+    unstable_cache(
+        () => trpcServer.profile.getUnique.query({ destinyMembershipId }),
+        ["profile-by-destinymembershipid", destinyMembershipId],
+        { revalidate: 600, tags: [ProfileCache.idTag(destinyMembershipId)] }
+    )()
 
 // A failed lookup must reject inside unstable_cache so it is not cached; it degrades to null outside.
 export const getUniqueProfileByVanity = reactRequestDedupe((vanity: string) =>

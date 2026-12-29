@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client"
 import { z } from "zod"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { protectedProcedure } from "../../.."
 
 // delete account from user
@@ -29,4 +30,6 @@ export const removeProvider = protectedProcedure
 
             throw e
         }
+
+        await ProfileCache.invalidateOwnedBy(ctx.prisma, userId)
     })
