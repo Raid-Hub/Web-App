@@ -62,7 +62,6 @@
         "core-js": "3.37.1",
         "dexie": "3.2.4",
         "dexie-react-hooks": "1.1.7",
-        "framer-motion": "12.43.0",
         "katex": "^0.16.22",
         "lucide-react": "^0.511.0",
         "next": "15.5.31",

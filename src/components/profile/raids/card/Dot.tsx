@@ -1,4 +1,3 @@
-import { animate } from "framer-motion"
 import Link from "next/link"
 import {
     memo,
@@ -61,11 +60,11 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
                 behavior: "smooth"
             })
 
-            void animate(
-                ref.current,
-                { opacity: [1, 0, 1] },
-                { repeat: 3, duration: 1, type: "tween" }
-            )
+            ref.current.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], {
+                duration: 1000,
+                easing: "ease-in-out",
+                iterations: 4
+            })
         }
     }, [isTargeted])
 
