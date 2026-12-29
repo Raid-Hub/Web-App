@@ -28,7 +28,6 @@
     "weapons.energy": "Energy",
     "weapons.power": "Power",
     "weapons.unknown": "Unknown",
-    "weapons.playerOne": "{count} player",
-    "weapons.playerOther": "{count} players",
+    "weapons.players": "{count, plural, one {# player} other {# players}}",
     "weapons.precision": "{percent}% precision"
 }
