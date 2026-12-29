@@ -5,8 +5,8 @@ import { getGroupsForMember } from "bungie-net-core/endpoints/GroupV2"
 import { Command as CommandPrimitive } from "cmdk"
 import { Loader2, Search } from "lucide-react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
+import Link from "~/components/Link"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useBungieClient } from "~/components/providers/session/BungieClientProvider"
@@ -14,16 +14,24 @@ import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import { useDebounce } from "~/hooks/util/useDebounce"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { fixClanName } from "~/lib/destiny/fixClanName"
+import { decodeHtmlEntities } from "~/lib/presentation/formatting"
 import clans from "~/messages/en/clans.json"
-import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
+import { getRaidHubApi } from "~/services/raidhub/common"
+import { type ClanStatsColumns, type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import { useClanSearch } from "~/services/raidhub/useClanSearch"
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "~/shad/command"
-import { YourClanLink } from "./YourClanLink"
+import { YourClanButton } from "./YourClanButton"
 
-export const ClanSearch = () => {
+type Clan = { groupId: string; name: string }
+type Target = { clan: Clan } | { player: RaidHubPlayerInfo }
+
+export const ClanSearch = (props: {
+    column: ClanStatsColumns
+    onFound: (groupId: string, position: number) => void
+}) => {
     const { t } = useTranslations("clans", clans)
     const bungieClient = useBungieClient()
-    const router = useRouter()
     const players = usePlayerSearch()
     const query = players.value.trim()
     const [debouncedQuery] = useDebounce(query, 175)
@@ -33,29 +41,45 @@ export const ClanSearch = () => {
 
     useClickOutside(containerRef, () => setIsOpen(false), { lockout: 100, enabled: isOpen })
 
-    const openPlayerClan = useMutation({
-        mutationFn: async (player: RaidHubPlayerInfo) => {
-            const { Response } = await getGroupsForMember(bungieClient, {
-                membershipId: player.membershipId,
-                membershipType: player.membershipType,
-                filter: 0,
-                groupType: 1
-            })
-            return Response.results[0]?.group.groupId ?? null
-        },
-        onSuccess: groupId => {
-            if (groupId) router.push(`/clan/${groupId}`)
+    const clanOf = async (player: RaidHubPlayerInfo): Promise<Clan | null> => {
+        const { Response } = await getGroupsForMember(bungieClient, {
+            membershipId: player.membershipId,
+            membershipType: player.membershipType,
+            filter: 0,
+            groupType: 1
+        })
+        return Response.results[0]?.group ?? null
+    }
+
+    const locate = useMutation({
+        mutationFn: async (target: Target) => {
+            const clan = "clan" in target ? target.clan : await clanOf(target.player)
+            if (!clan) return { clan: null, position: null }
+
+            const { response } = await getRaidHubApi(
+                "/leaderboard/clan/position/{groupId}",
+                { groupId: clan.groupId },
+                { column: props.column }
+            )
+            return { clan, position: response.position }
         }
     })
+
+    const find = (target: Target) => {
+        setIsOpen(false)
+        locate.mutate(target, {
+            onSuccess: ({ clan, position }) => {
+                if (clan && position) props.onFound(clan.groupId, position)
+            }
+        })
+    }
 
     const clanResults = query ? (clanSearch.data ?? []) : []
     const playerResults = [...players.results.values()].slice(0, 5)
     const isLoading =
-        players.isLoading ||
-        clanSearch.isFetching ||
-        openPlayerClan.isLoading ||
-        query !== debouncedQuery
-    const error = openPlayerClan.error ?? clanSearch.error
+        players.isLoading || clanSearch.isFetching || locate.isLoading || query !== debouncedQuery
+    const error = locate.error ?? clanSearch.error
+    const missed = locate.data && !locate.data.position ? locate.data : null
 
     return (
         <div className="mb-3 flex flex-wrap items-start gap-2">
@@ -79,7 +103,7 @@ export const ClanSearch = () => {
                             onFocus={() => setIsOpen(true)}
                             onValueChange={value => {
                                 players.setValue(value)
-                                openPlayerClan.reset()
+                                locate.reset()
                                 setIsOpen(true)
                             }}
                             className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-hidden"
@@ -94,7 +118,7 @@ export const ClanSearch = () => {
                                         <CommandItem
                                             key={clan.groupId}
                                             value={`clan:${clan.groupId}`}
-                                            onSelect={() => router.push(`/clan/${clan.groupId}`)}>
+                                            onSelect={() => find({ clan })}>
                                             <ClanBannerComponent
                                                 id={`search-${clan.groupId}`}
                                                 data={clan.clanBannerData}
@@ -112,7 +136,7 @@ export const ClanSearch = () => {
                                         <CommandItem
                                             key={player.membershipId}
                                             value={`player:${player.membershipId}`}
-                                            onSelect={() => openPlayerClan.mutate(player)}>
+                                            onSelect={() => find({ player })}>
                                             <Image
                                                 src={bungieProfileIconUrl(player.iconPath)}
                                                 alt=""
@@ -130,11 +154,26 @@ export const ClanSearch = () => {
                         </CommandList>
                     )}
                 </Command>
-                {openPlayerClan.isSuccess && !openPlayerClan.data && openPlayerClan.variables && (
+                {missed && (
                     <p role="alert" className="text-muted-foreground mt-2 text-sm">
-                        {t("search.noClan", {
-                            name: getBungieDisplayName(openPlayerClan.variables)
-                        })}
+                        {missed.clan ? (
+                            <>
+                                {t("search.notRanked", {
+                                    name: decodeHtmlEntities(fixClanName(missed.clan.name))
+                                })}{" "}
+                                <Link
+                                    href={`/clan/${missed.clan.groupId}`}
+                                    className="text-foreground underline">
+                                    {t("search.openClan")}
+                                </Link>
+                            </>
+                        ) : (
+                            locate.variables &&
+                            "player" in locate.variables &&
+                            t("search.noClan", {
+                                name: getBungieDisplayName(locate.variables.player)
+                            })
+                        )}
                     </p>
                 )}
                 {!!error && (
@@ -143,7 +182,7 @@ export const ClanSearch = () => {
                     </p>
                 )}
             </div>
-            <YourClanLink />
+            <YourClanButton onPick={clan => find({ clan })} />
         </div>
     )
 }
