@@ -10,6 +10,7 @@ export type DotActivityFilters = {
     lowman: boolean
     flawless: boolean
     hideShortFails: boolean
+    hideCheckpointBots: boolean
 }
 
 export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
@@ -18,7 +19,8 @@ export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
     runType: "all",
     lowman: false,
     flawless: false,
-    hideShortFails: true
+    hideShortFails: true,
+    hideCheckpointBots: true
 }
 
 const parseDay = (value: unknown) =>
@@ -36,7 +38,8 @@ export function parseDotActivityFilters(raw: string | null): DotActivityFilters 
             runType: RUN_TYPES.find(type => type === filters.runType) ?? "all",
             lowman: filters.lowman === true,
             flawless: filters.flawless === true,
-            hideShortFails: filters.hideShortFails !== false
+            hideShortFails: filters.hideShortFails !== false,
+            hideCheckpointBots: filters.hideCheckpointBots !== false
         }
     } catch {
         return DEFAULT_DOT_ACTIVITY_FILTERS
@@ -50,9 +53,9 @@ const localDay = (timestamp: string) => {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-/** A failed run that ended early, never had a full team, or belongs to a checkpoint bot. */
+/** A failed run that ended early or never had a full team. */
 const isShortFail = ({ player, duration, playerCount }: RaidHubInstanceForPlayer) =>
-    !player.completed && (duration < 15 * 60 || playerCount < 6 || playerCount > 50)
+    !player.completed && (duration < 15 * 60 || playerCount < 6)
 
 export function matchesDotActivity(
     activity: RaidHubInstanceForPlayer,
@@ -61,6 +64,8 @@ export function matchesDotActivity(
     const { completed } = activity.player
 
     if (filters.hideShortFails && isShortFail(activity)) return false
+    // A bot that hands out checkpoints sees far more players than a fireteam can.
+    if (filters.hideCheckpointBots && activity.playerCount > 50) return false
     if (filters.lowman && !(completed && activity.playerCount <= 3)) return false
     if (filters.flawless && !activity.flawless) return false
 

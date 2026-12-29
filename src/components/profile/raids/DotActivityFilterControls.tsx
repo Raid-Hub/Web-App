@@ -21,7 +21,8 @@ const RUN_TYPES = [
 const TOGGLES = [
     ["lowman", "filter.lowman"],
     ["flawless", "filter.flawless"],
-    ["hideShortFails", "filter.hideShortFails"]
+    ["hideShortFails", "filter.hideShortFails"],
+    ["hideCheckpointBots", "filter.hideCheckpointBots"]
 ] as const
 
 const DateField = ({

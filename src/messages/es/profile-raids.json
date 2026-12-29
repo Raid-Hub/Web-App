@@ -48,5 +48,6 @@
     "filter.clears": "Éxitos",
     "filter.runType": "Tipo de actividad",
     "filter.hideShortFails": "Ocultar fallos cortos",
+    "filter.hideCheckpointBots": "Ocultar bots de CP",
     "filter.reset": "Restablecer"
 }

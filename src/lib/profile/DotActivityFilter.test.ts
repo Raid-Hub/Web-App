@@ -50,11 +50,24 @@ describe("dot activity filters", () => {
 
         expect(shown(run(true, 60, 1))).toBe(true)
         expect(shown(run(false, 900, 6))).toBe(true)
-        for (const fail of [run(false, 899, 6), run(false, 900, 5), run(false, 900, 51)]) {
+        for (const fail of [run(false, 899, 6), run(false, 900, 5)]) {
             expect(shown(fail)).toBe(false)
             expect(shown(fail, { ...DEFAULT_DOT_ACTIVITY_FILTERS, hideShortFails: false })).toBe(
                 true
             )
+        }
+    })
+
+    test("hides checkpoint bot runs, cleared or not, on their own switch", () => {
+        for (const completed of [true, false]) {
+            const botRun = InstanceFactory.forPlayer({
+                duration: 3600,
+                playerCount: 51,
+                player: { completed }
+            })
+            const filters = { ...DEFAULT_DOT_ACTIVITY_FILTERS, hideShortFails: false }
+            expect(matchesDotActivity(botRun, filters)).toBe(false)
+            expect(matchesDotActivity(botRun, { ...filters, hideCheckpointBots: false })).toBe(true)
         }
     })
 

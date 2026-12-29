@@ -48,5 +48,6 @@
     "filter.clears": "Clears",
     "filter.runType": "Run type",
     "filter.hideShortFails": "Hide short fails",
+    "filter.hideCheckpointBots": "Hide CP bots",
     "filter.reset": "Reset"
 }
