@@ -8,7 +8,7 @@ import { HomeSearchButton } from "~/components/home/HomeSearchButton"
 import { baseMetadata } from "~/lib/metadata"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
 
-export const revalidate = 180 // static revalidation (5 minutes in seconds)
+export const revalidate = 86400
 
 export async function generateMetadata() {
     const manifest = await prefetchManifest()

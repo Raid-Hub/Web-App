@@ -27,6 +27,7 @@ import manropeMedium from "./Manrope-Medium.ttf?inline"
 
 // Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.
 export const fetchCache = "default-cache"
+export const revalidate = 86400
 
 const fontData = (inline: string) => Buffer.from(inline.split(",")[1], "base64")
 
@@ -153,6 +154,8 @@ export default async function Image(props: PGCRPageProps) {
         ),
         {
             ...PGCR_OG_SIZE,
+            // ImageResponse otherwise marks the image immutable for a year.
+            headers: { "cache-control": `public, max-age=${revalidate}` },
             fonts: [
                 { name: "Manrope", data: fontData(manropeMedium), style: "normal", weight: 500 },
                 { name: "Manrope", data: fontData(manropeBold), style: "normal", weight: 700 }
