@@ -92,7 +92,7 @@ const Dot = memo(function Dot({
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
             ref={ref}
-            onClick={() => DotActivityState.startNavigation(navigationIds)}
+            onClick={() => DotActivityState.startNavigation(navigationIds, activity.instanceId)}
             onMouseEnter={handleHover}
             onMouseLeave={handleMouseLeave}
             className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">

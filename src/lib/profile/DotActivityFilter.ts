@@ -1,10 +1,7 @@
-import { getBungieDisplayName } from "~/lib/destiny"
-import { teamPlayers } from "~/lib/pgcr/roster"
-import type { RaidHubInstanceExtended, RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
+/** Filters answered by the activity list alone, so no dot ever costs a request. */
 export type DotActivityFilters = {
-    player: string
-    characterClass: "all" | "titan" | "hunter" | "warlock"
     from: string
     to: string
     activityType: "all" | "checkpoint" | "full"
@@ -12,13 +9,14 @@ export type DotActivityFilters = {
 }
 
 export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
-    player: "",
-    characterClass: "all",
     from: "",
     to: "",
     activityType: "all",
     hideViewed: false
 }
+
+const parseDay = (value: unknown) =>
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ""
 
 export function parseDotActivityFilters(raw: string | null): DotActivityFilters {
     if (!raw) return DEFAULT_DOT_ACTIVITY_FILTERS
@@ -27,15 +25,8 @@ export function parseDotActivityFilters(raw: string | null): DotActivityFilters 
         if (!value || typeof value !== "object") return DEFAULT_DOT_ACTIVITY_FILTERS
         const filters = value as Partial<DotActivityFilters>
         return {
-            player: typeof filters.player === "string" ? filters.player : "",
-            characterClass:
-                filters.characterClass === "titan" ||
-                filters.characterClass === "hunter" ||
-                filters.characterClass === "warlock"
-                    ? filters.characterClass
-                    : "all",
-            from: typeof filters.from === "string" ? filters.from : "",
-            to: typeof filters.to === "string" ? filters.to : "",
+            from: parseDay(filters.from),
+            to: parseDay(filters.to),
             activityType:
                 filters.activityType === "checkpoint" || filters.activityType === "full"
                     ? filters.activityType
@@ -47,53 +38,27 @@ export function parseDotActivityFilters(raw: string | null): DotActivityFilters 
     }
 }
 
-const CLASS_HASHES: Record<Exclude<DotActivityFilters["characterClass"], "all">, number> = {
-    titan: 3655393761,
-    hunter: 671679327,
-    warlock: 2271682572
+/** The viewer's calendar day, which is what the date inputs and the dot tooltips show. */
+const localDay = (timestamp: string) => {
+    const date = new Date(timestamp)
+    const pad = (part: number) => String(part).padStart(2, "0")
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 export function matchesDotActivity(
     activity: RaidHubInstanceForPlayer,
-    teams: ReadonlyMap<string, RaidHubInstanceExtended>,
     filters: DotActivityFilters,
     viewed: ReadonlySet<string>
 ): boolean {
     if (filters.hideViewed && viewed.has(activity.instanceId)) return false
 
-    const date = activity.dateCompleted.slice(0, 10)
-    if (filters.from && date < filters.from) return false
-    if (filters.to && date > filters.to) return false
-
-    if (filters.activityType === "checkpoint" && activity.fresh !== false) return false
-    if (
-        filters.activityType === "full" &&
-        (activity.fresh !== true || !activity.player.completed)
-    ) {
-        return false
+    if (filters.from || filters.to) {
+        const day = localDay(activity.dateCompleted)
+        if (filters.from && day < filters.from) return false
+        if (filters.to && day > filters.to) return false
     }
 
-    const playerQuery = filters.player.trim().toLocaleLowerCase()
-    const classHash = filters.characterClass === "all" ? null : CLASS_HASHES[filters.characterClass]
-    if (!playerQuery && classHash === null) return true
-
-    const team = teams.get(activity.instanceId)
-    if (!team) return true
-
-    const players = teamPlayers(team.players)
-    const matchesPlayer =
-        !playerQuery ||
-        players.some(player =>
-            [
-                player.playerInfo.membershipId,
-                getBungieDisplayName(player.playerInfo),
-                getBungieDisplayName(player.playerInfo, { excludeCode: true })
-            ].some(value => value.toLocaleLowerCase().includes(playerQuery))
-        )
-    const matchesClass =
-        classHash === null ||
-        players.some(player =>
-            player.characters.some(character => character.classHash === classHash)
-        )
-    return matchesPlayer && matchesClass
+    if (filters.activityType === "checkpoint") return activity.fresh === false
+    if (filters.activityType === "full") return activity.fresh === true && activity.player.completed
+    return true
 }

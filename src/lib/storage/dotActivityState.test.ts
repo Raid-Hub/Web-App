@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import {
+    navigationWindow,
     parseDotNavigation,
     parseViewedActivities,
     updateViewedActivities
@@ -25,5 +26,12 @@ describe("dot activity state", () => {
     test("returns no neighbors for unknown or invalid instances, so stale navigation cannot redirect", () => {
         expect(parseDotNavigation('["123","456"]', "789")).toBeNull()
         expect(parseDotNavigation('["123","../bad"]', "../bad")).toBeNull()
+    })
+
+    test("keeps a bounded window around the opened dot, so long histories stay navigable", () => {
+        const ids = Array.from({ length: 5000 }, (_, i) => String(i))
+        const window = navigationWindow(ids, "4000")
+        expect(window.length).toBe(1001)
+        expect(window.indexOf("4000")).toBe(500)
     })
 })

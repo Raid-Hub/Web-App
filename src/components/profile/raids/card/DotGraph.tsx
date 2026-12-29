@@ -1,10 +1,8 @@
 import { type Collection } from "@discordjs/collection"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFilterContext } from "~/components/profile/raids/FilterContext"
-import { useTagCandidateTeams } from "~/hooks/profile/useTagCandidateTeam"
 import { median } from "~/lib/math"
-import { matchesDotActivity, type DotActivityFilters } from "~/lib/profile/DotActivityFilter"
-import { DotActivityState, VIEWED_ACTIVITIES_CHANGED_EVENT } from "~/lib/storage/dotActivityState"
+import { matchesDotActivity } from "~/lib/profile/DotActivityFilter"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
@@ -54,41 +52,17 @@ export default memo(function DotGraphWrapper({
     targetDot,
     unfiltered = false
 }: DotGraphWrapperProps) {
-    const { filter, dotFilters } = useFilterContext()
-    const filterPredicate = useMemo(
-        () =>
-            (unfiltered ? undefined : filter?.filter.predicate.bind(filter.filter)) ?? (() => true),
-        [filter, unfiltered]
-    )
-    const [viewed, setViewed] = useState<ReadonlySet<string>>(() => new Set())
-
-    useEffect(() => {
-        const syncViewed = () => setViewed(DotActivityState.readViewed())
-        syncViewed()
-        window.addEventListener(VIEWED_ACTIVITIES_CHANGED_EVENT, syncViewed)
-        return () => window.removeEventListener(VIEWED_ACTIVITIES_CHANGED_EVENT, syncViewed)
-    }, [])
-
-    const lightweightFilters = useMemo<DotActivityFilters>(
-        () => ({ ...dotFilters, player: "", characterClass: "all" }),
-        [dotFilters]
-    )
-    const candidates = useMemo(
-        () =>
-            unfilteredActivities.filter(
-                activity =>
-                    filterPredicate(activity) &&
-                    matchesDotActivity(activity, new Map(), lightweightFilters, viewed)
-            ),
-        [filterPredicate, lightweightFilters, unfilteredActivities, viewed]
-    )
-    const needsTeamDetails = !!dotFilters.player.trim() || dotFilters.characterClass !== "all"
-    const candidateIds = useMemo(() => Array.from(candidates.keys()), [candidates])
-    const teams = useTagCandidateTeams(candidateIds, needsTeamDetails)
+    const { filter, dotFilters, viewed } = useFilterContext()
     const activities = useMemo(
         () =>
-            candidates.filter(activity => matchesDotActivity(activity, teams, dotFilters, viewed)),
-        [candidates, dotFilters, teams, viewed]
+            unfiltered
+                ? unfilteredActivities
+                : unfilteredActivities.filter(
+                      activity =>
+                          (filter?.filter.predicate.call(filter.filter, activity) ?? true) &&
+                          matchesDotActivity(activity, dotFilters, viewed)
+                  ),
+        [filter, dotFilters, viewed, unfiltered, unfilteredActivities]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(

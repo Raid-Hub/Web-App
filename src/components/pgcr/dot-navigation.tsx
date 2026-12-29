@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { shouldIgnoreKeyboardShortcut } from "~/lib/navigation/shortcuts"
@@ -26,15 +26,11 @@ export const DotNavigation = () => {
         setNeighbors(DotActivityState.neighbors(data.instanceId))
     }, [data.instanceId])
 
-    const navigate = useCallback(
-        (instanceId: string) => router.push(`/pgcr/${instanceId}`),
-        [router]
-    )
-
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (
                 query.get("player") != null ||
+                event.repeat ||
                 event.defaultPrevented ||
                 event.metaKey ||
                 event.ctrlKey ||
@@ -58,12 +54,12 @@ export const DotNavigation = () => {
             if (!target) return
 
             event.preventDefault()
-            navigate(target)
+            router.push(`/pgcr/${target}`)
         }
 
         window.addEventListener("keydown", handleKeyDown)
         return () => window.removeEventListener("keydown", handleKeyDown)
-    }, [navigate, neighbors, query])
+    }, [router, neighbors, query])
 
     if (!neighbors) return null
 
@@ -73,11 +69,9 @@ export const DotNavigation = () => {
                 variant="ghost"
                 size="sm"
                 disabled={!neighbors.previous}
-                aria-label={t("dotNavigation.previous")}
-                title={t("dotNavigation.previous")}
                 asChild={!!neighbors.previous}>
                 {neighbors.previous ? (
-                    <Link href={`/pgcr/${neighbors.previous}`}>
+                    <Link href={`/pgcr/${neighbors.previous}`} prefetch={false}>
                         <ChevronLeft />
                         {t("dotNavigation.previous")}
                     </Link>
@@ -88,15 +82,9 @@ export const DotNavigation = () => {
                     </>
                 )}
             </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                disabled={!neighbors.next}
-                aria-label={t("dotNavigation.next")}
-                title={t("dotNavigation.next")}
-                asChild={!!neighbors.next}>
+            <Button variant="ghost" size="sm" disabled={!neighbors.next} asChild={!!neighbors.next}>
                 {neighbors.next ? (
-                    <Link href={`/pgcr/${neighbors.next}`}>
+                    <Link href={`/pgcr/${neighbors.next}`} prefetch={false}>
                         {t("dotNavigation.next")}
                         <ChevronRight />
                     </Link>
