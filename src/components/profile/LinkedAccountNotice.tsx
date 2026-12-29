@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"

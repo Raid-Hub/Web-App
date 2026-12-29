@@ -2,8 +2,8 @@
 
 import { Collection } from "@discordjs/collection"
 import Image from "next/image"
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
@@ -172,9 +172,7 @@ const WeaponRow = ({
                     </Link>
                     <span className="text-subtle text-xs">
                         {showUsers
-                            ? t(users.size === 1 ? "weapons.playerOne" : "weapons.playerOther", {
-                                  count: users.size
-                              })
+                            ? t("weapons.players", { count: users.size })
                             : t("weapons.precision", { percent: precisionPct.toFixed(0) })}
                     </span>
                 </div>

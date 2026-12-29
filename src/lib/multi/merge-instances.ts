@@ -15,7 +15,7 @@ function segmentFromInstance(instance: RaidHubInstanceExtended): MultiInstanceTi
         start: new Date(instance.dateStarted),
         end: new Date(instance.dateCompleted),
         activityName: instance.metadata.activityName,
-        versionName: instance.metadata.versionName,
+        versionId: instance.versionId,
         completed: instance.completed
     }
 }

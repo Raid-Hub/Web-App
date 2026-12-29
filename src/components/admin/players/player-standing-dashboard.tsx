@@ -2,10 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import Image from "next/image"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
+import Link from "~/components/Link"
 import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
@@ -203,7 +203,7 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
 }
 
 function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["recentFlags"] }) {
-    const { t } = useTranslations("admin-players", adminPlayers)
+    const { t, language } = useTranslations("admin-players", adminPlayers)
     const { locale } = useLocale()
     return (
         <Card>
@@ -241,7 +241,7 @@ function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["rec
                                         {toMediumDateString(new Date(flag.instanceDate), locale)}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
-                                        {compactTimeSince(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt), language)}
                                     </TableCell>
                                     <TableCell
                                         numeric

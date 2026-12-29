@@ -244,7 +244,7 @@ describe("theme presets in global.css", () => {
 
     test("every non-default theme sets its own tag pill colors so pills do not stay orange after a theme swap", () => {
         for (const id of THEME_IDS.filter(theme => theme !== "default")) {
-            const block = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`))?.[1]
+            const block = new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`).exec(css)?.[1]
             expect(block).toContain("--tag-orange:")
             expect(block).toContain("--tag-orange-foreground:")
         }

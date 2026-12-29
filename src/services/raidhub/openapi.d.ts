@@ -2003,12 +2003,13 @@ export interface paths {
   "/leaderboard/clan": {
     /**
      * /leaderboard/clan
-     * @description Get a page of the clan leaderboard based on query parameters
+     * @description Get a page of the clan leaderboard. Pass a group id as `search` to get the page holding that clan.
      */
     get: {
       parameters: {
         query?: {
           count?: number;
+          search?: string;
           page?: number;
           column?: "clears" | "average_clears" | "fresh_clears" | "average_fresh_clears" | "sherpas" | "average_sherpas" | "time_played_seconds" | "average_time_played_seconds" | "total_contest_score" | "weighted_contest_score";
         };
@@ -2065,6 +2066,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InsufficientPermissionsError";
               readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description ClanNotOnLeaderboardError */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ClanNotOnLeaderboardError";
+              readonly error: components["schemas"]["ClanNotOnLeaderboardError"];
             };
           };
         };
@@ -2173,6 +2188,105 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/clan/search": {
+    /**
+     * /clan/search
+     * @description Search for clans in the RaidHub database by name.
+     * Only clans with a highly ranked player are stored, so most clans do not appear.
+     */
+    get: {
+      parameters: {
+        query: {
+          query: string;
+          count?: number;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["ClanSearchResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "QueryValidationError";
+              readonly error: components["schemas"]["QueryValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
             };
           };
         };
@@ -4496,7 +4610,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /** @enum {string} */
-    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
+    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "ClanNotOnLeaderboardError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
     readonly RaidHubResponse: OneOf<[{
       /** Format: date-time */
       readonly minted: string;
@@ -4645,6 +4759,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      /** @description Whether this account is an approved taxi (a bot account that drops into runs and leaves early). */
       readonly isTaxi: boolean;
     };
     /**
@@ -4818,6 +4933,13 @@ export interface components {
       readonly lastUpdated: string;
       readonly knownMemberCount: number;
     };
+    readonly ClanSearchResult: {
+      /** Format: int64 */
+      readonly groupId: string;
+      readonly name: string;
+      readonly callSign: string;
+      readonly clanBannerData: components["schemas"]["ClanBannerData"];
+    };
     readonly ClanLeaderboardAggregateStats: {
       readonly clears: number;
       readonly averageClears: number;
@@ -4910,7 +5032,19 @@ export interface components {
     readonly InstancePlayerExtended: components["schemas"]["InstancePlayer"] & {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
       readonly characters: readonly components["schemas"]["InstanceCharacter"][];
+      /** @description True when this player is an approved taxi that left the run early. These players are not counted in playerCount; clients should hide them from the player list. */
       readonly isExcludedTaxi: boolean;
+    };
+    /** @description Pagination parameters for leaderboard data */
+    readonly LeaderboardPagination: {
+      /** @default 50 */
+      readonly count?: number;
+      readonly search?: string;
+      /**
+       * @description Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1
+       * @default 1
+       */
+      readonly page?: number;
     };
     readonly TeamLeaderboardEntry: {
       readonly position: number;
@@ -4928,17 +5062,6 @@ export interface components {
     };
     /** @enum {string} */
     readonly IndividualGlobalLeaderboardCategory: "clears" | "full-clears" | "sherpas" | "speedrun" | "world-first-rankings" | "in-raid-time";
-    /** @description Pagination parameters for leaderboard data */
-    readonly LeaderboardPagination: {
-      /** @default 50 */
-      readonly count?: number;
-      readonly search?: string;
-      /**
-       * @description Page number of leaderboard data. Ignored if `search` is provided. Defaults to 1
-       * @default 1
-       */
-      readonly page?: number;
-    };
     /** @description The definition of an activity in the RaidHub database. */
     readonly ActivityDefinition: {
       readonly id: number;
@@ -5298,6 +5421,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      /** @description Whether this account is an approved taxi (a bot account that drops into runs and leaves early). */
       readonly isTaxi: boolean;
     };
     readonly PlayerProfileResponse: {
@@ -5456,7 +5580,15 @@ export interface components {
       readonly count: number;
       readonly entries: readonly components["schemas"]["IndividualLeaderboardEntry"][];
     }]>;
-    readonly LeaderboardClanResponse: readonly components["schemas"]["ClanLeaderboardEntry"][];
+    readonly LeaderboardClanResponse: {
+      readonly page: number;
+      readonly count: number;
+      readonly entries: readonly components["schemas"]["ClanLeaderboardEntry"][];
+    };
+    readonly ClanNotOnLeaderboardError: {
+      /** Format: int64 */
+      readonly groupId: string;
+    };
     /** @description A raw PGCR with a few redundant fields removed */
     readonly PgcrResponse: {
       /** Format: date-time */
@@ -5536,6 +5668,9 @@ export interface components {
     readonly PGCRNotFoundError: {
       /** Format: int64 */
       readonly instanceId: string;
+    };
+    readonly ClanSearchResponse: {
+      readonly results: readonly components["schemas"]["ClanSearchResult"][];
     };
     readonly ClanResponse: {
       readonly aggregateStats: components["schemas"]["ClanAggregateStats"];

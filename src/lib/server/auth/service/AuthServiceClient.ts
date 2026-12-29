@@ -9,13 +9,21 @@ const metadataSchema = z.object({
 const tokenResponseSchema = z.object({
     access_token: z.string(),
     refresh_token: z.string(),
-    expires_in: z.number().positive()
+    expires_in: z.number().positive(),
+    bungie: z
+        .union([
+            z.object({ access_token: z.string(), expires_in: z.number().nonnegative() }),
+            z.object({ error: z.enum(["reauth_required", "unavailable"]) })
+        ])
+        .optional()
 })
 
 export type AuthServiceTokens = {
     accessToken: string
     refreshToken: string
     accessExpiresAt: number
+    bungieAccess?: { value: string; expiresAt: number }
+    bungieError?: "reauth_required" | "unavailable"
 }
 
 export type TokenResult =
@@ -56,6 +64,38 @@ export class AuthServiceClient {
         return this.requestTokens({ grant_type: "refresh_token", refresh_token: refreshToken })
     }
 
+    /** Where the browser goes to end the auth service's own session, coming back to returnTo. */
+    logoutUrl(returnTo: URL) {
+        const url = new URL(`${this.config.issuer}/logout`)
+        url.searchParams.set("client_id", this.config.clientId)
+        url.searchParams.set("return_to", returnTo.toString())
+        return url
+    }
+
+    /** Ends this website's grant. False when the auth service did not confirm it. */
+    revoke(refreshToken: string) {
+        return this.post("/revoke", refreshToken)
+    }
+
+    /** Removes the person's stored Bungie tokens and every app grant. False when nothing was confirmed removed. */
+    disconnect(refreshToken: string) {
+        return this.post("/account/disconnect", refreshToken)
+    }
+
+    private async post(path: string, token: string) {
+        try {
+            const res = await this.fetchFn(`${this.config.issuer}${path}`, {
+                method: "POST",
+                cache: "no-store",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ token, client_id: this.config.clientId })
+            })
+            return res.ok
+        } catch {
+            return false
+        }
+    }
+
     private async metadata() {
         const res = await this.fetchFn(
             `${this.config.issuer}/.well-known/oauth-authorization-server`,
@@ -87,12 +127,22 @@ export class AuthServiceClient {
         const parsed = tokenResponseSchema.safeParse(await res.json().catch(() => null))
         if (!parsed.success) return { ok: false, reason: "unavailable" }
 
+        const { bungie } = parsed.data
         return {
             ok: true,
             tokens: {
                 accessToken: parsed.data.access_token,
                 refreshToken: parsed.data.refresh_token,
-                accessExpiresAt: Date.now() + parsed.data.expires_in * 1000
+                accessExpiresAt: Date.now() + parsed.data.expires_in * 1000,
+                ...(bungie && "error" in bungie ? { bungieError: bungie.error } : {}),
+                ...(bungie && "access_token" in bungie
+                    ? {
+                          bungieAccess: {
+                              value: bungie.access_token,
+                              expiresAt: Date.now() + bungie.expires_in * 1000
+                          }
+                      }
+                    : {})
             }
         }
     }

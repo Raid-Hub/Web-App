@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { pgcrReportHeuristics, pgcrReportReasons } from "~/lib/reporting"

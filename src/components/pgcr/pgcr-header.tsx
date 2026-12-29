@@ -3,7 +3,8 @@
 import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
 import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
@@ -15,6 +16,7 @@ import { Badge } from "~/shad/badge"
 import { CardArt } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
 import { CloudflareActivitySplash } from "../CloudflareImage"
+import { DotNavigation } from "./dot-navigation"
 import { HoverNote } from "./hover-note"
 import { PGCRDate } from "./pgcr-date"
 import { PGCRFeats } from "./pgcr-feats"
@@ -38,7 +40,9 @@ const StatusIcon = ({
 )
 
 export const PGCRHeader = () => {
+    const formatLocale = useFormatLocale()
     const { data } = usePGCRContext()
+    const { getVersionString } = useRaidHubManifest()
     const raidNames = useRaidNames()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-header", header)
@@ -59,10 +63,11 @@ export const PGCRHeader = () => {
                 sizes="1096px"
                 className="object-cover object-[center_30%]"
             />
-            <div className="absolute top-3 right-3 z-20">
+            <div className="absolute top-3 right-3 z-20 flex gap-2">
+                <DotNavigation />
                 <PGCRMenu />
             </div>
-            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
+            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pt-14 md:p-6 md:pr-32">
                 <PageHeader
                     size="hero"
                     className="mb-0"
@@ -123,7 +128,7 @@ export const PGCRHeader = () => {
                                 <Badge variant="grey">
                                     {data.isContest
                                         ? t("badge.contest")
-                                        : data.metadata.versionName}
+                                        : getVersionString(data.versionId)}
                                 </Badge>
                             )}
                             {data.difficultyTier === "adventure" && (
@@ -138,7 +143,7 @@ export const PGCRHeader = () => {
                                     formatTimeRangeParts(startDate, endDate, locale)
                                 )}>
                                 <Clock className="size-4" />
-                                {secondsToHMS(data.duration, false)}
+                                {secondsToHMS(data.duration, false, formatLocale)}
                             </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
                                 <HoverNote

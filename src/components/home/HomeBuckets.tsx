@@ -1,8 +1,8 @@
 "use client"
 
 import { ChevronRight } from "lucide-react"
-import Link from "next/link"
 import { useMemo, useState } from "react"
+import Link from "~/components/Link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import type { SiteLanguage } from "~/lib/i18n/siteLanguages"
@@ -189,11 +189,12 @@ function SplitLinkSection({
 
 function RaidCard({ raid }: { raid: RaidHubActivityDefinition }) {
     const { t } = useTranslations("home", home)
-    const { resprisedRaidIds, getVersionsForActivity } = useRaidHubManifest()
+    const { resprisedRaidIds, getVersionsForActivity, getVersionString } = useRaidHubManifest()
     const [expanded, setExpanded] = useState(false)
     const sections = useMemo(
-        () => buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity, t),
-        [raid, resprisedRaidIds, getVersionsForActivity, t]
+        () =>
+            buildRaidSections(raid, resprisedRaidIds, getVersionsForActivity, t, getVersionString),
+        [raid, resprisedRaidIds, getVersionsForActivity, getVersionString, t]
     )
 
     return (
@@ -318,7 +319,8 @@ function buildRaidSections(
     getVersionsForActivity: (
         activityId: number
     ) => readonly { id: number; path: string; name: string; isChallengeMode: boolean }[],
-    t: Translator<typeof home>["text"]
+    t: Translator<typeof home>["text"],
+    getVersionString: (versionId: number) => string
 ): LinkSection[] {
     const path = raid.path
     const team: LinkItem[] = [
@@ -357,7 +359,7 @@ function buildRaidSections(
         team.push({
             href: `/leaderboards/team/${path}/first/${version.path}`,
             label: t("raids.firstVersion", {
-                version: version.name.replace("Standard", t("raids.normalContest"))
+                version: version.id === 1 ? t("raids.normalContest") : getVersionString(version.id)
             })
         })
     }

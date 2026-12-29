@@ -1,8 +1,8 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
-import Link from "next/link"
 import { ForceClientSideBungieSignIn } from "~/components/ForceClientSideBungieSignIn"
+import Link from "~/components/Link"
 import Account from "~/components/account/Account"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import account from "~/messages/en/account.json"

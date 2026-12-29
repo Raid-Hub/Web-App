@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { z } from "zod"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -16,6 +16,11 @@ function BungieIconCell({ value }: { value: string }) {
     )
 }
 
+function DurationCell({ value }: { value: number }) {
+    const formatLocale = useFormatLocale()
+    return <>{secondsToYDHMS(value, 5, formatLocale)}</>
+}
+
 export const ColumnFormats = {
     string: (props: { value: string }) => <>{props.value.toString()}</>,
     number: (props: { value: number }) => <>{formattedNumber(props.value, "en-US")}</>,
@@ -28,7 +33,7 @@ export const ColumnFormats = {
     ),
     date: (props: { value: string }) => <>{new Date(props.value).toLocaleDateString()}</>,
     datetime: (props: { value: string }) => <>{new Date(props.value).toLocaleString()}</>,
-    duration: (props: { value: number }) => <>{secondsToYDHMS(props.value)}</>,
+    duration: (props: { value: number }) => <DurationCell {...props} />,
     bungieIcon: (props: { value: string }) => <BungieIconCell value={props.value} />,
     timeSince: (props: { value: string }) => <>{formattedTimeSince(new Date(props.value))}</>
 }

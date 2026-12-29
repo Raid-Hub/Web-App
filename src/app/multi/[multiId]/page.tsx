@@ -1,32 +1,15 @@
-import { TRPCClientError } from "@trpc/client"
-import { TRPCError } from "@trpc/server"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { PageWrapper } from "~/components/PageWrapper"
 import { MultiHeaderLabel } from "~/components/multi/multi-header-label"
 import { MultiLoader } from "~/components/multi/multi-loader"
+import { BackButton } from "~/components/navigation/BackButton"
 import { baseMetadata } from "~/lib/metadata"
-import { reactRequestDedupe } from "~/lib/react-cache"
-import { trpcServer } from "~/lib/server/trpc/rpc"
 import { PageHeader } from "~/shad/page-header"
+import { prefetchMultiPGCR } from "./prefetch"
 
 export const revalidate = 0
-
-const prefetchMultiPGCR = reactRequestDedupe(async (multiId: string) => {
-    return await trpcServer.multi.get.query({ id: multiId }).catch((error: unknown) => {
-        // The in-process link wraps the procedure's TRPCError as the client error's cause.
-        if (
-            error instanceof TRPCClientError &&
-            error.cause instanceof TRPCError &&
-            error.cause.code === "NOT_FOUND"
-        ) {
-            notFound()
-        }
-        throw error
-    })
-})
 
 interface PageProps {
     params: Promise<{
@@ -40,6 +23,7 @@ export default async function Page(props: PageProps) {
 
     return (
         <PageWrapper>
+            <BackButton className="mb-3" />
             <PageHeader label={<MultiHeaderLabel />} title={multi.name} />
             <Suspense>
                 <MultiLoader

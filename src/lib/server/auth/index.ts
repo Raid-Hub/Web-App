@@ -2,7 +2,6 @@ import "server-only"
 
 import { Prisma } from "@prisma/client"
 import NextAuth, { type Session } from "next-auth"
-import DiscordProvider from "next-auth/providers/discord"
 import TwitchProvider from "next-auth/providers/twitch"
 import TwitterProvider from "next-auth/providers/twitter"
 import { cookies } from "next/headers"
@@ -14,6 +13,7 @@ import { shouldSkipAuthServerCapture } from "~/lib/sentry/policy"
 import { prisma } from "~/lib/server/prisma"
 import { PrismaAdapter } from "./adapter"
 import BungieProvider from "./providers/bungie"
+import { DiscordSignInProvider } from "./providers/discord"
 import { YouTubeProvider } from "./providers/youtube"
 import { AuthServiceConfig } from "./service/AuthServiceConfig"
 import { NewAuthSessions } from "./service/NewAuthSessions"
@@ -96,7 +96,7 @@ export const getServerSession = reactRequestDedupe(async (): Promise<Session | n
 
 type ProviderType =
     | ReturnType<typeof BungieProvider>
-    | ReturnType<typeof DiscordProvider>
+    | ReturnType<typeof DiscordSignInProvider>
     | ReturnType<typeof TwitchProvider>
     | ReturnType<typeof TwitterProvider>
     | ReturnType<typeof YouTubeProvider>
@@ -113,14 +113,12 @@ export function getProviders(): ProviderType[] {
     )
 
     if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
-        // typescript complains when I inline this
-        const discordProvider = DiscordProvider({
-            clientId: process.env.DISCORD_CLIENT_ID,
-            clientSecret: process.env.DISCORD_CLIENT_SECRET,
-            // removes the email scope
-            authorization: "https://discord.com/api/oauth2/authorize?scope=identify"
-        })
-        providers.push(discordProvider)
+        providers.push(
+            DiscordSignInProvider({
+                clientId: process.env.DISCORD_CLIENT_ID,
+                clientSecret: process.env.DISCORD_CLIENT_SECRET
+            })
+        )
     }
 
     if (process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET) {

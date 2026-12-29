@@ -1,5 +1,17 @@
 import { round } from "../math"
 
+const formatDurationUnit = (
+    count: number,
+    unit: Intl.NumberFormatOptions["unit"],
+    locale: string,
+    unitDisplay: Intl.NumberFormatOptions["unitDisplay"] = "narrow"
+) =>
+    new Intl.NumberFormat(locale, {
+        style: "unit",
+        unit,
+        unitDisplay
+    }).format(count)
+
 export function formattedNumber(num: number, locale: string, places = 2): string {
     return round(num, places).toLocaleString(locale)
 }
@@ -14,29 +26,37 @@ export function truncatedNumber(num: number, locale: string): string {
     }
 }
 
-export function secondsToString(seconds: number): string {
+export function secondsToString(seconds: number, locale = "en"): string {
     const time = Math.round(seconds)
     if (time < 60) {
-        return `${time} second${time >= 2 ? "s" : ""}`
+        return formatDurationUnit(time, "second", locale, "long")
     } else if (time < 3600) {
-        return `${Math.floor(time / 60)} minute${time >= 120 ? "s" : ""}`
+        return formatDurationUnit(Math.floor(time / 60), "minute", locale, "long")
     } else {
-        return `${Math.floor(time / 3600)} hour${time >= 7200 ? "s" : ""}`
+        return formatDurationUnit(Math.floor(time / 3600), "hour", locale, "long")
     }
 }
 
-export function secondsToHMS(seconds: number, alwaysIncludeSeconds: boolean): string {
+export function secondsToHMS(
+    seconds: number,
+    alwaysIncludeSeconds: boolean,
+    locale = "en"
+): string {
     let time = Math.round(seconds)
     const hours = Math.floor(time / 3600)
     time -= hours * 3600
     const minutes = Math.floor(time / 60)
     time -= minutes * 60
-    return `${hours ? hours + "h" : ""} ${hours || minutes ? minutes + "m" : ""}${
-        !hours || alwaysIncludeSeconds ? ` ${time + "s"}` : ""
-    }`
+    return [
+        hours ? formatDurationUnit(hours, "hour", locale) : "",
+        hours || minutes ? formatDurationUnit(minutes, "minute", locale) : "",
+        !hours || alwaysIncludeSeconds ? formatDurationUnit(time, "second", locale) : ""
+    ]
+        .filter(Boolean)
+        .join(" ")
 }
 
-export function secondsToYDHMS(totalSeconds: number, count = 5): string {
+export function secondsToYDHMS(totalSeconds: number, count = 5, locale = "en"): string {
     let time = Math.round(totalSeconds)
     const seconds = time % 60
     time -= seconds
@@ -56,15 +76,15 @@ export function secondsToYDHMS(totalSeconds: number, count = 5): string {
 
     const years = time
     const result = [
-        years ? years + "y" : "",
-        days ? days + "d" : "",
-        hours ? hours + "h" : "",
-        minutes ? minutes + "m" : "",
-        seconds ? seconds + "s" : ""
+        years ? formatDurationUnit(years, "year", locale) : "",
+        days ? formatDurationUnit(days, "day", locale) : "",
+        hours ? formatDurationUnit(hours, "hour", locale) : "",
+        minutes ? formatDurationUnit(minutes, "minute", locale) : "",
+        seconds ? formatDurationUnit(seconds, "second", locale) : ""
     ].filter(Boolean)
 
     if (!result.length) {
-        result.push("0s")
+        result.push(formatDurationUnit(0, "second", locale))
     }
 
     return result.slice(0, count).join(" ")

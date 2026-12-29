@@ -145,6 +145,30 @@ describe("RaidTags.isIllegal", () => {
         expect(RaidTags.isIllegal(flawless, rules.weight(flawless))).toBe(true)
     })
 
+    test("a solo King's Fall checkpoint is legal only from the 9.7.0 reset", () => {
+        const checkpoint = (dateCompleted: string) =>
+            InstanceFactory.forPlayer({
+                activityId: 11,
+                playerCount: 1,
+                fresh: false,
+                dateCompleted
+            })
+        expect(illegal(checkpoint("2026-06-09T16:59:59Z"))).toBe(true)
+        expect(illegal(checkpoint("2026-09-30T00:00:00Z"))).toBe(false)
+    })
+
+    test("a solo or duo fresh King's Fall stays illegal after the reset", () => {
+        for (const playerCount of [1, 2]) {
+            const fresh = InstanceFactory.forPlayer({
+                activityId: 11,
+                playerCount,
+                fresh: true,
+                dateCompleted: "2026-09-30T00:00:00Z"
+            })
+            expect(illegal(fresh)).toBe(true)
+        }
+    })
+
     test("a solo fresh Master Vault of Glass clear is legal from the first solo clear until 9.7.0, and again from 2026-11-28", () => {
         const master = (dateCompleted: string) =>
             InstanceFactory.forPlayer({

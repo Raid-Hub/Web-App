@@ -15,9 +15,9 @@ export const useClanStatsLeaderboard = ({
     count?: number
 }) => {
     return useQuery<
-        RaidHubLeaderboardClanResponse,
+        RaidHubLeaderboardClanResponse["entries"],
         Error,
-        RaidHubLeaderboardClanResponse,
+        RaidHubLeaderboardClanResponse["entries"],
         ["raidhub", "leaderboard", "clan", ClanStatsColumns, number]
     >({
         queryKey: ["raidhub", "leaderboard", "clan", column, page],
@@ -26,7 +26,7 @@ export const useClanStatsLeaderboard = ({
                 column: queryKey[3],
                 page: queryKey[4],
                 count
-            }).then(res => res.response),
+            }).then(res => res.response.entries),
         staleTime: 300_000,
         refetchOnReconnect: true,
         refetchOnWindowFocus: false

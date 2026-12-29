@@ -9,11 +9,11 @@ import {
     ChevronsUpDown,
     RefreshCw
 } from "lucide-react"
-import Link from "next/link"
 import { useCallback, useState } from "react"
+import Link from "~/components/Link"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import clans from "~/messages/en/clans.json"
@@ -24,6 +24,7 @@ import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
+import { ClanSearch } from "./ClanSearch"
 
 type THParams = {
     title: string
@@ -35,6 +36,7 @@ type THParams = {
 const ROWS_PER_PAGE = 50
 
 export const ClanLeaderboards = () => {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("clans", clans)
     const headerProps = {
@@ -54,6 +56,15 @@ export const ClanLeaderboards = () => {
         count: ROWS_PER_PAGE
     })
     const queryClient = useQueryClient()
+
+    const [found, setFound] = useState<{ groupId: string } | null>(null)
+    // A new ref for each find, so finding the same clan again scrolls back to it
+    const scrollToFound = useCallback(
+        (row: HTMLTableRowElement | null) => {
+            if (found) row?.scrollIntoView({ behavior: "smooth", block: "center" })
+        },
+        [found]
+    )
 
     const registerHeading = useCallback(
         (columnName: ClanStatsColumns, title: string): THParams => ({
@@ -120,6 +131,24 @@ export const ClanLeaderboards = () => {
                     </div>
                 }
             />
+            <ClanSearch
+                column={sortColumn ?? "weighted_contest_score"}
+                count={ROWS_PER_PAGE}
+                onFound={(groupId, foundPage, entries) => {
+                    queryClient.setQueryData(
+                        [
+                            "raidhub",
+                            "leaderboard",
+                            "clan",
+                            sortColumn ?? "weighted_contest_score",
+                            foundPage
+                        ],
+                        entries
+                    )
+                    setPage(foundPage)
+                    setFound({ groupId })
+                }}
+            />
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
@@ -174,18 +203,28 @@ export const ClanLeaderboards = () => {
                     {!isLoading && !isFetching
                         ? data.map((entry, idx) => {
                               const rank = (page - 1) * ROWS_PER_PAGE + idx + 1
+                              const isFound = found?.groupId === entry.clan.groupId
                               return (
-                                  <TableRow key={entry.clan.groupId}>
+                                  <TableRow
+                                      key={entry.clan.groupId}
+                                      ref={isFound ? scrollToFound : undefined}
+                                      aria-current={isFound || undefined}
+                                      className={cn(isFound && "bg-muted")}>
                                       <TableCell
                                           className={cn(
                                               "max-lg:bg-background left-0 z-10 py-2 tabular-nums max-lg:sticky",
+                                              isFound && "max-lg:bg-muted",
                                               rank <= 3
                                                   ? "text-raidhub font-semibold"
                                                   : "text-subtle"
                                           )}>
                                           {rank}
                                       </TableCell>
-                                      <TableCell className="max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky">
+                                      <TableCell
+                                          className={cn(
+                                              "max-lg:bg-background left-10 z-10 overflow-hidden py-2 max-lg:sticky",
+                                              isFound && "max-lg:bg-muted"
+                                          )}>
                                           <Link
                                               href={`/clan/${entry.clan.groupId}`}
                                               className="text-inherit">
@@ -229,10 +268,14 @@ export const ClanLeaderboards = () => {
                                           {formattedNumber(entry.averageSherpas, locale, 0)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.timePlayedSeconds, 3)}
+                                          {secondsToYDHMS(entry.timePlayedSeconds, 3, formatLocale)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.averageTimePlayedSeconds, 3)}
+                                          {secondsToYDHMS(
+                                              entry.averageTimePlayedSeconds,
+                                              3,
+                                              formatLocale
+                                          )}
                                       </TableCell>
                                   </TableRow>
                               )

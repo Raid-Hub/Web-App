@@ -27,6 +27,7 @@ const LanguageContext = createContext<
           browserManifestLanguage: DestinyManifestLanguage
           isManifestLanguageResolved: boolean
           device: Device
+          isDeviceResolved: boolean
       }
     | undefined
 >(undefined)
@@ -36,6 +37,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
     const [browserLocale, setBrowserLocale] = useState<string>("en-US")
     const [siteLanguage, setSiteLanguage] = useState<TranslatedSiteLanguage | null>(null)
     const [device, setDevice] = useState<Device>(unknownDevice)
+    const [isDeviceResolved, setIsDeviceResolved] = useState(false)
     const [browserManifestLanguage, setBrowserManifestLanguage] =
         useState<DestinyManifestLanguage>("en")
     const [override, setOverride] = useState<DestinyManifestLanguage | null>(null)
@@ -70,6 +72,7 @@ export function LocaleManager(props: { children: ReactNode } | null) {
         setSiteLanguage(AppearanceSettings.read().siteLanguage)
         setIsManifestLanguageResolved(true)
         setDevice(parseDevice(navigator.userAgent))
+        setIsDeviceResolved(true)
 
         document.documentElement.setAttribute("lang", matchedLanguage)
     }, [])
@@ -90,7 +93,8 @@ export function LocaleManager(props: { children: ReactNode } | null) {
                 manifestLanguage,
                 browserManifestLanguage,
                 isManifestLanguageResolved,
-                device
+                device,
+                isDeviceResolved
             }}>
             {children}
         </LanguageContext.Provider>
