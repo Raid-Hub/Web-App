@@ -14,6 +14,7 @@
     "heading.worldFirst": "Clasificaciones de Primero del Mundo",
     "heading.firstCompletionsLabel": "Clasificaciones de primeras finalizaciones",
     "heading.firstCompletions": "Clasificación de primeras finalizaciones",
+    "heading.versionActivity": "{activity} ({version})",
     "heading.gauntletRace": "Clasificación de la carrera Gauntlet",
     "heading.categoryLeaderboard": "Clasificación de {category}",
     "category.clears": "Finalizaciones",

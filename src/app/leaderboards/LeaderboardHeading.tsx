@@ -1,6 +1,7 @@
 "use client"
 
 import { type ReactNode } from "react"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import leaderboards from "~/messages/en/leaderboards.json"
@@ -23,15 +24,17 @@ const CATEGORY_KEYS = {
 export type LeaderboardHeadingProps = { actions: ReactNode } & (
     | { kind: "individualRaid"; category: string; raidName: string }
     | { kind: "global"; category: string }
-    | { kind: "pantheon"; category: string; activityName: string; versionName: string }
-    | { kind: "firstCompletions"; activityName: string; versionName: string; isPantheon: boolean }
+    | { kind: "pantheon"; category: string; activityName: string; versionId: number }
+    | { kind: "firstCompletions"; activityName: string; versionId: number; isPantheon: boolean }
     | { kind: "worldFirst"; raidName: string; mode: "challenge" | "contest" | "normal" }
-    | { kind: "gauntletRace"; activityName: string; versionName: string }
+    | { kind: "gauntletRace"; activityName: string; versionId: number }
 )
 
 export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
     const { t } = useTranslations("leaderboards", leaderboards)
     const raidNames = useRaidNames()
+    const { getVersionString } = useRaidHubManifest()
+    const versionName = "versionId" in props ? getVersionString(props.versionId) : ""
 
     const category = (value: string) =>
         t(CATEGORY_KEYS[value as keyof typeof CATEGORY_KEYS] ?? "category.unknown")
@@ -58,7 +61,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
             return (
                 <PageHeader
                     label={raidNames.localize(props.activityName)}
-                    title={props.versionName}
+                    title={versionName}
                     description={t("heading.categoryLeaderboard", {
                         category: category(props.category)
                     })}
@@ -73,11 +76,14 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
                             ? raidNames.localize(props.activityName)
                             : t("heading.firstCompletionsLabel")
                     }
-                    title={props.isPantheon ? props.versionName : t("heading.firstCompletions")}
+                    title={props.isPantheon ? versionName : t("heading.firstCompletions")}
                     description={
                         props.isPantheon
                             ? t("heading.firstCompletions")
-                            : `${props.versionName} ${raidNames.localize(props.activityName)}`
+                            : t("heading.versionActivity", {
+                                  version: versionName,
+                                  activity: raidNames.localize(props.activityName)
+                              })
                     }
                     actions={props.actions}
                 />
@@ -95,7 +101,7 @@ export const LeaderboardHeading = (props: LeaderboardHeadingProps) => {
             return (
                 <PageHeader
                     label={raidNames.localize(props.activityName)}
-                    title={props.versionName}
+                    title={versionName}
                     description={t("heading.gauntletRace")}
                     actions={props.actions}
                 />

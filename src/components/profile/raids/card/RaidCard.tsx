@@ -5,7 +5,7 @@ import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
@@ -41,6 +41,7 @@ export default function RaidCard({
           })
         | null
 }) {
+    const formatLocale = useFormatLocale()
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
     const { t } = useTranslations("profile-raids", profileRaids)
     const { getVersionString, resprisedRaidIds, isChallengeMode, getActivityDefinition } =
@@ -222,7 +223,7 @@ export default function RaidCard({
                         <BigNumberStatItem
                             displayValue={
                                 recentClear
-                                    ? secondsToHMS(recentClear.duration, false)
+                                    ? secondsToHMS(recentClear.duration, false, formatLocale)
                                     : t("card.notAvailable")
                             }
                             isLoading={isLoadingActivities}
@@ -232,7 +233,7 @@ export default function RaidCard({
                         <BigNumberStatItem
                             displayValue={
                                 fastestFullClear
-                                    ? secondsToHMS(fastestFullClear.duration, false)
+                                    ? secondsToHMS(fastestFullClear.duration, false, formatLocale)
                                     : t("card.notAvailable")
                             }
                             isLoading={isLoadingActivities}
@@ -246,7 +247,7 @@ export default function RaidCard({
                         <BigNumberStatItem
                             displayValue={
                                 averageClear
-                                    ? secondsToHMS(averageClear.duration, false)
+                                    ? secondsToHMS(averageClear.duration, false, formatLocale)
                                     : t("card.notAvailable")
                             }
                             isLoading={isLoadingActivities}

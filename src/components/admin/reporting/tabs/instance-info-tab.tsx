@@ -1,7 +1,7 @@
 import { Check, X } from "lucide-react"
 import Link from "next/link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import adminReporting from "~/messages/en/admin-reporting.json"
@@ -15,6 +15,7 @@ interface InstanceInfoTabProps {
 }
 
 export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
+    const formatLocale = useFormatLocale()
     const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
@@ -60,7 +61,13 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                         </div>
                         <div className="flex justify-start gap-2">
                             <span className="text-muted-foreground">{t("labelDuration")}</span>
-                            <span>{secondsToHMS(standing.instanceDetails.duration, false)}</span>
+                            <span>
+                                {secondsToHMS(
+                                    standing.instanceDetails.duration,
+                                    false,
+                                    formatLocale
+                                )}
+                            </span>
                         </div>
                     </div>
                 </ReportPanelItemBox>

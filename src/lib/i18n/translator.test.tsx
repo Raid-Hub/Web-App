@@ -19,6 +19,24 @@ describe("MessageFormat", () => {
     test("reads placeholder names regardless of order or repeats", () => {
         expect(MessageFormat.placeholders("{b} then {a} then {b}")).toEqual(["a", "b"])
     })
+
+    test("selects plural categories using the requested locale", () => {
+        const message =
+            "{count, plural, one {# рейд} few {# рейда} many {# рейдов} other {# рейда}}"
+
+        expect(MessageFormat.format(message, { count: 1 }, "ru")).toBe("1 рейд")
+        expect(MessageFormat.format(message, { count: 2 }, "ru")).toBe("2 рейда")
+        expect(MessageFormat.format(message, { count: 5 }, "ru")).toBe("5 рейдов")
+        expect(MessageFormat.format(message, { count: 21 }, "ru")).toBe("21 рейд")
+    })
+
+    test("supports exact plural matches and keeps all nested placeholders discoverable", () => {
+        const message = "{count, plural, =0 {No {kind}} one {# {kind}} other {# {kind}s}}"
+
+        expect(MessageFormat.format(message, { count: 0, kind: "raid" })).toBe("No raid")
+        expect(MessageFormat.format(message, { count: 2, kind: "raid" })).toBe("2 raids")
+        expect(MessageFormat.placeholders(message)).toEqual(["count", "kind"])
+    })
 })
 
 describe("Translator", () => {

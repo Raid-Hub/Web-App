@@ -5,7 +5,7 @@ import { useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { toMediumDateString } from "~/lib/presentation/dates"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -120,6 +120,7 @@ export const TogetherRaidList = ({
 }
 
 const TogetherRaidRow = ({ activity }: { activity: RaidHubInstanceForPlayer }) => {
+    const formatLocale = useFormatLocale()
     const { t } = useTranslations("profile-together", profileTogether)
     const { locale } = useLocale()
     const { getActivityString, getVersionString } = useRaidHubManifest()
@@ -165,7 +166,7 @@ const TogetherRaidRow = ({ activity }: { activity: RaidHubInstanceForPlayer }) =
                 <Badge variant="orange">{tagLabels.label(Tag.FLAWLESS)}</Badge>
             )}
             <span className="text-raidhub w-16 shrink-0 text-right text-sm tabular-nums">
-                {secondsToHMS(activity.duration, false)}
+                {secondsToHMS(activity.duration, false, formatLocale)}
             </span>
         </Link>
     )
