@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/nextjs"
 
 /** Edge-safe — do not import policy.ts here (pulls client/server deps into edge bundle). */
-function shouldSkipServerRequestError(error: unknown): boolean {
+export function shouldSkipServerRequestError(error: unknown): boolean {
     let current: unknown = error
     for (let depth = 0; depth < 5 && current; depth++) {
         if (current instanceof Error && current.name === "AbortError") {
@@ -13,6 +13,12 @@ function shouldSkipServerRequestError(error: unknown): boolean {
 
     if (error instanceof Error) {
         const message = error.message
+
+        // Next throws this for a header only the client controls, mostly from bots
+        if (message === "The router state header was sent but could not be parsed.") {
+            return true
+        }
+
         return (
             message.includes("Operation failed after") &&
             message.includes("attempt") &&
