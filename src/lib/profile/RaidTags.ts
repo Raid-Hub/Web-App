@@ -89,20 +89,28 @@ export class RaidTags {
     ): RaidTag[] {
         const eligible = this.eligibleWithWeight(activities)
 
-        let bitfield = 0
+        let bitfieldForNormalDifficulty = 0
         let bitfieldForElevatedDifficulty = 0
         const result = new Array<RaidTag>()
         for (const { activity, weight } of eligible) {
             const isElevatedDifficulty = !!(weight & Tier2Difficulty)
-            const covers = isElevatedDifficulty
-                ? weight & ~bitfieldForElevatedDifficulty
-                : weight & ~bitfield
+            const isMasterFlawlessTrio =
+                isElevatedDifficulty &&
+                activity.playerCount === 3 &&
+                activity.flawless &&
+                !result.some(tag => tag.category === weight)
+            const covers = isMasterFlawlessTrio
+                ? weight
+                : isElevatedDifficulty
+                  ? weight & ~bitfieldForElevatedDifficulty
+                  : weight & ~bitfieldForNormalDifficulty
 
             if (covers) {
                 if (isElevatedDifficulty) {
                     bitfieldForElevatedDifficulty |= weight
+                } else {
+                    bitfieldForNormalDifficulty |= weight
                 }
-                bitfield |= weight
 
                 const chosen = eligible.find(
                     c => c.weight === weight && c.activity.instanceId === choices[weight]
