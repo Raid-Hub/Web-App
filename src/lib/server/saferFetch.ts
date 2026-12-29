@@ -9,6 +9,7 @@ const retriableErrorCauseStrings = [
     "ECONNRESET",
     "fetch failed",
     "network error",
+    "timeout",
     "Connection terminated unexpectedly",
     "HTTP status 502",
     "HTTP status 503",
@@ -16,13 +17,14 @@ const retriableErrorCauseStrings = [
 ]
 
 const retriableHttpStatuses = new Set([502, 503, 504])
+const fetchTimeoutMs = 1500
 
 function collectErrorMessages(err: unknown): string[] {
     const messages: string[] = []
     let current: unknown = err
 
     while (current instanceof Error) {
-        messages.push(current.message)
+        messages.push(current.message, current.name)
         current = current.cause
     }
 
@@ -31,7 +33,7 @@ function collectErrorMessages(err: unknown): string[] {
 
 function isRetriableFetchError(err: unknown): boolean {
     return collectErrorMessages(err).some(message =>
-        retriableErrorCauseStrings.some(str => message.includes(str))
+        retriableErrorCauseStrings.some(str => message.toLowerCase().includes(str.toLowerCase()))
     )
 }
 
@@ -72,7 +74,21 @@ async function fetchWithRetriableStatuses(
     request: RequestInfo | URL,
     options?: RequestInit
 ): Promise<Response> {
-    const response = await fetchWithBodyClone(request, options)
+    const timeoutSignal = AbortSignal.timeout(fetchTimeoutMs)
+    const signals = [
+        options?.signal,
+        request instanceof Request ? request.signal : undefined,
+        timeoutSignal
+    ].filter((signal): signal is AbortSignal => signal !== undefined && signal !== null)
+    const combinedSignal = (
+        AbortSignal as typeof AbortSignal & {
+            any(signals: AbortSignal[]): AbortSignal
+        }
+    ).any(signals)
+    const response = await fetchWithBodyClone(request, {
+        ...options,
+        signal: combinedSignal
+    })
 
     if (retriableHttpStatuses.has(response.status)) {
         throw new Error(`Server returned HTTP status ${response.status}`)

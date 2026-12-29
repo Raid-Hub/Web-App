@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import { saferFetch } from "~/lib/server/saferFetch"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import {
@@ -24,7 +25,9 @@ export const LeaderboardSSR = async <T extends RaidHubLeaderboardURL>(props: {
                   {
                       page: 1,
                       count: props.entriesPerPage
-                  }
+                  },
+                  undefined,
+                  saferFetch
               ) as Promise<ResponseForLeaderboardURL<T>>
           ).catch(e => {
               if (e instanceof RaidHubError && e.errorCode === "PathValidationError") {
