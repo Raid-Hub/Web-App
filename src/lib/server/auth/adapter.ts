@@ -3,11 +3,6 @@ import "server-only"
 import { type Adapter } from "@auth/core/adapters"
 import { Prisma } from "@prisma/client"
 import { type PrismaClientWithExtensions } from "~/lib/server/prisma"
-import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
-import { getDiscordProfile } from "./providers/discord"
-import { getTwitchProfile } from "./providers/twitch"
-import { getTwitterProfile } from "./providers/twitter"
-import { getYoutubeProfile } from "./providers/youtube"
 import { updateDestinyProfiles } from "./updateDestinyProfiles"
 
 export const PrismaAdapter = (prisma: PrismaClientWithExtensions): Adapter => ({
@@ -218,62 +213,12 @@ export const PrismaAdapter = (prisma: PrismaClientWithExtensions): Adapter => ({
             }
         }
 
-        switch (account.provider) {
-            case "bungie":
-                await prisma.account.create({
-                    data: {
-                        ...account,
-                        refreshExpiresAt: Math.floor(Date.now() / 1000) + 7_775_777
-                    }
-                })
-                break
-            case "twitter":
-                const twitterProfile = await getTwitterProfile(account.accessToken!)
-
-                await prisma.account.create({
-                    data: {
-                        ...account,
-                        displayName: twitterProfile.username,
-                        url: `https://twitter.com/${twitterProfile.username}`
-                    }
-                })
-                break
-            case "discord":
-                const discordProfile = await getDiscordProfile(account.accessToken!)
-                await prisma.account.create({
-                    data: {
-                        ...account,
-                        displayName: discordProfile.username,
-                        url: `https://discord.com/users/${discordProfile.id}`
-                    }
-                })
-                break
-            case "twitch":
-                const twitchProfile = await getTwitchProfile(account.accessToken!)
-                await prisma.account.create({
-                    data: {
-                        ...account,
-                        displayName: twitchProfile.display_name,
-                        url: `https://twitch.tv/${twitchProfile.login}`
-                    }
-                })
-                break
-            case "youtube":
-                const youtubeProfile = await getYoutubeProfile(account.accessToken!)
-                await prisma.account.create({
-                    data: {
-                        ...account,
-                        displayName: youtubeProfile.snippet.title,
-                        url: youtubeProfile.snippet.customUrl
-                            ? `https://youtube.com/${youtubeProfile.snippet.customUrl}`
-                            : `https://youtube.com/channel/${youtubeProfile.id}`
-                    }
-                })
-        }
-
-        if (account.provider !== "bungie") {
-            await ProfileCache.invalidateOwnedBy(prisma, rawAccount.userId)
-        }
+        await prisma.account.create({
+            data: {
+                ...account,
+                refreshExpiresAt: Math.floor(Date.now() / 1000) + 7_775_777
+            }
+        })
     },
     async createSession(session) {
         return prisma.session.create({ data: session })

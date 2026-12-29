@@ -83,6 +83,7 @@
         "zod": "^3.25.76"
     },
     "devDependencies": {
+        "@libsql/client": "0.8.1",
         "@next/bundle-analyzer": "16.5.3",
         "@opennextjs/cloudflare": "1.20.20",
         "@tanstack/react-query-devtools": "4.36",

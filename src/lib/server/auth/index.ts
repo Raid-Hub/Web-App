@@ -2,8 +2,6 @@ import "server-only"
 
 import { Prisma } from "@prisma/client"
 import NextAuth, { type Session } from "next-auth"
-import TwitchProvider from "next-auth/providers/twitch"
-import TwitterProvider from "next-auth/providers/twitter"
 import { cookies } from "next/headers"
 import { reactRequestDedupe } from "~/lib/react-cache"
 import { captureServerException } from "~/lib/sentry/capture"
@@ -13,8 +11,6 @@ import { shouldSkipAuthServerCapture } from "~/lib/sentry/policy"
 import { prisma } from "~/lib/server/prisma"
 import { PrismaAdapter } from "./adapter"
 import BungieProvider from "./providers/bungie"
-import { DiscordSignInProvider } from "./providers/discord"
-import { YouTubeProvider } from "./providers/youtube"
 import { AuthServiceConfig } from "./service/AuthServiceConfig"
 import { NewAuthSessions } from "./service/NewAuthSessions"
 import { sessionCallback } from "./sessionCallback"
@@ -94,15 +90,8 @@ export const getServerSession = reactRequestDedupe(async (): Promise<Session | n
     return session
 })
 
-type ProviderType =
-    | ReturnType<typeof BungieProvider>
-    | ReturnType<typeof DiscordSignInProvider>
-    | ReturnType<typeof TwitchProvider>
-    | ReturnType<typeof TwitterProvider>
-    | ReturnType<typeof YouTubeProvider>
-
-export function getProviders(): ProviderType[] {
-    const providers = new Array<ProviderType>()
+function getProviders() {
+    const providers = new Array<ReturnType<typeof BungieProvider>>()
 
     providers.push(
         BungieProvider({
@@ -111,43 +100,6 @@ export function getProviders(): ProviderType[] {
             apiKey: process.env.BUNGIE_API_KEY!
         })
     )
-
-    if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
-        providers.push(
-            DiscordSignInProvider({
-                clientId: process.env.DISCORD_CLIENT_ID,
-                clientSecret: process.env.DISCORD_CLIENT_SECRET
-            })
-        )
-    }
-
-    if (process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET) {
-        providers.push(
-            TwitchProvider({
-                clientId: process.env.TWITCH_CLIENT_ID,
-                clientSecret: process.env.TWITCH_CLIENT_SECRET
-            })
-        )
-    }
-
-    if (process.env.TWITTER_CLIENT_ID && process.env.TWITTER_CLIENT_SECRET) {
-        providers.push(
-            TwitterProvider({
-                name: "Twitter",
-                clientId: process.env.TWITTER_CLIENT_ID,
-                clientSecret: process.env.TWITTER_CLIENT_SECRET
-            })
-        )
-    }
-
-    if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-        providers.push(
-            YouTubeProvider({
-                clientId: process.env.GOOGLE_CLIENT_ID,
-                clientSecret: process.env.GOOGLE_CLIENT_SECRET
-            })
-        )
-    }
 
     return providers
 }
