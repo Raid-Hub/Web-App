@@ -3,7 +3,7 @@ import Link from "~/components/Link"
 import QuestionMark from "~/components/icons/QuestionMark"
 import { AppearanceButton } from "./AppearanceButton"
 import { HeaderLogo } from "./HeaderLogo"
-import { HeaderSearchButtonNoSsr } from "./HeaderSearchButtonNoSsr"
+import SearchBar from "./HeaderSearchButton"
 import { AccountIcon } from "./account-button/AccountIcon"
 import { AccountIconContent } from "./account-button/AccountIconContent"
 
@@ -14,7 +14,7 @@ export function HeaderContent() {
                 <HeaderLogo />
             </Link>
             <div className="flex items-center justify-center gap-4 p-1">
-                <HeaderSearchButtonNoSsr />
+                <SearchBar />
                 <AppearanceButton />
                 <AccountIcon>
                     <Suspense fallback={<QuestionMark color="white" className="size-8" />}>

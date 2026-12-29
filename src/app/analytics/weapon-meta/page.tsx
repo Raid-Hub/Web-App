@@ -18,7 +18,7 @@ import { WeaponTables } from "./WeaponTables"
 type SortKey = "kills" | "usage"
 
 export default function Page() {
-    const { device } = useLocale()
+    const { device, isDeviceResolved } = useLocale()
     const { t: tAnalytics } = useTranslations("analytics", analytics)
     const { t } = useTranslations("analytics-weapon-meta", weaponMeta)
     const count = device.isMobile ? 10 : 25
@@ -29,7 +29,8 @@ export default function Page() {
         })
     )
 
-    const [sort, setSort] = useLocalStorage("weapon-meta-sort", () => getParam("sort", "kills"))
+    const defaultSort = getParam("sort", "kills")
+    const [sort, setSort, isSortResolved] = useLocalStorage("weapon-meta-sort", defaultSort)
 
     const ref = useRef<HTMLDivElement>(null)
     useSmoothAnchorScroll(ref)
@@ -85,7 +86,11 @@ export default function Page() {
                     {t("slotPower")}
                 </Link>
             </nav>
-            <WeaponTables sort={sort} count={count} />
+            {isDeviceResolved && isSortResolved ? (
+                <WeaponTables sort={sort} count={count} />
+            ) : (
+                <div>{t("loading")}</div>
+            )}
         </div>
     )
 }

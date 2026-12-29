@@ -1,10 +1,10 @@
 "use client"
 
-import { AnimatePresence, m } from "framer-motion"
 import { useEffect, useMemo, useState } from "react"
 import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { cn } from "~/lib/tw"
 import banners from "~/messages/en/banners.json"
 import { Button } from "~/shad/button"
 
@@ -12,6 +12,7 @@ export const DonationBanner = () => {
     const { t, rich } = useTranslations("banners", banners)
     const [isMounted, setIsMounted] = useState(false)
     useEffect(() => setIsMounted(true), [])
+    const [isLeaving, setIsLeaving] = useState(false)
 
     const [kofiBannerDismissDate, setKofiBannerDismissDate] = useLocalStorage<string | null>(
         "kofiBannerDismissDate",
@@ -38,40 +39,41 @@ export const DonationBanner = () => {
         setKofiBannerNotShown(old => old + 1)
     }, [setKofiBannerNotShown, shouldShowBanner])
 
+    if (!shouldShowBanner && !isLeaving) return null
+
     return (
-        <AnimatePresence>
-            {shouldShowBanner && (
-                <m.div
-                    className="bg-panel border-line text-foreground border p-4 text-sm min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-88"
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 50 }}
-                    transition={{ duration: 0.5, delay: 1 }}>
-                    <h3 className="mb-2 text-lg font-semibold">{t("donationBanner.title")}</h3>
-                    <p className="text-muted-foreground mb-4">
-                        {rich("donationBanner.body", {
-                            adFree: <u>{t("donationBanner.adFree")}</u>
-                        })}
-                    </p>
-                    <div className="flex items-stretch gap-2">
-                        <Button size="sm" className="flex-1" asChild>
-                            <Link href="https://ko-fi.com/raidhub" target="_blank">
-                                {t("donationBanner.support")}
-                            </Link>
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex-1"
-                            onClick={() => {
-                                setKofiBannerDismissDate(new Date().toISOString())
-                                setKofiBannerNotShown(0)
-                            }}>
-                            {t("donationBanner.dismiss")}
-                        </Button>
-                    </div>
-                </m.div>
+        <div
+            className={cn(
+                "bg-panel border-line text-foreground border p-4 text-sm duration-500 min-[640px]:fixed min-[640px]:right-4 min-[640px]:bottom-4 min-[640px]:z-100 min-[640px]:w-88",
+                isLeaving
+                    ? "animate-out fade-out slide-out-to-bottom-12 fill-mode-forwards"
+                    : "animate-in fade-in slide-in-from-bottom-12 fill-mode-backwards delay-1000"
             )}
-        </AnimatePresence>
+            onAnimationEnd={() => setIsLeaving(false)}>
+            <h3 className="mb-2 text-lg font-semibold">{t("donationBanner.title")}</h3>
+            <p className="text-muted-foreground mb-4">
+                {rich("donationBanner.body", {
+                    adFree: <u>{t("donationBanner.adFree")}</u>
+                })}
+            </p>
+            <div className="flex items-stretch gap-2">
+                <Button size="sm" className="flex-1" asChild>
+                    <Link href="https://ko-fi.com/raidhub" target="_blank">
+                        {t("donationBanner.support")}
+                    </Link>
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => {
+                        setIsLeaving(true)
+                        setKofiBannerDismissDate(new Date().toISOString())
+                        setKofiBannerNotShown(0)
+                    }}>
+                    {t("donationBanner.dismiss")}
+                </Button>
+            </div>
+        </div>
     )
 }

@@ -19,6 +19,7 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
     const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
+    const isRaid = defs?.activity?.isRaid
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -54,6 +55,12 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             ) : (
                                 <X className="text-status-error size-4" />
                             )}
+                        </div>
+                        <div className="flex justify-start gap-2">
+                            <span className="text-muted-foreground">{t("labelIsRaid")}</span>
+                            <span>
+                                {isRaid === undefined ? t("unknown") : t(isRaid ? "yes" : "no")}
+                            </span>
                         </div>
                         <div className="flex justify-start gap-2">
                             <span className="text-muted-foreground">{t("labelPlayers")}</span>

@@ -113,7 +113,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                     title={t("row.viewProfile", { name: displayName })}
                     onClick={e => e.stopPropagation()}
                     className={cn(
-                        "min-w-0 truncate text-lg font-medium max-md:pointer-events-none md:hover:underline",
+                        "min-w-0 truncate text-lg font-medium md:hover:underline",
                         player.completed ? "text-foreground" : "text-subtle"
                     )}>
                     {displayName}

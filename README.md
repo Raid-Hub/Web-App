@@ -14,7 +14,7 @@ TBD
 
 -   Framework: Next.js + React
 -   Component/CSS Libraries: Styled Components
--   Other libraries: [React Query v4](https://tanstack.com/query/v4/docs/framework/react/overview), Bungie.net Core, dexie db, framer motion
+-   Other libraries: [React Query v4](https://tanstack.com/query/v4/docs/framework/react/overview), Bungie.net Core, dexie db
 -   Host: Vercel
 -   CDN: AWS S3, Cloudflare
 -   ORM: Prisma
