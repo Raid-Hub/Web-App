@@ -1,8 +1,9 @@
 "use client"
 
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { cn } from "~/lib/tw"
 import players from "~/messages/en/pgcr-players.json"
 import { type RaidHubInstancePlayerExtended } from "~/services/raidhub/types"
@@ -50,6 +51,33 @@ export function PGCRTeamSummary({ mvp, columns }: PGCRTeamSummaryProps) {
     )
 }
 
+const EmblemAvatar = ({
+    player,
+    className
+}: {
+    player: RaidHubInstancePlayerExtended
+    className: string
+}) => {
+    const emblemDefinition = useItemDefinition(player.characters[0].emblemHash ?? 0)
+    const displayName = getBungieDisplayName(player.playerInfo, { excludeCode: true })
+
+    return (
+        <Avatar className={cn("shrink-0 rounded-sm", className)}>
+            <AvatarImage
+                src={
+                    emblemDefinition
+                        ? bungieIconUrl(emblemDefinition.displayProperties.icon)
+                        : undefined
+                }
+                alt={displayName}
+            />
+            <AvatarFallback className="bg-raise rounded-sm text-xs">
+                {displayName.charAt(0).toLocaleUpperCase()}
+            </AvatarFallback>
+        </Avatar>
+    )
+}
+
 const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
     const { query } = usePGCRContext()
     const { t } = useTranslations("pgcr-players", players)
@@ -60,15 +88,7 @@ const MvpBanner = ({ player }: { player: RaidHubInstancePlayerExtended }) => {
             type="button"
             onClick={() => query.set("player", player.playerInfo.membershipId)}
             className="group border-rule bg-tag-yellow/10 hover:bg-tag-yellow/15 flex w-full cursor-pointer items-center gap-3 border-t px-4 py-2 text-left transition-colors">
-            <Avatar className="size-8 shrink-0 rounded-sm">
-                <AvatarImage
-                    src={bungieProfileIconUrl(player.playerInfo.iconPath)}
-                    alt={displayName}
-                />
-                <AvatarFallback className="bg-raise rounded-sm text-xs">
-                    {displayName.charAt(0).toLocaleUpperCase()}
-                </AvatarFallback>
-            </Avatar>
+            <EmblemAvatar player={player} className="size-8" />
             <div className="min-w-0">
                 <div className="text-tag-yellow text-xs font-semibold tracking-wider uppercase">
                     {t("badge.mvp")}
@@ -152,15 +172,7 @@ const ColumnLeader = ({
                 bordered && "border-rule border-t"
             )}>
             <span className="flex min-w-0 items-center gap-1.5">
-                <Avatar className="size-5 shrink-0 rounded-sm">
-                    <AvatarImage
-                        src={bungieProfileIconUrl(player.playerInfo.iconPath)}
-                        alt={displayName}
-                    />
-                    <AvatarFallback className="bg-raise rounded-sm text-xs">
-                        {displayName.charAt(0).toLocaleUpperCase()}
-                    </AvatarFallback>
-                </Avatar>
+                <EmblemAvatar player={player} className="size-5" />
                 <span className="text-muted-foreground min-w-0 truncate text-sm">
                     {displayName}
                 </span>
