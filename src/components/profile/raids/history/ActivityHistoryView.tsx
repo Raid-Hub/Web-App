@@ -8,8 +8,10 @@ import { useActivitySessions } from "~/hooks/useActivitySessions"
 import { parseLocalDateKey } from "~/lib/activity/sessions"
 import { formattedTimeSince, toCustomDateString } from "~/lib/presentation/dates"
 import profileHistory from "~/messages/en/profile-history.json"
+import { type HistoryStatus } from "~/services/raidhub/HistoryPages"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
+import { Skeleton } from "~/shad/skeleton"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
 import { MonthlyActivityBreakdown } from "./MonthlyActivityBreakdown"
 import { PlaySessionBlock } from "./PlaySessionBlock"
@@ -20,12 +22,14 @@ export const ActivityHistoryView = memo(
         visibleSessionCount,
         onLoadMore,
         isLoading,
+        historyStatus,
         profileMembershipIds
     }: {
         activities: Collection<string, RaidHubInstanceForPlayer>
         visibleSessionCount: number
         onLoadMore: () => void
         isLoading: boolean
+        historyStatus: HistoryStatus
         profileMembershipIds: readonly string[]
     }) => {
         const { dayGroups, hasMore } = useActivitySessions(activities, visibleSessionCount)
@@ -46,12 +50,14 @@ export const ActivityHistoryView = memo(
                 <div className="flex w-full flex-col gap-4">
                     <div className="flex gap-2" role="group" aria-label={t("breakdown.views")}>
                         <Button
+                            size="sm"
                             variant={view === "timeline" ? "secondary" : "ghost"}
                             aria-pressed={view === "timeline"}
                             onClick={() => setView("timeline")}>
                             {t("breakdown.timeline")}
                         </Button>
                         <Button
+                            size="sm"
                             variant={view === "monthly" ? "secondary" : "ghost"}
                             aria-pressed={view === "monthly"}
                             onClick={() => setView("monthly")}>
@@ -60,7 +66,12 @@ export const ActivityHistoryView = memo(
                     </div>
 
                     {view === "monthly" ? (
-                        <MonthlyActivityBreakdown activities={activities} />
+                        // Older pages still arriving would show as days without clears
+                        historyStatus === "loading" ? (
+                            <Skeleton className="h-80 w-full max-w-md" />
+                        ) : (
+                            <MonthlyActivityBreakdown activities={activities} />
+                        )
                     ) : (
                         <>
                             {dayGroups.map(([dayKey, sessions]) => (

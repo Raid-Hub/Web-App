@@ -69,6 +69,7 @@ export const RaidsWrapper = () => {
     const {
         activities,
         isLoading: isLoadingActivities,
+        historyStatus,
         refresh: refreshActivities
     } = useRaidHubActivities(membershipIds)
 
@@ -264,6 +265,7 @@ export const RaidsWrapper = () => {
                     <ActivityHistoryLayout
                         activities={activities}
                         isLoading={isLoadingActivities}
+                        historyStatus={historyStatus}
                         profileMembershipIds={membershipIds}
                     />
                 )
@@ -294,6 +296,7 @@ export const RaidsWrapper = () => {
         listedRaidIds,
         pantheonIds,
         isLoadingActivities,
+        historyStatus,
         areMembershipsFetched,
         activities,
         activitiesByRaid,

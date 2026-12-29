@@ -1,6 +1,7 @@
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
-export const countActivitiesByMonthDay = (
+/** Clears per day of one month, by the viewer's local date like the timeline. */
+export const countClearsByMonthDay = (
     activities: readonly RaidHubInstanceForPlayer[],
     year: number,
     month: number
@@ -8,9 +9,10 @@ export const countActivitiesByMonthDay = (
     const counts = new Map<number, number>()
 
     for (const activity of activities) {
+        if (!activity.player.completed) continue
+
         const completedAt = new Date(activity.dateCompleted)
         if (
-            !Number.isFinite(completedAt.getTime()) ||
             completedAt.getTime() > Date.now() ||
             completedAt.getFullYear() !== year ||
             completedAt.getMonth() !== month
