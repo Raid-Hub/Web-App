@@ -9,13 +9,21 @@ const metadataSchema = z.object({
 const tokenResponseSchema = z.object({
     access_token: z.string(),
     refresh_token: z.string(),
-    expires_in: z.number().positive()
+    expires_in: z.number().positive(),
+    bungie: z
+        .union([
+            z.object({ access_token: z.string(), expires_in: z.number().nonnegative() }),
+            z.object({ error: z.enum(["reauth_required", "unavailable"]) })
+        ])
+        .optional()
 })
 
 export type AuthServiceTokens = {
     accessToken: string
     refreshToken: string
     accessExpiresAt: number
+    bungieAccess?: { value: string; expiresAt: number }
+    bungieError?: "reauth_required" | "unavailable"
 }
 
 export type TokenResult =
@@ -119,12 +127,22 @@ export class AuthServiceClient {
         const parsed = tokenResponseSchema.safeParse(await res.json().catch(() => null))
         if (!parsed.success) return { ok: false, reason: "unavailable" }
 
+        const { bungie } = parsed.data
         return {
             ok: true,
             tokens: {
                 accessToken: parsed.data.access_token,
                 refreshToken: parsed.data.refresh_token,
-                accessExpiresAt: Date.now() + parsed.data.expires_in * 1000
+                accessExpiresAt: Date.now() + parsed.data.expires_in * 1000,
+                ...(bungie && "error" in bungie ? { bungieError: bungie.error } : {}),
+                ...(bungie && "access_token" in bungie
+                    ? {
+                          bungieAccess: {
+                              value: bungie.access_token,
+                              expiresAt: Date.now() + bungie.expires_in * 1000
+                          }
+                      }
+                    : {})
             }
         }
     }
