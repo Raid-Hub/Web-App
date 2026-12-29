@@ -2,7 +2,7 @@
 
 import { Collection } from "@discordjs/collection"
 import { RefreshCw } from "lucide-react"
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { ProfileError } from "~/components/profile/ProfileError"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -29,7 +29,7 @@ import {
 import { Button } from "~/shad/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
-import { DotActivityFilterControls } from "./DotActivityFilterControls"
+import { DotActivityFilterPanel, DotActivityFilterToggle } from "./DotActivityFilterControls"
 import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
@@ -77,6 +77,7 @@ export const RaidsWrapper = () => {
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
+    const [isDotFiltersOpen, setIsDotFiltersOpen] = useState(false)
 
     const [isCompact, setIsCompact] = useState(false)
 
@@ -365,12 +366,11 @@ export const RaidsWrapper = () => {
                         )}
                         {(tab === "classic" || tab === "pantheon") && (
                             <>
-                                <ToolbarItem label={t("toolbar.filter")}>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <FilterSelect />
-                                        <DotActivityFilterControls />
-                                    </div>
-                                </ToolbarItem>
+                                <FilterSelect />
+                                <DotActivityFilterToggle
+                                    isOpen={isDotFiltersOpen}
+                                    onToggle={() => setIsDotFiltersOpen(value => !value)}
+                                />
                             </>
                         )}
                         {tab !== "teammates" && (
@@ -389,15 +389,11 @@ export const RaidsWrapper = () => {
                         )}
                     </div>
                 </div>
+                {isDotFiltersOpen && (tab === "classic" || tab === "pantheon") && (
+                    <DotActivityFilterPanel />
+                )}
                 <TabsContent value={tab}>{TabView}</TabsContent>
             </Tabs>
         </FilterContextProvider>
     )
 }
-
-const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
-    <div className="flex items-center gap-2">
-        <span className="text-subtle text-xs font-semibold tracking-wider uppercase">{label}</span>
-        {children}
-    </div>
-)

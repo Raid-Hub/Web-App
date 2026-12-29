@@ -64,37 +64,39 @@ export const DotNavigation = () => {
     if (!neighbors) return null
 
     return (
-        <nav className="mx-auto flex w-full max-w-274 justify-end gap-2 px-2">
-            <Button
-                variant="ghost"
-                size="sm"
-                disabled={!neighbors.previous}
-                asChild={!!neighbors.previous}>
-                {neighbors.previous ? (
-                    <Link href={`/pgcr/${neighbors.previous}`} prefetch={false}>
-                        <ChevronLeft />
-                        {t("dotNavigation.previous")}
-                    </Link>
-                ) : (
-                    <>
-                        <ChevronLeft />
-                        {t("dotNavigation.previous")}
-                    </>
-                )}
-            </Button>
-            <Button variant="ghost" size="sm" disabled={!neighbors.next} asChild={!!neighbors.next}>
-                {neighbors.next ? (
-                    <Link href={`/pgcr/${neighbors.next}`} prefetch={false}>
-                        {t("dotNavigation.next")}
-                        <ChevronRight />
-                    </Link>
-                ) : (
-                    <>
-                        {t("dotNavigation.next")}
-                        <ChevronRight />
-                    </>
-                )}
-            </Button>
+        <nav className="flex gap-2">
+            <NeighborButton instanceId={neighbors.previous} label={t("dotNavigation.previous")}>
+                <ChevronLeft />
+            </NeighborButton>
+            <NeighborButton instanceId={neighbors.next} label={t("dotNavigation.next")}>
+                <ChevronRight />
+            </NeighborButton>
         </nav>
     )
 }
+
+const NeighborButton = ({
+    instanceId,
+    label,
+    children
+}: {
+    instanceId: string | null
+    label: string
+    children: React.ReactNode
+}) =>
+    instanceId ? (
+        <Button variant="outline" size="icon" className="bg-background hover:bg-raise" asChild>
+            <Link href={`/pgcr/${instanceId}`} prefetch={false} aria-label={label} title={label}>
+                {children}
+            </Link>
+        </Button>
+    ) : (
+        <Button
+            variant="outline"
+            size="icon"
+            className="bg-background hover:bg-raise"
+            aria-label={label}
+            disabled>
+            {children}
+        </Button>
+    )

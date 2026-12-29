@@ -6,7 +6,6 @@ import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { getMvpId, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
 import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import { Card } from "~/shad/card"
-import { DotNavigation } from "./dot-navigation"
 import { PGCRHeader } from "./pgcr-header"
 import { PGCRMultiTimeline } from "./pgcr-multi-timeline"
 import { PGCRPlayers } from "./pgcr-players"
@@ -51,7 +50,6 @@ export default function PGCR({
             playerStatsMerged={Array.from(playerMergedStats.entries())}
             allowsReporting={allowsReporting}>
             <Card variant="ledger" className="mx-auto w-full max-w-274 gap-0">
-                <DotNavigation />
                 <PGCRHeader />
 
                 {multiTimeline && multiTimeline.length > 1 && (

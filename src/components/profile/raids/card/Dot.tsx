@@ -110,12 +110,11 @@ const Dot = memo(function Dot({
                               : "fail"
                     )
                 }}
-                fillOpacity={isViewed ? 0.45 : 0.978}
+                fillOpacity={isViewed ? 0.35 : 0.978}
                 r={RADIUS}
                 cx={centerX}
                 cy={centerY}
             />
-            {isViewed && <circle fill="white" r={RADIUS * 0.3} cx={centerX + 4} cy={centerY - 4} />}
 
             {activity.completed && activity.playerCount <= 3 ? (
                 <Star x={centerX} y={centerY} spinning={activity.playerCount === 1} />
