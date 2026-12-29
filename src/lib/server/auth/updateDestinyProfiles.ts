@@ -12,13 +12,8 @@ export const updateDestinyProfiles = async (data: DestinyLinkedProfilesResponse)
         (a, b) => new Date(b.dateLastPlayed).getTime() - new Date(a.dateLastPlayed).getTime()
     )[0]?.membershipId
 
-    if (!primaryDestinyMembershipId)
-        throw new TypeError("No primary Destiny membership found", {
-            cause: {
-                data,
-                applicableMemberships
-            }
-        })
+    // A Bungie account that has never played Destiny has nothing to store
+    if (!primaryDestinyMembershipId) return []
 
     const profiles = await prisma.$transaction(
         applicableMemberships.map(membership =>
