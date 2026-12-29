@@ -20,7 +20,7 @@
     "filter.from": "From",
     "filter.to": "To",
     "filter.activityType": "Activity type",
-    "filter.anyActivity": "All activities",
+    "filter.anyActivity": "Any type",
     "filter.checkpoints": "Checkpoints",
     "filter.fullClears": "Full clears",
     "filter.hideViewed": "Hide viewed",

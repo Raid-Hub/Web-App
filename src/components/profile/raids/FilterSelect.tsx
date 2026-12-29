@@ -21,7 +21,7 @@ export const FilterSelect = () => {
             aria-label={t("filter.label")}
             className={cn(
                 "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 border",
-                "h-8 w-44 px-2 text-sm outline-none focus-visible:ring-1",
+                "h-8 w-full px-2 text-sm outline-none focus-visible:ring-1",
                 "disabled:cursor-not-allowed disabled:opacity-50"
             )}
             value={filter?.id ?? "Default"}

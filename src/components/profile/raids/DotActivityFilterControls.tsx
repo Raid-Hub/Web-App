@@ -1,12 +1,15 @@
 "use client"
 
 import { Check, EyeOff, SlidersHorizontal, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { DEFAULT_DOT_ACTIVITY_FILTERS } from "~/lib/profile/DotActivityFilter"
+import { FilterPresets } from "~/lib/profile/filters/activityFilters"
 import { cn } from "~/lib/tw"
 import profileRaids from "~/messages/en/profile-raids.json"
 import { Button } from "~/shad/button"
 import { useFilterContext } from "./FilterContext"
+import { FilterSelect } from "./FilterSelect"
 
 const PANEL_ID = "dot-activity-filters"
 
@@ -15,39 +18,6 @@ const ACTIVITY_TYPES = [
     ["full", "filter.fullClears"],
     ["checkpoint", "filter.checkpoints"]
 ] as const
-
-export const DotActivityFilterToggle = ({
-    isOpen,
-    onToggle
-}: {
-    isOpen: boolean
-    onToggle: () => void
-}) => {
-    const { dotFilters } = useFilterContext()
-    const { t } = useTranslations("profile-raids", profileRaids)
-    const activeCount = [
-        dotFilters.from || dotFilters.to,
-        dotFilters.activityType !== "all",
-        dotFilters.hideViewed
-    ].filter(Boolean).length
-
-    return (
-        <Button
-            variant={isOpen ? "secondary" : "ghost"}
-            size="sm"
-            aria-expanded={isOpen}
-            aria-controls={PANEL_ID}
-            onClick={onToggle}>
-            <SlidersHorizontal />
-            {t("toolbar.moreFilters")}
-            {activeCount > 0 && (
-                <span className="bg-foreground text-background min-w-4 px-1 text-xs tabular-nums">
-                    {activeCount}
-                </span>
-            )}
-        </Button>
-    )
-}
 
 const DateField = ({
     label,
@@ -63,8 +33,8 @@ const DateField = ({
         aria-label={label}
         title={label}
         className={cn(
-            "h-8 min-w-0 flex-1 bg-transparent px-2 text-sm tabular-nums scheme-dark outline-none",
-            "focus-visible:ring-ring focus-visible:ring-2 sm:w-36 sm:flex-none",
+            "h-8 w-full min-w-0 flex-1 bg-transparent px-2 text-sm tabular-nums scheme-dark outline-none",
+            "focus-visible:ring-ring focus-visible:ring-2",
             !value && "text-muted-foreground"
         )}
         value={value}
@@ -72,23 +42,33 @@ const DateField = ({
     />
 )
 
-export const DotActivityFilterPanel = () => {
-    const { dotFilters, setDotFilters } = useFilterContext()
+const DotActivityFilterPanel = () => {
+    const { filter, setFilter, dotFilters, setDotFilters } = useFilterContext()
     const { t } = useTranslations("profile-raids", profileRaids)
     const update = <K extends keyof typeof dotFilters>(key: K, value: (typeof dotFilters)[K]) =>
         setDotFilters(current => ({ ...current, [key]: value }))
-    const isDefault = (
+    const isPresetDefault = !filter || filter.id === "Default"
+    const areDotFiltersDefault = (
         Object.keys(DEFAULT_DOT_ACTIVITY_FILTERS) as (keyof typeof dotFilters)[]
     ).every(key => dotFilters[key] === DEFAULT_DOT_ACTIVITY_FILTERS[key])
+    const clear = () => {
+        setFilter({
+            id: "Default",
+            displayName: FilterPresets.Default.displayName,
+            filter: FilterPresets.Default.getFilter()
+        })
+        setDotFilters(DEFAULT_DOT_ACTIVITY_FILTERS)
+    }
 
     return (
         <div
             id={PANEL_ID}
-            className="border-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b py-2 sm:justify-end">
+            className="border-line-strong bg-popover absolute top-full right-0 z-30 mt-1 flex w-80 max-w-full flex-col gap-2 border p-2 shadow-lg">
+            <FilterSelect />
             <div
                 role="group"
                 aria-label={t("filter.activityType")}
-                className="border-line flex w-full border p-0.5 sm:w-auto">
+                className="border-line flex border p-0.5">
                 {ACTIVITY_TYPES.map(([type, labelKey]) => (
                     <Button
                         key={type}
@@ -101,7 +81,7 @@ export const DotActivityFilterPanel = () => {
                     </Button>
                 ))}
             </div>
-            <div className="border-line flex w-full items-center border sm:w-auto">
+            <div className="border-line flex items-center border">
                 <DateField
                     label={t("filter.from")}
                     value={dotFilters.from}
@@ -116,22 +96,73 @@ export const DotActivityFilterPanel = () => {
                     onChange={value => update("to", value)}
                 />
             </div>
+            <div className="flex items-center justify-between">
+                <Button
+                    variant={dotFilters.hideViewed ? "secondary" : "outline"}
+                    size="sm"
+                    aria-pressed={dotFilters.hideViewed}
+                    onClick={() => update("hideViewed", !dotFilters.hideViewed)}>
+                    {dotFilters.hideViewed ? <Check /> : <EyeOff />}
+                    {t("filter.hideViewed")}
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={isPresetDefault && areDotFiltersDefault}
+                    onClick={clear}>
+                    <X />
+                    {t("filter.clear")}
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+export const DotActivityFilterMenu = () => {
+    const { filter, dotFilters } = useFilterContext()
+    const { t } = useTranslations("profile-raids", profileRaids)
+    const [isOpen, setIsOpen] = useState(false)
+    const ref = useRef<HTMLDivElement>(null)
+    const activeCount = [
+        filter && filter.id !== "Default",
+        dotFilters.from || dotFilters.to,
+        dotFilters.activityType !== "all",
+        dotFilters.hideViewed
+    ].filter(Boolean).length
+
+    useEffect(() => {
+        if (!isOpen) return
+        const closeOnOutside = (event: PointerEvent) => {
+            if (!ref.current?.contains(event.target as Node)) setIsOpen(false)
+        }
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setIsOpen(false)
+        }
+        document.addEventListener("pointerdown", closeOnOutside)
+        document.addEventListener("keydown", closeOnEscape)
+        return () => {
+            document.removeEventListener("pointerdown", closeOnOutside)
+            document.removeEventListener("keydown", closeOnEscape)
+        }
+    }, [isOpen])
+
+    return (
+        <div ref={ref}>
             <Button
-                variant={dotFilters.hideViewed ? "secondary" : "outline"}
+                variant={isOpen ? "secondary" : "ghost"}
                 size="sm"
-                aria-pressed={dotFilters.hideViewed}
-                onClick={() => update("hideViewed", !dotFilters.hideViewed)}>
-                {dotFilters.hideViewed ? <Check /> : <EyeOff />}
-                {t("filter.hideViewed")}
+                aria-expanded={isOpen}
+                aria-controls={PANEL_ID}
+                onClick={() => setIsOpen(value => !value)}>
+                <SlidersHorizontal />
+                {t("toolbar.moreFilters")}
+                {activeCount > 0 && (
+                    <span className="bg-foreground text-background min-w-4 px-1 text-xs tabular-nums">
+                        {activeCount}
+                    </span>
+                )}
             </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                disabled={isDefault}
-                onClick={() => setDotFilters(DEFAULT_DOT_ACTIVITY_FILTERS)}>
-                <X />
-                {t("filter.clear")}
-            </Button>
+            {isOpen && <DotActivityFilterPanel />}
         </div>
     )
 }

@@ -29,9 +29,8 @@ import {
 import { Button } from "~/shad/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
-import { DotActivityFilterPanel, DotActivityFilterToggle } from "./DotActivityFilterControls"
+import { DotActivityFilterMenu } from "./DotActivityFilterControls"
 import { FilterContextProvider } from "./FilterContext"
-import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
 import { RaidCardContext } from "./RaidCardContext"
 import { RaidReorderBar } from "./RaidReorderBar"
@@ -77,7 +76,6 @@ export const RaidsWrapper = () => {
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
-    const [isDotFiltersOpen, setIsDotFiltersOpen] = useState(false)
 
     const [isCompact, setIsCompact] = useState(false)
 
@@ -319,7 +317,7 @@ export const RaidsWrapper = () => {
                 }
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
-                <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
+                <div className="border-line relative flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
@@ -364,15 +362,7 @@ export const RaidsWrapper = () => {
                                 </Button>
                             </>
                         )}
-                        {(tab === "classic" || tab === "pantheon") && (
-                            <>
-                                <FilterSelect />
-                                <DotActivityFilterToggle
-                                    isOpen={isDotFiltersOpen}
-                                    onToggle={() => setIsDotFiltersOpen(value => !value)}
-                                />
-                            </>
-                        )}
+                        {(tab === "classic" || tab === "pantheon") && <DotActivityFilterMenu />}
                         {tab !== "teammates" && (
                             <Button
                                 variant="ghost"
@@ -389,9 +379,6 @@ export const RaidsWrapper = () => {
                         )}
                     </div>
                 </div>
-                {isDotFiltersOpen && (tab === "classic" || tab === "pantheon") && (
-                    <DotActivityFilterPanel />
-                )}
                 <TabsContent value={tab}>{TabView}</TabsContent>
             </Tabs>
         </FilterContextProvider>

@@ -20,7 +20,7 @@
     "filter.from": "Desde",
     "filter.to": "Hasta",
     "filter.activityType": "Tipo de actividad",
-    "filter.anyActivity": "Todas las actividades",
+    "filter.anyActivity": "Cualquier tipo",
     "filter.checkpoints": "Puntos de control",
     "filter.fullClears": "Completadas desde el inicio",
     "filter.hideViewed": "Ocultar vistas",
