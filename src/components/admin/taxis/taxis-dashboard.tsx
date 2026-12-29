@@ -111,10 +111,18 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                 <TableRow>
                     <TableHead>{t("headerPlayer")}</TableHead>
                     <TableHead>{t("headerStatus")}</TableHead>
-                    <TableHead numeric>{t("headerRuns")}</TableHead>
-                    <TableHead numeric>{t("headerCompletions")}</TableHead>
-                    <TableHead numeric>{t("headerMedian")}</TableHead>
-                    <TableHead numeric>{t("headerAffected")}</TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerRuns")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerCompletions")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerMedian")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerAffected")}
+                    </TableHead>
                     <TableHead>{t("headerLastSeen")}</TableHead>
                     <TableHead />
                 </TableRow>
