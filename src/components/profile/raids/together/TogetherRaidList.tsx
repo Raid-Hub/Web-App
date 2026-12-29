@@ -9,20 +9,17 @@ import { useFormatLocale, useTranslations } from "~/components/providers/SiteLan
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { toMediumDateString } from "~/lib/presentation/dates"
 import { secondsToHMS } from "~/lib/presentation/formatting"
-import {
-    type SharedHistory,
-    type SharedResultFilter,
-    type SharedSort
-} from "~/lib/profile/SharedHistory"
+import { matchesDotActivity } from "~/lib/profile/DotActivityFilter"
+import { type SharedHistory, type SharedSort } from "~/lib/profile/SharedHistory"
 import profileTogether from "~/messages/en/profile-together.json"
 import { Tag } from "~/models/tag"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Badge } from "~/shad/badge"
 import { Button } from "~/shad/button"
+import { useFilterContext } from "../FilterContext"
 
 const PAGE_SIZE = 20
 
-const RESULTS = ["all", "clears", "lowman", "flawless"] as const
 const SORTS = ["newest", "oldest", "fastest"] as const
 
 const SELECT_CLASS =
@@ -39,11 +36,13 @@ export const TogetherRaidList = ({
     const { t } = useTranslations("profile-together", profileTogether)
     const { getActivityString } = useRaidHubManifest()
     const [activityId, setActivityId] = useState<number>()
-    const [result, setResult] = useState<SharedResultFilter>("all")
     const [sort, setSort] = useState<SharedSort>("newest")
     const [visible, setVisible] = useState(PAGE_SIZE)
 
-    const matches = history.list({ activityId, result, sort })
+    const { dotFilters } = useFilterContext()
+    const matches = history
+        .list({ activityId, sort })
+        .filter(activity => matchesDotActivity(activity, dotFilters))
     const change = (apply: () => void) => {
         apply()
         setVisible(PAGE_SIZE)
@@ -65,19 +64,6 @@ export const TogetherRaidList = ({
                         {activityIds.map(id => (
                             <option key={id} value={id}>
                                 {getActivityString(id)}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        aria-label={t("list.filter")}
-                        className={SELECT_CLASS}
-                        value={result}
-                        onChange={event =>
-                            change(() => setResult(event.target.value as SharedResultFilter))
-                        }>
-                        {RESULTS.map(value => (
-                            <option key={value} value={value}>
-                                {t(`result.${value}`)}
                             </option>
                         ))}
                     </select>

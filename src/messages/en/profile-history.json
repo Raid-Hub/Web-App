@@ -7,5 +7,6 @@
     "stats.best": "best",
     "standard": "Standard",
     "heatMap.failed": "Couldn't load the full history.",
-    "heatMap.season": "Season {number}"
+    "heatMap.season": "Season {number}",
+    "noMatches": "No raids match."
 }

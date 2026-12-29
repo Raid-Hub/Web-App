@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import Link from "~/components/Link"
 import { AdminPlayerSearch } from "~/components/admin/player-search"
+import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { formattedTimeSince } from "~/lib/presentation/dates"
 import adminTaxis from "~/messages/en/admin-taxis.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import type { RaidHubTaxiAccount } from "~/services/raidhub/types"
@@ -101,6 +103,7 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
     const decide = useDecideTaxiAccount(toasts)
     const remove = useDeleteTaxiAccount(toasts)
     const busy = decide.isLoading || remove.isLoading
+    const { locale } = useLocale()
 
     return (
         <Table>
@@ -108,10 +111,19 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                 <TableRow>
                     <TableHead>{t("headerPlayer")}</TableHead>
                     <TableHead>{t("headerStatus")}</TableHead>
-                    <TableHead numeric>{t("headerRuns")}</TableHead>
-                    <TableHead numeric>{t("headerCompletions")}</TableHead>
-                    <TableHead numeric>{t("headerMedian")}</TableHead>
-                    <TableHead numeric>{t("headerAffected")}</TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerRuns")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerCompletions")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerMedian")}
+                    </TableHead>
+                    <TableHead numeric className="whitespace-normal">
+                        {t("headerAffected")}
+                    </TableHead>
+                    <TableHead>{t("headerLastSeen")}</TableHead>
                     <TableHead />
                 </TableRow>
             </TableHeader>
@@ -157,6 +169,9 @@ function AccountsTable({ accounts }: { accounts: readonly RaidHubTaxiAccount[] }
                                       })}
                             </TableCell>
                             <TableCell numeric>{account.affectedRuns}</TableCell>
+                            <TableCell className="whitespace-nowrap">
+                                {formattedTimeSince(new Date(playerInfo.lastSeen), locale)}
+                            </TableCell>
                             <TableCell>
                                 <div className="flex justify-end gap-2">
                                     {status === "approved" ? (
