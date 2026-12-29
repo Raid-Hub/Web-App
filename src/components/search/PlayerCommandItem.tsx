@@ -15,12 +15,14 @@ export const PlayerCommandItem = ({
     player,
     date,
     handleSelect,
-    size = "compact"
+    size = "compact",
+    showFullClears = false
 }: {
     player: Omit<RaidHubPlayerInfo, "lastSeen">
     date: Date | null
     handleSelect: () => void
     size?: "compact" | "large"
+    showFullClears?: boolean
 }) => {
     const { locale } = useLocale()
     const large = size === "large"
@@ -57,7 +59,9 @@ export const PlayerCommandItem = ({
                             {formattedTimeSince(date, locale)}
                         </div>
                     )}
-                    {large && <PlayerSearchFullClears membershipId={player.membershipId} />}
+                    {showFullClears && (
+                        <PlayerSearchFullClears membershipId={player.membershipId} />
+                    )}
                 </div>
                 {large && (
                     <ChevronRight className="ml-auto size-5 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />

@@ -4,6 +4,7 @@ import { type QueryKey } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { FULL_CLEARS_RESULT_LIMIT } from "~/components/search/PlayerSearchFullClears"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
 import { useClickOutside } from "~/hooks/util/useClickOutside"
 import leaderboards from "~/messages/en/leaderboards.json"
@@ -45,11 +46,11 @@ export const LeaderboardSearch = (args: {
                 <div className="absolute top-full left-0 z-10 mt-1 w-96 max-w-[calc(100vw-2rem)]">
                     <div className="border-line-strong bg-popover relative w-full max-w-full overflow-auto border p-2">
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(180px,100%),1fr))] max-md:grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))]">
-                            {results.map((result, idx) => (
+                            {[...results.values()].map((result, index) => (
                                 <SinglePlayerSearchResult
-                                    key={idx}
+                                    key={result.membershipId}
                                     noLink
-                                    showFullClears
+                                    showFullClears={index < FULL_CLEARS_RESULT_LIMIT}
                                     handleSelect={() => {
                                         reset()
                                         search(result.membershipId)

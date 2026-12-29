@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 import { HomeRecentlyVisited } from "~/components/home/HomeRecentlyVisited"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { PlayerCommandItem } from "~/components/search/PlayerCommandItem"
+import { FULL_CLEARS_RESULT_LIMIT } from "~/components/search/PlayerSearchFullClears"
 import {
     useRecentPlayerSearches,
     type RecentPlayerSearch
@@ -75,10 +76,11 @@ export function PlayerSearch() {
                         <CommandGroup
                             heading={t(value ? "results" : "recentSearches")}
                             className="bg-panel border-line border p-1">
-                            {players.map(({ player, date }) => (
+                            {players.map(({ player, date }, index) => (
                                 <PlayerCommandItem
                                     key={player.membershipId}
                                     size="large"
+                                    showFullClears={index < FULL_CLEARS_RESULT_LIMIT}
                                     player={player}
                                     date={date}
                                     handleSelect={select(player)}
