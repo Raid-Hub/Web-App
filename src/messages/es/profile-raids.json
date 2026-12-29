@@ -23,6 +23,8 @@
     "reorder.laterNamed": "Bajar {name}",
     "card.totalClears": "Total de\ncompletadas",
     "card.clears": "Completadas",
+    "card.weeklyClears": "Completadas esta semana",
+    "card.characterWeeklyClears": "{className}: {count} completadas esta semana",
     "card.recent": "Reciente",
     "card.fastest": "Más rápida",
     "card.average": "Promedio",

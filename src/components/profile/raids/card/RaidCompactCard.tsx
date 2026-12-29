@@ -14,6 +14,7 @@ import { Skeleton } from "~/shad/skeleton"
 import { FlawlessTriumphTag } from "./FlawlessTriumphTag"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
+import { WeeklyClears } from "./WeeklyClears"
 
 const IGNORE_HOVER = () => undefined
 
@@ -82,6 +83,7 @@ export const RaidCompactCard = () => {
                     <span className="text-subtle text-[10px] font-semibold tracking-wider uppercase">
                         {t("card.clears")}
                     </span>
+                    <WeeklyClears compact />
                 </div>
             </div>
         </Card>

@@ -28,6 +28,7 @@ import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
 import { SherpaRankLabel } from "./SherpaRankLabel"
+import { WeeklyClears } from "./WeeklyClears"
 
 export default function RaidCard({
     leaderboardEntry,
@@ -217,6 +218,7 @@ export default function RaidCard({
                     </div>
                 </div>
 
+                <WeeklyClears />
                 <div className="border-line @container border-t py-4">
                     <div className="-mx-3 grid grid-cols-2 items-start gap-x-2 gap-y-4 text-center @[280px]:flex @[280px]:justify-around">
                         <BigNumberStatItem

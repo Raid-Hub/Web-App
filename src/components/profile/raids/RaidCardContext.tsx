@@ -2,6 +2,7 @@
 
 import { Collection } from "@discordjs/collection"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
+import type { WeeklyRaidCharacterClearCount } from "~/lib/profile/WeeklyRaidClears"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
 const RaidContext = createContext<
@@ -10,8 +11,17 @@ const RaidContext = createContext<
           versionId?: number
           isLoadingActivities: false
           activities: Collection<string, RaidHubInstanceForPlayer>
+          isLoadingWeeklyClears: boolean
+          weeklyClears: readonly WeeklyRaidCharacterClearCount[] | null
       }
-    | { raidId: number; versionId?: number; isLoadingActivities: true; activities: null }
+    | {
+          raidId: number
+          versionId?: number
+          isLoadingActivities: true
+          activities: null
+          isLoadingWeeklyClears: boolean
+          weeklyClears: readonly WeeklyRaidCharacterClearCount[] | null
+      }
     | null
 >(null)
 
@@ -25,12 +35,16 @@ export const RaidCardContext = ({
     children,
     activities = new Collection(),
     isLoadingActivities,
+    isLoadingWeeklyClears = false,
+    weeklyClears = null,
     raidId,
     versionId
 }: {
     children: ReactNode
     activities: Collection<string, RaidHubInstanceForPlayer> | undefined
     isLoadingActivities: boolean
+    isLoadingWeeklyClears?: boolean
+    weeklyClears?: readonly WeeklyRaidCharacterClearCount[] | null
     raidId: number
     /** Pantheon cards pass the encounter version separately from the parent activity id. */
     versionId?: number
@@ -49,10 +63,17 @@ export const RaidCardContext = ({
                 raidId,
                 versionId,
                 ...(isLoadingActivities
-                    ? { isLoadingActivities: true, activities: null }
+                    ? {
+                          isLoadingActivities: true,
+                          activities: null,
+                          isLoadingWeeklyClears,
+                          weeklyClears
+                      }
                     : {
                           isLoadingActivities: false,
-                          activities: memoizedSortedActivities
+                          activities: memoizedSortedActivities,
+                          isLoadingWeeklyClears,
+                          weeklyClears
                       })
             }}>
             {children}
