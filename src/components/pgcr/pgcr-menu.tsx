@@ -1,6 +1,15 @@
 "use client"
 
-import { AlertTriangle, Backpack, Ban, MoreVertical, Share2, ShieldCheck } from "lucide-react"
+import {
+    AlertTriangle,
+    Backpack,
+    Ban,
+    Copy,
+    Download,
+    MoreVertical,
+    Share2,
+    ShieldCheck
+} from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
@@ -60,6 +69,34 @@ export const PGCRMenu = () => {
         toast.success(t("linkCopied"))
     }
 
+    const copyImage = async () => {
+        try {
+            if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+                throw new Error("Image clipboard is not supported")
+            }
+            const response = await fetch(
+                `/pgcr/${encodeURIComponent(data.instanceId)}/opengraph-image`
+            )
+            if (!response.ok) throw new Error("Failed to fetch activity image")
+            const image = await response.blob()
+            await navigator.clipboard.write([
+                new ClipboardItem({ "image/png": new Blob([image], { type: "image/png" }) })
+            ])
+            toast.success(t("imageCopied"))
+        } catch {
+            toast.error(t("imageCopyFailed"))
+        }
+    }
+
+    const downloadImage = () => {
+        const link = document.createElement("a")
+        link.href = `/pgcr/${encodeURIComponent(data.instanceId)}/opengraph-image`
+        link.download = `raidhub-run-${data.instanceId}.png`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+    }
+
     const isSignedIn = session.status === "authenticated"
 
     const ownedMembershipIds = useMemo(() => {
@@ -86,8 +123,6 @@ export const PGCRMenu = () => {
     )
 
     const canReport = isSignedIn && allowsReporting
-    const hasMenuActions = canReport || canEditLoadout
-
     return (
         <div className="flex items-center gap-2">
             <Button
@@ -99,72 +134,81 @@ export const PGCRMenu = () => {
                 onClick={share}>
                 <Share2 className="h-4 w-4" />
             </Button>
-            {hasMenuActions && (
-                <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="bg-background hover:bg-raise"
-                            aria-label={t("options")}>
-                            <MoreVertical className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                        {canEditLoadout && (
+            <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="bg-background hover:bg-raise"
+                        aria-label={t("options")}>
+                        <MoreVertical className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={() => void copyImage()}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        <span>{t("copyImage")}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="cursor-pointer" onClick={downloadImage}>
+                        <Download className="mr-2 h-4 w-4" />
+                        <span>{t("downloadImage")}</span>
+                    </DropdownMenuItem>
+
+                    {canEditLoadout && (
+                        <DropdownMenuItem
+                            className="cursor-pointer"
+                            onClick={() => {
+                                setIsMenuOpen(false)
+                                setIsLoadoutModalOpen(true)
+                            }}>
+                            <Backpack className="mr-2 h-4 w-4" />
+                            <span>{hasLoadout ? t("editLoadout") : t("attachLoadout")}</span>
+                        </DropdownMenuItem>
+                    )}
+
+                    {canReport && (
+                        <DropdownMenuItem
+                            className="text-destructive cursor-pointer"
+                            onClick={() => {
+                                setIsMenuOpen(false)
+                                setIsReportModalOpen(true)
+                            }}>
+                            <AlertTriangle className="mr-2 h-4 w-4" />
+                            <span>{t("report")}</span>
+                        </DropdownMenuItem>
+                    )}
+
+                    {canReport &&
+                        isAdmin &&
+                        (data.isBlacklisted ? (
                             <DropdownMenuItem
                                 className="cursor-pointer"
-                                onClick={() => {
-                                    setIsMenuOpen(false)
-                                    setIsLoadoutModalOpen(true)
+                                disabled={unblacklistMutation.isLoading}
+                                onSelect={event => {
+                                    event.preventDefault()
+                                    unblacklistMutation.mutate({
+                                        removeBlacklist: true,
+                                        reason: "Instance cleared from blacklist"
+                                    })
                                 }}>
-                                <Backpack className="mr-2 h-4 w-4" />
-                                <span>{hasLoadout ? t("editLoadout") : t("attachLoadout")}</span>
+                                <ShieldCheck className="mr-2 h-4 w-4" />
+                                <span>{t("removeBlacklist")}</span>
                             </DropdownMenuItem>
-                        )}
-
-                        {canReport && (
+                        ) : (
                             <DropdownMenuItem
                                 className="text-destructive cursor-pointer"
                                 onClick={() => {
                                     setIsMenuOpen(false)
-                                    setIsReportModalOpen(true)
+                                    setIsBlacklistModalOpen(true)
                                 }}>
-                                <AlertTriangle className="mr-2 h-4 w-4" />
-                                <span>{t("report")}</span>
+                                <Ban className="mr-2 h-4 w-4" />
+                                <span>{t("blacklist")}</span>
                             </DropdownMenuItem>
-                        )}
-
-                        {canReport &&
-                            isAdmin &&
-                            (data.isBlacklisted ? (
-                                <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    disabled={unblacklistMutation.isLoading}
-                                    onSelect={event => {
-                                        event.preventDefault()
-                                        unblacklistMutation.mutate({
-                                            removeBlacklist: true,
-                                            reason: "Instance cleared from blacklist"
-                                        })
-                                    }}>
-                                    <ShieldCheck className="mr-2 h-4 w-4" />
-                                    <span>{t("removeBlacklist")}</span>
-                                </DropdownMenuItem>
-                            ) : (
-                                <DropdownMenuItem
-                                    className="text-destructive cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen(false)
-                                        setIsBlacklistModalOpen(true)
-                                    }}>
-                                    <Ban className="mr-2 h-4 w-4" />
-                                    <span>{t("blacklist")}</span>
-                                </DropdownMenuItem>
-                            ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
+                        ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
             <ReportModal
                 reporterProfiles={session.data?.user.profiles.map(p => p.destinyMembershipId) ?? []}
                 open={isReportModalOpen}
