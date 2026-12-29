@@ -2,7 +2,7 @@
 
 import type { ClanBanner } from "bungie-net-core/models"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
-import { useClanBanner } from "~/hooks/dexie"
+import { useClanBanner } from "~/services/bungie/hooks"
 
 export const ClanVisitedRecorder = ({ banner }: { banner: ClanBanner }) => {
     const resolved = useClanBanner(banner)

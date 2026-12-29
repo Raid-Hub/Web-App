@@ -9,11 +9,11 @@ import {
     ChevronsUpDown,
     RefreshCw
 } from "lucide-react"
-import Link from "next/link"
 import { useCallback, useState } from "react"
+import Link from "~/components/Link"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import clans from "~/messages/en/clans.json"
@@ -36,6 +36,7 @@ type THParams = {
 const ROWS_PER_PAGE = 50
 
 export const ClanLeaderboards = () => {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("clans", clans)
     const headerProps = {
@@ -231,10 +232,14 @@ export const ClanLeaderboards = () => {
                                           {formattedNumber(entry.averageSherpas, locale, 0)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.timePlayedSeconds, 3)}
+                                          {secondsToYDHMS(entry.timePlayedSeconds, 3, formatLocale)}
                                       </TableCell>
                                       <TableCell numeric className="px-2 py-2">
-                                          {secondsToYDHMS(entry.averageTimePlayedSeconds, 3)}
+                                          {secondsToYDHMS(
+                                              entry.averageTimePlayedSeconds,
+                                              3,
+                                              formatLocale
+                                          )}
                                       </TableCell>
                                   </TableRow>
                               )

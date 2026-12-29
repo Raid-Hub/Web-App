@@ -4,8 +4,9 @@ import { safeGetItem, safeSetItem } from "~/lib/storage/safeStorage"
 export const useLocalStorage = <V extends string | boolean | number | object | null>(
     key: string,
     defaultValue: V | (() => V)
-): [V, Dispatch<SetStateAction<V>>] => {
+): [V, Dispatch<SetStateAction<V>>, boolean] => {
     const [_value, setValue] = useState<V>(defaultValue)
+    const [isInitialized, setIsInitialized] = useState(false)
 
     useEffect(() => {
         const fromStore = safeGetItem(key)
@@ -18,6 +19,7 @@ export const useLocalStorage = <V extends string | boolean | number | object | n
             }
         }
         setValue(fromStore ? parse(fromStore) : getDefault())
+        setIsInitialized(true)
     }, [key, defaultValue])
 
     const save = useCallback(
@@ -31,7 +33,7 @@ export const useLocalStorage = <V extends string | boolean | number | object | n
         [key]
     )
 
-    return [_value, save]
+    return [_value, save, isInitialized]
 }
 
 export const useLocalStorageObject = <V>(args: {

@@ -1,9 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -11,7 +12,9 @@ import { cn } from "~/lib/tw"
 import timeline from "~/messages/en/pgcr-timeline.json"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
+    const formatLocale = useFormatLocale()
     const raidNames = useRaidNames()
+    const { getVersionString } = useRaidHubManifest()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-timeline", timeline)
     const { overallStart, overallEnd } = useMemo(() => {
@@ -54,8 +57,8 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                 </span>
                 <span className="text-muted-foreground text-sm tabular-nums">
                     {t("summary", {
-                        duration: secondsToHMS(totalDurationSeconds, false),
-                        elapsed: secondsToHMS(totalElapsedSeconds, false)
+                        duration: secondsToHMS(totalDurationSeconds, false, formatLocale),
+                        elapsed: secondsToHMS(totalElapsedSeconds, false, formatLocale)
                     })}
                 </span>
             </div>
@@ -71,10 +74,12 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                                 key={d.instanceId}
                                 title={[
                                     t("instance", { number: i + 1, instanceId: d.instanceId }),
-                                    `${raidNames.localize(d.activityName)}: ${d.versionName}`,
+                                    `${raidNames.localize(d.activityName)}: ${getVersionString(d.versionId)}`,
                                     t("started", { time: d.start.toLocaleString(locale) }),
                                     t("ended", { time: d.end.toLocaleString(locale) }),
-                                    t("duration", { duration: secondsToHMS(d.duration, false) })
+                                    t("duration", {
+                                        duration: secondsToHMS(d.duration, false, formatLocale)
+                                    })
                                 ].join("\n")}
                                 className={cn(
                                     "bg-foreground/60 border-background absolute top-0 h-full border-x",

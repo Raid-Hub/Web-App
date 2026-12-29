@@ -1,6 +1,7 @@
 "use client"
 
-import Markdown from "react-markdown"
+import dynamic from "next/dynamic"
+import { useState } from "react"
 import { useDialog } from "~/components/Dialog"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import RulesIcon from "~/components/icons/Rules"
@@ -18,6 +19,8 @@ import { ExtLink, TooltipWrapper } from "../../../../LeaderboardSplashComponents
 import { SpeedrunComFilters } from "./SpeedrunComFilters"
 import { useSpeedrunBoardSelection } from "./useSpeedrunBoardSelection"
 
+const Markdown = dynamic(() => import("react-markdown"), { ssr: false })
+
 export const SpeedrunComControls = (props: {
     raidId: number
     raidPath: string
@@ -26,6 +29,7 @@ export const SpeedrunComControls = (props: {
     const { t } = useTranslations("speedrun-leaderboards", speedrunLeaderboards)
     const { sunsetRaidIds, getActivityString } = useRaidHubManifest()
     const { Dialog: RulesDialog, open: openRules } = useDialog()
+    const [hasOpenedRules, setHasOpenedRules] = useState(false)
 
     const { selection } = useSpeedrunBoardSelection(props.raidPath, props.category)
 
@@ -55,7 +59,13 @@ export const SpeedrunComControls = (props: {
                     </Button>
                 </TooltipWrapper>
                 <TooltipWrapper id="src-rules" title={t("link.rules")}>
-                    <Button variant="ghost" size="icon" onClick={openRules}>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                            setHasOpenedRules(true)
+                            openRules()
+                        }}>
                         <RulesIcon color="none" className="size-5 fill-current" />
                     </Button>
                 </TooltipWrapper>
@@ -86,7 +96,7 @@ export const SpeedrunComControls = (props: {
                             ? t("rules.errorWithMessage", { message: rulesError.message })
                             : t("rules.error")}
                     </p>
-                ) : (
+                ) : hasOpenedRules ? (
                     <Markdown
                         components={{
                             h1: "h2",
@@ -95,7 +105,7 @@ export const SpeedrunComControls = (props: {
                         }}>
                         {rules}
                     </Markdown>
-                )}
+                ) : null}
             </RulesDialog>
         </>
     )

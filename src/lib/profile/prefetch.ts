@@ -8,7 +8,7 @@ import { ProfileDirectoryFactory } from "~/lib/server/profiles/ProfileDirectoryF
 import { BungiePlatformError } from "~/models/BungieAPIError"
 
 import { reactRequestDedupe } from "~/lib/react-cache"
-import { saferFetch } from "~/lib/server/saferFetch"
+import { pageReadFetch } from "~/lib/server/saferFetch"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { getRaidHubApi } from "~/services/raidhub/common"
 
@@ -64,7 +64,7 @@ const prefetchRaidHubPlayerProfileAuthenticated = reactRequestDedupe(
                 },
                 cache: "no-store"
             },
-            saferFetch
+            pageReadFetch
         )
             .then(res => res.response)
             .catch(() => null)
@@ -80,7 +80,7 @@ const prefetchRaidHubPlayerProfile = reactRequestDedupe((membershipId: string) =
         {
             cache: "no-store"
         },
-        saferFetch
+        pageReadFetch
     )
         .then(res => res.response)
         .catch(() => null)
@@ -110,7 +110,7 @@ export const prefetchRaidHubPlayerBasic = reactRequestDedupe(async (membershipId
                 revalidate: 6 * 3600
             }
         },
-        saferFetch
+        pageReadFetch
     )
         .then(res => res.response)
         .catch(() => null)

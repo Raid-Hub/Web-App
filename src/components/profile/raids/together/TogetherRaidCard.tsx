@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -20,6 +20,7 @@ import RaidTagLabel from "../card/RaidTagLabel"
 
 /** A profile raid card for the raids two players share. Reads its raid from RaidCardContext. */
 export const TogetherRaidCard = ({ history }: { history: SharedHistory }) => {
+    const formatLocale = useFormatLocale()
     const { activities, raidId } = useRaidCardContext()
     const { t } = useTranslations("profile-raids", profileRaids)
     const { t: together } = useTranslations("profile-together", profileTogether)
@@ -36,7 +37,9 @@ export const TogetherRaidCard = ({ history }: { history: SharedHistory }) => {
     const time = (name: string, activity: RaidHubInstanceForPlayer | null) => (
         <BigNumberStatItem
             displayValue={
-                activity ? secondsToHMS(activity.duration, false) : t("card.notAvailable")
+                activity
+                    ? secondsToHMS(activity.duration, false, formatLocale)
+                    : t("card.notAvailable")
             }
             isLoading={false}
             name={name}

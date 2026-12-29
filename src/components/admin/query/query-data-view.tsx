@@ -1,8 +1,8 @@
 "use client"
 
 import { type UseMutationResult } from "@tanstack/react-query"
-import Link from "next/link"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import Link from "~/components/Link"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { o } from "~/lib/o"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import adminQuery from "~/messages/en/admin-query.json"
@@ -24,6 +24,7 @@ export const DataView = ({
     title: string
     mutation: UseMutationResult<RaidHubAdminQueryResponse, unknown, RaidHubAdminQueryBody>
 }) => {
+    const formatLocale = useFormatLocale()
     const { t, rich } = useTranslations("admin-query", adminQuery)
 
     if (mutation.isLoading) {
@@ -78,7 +79,15 @@ export const DataView = ({
                     <div>{t("highCostWarning")}</div>
                     <div>
                         {rich("estimatedDuration", {
-                            duration: <b>{secondsToHMS(mutation.data.estimatedDuration, false)}</b>
+                            duration: (
+                                <b>
+                                    {secondsToHMS(
+                                        mutation.data.estimatedDuration,
+                                        false,
+                                        formatLocale
+                                    )}
+                                </b>
+                            )
                         })}
                     </div>
                 </Alert>
@@ -100,14 +109,12 @@ export const DataView = ({
             return (
                 <>
                     <p className="text-subtle mb-2 text-xs tabular-nums">
-                        {mutation.data.data.length === 1
-                            ? t("rowCountOne", { count: 1 })
-                            : mutation.data.data.length >= API_ROW_LIMIT
-                              ? t("rowCountManyLimited", {
-                                    count: mutation.data.data.length,
-                                    limit: API_ROW_LIMIT
-                                })
-                              : t("rowCountMany", { count: mutation.data.data.length })}
+                        {mutation.data.data.length >= API_ROW_LIMIT
+                            ? t("rowCountLimited", {
+                                  count: mutation.data.data.length,
+                                  limit: API_ROW_LIMIT
+                              })
+                            : t("rowCount", { count: mutation.data.data.length })}
                     </p>
                     <SQLTable
                         title={title}

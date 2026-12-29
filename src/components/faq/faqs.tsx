@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { type ReactNode } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { AppearanceSettings, type DotKind } from "~/lib/storage/appearanceSettings"
 import faq from "~/messages/en/faq.json"
