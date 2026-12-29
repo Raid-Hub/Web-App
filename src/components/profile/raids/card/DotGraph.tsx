@@ -44,21 +44,16 @@ type DotGraphWrapperProps = {
     activities: Collection<string, RaidHubInstanceForPlayer>
     targetDot: string | null
     /** Shows every dot, for views that offer no control over the saved activity filter. */
-    unfiltered?: boolean
 }
 
 export default memo(function DotGraphWrapper({
     activities: unfilteredActivities,
-    targetDot,
-    unfiltered = false
+    targetDot
 }: DotGraphWrapperProps) {
     const { dotFilters } = useFilterContext()
     const activities = useMemo(
-        () =>
-            unfiltered
-                ? unfilteredActivities
-                : unfilteredActivities.filter(activity => matchesDotActivity(activity, dotFilters)),
-        [dotFilters, unfiltered, unfilteredActivities]
+        () => unfilteredActivities.filter(activity => matchesDotActivity(activity, dotFilters)),
+        [dotFilters, unfilteredActivities]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(

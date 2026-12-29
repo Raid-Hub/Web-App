@@ -85,7 +85,7 @@ export const TogetherRaidCard = ({ history }: { history: SharedHistory }) => {
             </div>
             <div className="bg-black/20 px-6">
                 <div className="flex items-stretch justify-between gap-4">
-                    <DotGraphWrapper activities={activities!} targetDot={hoveredTag} unfiltered />
+                    <DotGraphWrapper activities={activities!} targetDot={hoveredTag} />
                     <div className="flex flex-col justify-center">
                         <BigNumberStatItem
                             displayValue={stats.clears}
