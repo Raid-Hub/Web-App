@@ -14,6 +14,8 @@
     "search.players": "Players",
     "search.noClan": "{name} is not in a clan.",
     "search.yourClan": "Your clan",
+    "search.notRanked": "{name} is not on this leaderboard.",
+    "search.openClan": "Open clan page",
     "column.clan": "Clan",
     "column.weightedContestScore": "Weighted World First Score",
     "column.totalContestScore": "Total World First Score",
