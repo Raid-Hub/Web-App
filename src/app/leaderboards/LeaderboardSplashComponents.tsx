@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { cloneElement, isValidElement, type ComponentProps } from "react"
+import Link from "~/components/Link"
 import { cn } from "~/lib/tw"
 
 export const TooltipWrapper = ({

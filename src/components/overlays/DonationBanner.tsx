@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { cn } from "~/lib/tw"

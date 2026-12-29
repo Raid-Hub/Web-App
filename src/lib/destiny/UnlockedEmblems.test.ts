@@ -36,7 +36,7 @@ describe("UnlockedEmblems", () => {
         const unlocked = UnlockedEmblems.collectibleHashes({
             profileCollectibles: { privacy: 2 },
             characterCollectibles: { privacy: 2 }
-        } as never)
+        })
 
         expect(unlocked.size).toBe(0)
     })

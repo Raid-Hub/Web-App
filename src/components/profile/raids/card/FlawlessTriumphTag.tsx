@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useMemo } from "react"
+import Link from "~/components/Link"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useFlawlessTriumphs } from "~/hooks/profile/useFlawlessTriumphs"

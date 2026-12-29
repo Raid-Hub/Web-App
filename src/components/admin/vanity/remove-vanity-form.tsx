@@ -1,10 +1,10 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import Link from "next/link"
 import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
 import admin from "~/messages/en/admin.json"

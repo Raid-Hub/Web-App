@@ -38,7 +38,7 @@ export function isProfilePath(pathname: string): boolean {
         return true
     }
 
-    const match = pathname.match(/^\/([^/]+)$/)
+    const match = /^\/([^/]+)$/.exec(pathname)
     if (!match?.[1]) {
         return false
     }

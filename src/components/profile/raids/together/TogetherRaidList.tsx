@@ -1,8 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"

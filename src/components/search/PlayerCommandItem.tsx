@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"

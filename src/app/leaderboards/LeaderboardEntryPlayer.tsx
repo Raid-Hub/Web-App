@@ -1,9 +1,9 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
 import { useState } from "react"
 import { type LeaderboardEntryPlayer } from "~/app/leaderboards/LeaderboardEntries"
+import Link from "~/components/Link"
 import { OptionalWrapper } from "~/components/OptionalWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl } from "~/lib/destiny"

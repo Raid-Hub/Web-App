@@ -2,7 +2,7 @@
 
 import { Command as CommandPrimitive } from "cmdk"
 import { Loader2Icon, SearchIcon } from "lucide-react"
-import * as React from "react"
+import type * as React from "react"
 
 import { cn } from "~/lib/tw"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/shad/dialog"
