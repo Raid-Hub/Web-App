@@ -8,14 +8,13 @@ import {
 } from "./DotActivityFilter"
 
 const activity = InstanceFactory.forPlayer({
-    instanceId: "123",
     dateCompleted: new Date(2025, 2, 10, 23, 30).toISOString(),
     fresh: true,
     player: { completed: true }
 })
 
-const matches = (filters: Partial<DotActivityFilters>, viewed = new Set<string>()) =>
-    matchesDotActivity(activity, { ...DEFAULT_DOT_ACTIVITY_FILTERS, ...filters }, viewed)
+const matches = (filters: Partial<DotActivityFilters>) =>
+    matchesDotActivity(activity, { ...DEFAULT_DOT_ACTIVITY_FILTERS, ...filters })
 
 describe("dot activity filters", () => {
     test("drops unrecognized stored values, so stale settings cannot empty the graph", () => {
@@ -32,19 +31,13 @@ describe("dot activity filters", () => {
         expect(matches({ to: "2025-03-09" })).toBe(false)
     })
 
-    test("hides viewed instances only when asked", () => {
-        expect(matches({ hideViewed: true }, new Set(["123"]))).toBe(false)
-        expect(matches({ hideViewed: false }, new Set(["123"]))).toBe(true)
-    })
-
     test("separates checkpoint runs from full clears", () => {
         expect(matches({ runType: "full" })).toBe(true)
         expect(matches({ runType: "checkpoint" })).toBe(false)
         expect(
             matchesDotActivity(
                 InstanceFactory.forPlayer({ fresh: false, player: { completed: true } }),
-                { ...DEFAULT_DOT_ACTIVITY_FILTERS, runType: "full" },
-                new Set()
+                { ...DEFAULT_DOT_ACTIVITY_FILTERS, runType: "full" }
             )
         ).toBe(false)
     })
@@ -53,7 +46,7 @@ describe("dot activity filters", () => {
         const run = (completed: boolean, duration: number, playerCount: number) =>
             InstanceFactory.forPlayer({ duration, playerCount, player: { completed } })
         const shown = (instance: ReturnType<typeof run>, filters = DEFAULT_DOT_ACTIVITY_FILTERS) =>
-            matchesDotActivity(instance, filters, new Set())
+            matchesDotActivity(instance, filters)
 
         expect(shown(run(true, 60, 1))).toBe(true)
         expect(shown(run(false, 900, 6))).toBe(true)
@@ -71,6 +64,6 @@ describe("dot activity filters", () => {
             player: { completed: false }
         })
         const filters = { ...DEFAULT_DOT_ACTIVITY_FILTERS, lowman: true, hideShortFails: false }
-        expect(matchesDotActivity(failedTrio, filters, new Set())).toBe(false)
+        expect(matchesDotActivity(failedTrio, filters)).toBe(false)
     })
 })

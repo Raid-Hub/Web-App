@@ -10,7 +10,6 @@ export type DotActivityFilters = {
     lowman: boolean
     flawless: boolean
     hideShortFails: boolean
-    hideViewed: boolean
 }
 
 export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
@@ -19,8 +18,7 @@ export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
     runType: "all",
     lowman: false,
     flawless: false,
-    hideShortFails: true,
-    hideViewed: false
+    hideShortFails: true
 }
 
 const parseDay = (value: unknown) =>
@@ -38,8 +36,7 @@ export function parseDotActivityFilters(raw: string | null): DotActivityFilters 
             runType: RUN_TYPES.find(type => type === filters.runType) ?? "all",
             lowman: filters.lowman === true,
             flawless: filters.flawless === true,
-            hideShortFails: filters.hideShortFails !== false,
-            hideViewed: filters.hideViewed === true
+            hideShortFails: filters.hideShortFails !== false
         }
     } catch {
         return DEFAULT_DOT_ACTIVITY_FILTERS
@@ -59,12 +56,10 @@ const isShortFail = ({ player, duration, playerCount }: RaidHubInstanceForPlayer
 
 export function matchesDotActivity(
     activity: RaidHubInstanceForPlayer,
-    filters: DotActivityFilters,
-    viewed: ReadonlySet<string>
+    filters: DotActivityFilters
 ): boolean {
     const { completed } = activity.player
 
-    if (filters.hideViewed && viewed.has(activity.instanceId)) return false
     if (filters.hideShortFails && isShortFail(activity)) return false
     if (filters.lowman && !(completed && activity.playerCount <= 3)) return false
     if (filters.flawless && !activity.flawless) return false

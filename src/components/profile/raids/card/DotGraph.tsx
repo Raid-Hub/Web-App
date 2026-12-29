@@ -52,15 +52,13 @@ export default memo(function DotGraphWrapper({
     targetDot,
     unfiltered = false
 }: DotGraphWrapperProps) {
-    const { dotFilters, viewed } = useFilterContext()
+    const { dotFilters } = useFilterContext()
     const activities = useMemo(
         () =>
             unfiltered
                 ? unfilteredActivities
-                : unfilteredActivities.filter(activity =>
-                      matchesDotActivity(activity, dotFilters, viewed)
-                  ),
-        [dotFilters, viewed, unfiltered, unfilteredActivities]
+                : unfilteredActivities.filter(activity => matchesDotActivity(activity, dotFilters)),
+        [dotFilters, unfiltered, unfilteredActivities]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(
@@ -87,19 +85,16 @@ export default memo(function DotGraphWrapper({
         return findCurve([min, MIN_Y], [avg, LINE_Y], [max, MAX_Y])
     }, [activities])
 
-    return (
-        <DotGraph getHeight={getHeight} dots={activities} targetDot={targetDot} viewed={viewed} />
-    )
+    return <DotGraph getHeight={getHeight} dots={activities} targetDot={targetDot} />
 })
 
 type DotGraphProps = {
     getHeight: (duration: number) => number
     dots: Collection<string, RaidHubInstanceForPlayer>
     targetDot: string | null
-    viewed: ReadonlySet<string>
 }
 
-const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot, viewed }: DotGraphProps) {
+const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraphProps) {
     const [dotTooltipData, setDotTooltipData] = useState<DotTooltipProps | null>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const svgRef = useRef<SVGSVGElement>(null)
@@ -174,7 +169,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot, viewed }: 
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={a.instanceId === targetDot}
-                        isViewed={viewed.has(a.instanceId)}
                         navigationIds={navigationIds}
                     />
                 ))}
@@ -190,7 +184,6 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot, viewed }: 
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={true}
-                        isViewed={viewed.has(targetted.instanceId)}
                         navigationIds={navigationIds}
                     />
                 )}

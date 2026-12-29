@@ -22,7 +22,6 @@ type DotProps = {
     centerX: number
     centerY: number
     isTargeted: boolean
-    isViewed: boolean
     navigationIds: readonly string[]
     setTooltip: Dispatch<SetStateAction<DotTooltipProps | null>>
 }
@@ -32,7 +31,6 @@ const Dot = memo(function Dot({
     activity,
     centerY,
     isTargeted,
-    isViewed,
     navigationIds,
     setTooltip
 }: DotProps) {
@@ -109,7 +107,7 @@ const Dot = memo(function Dot({
                               : "fail"
                     )
                 }}
-                fillOpacity={isViewed ? 0.35 : 0.978}
+                fillOpacity={0.978}
                 r={RADIUS}
                 cx={centerX}
                 cy={centerY}

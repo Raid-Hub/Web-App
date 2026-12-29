@@ -31,7 +31,6 @@ export default async function Page(props: PGCRPageProps) {
                     playerCount: activity.playerCount,
                     dateCompleted: activity.dateCompleted
                 }}
-                activityInstanceId={activity.instanceId}
             />
             <BackButton className="mx-auto mb-3 w-full max-w-274" />
             <PGCR data={activity} />

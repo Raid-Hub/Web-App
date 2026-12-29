@@ -18,7 +18,6 @@
     "filter.to": "To",
     "filter.checkpoints": "Checkpoints",
     "filter.fullClears": "Full clears",
-    "filter.hideViewed": "Hide viewed",
     "reorder.earlier": "Move earlier",
     "reorder.later": "Move later",
     "reorder.earlierNamed": "Move {name} earlier",

@@ -1,8 +1,6 @@
 import { safeGetItem, safeSetItem } from "./safeStorage"
 
-export const VIEWED_ACTIVITIES_KEY = "viewedRaidActivitiesV1"
 const NAVIGATION_KEY = "raidActivityNavigationV1"
-const MAX_VIEWED = 1000
 const MAX_NAVIGATION = 1001
 
 const isInstanceId = (id: unknown): id is string => typeof id === "string" && /^\d+$/.test(id)
@@ -15,17 +13,6 @@ function parseInstanceIds(raw: string | null): string[] {
     } catch {
         return []
     }
-}
-
-export function parseViewedActivities(raw: string | null): Set<string> {
-    return new Set(parseInstanceIds(raw))
-}
-
-export function updateViewedActivities(raw: string | null, instanceId: string): string {
-    const viewed = parseViewedActivities(raw)
-    viewed.delete(instanceId)
-    viewed.add(instanceId)
-    return JSON.stringify(Array.from(viewed).slice(-MAX_VIEWED))
 }
 
 /** The stretch of a dot sequence around the opened dot, so storage stays small for long histories. */
@@ -46,18 +33,6 @@ export function parseDotNavigation(raw: string | null, instanceId: string) {
 }
 
 export const DotActivityState = {
-    readViewed(): Set<string> {
-        return parseViewedActivities(safeGetItem(VIEWED_ACTIVITIES_KEY))
-    },
-
-    markViewed(instanceId: string): void {
-        if (!isInstanceId(instanceId)) return
-        safeSetItem(
-            VIEWED_ACTIVITIES_KEY,
-            updateViewedActivities(safeGetItem(VIEWED_ACTIVITIES_KEY), instanceId)
-        )
-    },
-
     startNavigation(instanceIds: readonly string[], openedId: string): void {
         safeSetItem(NAVIGATION_KEY, JSON.stringify(navigationWindow(instanceIds, openedId)))
     },
