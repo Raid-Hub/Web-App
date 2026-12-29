@@ -372,15 +372,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                     />
                 )}
                 <div className="from-card via-card/95 to-card/80 absolute inset-0 bg-gradient-to-r" />
-                <div className="relative z-10 flex items-start gap-3 p-4 pt-14">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute top-2 left-4"
-                        onClick={onClose}>
-                        <ChevronLeft className="size-4" />
-                        {t("backToActivity")}
-                    </Button>
+                <div className="relative z-10 flex items-start gap-3 p-4">
                     <Avatar className="size-10">
                         <AvatarImage
                             src={bungieIconUrl(emblemDefinition?.displayProperties.icon)}
