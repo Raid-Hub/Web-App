@@ -52,17 +52,15 @@ export default memo(function DotGraphWrapper({
     targetDot,
     unfiltered = false
 }: DotGraphWrapperProps) {
-    const { filter, dotFilters, viewed } = useFilterContext()
+    const { dotFilters, viewed } = useFilterContext()
     const activities = useMemo(
         () =>
             unfiltered
                 ? unfilteredActivities
-                : unfilteredActivities.filter(
-                      activity =>
-                          (filter?.filter.predicate.call(filter.filter, activity) ?? true) &&
-                          matchesDotActivity(activity, dotFilters, viewed)
+                : unfilteredActivities.filter(activity =>
+                      matchesDotActivity(activity, dotFilters, viewed)
                   ),
-        [filter, dotFilters, viewed, unfiltered, unfilteredActivities]
+        [dotFilters, viewed, unfiltered, unfilteredActivities]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(

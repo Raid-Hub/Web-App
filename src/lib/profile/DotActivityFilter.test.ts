@@ -19,9 +19,10 @@ const matches = (filters: Partial<DotActivityFilters>, viewed = new Set<string>(
 
 describe("dot activity filters", () => {
     test("drops unrecognized stored values, so stale settings cannot empty the graph", () => {
-        expect(
-            parseDotActivityFilters('{"from":"2025-01-01","to":"soon","activityType":"x"}')
-        ).toEqual({ ...DEFAULT_DOT_ACTIVITY_FILTERS, from: "2025-01-01" })
+        expect(parseDotActivityFilters('{"from":"2025-01-01","to":"soon","runType":"x"}')).toEqual({
+            ...DEFAULT_DOT_ACTIVITY_FILTERS,
+            from: "2025-01-01"
+        })
         expect(parseDotActivityFilters("invalid")).toEqual(DEFAULT_DOT_ACTIVITY_FILTERS)
     })
 
@@ -37,14 +38,39 @@ describe("dot activity filters", () => {
     })
 
     test("separates checkpoint runs from full clears", () => {
-        expect(matches({ activityType: "full" })).toBe(true)
-        expect(matches({ activityType: "checkpoint" })).toBe(false)
+        expect(matches({ runType: "full" })).toBe(true)
+        expect(matches({ runType: "checkpoint" })).toBe(false)
         expect(
             matchesDotActivity(
                 InstanceFactory.forPlayer({ fresh: false, player: { completed: true } }),
-                { ...DEFAULT_DOT_ACTIVITY_FILTERS, activityType: "full" },
+                { ...DEFAULT_DOT_ACTIVITY_FILTERS, runType: "full" },
                 new Set()
             )
         ).toBe(false)
+    })
+
+    test("hides only short fails by default, so no clear disappears and every fail can be shown", () => {
+        const run = (completed: boolean, duration: number, playerCount: number) =>
+            InstanceFactory.forPlayer({ duration, playerCount, player: { completed } })
+        const shown = (instance: ReturnType<typeof run>, filters = DEFAULT_DOT_ACTIVITY_FILTERS) =>
+            matchesDotActivity(instance, filters, new Set())
+
+        expect(shown(run(true, 60, 1))).toBe(true)
+        expect(shown(run(false, 900, 6))).toBe(true)
+        for (const fail of [run(false, 899, 6), run(false, 900, 5), run(false, 900, 51)]) {
+            expect(shown(fail)).toBe(false)
+            expect(shown(fail, { ...DEFAULT_DOT_ACTIVITY_FILTERS, hideShortFails: false })).toBe(
+                true
+            )
+        }
+    })
+
+    test("counts a lowman only when the player cleared it", () => {
+        const failedTrio = InstanceFactory.forPlayer({
+            playerCount: 3,
+            player: { completed: false }
+        })
+        const filters = { ...DEFAULT_DOT_ACTIVITY_FILTERS, lowman: true, hideShortFails: false }
+        expect(matchesDotActivity(failedTrio, filters, new Set())).toBe(false)
     })
 })

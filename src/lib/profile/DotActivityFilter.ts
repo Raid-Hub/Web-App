@@ -1,17 +1,25 @@
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
+const RUN_TYPES = ["all", "clears", "full", "checkpoint"] as const
+
 /** Filters answered by the activity list alone, so no dot ever costs a request. */
 export type DotActivityFilters = {
     from: string
     to: string
-    activityType: "all" | "checkpoint" | "full"
+    runType: (typeof RUN_TYPES)[number]
+    lowman: boolean
+    flawless: boolean
+    hideShortFails: boolean
     hideViewed: boolean
 }
 
 export const DEFAULT_DOT_ACTIVITY_FILTERS: DotActivityFilters = {
     from: "",
     to: "",
-    activityType: "all",
+    runType: "all",
+    lowman: false,
+    flawless: false,
+    hideShortFails: true,
     hideViewed: false
 }
 
@@ -27,10 +35,10 @@ export function parseDotActivityFilters(raw: string | null): DotActivityFilters 
         return {
             from: parseDay(filters.from),
             to: parseDay(filters.to),
-            activityType:
-                filters.activityType === "checkpoint" || filters.activityType === "full"
-                    ? filters.activityType
-                    : "all",
+            runType: RUN_TYPES.find(type => type === filters.runType) ?? "all",
+            lowman: filters.lowman === true,
+            flawless: filters.flawless === true,
+            hideShortFails: filters.hideShortFails !== false,
             hideViewed: filters.hideViewed === true
         }
     } catch {
@@ -45,12 +53,21 @@ const localDay = (timestamp: string) => {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+/** A failed run that ended early, never had a full team, or belongs to a checkpoint bot. */
+const isShortFail = ({ player, duration, playerCount }: RaidHubInstanceForPlayer) =>
+    !player.completed && (duration < 15 * 60 || playerCount < 6 || playerCount > 50)
+
 export function matchesDotActivity(
     activity: RaidHubInstanceForPlayer,
     filters: DotActivityFilters,
     viewed: ReadonlySet<string>
 ): boolean {
+    const { completed } = activity.player
+
     if (filters.hideViewed && viewed.has(activity.instanceId)) return false
+    if (filters.hideShortFails && isShortFail(activity)) return false
+    if (filters.lowman && !(completed && activity.playerCount <= 3)) return false
+    if (filters.flawless && !activity.flawless) return false
 
     if (filters.from || filters.to) {
         const day = localDay(activity.dateCompleted)
@@ -58,7 +75,14 @@ export function matchesDotActivity(
         if (filters.to && day > filters.to) return false
     }
 
-    if (filters.activityType === "checkpoint") return activity.fresh === false
-    if (filters.activityType === "full") return activity.fresh === true && activity.player.completed
-    return true
+    switch (filters.runType) {
+        case "all":
+            return true
+        case "clears":
+            return completed
+        case "full":
+            return activity.fresh === true && completed
+        case "checkpoint":
+            return activity.fresh === false
+    }
 }
