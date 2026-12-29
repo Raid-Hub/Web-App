@@ -22,6 +22,8 @@
     "reorder.earlierNamed": "Move {name} earlier",
     "reorder.laterNamed": "Move {name} later",
     "card.totalClears": "Total\nClears",
+    "card.clearBreakdown": "Full: {full} · Checkpoint: {checkpoint}",
+    "card.clearBreakdownUnknown": "Full: {full} · Checkpoint: {checkpoint} · Unknown: {unknown}",
     "card.clears": "Clears",
     "card.recent": "Recent",
     "card.fastest": "Fastest",
