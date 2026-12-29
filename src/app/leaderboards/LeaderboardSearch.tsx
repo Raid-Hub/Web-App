@@ -1,7 +1,8 @@
 "use client"
 
 import { type QueryKey } from "@tanstack/react-query"
-import { useRef, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
@@ -18,9 +19,16 @@ export const LeaderboardSearch = (args: {
     const { t } = useTranslations("leaderboards", leaderboards)
     const [isShowingResults, setIsShowingResults] = useState(false)
     const ref = useRef<HTMLFormElement>(null)
+    const player = useSearchParams().get("player")
     const { value: enteredText, results, setValue, clearQuery } = usePlayerSearch()
 
     const { mutate: search, reset } = useLeaderboardPlayerSearch(args)
+
+    useEffect(() => {
+        if (player) {
+            search(player)
+        }
+    }, [player, search])
 
     useClickOutside(ref, () => setIsShowingResults(false), {
         lockout: 100,
