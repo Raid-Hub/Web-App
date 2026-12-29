@@ -271,8 +271,11 @@ export class RaidTags {
                     RaidTags.matches(weight, Solo | Fresh)
                 )
             case 11:
-                // duo fresh kf or solo oryx
-                return RaidTags.matches(weight, Duo | Fresh) || RaidTags.matches(weight, Solo)
+                // duo fresh kf, or solo oryx before the 9.7.0 glitches
+                return (
+                    RaidTags.matches(weight, Duo | Fresh) ||
+                    (RaidTags.matches(weight, Solo) && new Date(dateCompleted) < patch970Reset)
+                )
             case 10:
                 // duo rhulk
                 return RaidTags.matches(weight, Duo)
