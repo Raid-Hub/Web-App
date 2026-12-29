@@ -49,6 +49,7 @@ export const LeaderboardSearch = (args: {
                                 <SinglePlayerSearchResult
                                     key={idx}
                                     noLink
+                                    showFullClears
                                     handleSelect={() => {
                                         reset()
                                         search(result.membershipId)
