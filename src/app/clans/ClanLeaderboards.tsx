@@ -24,6 +24,7 @@ import { Button } from "~/shad/button"
 import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
+import { ClanSearch } from "./ClanSearch"
 
 type THParams = {
     title: string
@@ -121,6 +122,7 @@ export const ClanLeaderboards = () => {
                     </div>
                 }
             />
+            <ClanSearch />
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
