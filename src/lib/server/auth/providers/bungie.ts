@@ -1,3 +1,4 @@
+import { customFetch } from "@auth/core"
 import { type TokenSet } from "@auth/core/types"
 import { type BungieFetchConfig } from "bungie-net-core"
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
@@ -6,12 +7,21 @@ import { type OAuth2Config } from "next-auth/providers"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { type BungieUser } from "../types"
 
-export default function BungieProvider(creds: {
-    apiKey: string
-    clientId: string
-    clientSecret: string
-}): OAuth2Config<DestinyLinkedProfilesResponse> {
+export default function BungieProvider(
+    creds: {
+        apiKey: string
+        clientId: string
+        clientSecret: string
+    },
+    fetchFn: typeof fetch = fetch
+): OAuth2Config<DestinyLinkedProfilesResponse> {
     return {
+        // Bungie rejects a redirect_uri other than the app's registered one at the token step, and the
+        // registered one is the auth service's, which passes this sign-in back here
+        [customFetch]: (input: RequestInfo | URL, init?: RequestInit) => {
+            if (init?.body instanceof URLSearchParams) init.body.delete("redirect_uri")
+            return fetchFn(input, init)
+        },
         id: "bungie",
         name: "Bungie",
         type: "oauth",
