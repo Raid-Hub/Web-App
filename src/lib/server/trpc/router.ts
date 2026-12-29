@@ -12,8 +12,8 @@ import { createMultiPGCR, getMultiPGCR, updateMultiPGCR } from "./procedures/mul
 import { getProfile } from "./procedures/profile/getProfile"
 import { reportPGCR } from "./procedures/reporting/report-pgcr"
 import { createPresignedProfilePicURL } from "./procedures/user/account/createPresignedProfilePicURL"
+import { linkSocial } from "./procedures/user/account/linkSocial"
 import { removeProvider } from "./procedures/user/account/removeProvider"
-import { addByAPIKey } from "./procedures/user/account/speedrun-com/addByAPIKey"
 import { createApiKey, listApiKeys, revokeApiKey } from "./procedures/user/apiKeys"
 import { deleteUser } from "./procedures/user/delete"
 import { getConnections } from "./procedures/user/getConnections"
@@ -26,7 +26,7 @@ import { updateUser } from "./procedures/user/updateUser"
 export const appRouter = createTRPCRouter({
     // protected router for a user logged in with a session
     user: createTRPCRouter({
-        createSpeedrunComAccount: addByAPIKey,
+        linkSocial: linkSocial,
 
         getConnections: getConnections,
         getPrimaryProfile: getPrimaryAuthenticatedProfile,

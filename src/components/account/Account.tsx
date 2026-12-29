@@ -1,10 +1,10 @@
 "use client"
 
-import { type Collection } from "@discordjs/collection"
 import { type Session } from "next-auth"
 import { signIn, signOut } from "next-auth/react"
-import { useMemo, useRef, useState } from "react"
+import { useState } from "react"
 import Link from "~/components/Link"
+import { type SVGComponent } from "~/components/SVG"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import TwitchIcon from "~/components/icons/TwitchIcon"
@@ -13,6 +13,7 @@ import YoutubeIcon from "~/components/icons/YoutubeIcon"
 import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
+import { SOCIAL_PROVIDERS, type SocialProvider } from "~/lib/profile/SocialLinks"
 import { trpc } from "~/lib/trpc"
 import account from "~/messages/en/account.json"
 import { Button } from "~/shad/button"
@@ -21,29 +22,19 @@ import Connection from "./Connection"
 import { EmblemSelector } from "./EmblemSelector"
 import IconUploadForm from "./IconUploadForm"
 import { ProfileBorderSelector } from "./ProfileBorderSelector"
-import SpeedrunAPIKeyModal from "./SpeedrunAPIKeyModal"
 import { TagSelector } from "./TagSelector"
 
-type AccountProps = {
-    session: Session
-    providers: Collection<
-        string,
-        {
-            id: string
-            name: string
-            type: string
-        }
-    >
-}
+const CONNECTIONS = {
+    discord: { name: "Discord", Icon: DiscordIconOld },
+    twitter: { name: "Twitter", Icon: TwitterIcon },
+    twitch: { name: "Twitch", Icon: TwitchIcon },
+    youtube: { name: "YouTube", Icon: YoutubeIcon },
+    speedrun: { name: "Speedrun.com", Icon: props => <SpeedrunIcon {...props} /> }
+} satisfies Record<SocialProvider, { name: string; Icon: SVGComponent }>
 
-const Account = ({ session, providers }: AccountProps) => {
+const Account = ({ session }: { session: Session }) => {
     const { t } = useTranslations("account", account)
     const { data: socialNames, refetch: refetchSocials } = trpc.user.getConnections.useQuery()
-    const { mutate: unlinkAccountFromUser } = trpc.user.removeByAccount.useMutation({
-        onSuccess() {
-            void refetchSocials()
-        }
-    })
     const { mutate: deleteUserMutation } = trpc.user.delete.useMutation({
         onSuccess() {
             void signOut({ callbackUrl: "/" })
@@ -53,22 +44,10 @@ const Account = ({ session, providers }: AccountProps) => {
             alert(t("deleteFailed"))
         }
     })
-    const speedrunAPIKeyModalRef = useRef<HTMLDialogElement | null>(null)
     const [hasOpenedEmblemPicker, setHasOpenedEmblemPicker] = useState(false)
-
-    const { discordProvider, twitchProvider, twitterProvider, youtubeProvider } = useMemo(
-        () => ({
-            discordProvider: providers.get("discord"),
-            twitchProvider: providers.get("twitch"),
-            twitterProvider: providers.get("twitter"),
-            youtubeProvider: providers.get("youtube")
-        }),
-        [providers]
-    )
 
     return (
         <>
-            <SpeedrunAPIKeyModal refetchSocials={refetchSocials} ref={speedrunAPIKeyModalRef} />
             <section className="mb-8 flex flex-wrap gap-2">
                 {session.user.profiles.map(profile => (
                     <Button key={profile.destinyMembershipId} variant="outline" size="sm" asChild>
@@ -173,53 +152,19 @@ const Account = ({ session, providers }: AccountProps) => {
                         <TableRow>
                             <TableHead>{t("connectionsService")}</TableHead>
                             <TableHead>{t("connectionsAccount")}</TableHead>
-                            <TableHead className="text-right">{t("connectionsActions")}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {discordProvider && (
+                        {SOCIAL_PROVIDERS.map(provider => (
                             <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "discord" })}
-                                link={() => signIn("discord", {}, { prompt: "consent" })}
-                                serviceName={discordProvider.name}
-                                username={socialNames?.get("discord") ?? null}
-                                Icon={DiscordIconOld}
+                                key={provider}
+                                provider={provider}
+                                serviceName={CONNECTIONS[provider].name}
+                                username={socialNames?.get(provider) ?? null}
+                                onChange={() => void refetchSocials()}
+                                Icon={CONNECTIONS[provider].Icon}
                             />
-                        )}
-                        {twitterProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "twitter" })}
-                                link={() => signIn("twitter", {}, { force_login: "true" })}
-                                serviceName={twitterProvider.name}
-                                username={socialNames?.get("twitter") ?? null}
-                                Icon={TwitterIcon}
-                            />
-                        )}
-                        {twitchProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "twitch" })}
-                                link={() => signIn("twitch", {}, { force_verify: "true" })}
-                                serviceName={twitchProvider.name}
-                                username={socialNames?.get("twitch") ?? null}
-                                Icon={TwitchIcon}
-                            />
-                        )}
-                        {youtubeProvider && (
-                            <Connection
-                                unlink={() => unlinkAccountFromUser({ providerId: "youtube" })}
-                                link={() => signIn("youtube", {}, { prompt: "select_account" })}
-                                serviceName={youtubeProvider.name}
-                                username={socialNames?.get("youtube") ?? null}
-                                Icon={YoutubeIcon}
-                            />
-                        )}
-                        <Connection
-                            unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
-                            link={() => speedrunAPIKeyModalRef.current?.showModal()}
-                            serviceName="Speedrun.com"
-                            username={socialNames?.get("speedrun") ?? null}
-                            Icon={props => <SpeedrunIcon {...props} />}
-                        />
+                        ))}
                     </TableBody>
                 </Table>
             </section>

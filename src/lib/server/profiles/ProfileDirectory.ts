@@ -56,19 +56,11 @@ export class ProfileDirectory {
                         badges: true,
                         name: true,
                         image: true,
-                        accounts: {
+                        socialLinks: {
                             select: {
                                 provider: true,
                                 displayName: true,
                                 url: true
-                            },
-                            where: {
-                                provider: {
-                                    in: ["discord", "twitch", "twitter", "youtube", "speedrun"]
-                                },
-                                displayName: {
-                                    not: null
-                                }
                             }
                         }
                     }
@@ -93,7 +85,7 @@ export class ProfileDirectory {
             }
 
         const {
-            user: { accounts: connections, ...user },
+            user: { socialLinks: connections, ...user },
             ...profile
         } = row
 

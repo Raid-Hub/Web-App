@@ -44,6 +44,7 @@ model User {
   pgcrReports        PgcrReport[]        @relation("UserToPGCRReport")
   pgcrClosedReports  PgcrReport[]        @relation("UserToPGCRReportCloser")
   pgcrMultis         PgcrMulti[]         @relation("UserToPgcrMulti")
+  socialLinks        SocialLink[]        @relation("UserToSocialLink")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -100,6 +101,28 @@ model Account {
   @@unique([provider, userId], name: "uniqueProviderUser")
   @@index([userId])
   @@map("account")
+}
+
+enum SocialProvider {
+  discord
+  twitter
+  twitch
+  youtube
+  speedrun
+}
+
+/// An account a person says is theirs; nothing checks that it is.
+model SocialLink {
+  ownerId     String         @map("owner_membership_id")
+  provider    SocialProvider
+  displayName String         @map("display_name")
+  url         String?
+  owner       User           @relation("UserToSocialLink", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([ownerId, provider])
+  @@map("social_link")
 }
 
 model RaidHubAccessToken {
