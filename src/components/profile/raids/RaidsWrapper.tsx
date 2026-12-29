@@ -11,6 +11,7 @@ import { useSession } from "~/hooks/app/useSession"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { LinkedAccounts } from "~/lib/profile/LinkedAccounts"
+import { summarizeRaidActivities } from "~/lib/profile/RaidSummary"
 import { SharedHistory } from "~/lib/profile/SharedHistory"
 import { SherpaRank } from "~/lib/profile/SherpaRank"
 import { RaidOrder } from "~/lib/profile/raidOrder"
@@ -27,6 +28,7 @@ import {
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
+import { Skeleton } from "~/shad/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
 import { FilterContextProvider } from "./FilterContext"
@@ -44,7 +46,7 @@ type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder" | "t
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
-    const { t } = useTranslations("profile-raids", profileRaids)
+    const { t, language } = useTranslations("profile-raids", profileRaids)
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
         membershipId: destinyMembershipId
@@ -72,8 +74,17 @@ export const RaidsWrapper = () => {
         refresh: refreshActivities
     } = useRaidHubActivities(membershipIds)
 
-    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
-
+    const { activityDefinitions, listedRaidIds, pantheonIds, getActivityDefinition } =
+        useRaidHubManifest()
+    const raidActivityIds = useMemo(
+        () =>
+            new Set(
+                Object.values(activityDefinitions)
+                    .filter(activity => activity.isRaid)
+                    .map(activity => activity.id)
+            ),
+        [activityDefinitions]
+    )
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
 
@@ -154,6 +165,11 @@ export const RaidsWrapper = () => {
         })
         return coll
     }, [activities, isLoadingActivities])
+
+    const raidSummary = useMemo(
+        () => summarizeRaidActivities(Array.from(activities.values()), raidActivityIds),
+        [activities, raidActivityIds]
+    )
 
     const { validatedSearchParams, set } = useQueryParams<{
         tab: TabTitle
@@ -317,6 +333,35 @@ export const RaidsWrapper = () => {
                 }
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
+                <section
+                    aria-label={t("summary.heading")}
+                    className="border-line bg-card/65 mb-4 grid w-full grid-cols-2 rounded-lg border px-4 py-2 sm:grid-cols-4">
+                    <h2 className="sr-only">{t("summary.heading")}</h2>
+                    <SummaryStat
+                        label={t("summary.flawless")}
+                        value={raidSummary.flawless}
+                        language={language}
+                        isLoading={isLoadingActivities || !areMembershipsFetched}
+                    />
+                    <SummaryStat
+                        label={t("summary.duo")}
+                        value={raidSummary.duos}
+                        language={language}
+                        isLoading={isLoadingActivities || !areMembershipsFetched}
+                    />
+                    <SummaryStat
+                        label={t("summary.trio")}
+                        value={raidSummary.trios}
+                        language={language}
+                        isLoading={isLoadingActivities || !areMembershipsFetched}
+                    />
+                    <SummaryStat
+                        label={t("summary.streak")}
+                        value={raidSummary.streak}
+                        language={language}
+                        isLoading={isLoadingActivities || !areMembershipsFetched}
+                    />
+                </section>
                 <div className="border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
                     <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
@@ -390,6 +435,31 @@ export const RaidsWrapper = () => {
         </FilterContextProvider>
     )
 }
+
+const SummaryStat = ({
+    label,
+    value,
+    language,
+    isLoading
+}: {
+    label: string
+    value: number
+    language: string
+    isLoading: boolean
+}) => (
+    <div className="flex flex-col items-center py-1 text-center">
+        {isLoading ? (
+            <Skeleton className="my-2 h-6 w-10 bg-[rgb(20_20_20/0.75)]" />
+        ) : (
+            <span className="my-2 text-base font-extrabold tabular-nums">
+                {value.toLocaleString(language)}
+            </span>
+        )}
+        <span className="text-subtle my-2 text-xs font-semibold tracking-wider uppercase">
+            {label}
+        </span>
+    </div>
+)
 
 const ToolbarItem = ({ label, children }: { label: string; children: ReactNode }) => (
     <div className="flex items-center gap-2">

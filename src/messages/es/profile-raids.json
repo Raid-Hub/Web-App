@@ -22,6 +22,7 @@
     "reorder.earlierNamed": "Subir {name}",
     "reorder.laterNamed": "Bajar {name}",
     "card.totalClears": "Total de\ncompletadas",
+    "card.clearBreakdown": "{fullClears} completas · {checkpointClears} en punto de control",
     "card.clears": "Completadas",
     "card.recent": "Reciente",
     "card.fastest": "Más rápida",
@@ -43,5 +44,10 @@
     "goals.noClear": "Aún no hay un tiempo que coincida",
     "goals.best": "Mejor {time}",
     "goals.bestRemaining": "Mejor {time}, faltan {remaining}",
+    "summary.heading": "Resumen de incursiones",
+    "summary.flawless": "Impecables",
+    "summary.duo": "Incursiones en dúo",
+    "summary.trio": "Incursiones en trío",
+    "summary.streak": "Racha de victorias",
     "pantheon.heading": "Panteón"
 }

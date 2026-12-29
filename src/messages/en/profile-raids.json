@@ -22,6 +22,7 @@
     "reorder.earlierNamed": "Move {name} earlier",
     "reorder.laterNamed": "Move {name} later",
     "card.totalClears": "Total\nClears",
+    "card.clearBreakdown": "{fullClears} full clears · {checkpointClears} checkpoint clears",
     "card.clears": "Clears",
     "card.recent": "Recent",
     "card.fastest": "Fastest",
@@ -43,5 +44,10 @@
     "goals.noClear": "No matching clear yet",
     "goals.best": "Best {time}",
     "goals.bestRemaining": "Best {time}, {remaining} to go",
+    "summary.heading": "Raid summary",
+    "summary.flawless": "Flawless",
+    "summary.duo": "Duo raids",
+    "summary.trio": "Trio raids",
+    "summary.streak": "Win streak",
     "pantheon.heading": "Pantheon"
 }
