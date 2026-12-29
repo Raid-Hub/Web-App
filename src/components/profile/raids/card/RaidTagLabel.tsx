@@ -1,13 +1,11 @@
 "use client"
 
-import { Flame } from "lucide-react"
 import Link from "next/link"
 import { useCallback } from "react"
 import BasicDiamond from "~/components/icons/BasicDiamond"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { useDebouncedHover } from "~/hooks/util/useDebouncedHover"
-import { Tag } from "~/models/tag"
 
 const RaidTagLabel = ({
     instanceId,
@@ -39,13 +37,11 @@ const RaidTagLabel = ({
         pantheonTitleStyle: "full"
     })
     const label = parts ? tagLabels.labels(parts.tags) : null
-    const isMaster = parts?.tags.includes(Tag.MASTER)
 
     function InnerTag() {
         return (
             <>
                 {isBestPossible && <BasicDiamond sx={15} color="white" />}
-                {isMaster && <Flame aria-hidden className="size-3 animate-pulse text-orange-400" />}
                 <span>{label}</span>
             </>
         )
