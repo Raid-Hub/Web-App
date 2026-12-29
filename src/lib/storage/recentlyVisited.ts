@@ -56,10 +56,7 @@ export class RecentlyVisited {
         locale: string,
         t: Translator<typeof messages>["text"]
     ): string {
-        const players =
-            visual.playerCount === 1
-                ? t("onePlayer")
-                : t("manyPlayers", { count: visual.playerCount })
+        const players = t("players", { count: visual.playerCount })
         const date = new Date(visual.dateCompleted).toLocaleDateString(locale, {
             dateStyle: "medium"
         })

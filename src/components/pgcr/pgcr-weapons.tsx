@@ -172,9 +172,7 @@ const WeaponRow = ({
                     </Link>
                     <span className="text-subtle text-xs">
                         {showUsers
-                            ? t(users.size === 1 ? "weapons.playerOne" : "weapons.playerOther", {
-                                  count: users.size
-                              })
+                            ? t("weapons.players", { count: users.size })
                             : t("weapons.precision", { percent: precisionPct.toFixed(0) })}
                     </span>
                 </div>

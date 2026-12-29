@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { formattedTimeSince } from "~/lib/presentation/dates"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -21,6 +21,7 @@ export interface ClanMemberProps {
 }
 
 export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps) => {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("clan", clan)
     const displayName = getBungieDisplayName(raidhub ?? bungie.destinyUserInfo)
@@ -39,11 +40,20 @@ export const ClanMember = ({ bungie, raidhub, stats, statKey }: ClanMemberProps)
                       ? formattedTimeSince(new Date(raidhub.lastSeen), locale)
                       : t("member.never")
             case "totalTimePlayedSeconds":
-                return secondsToYDHMS(stats?.totalTimePlayedSeconds ?? 0, 3)
+                return secondsToYDHMS(stats?.totalTimePlayedSeconds ?? 0, 3, formatLocale)
             default:
                 return formattedNumber(stats?.[statKey] ?? 0, locale, 3)
         }
-    }, [bungie.joinDate, bungie.isOnline, locale, raidhub?.lastSeen, statKey, stats, t])
+    }, [
+        bungie.joinDate,
+        bungie.isOnline,
+        formatLocale,
+        locale,
+        raidhub?.lastSeen,
+        statKey,
+        stats,
+        t
+    ])
     return (
         <Link
             href={`/profile/${bungie.destinyUserInfo.membershipId}`}

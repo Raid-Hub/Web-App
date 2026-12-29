@@ -72,7 +72,7 @@ export type FloodgatesState =
 
 export const RaidHubAtlasBannerInner = (state: AtlasState) => {
     const { locale } = useLocale()
-    const { t, rich } = useTranslations("banners", banners)
+    const { t, rich, language } = useTranslations("banners", banners)
     switch (state.status) {
         case "ok":
         case "loading":
@@ -89,7 +89,7 @@ export const RaidHubAtlasBannerInner = (state: AtlasState) => {
             return (
                 <RaidHubStatsBanner alertLevel="warn">
                     {rich("raidhubStatus.atlasBehind", {
-                        delay: <b>{secondsToString(state.lagSeconds)}</b>
+                        delay: <b>{secondsToString(state.lagSeconds, language)}</b>
                     })}{" "}
                     {state.estimatedCatchupDate &&
                         state.estimatedCatchupDate.getTime() > Date.now() && (

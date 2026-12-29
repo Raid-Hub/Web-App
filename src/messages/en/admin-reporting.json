@@ -106,7 +106,7 @@
     "cheatLevel": "Cheat Level",
     "cheatLevelTrigger": "Cheat Level: {level}",
     "saveCheatLevel": "Save Cheat Level",
-    "playerClears": "• {count} clears",
+    "playerClears": "{count, plural, one {• # clear} other {• # clears}}",
     "toastPlayerUpdated": "Player updated successfully",
     "toastPlayerUpdatedDescription": "Player {name} updated",
     "toastPlayerUpdateFailed": "Failed to update player",
