@@ -135,6 +135,10 @@ export class NewAuthRoutes {
             return NextResponse.json({ url: target.toString() })
         }
         if (action === "signout" && req.method === "POST") {
+            // There is no CSRF token on this path, so only the site's own pages may sign a person out
+            if (req.headers.get("origin") !== this.config.origin) {
+                return NextResponse.json({ error: "cross_site_request" }, { status: 403 })
+            }
             const form = await req.formData()
             const callbackUrl = form.get("callbackUrl")
             const returnTo = new URL(
