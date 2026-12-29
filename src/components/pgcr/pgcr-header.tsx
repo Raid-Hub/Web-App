@@ -1,22 +1,18 @@
 "use client"
 
-import { ArrowLeft, CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
 import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
-import { useCanGoBack } from "~/hooks/util/useCanGoBack"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
 import { isExcludedTaxiPlayer, teamPlayers } from "~/lib/pgcr/roster"
 import { formatTimeRangeParts } from "~/lib/pgcr/time-range-title"
 import { secondsToHMS } from "~/lib/presentation/formatting"
-import { cn } from "~/lib/tw"
 import header from "~/messages/en/pgcr-header.json"
 import { Badge } from "~/shad/badge"
-import { Button } from "~/shad/button"
 import { CardArt } from "~/shad/card"
 import { PageHeader } from "~/shad/page-header"
 import { CloudflareActivitySplash } from "../CloudflareImage"
@@ -43,8 +39,6 @@ const StatusIcon = ({
 )
 
 export const PGCRHeader = () => {
-    const router = useRouter()
-    const canGoBack = useCanGoBack()
     const formatLocale = useFormatLocale()
     const { data } = usePGCRContext()
     const { getVersionString } = useRaidHubManifest()
@@ -68,26 +62,10 @@ export const PGCRHeader = () => {
                 sizes="1096px"
                 className="object-cover object-[center_30%]"
             />
-            {canGoBack && (
-                <div className="absolute top-3 left-3 z-20">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="bg-background hover:bg-raise"
-                        onClick={() => router.back()}>
-                        <ArrowLeft />
-                        {t("back")}
-                    </Button>
-                </div>
-            )}
             <div className="absolute top-3 right-3 z-20">
                 <PGCRMenu />
             </div>
-            <div
-                className={cn(
-                    "relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24",
-                    canGoBack && "pt-14 md:pt-14"
-                )}>
+            <div className="relative z-10 flex min-h-40 flex-col justify-center p-4 pr-24 md:p-6 md:pr-24">
                 <PageHeader
                     size="hero"
                     className="mb-0"
