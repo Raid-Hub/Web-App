@@ -5,5 +5,11 @@
     "stats.attempts": "intentos",
     "stats.clears": "completadas",
     "stats.best": "mejor",
-    "standard": "Estándar"
+    "standard": "Estándar",
+    "breakdown.views": "Vistas del historial",
+    "breakdown.timeline": "Cronología",
+    "breakdown.monthly": "Por mes",
+    "breakdown.previousMonth": "Mes anterior",
+    "breakdown.nextMonth": "Mes siguiente",
+    "breakdown.raids": "incursiones"
 }

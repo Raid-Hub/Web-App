@@ -1,7 +1,7 @@
 "use client"
 
 import { type Collection } from "@discordjs/collection"
-import { memo } from "react"
+import { memo, useState } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivitySessions } from "~/hooks/useActivitySessions"
@@ -11,6 +11,7 @@ import profileHistory from "~/messages/en/profile-history.json"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
+import { MonthlyActivityBreakdown } from "./MonthlyActivityBreakdown"
 import { PlaySessionBlock } from "./PlaySessionBlock"
 
 export const ActivityHistoryView = memo(
@@ -30,6 +31,7 @@ export const ActivityHistoryView = memo(
         const { dayGroups, hasMore } = useActivitySessions(activities, visibleSessionCount)
         const { locale } = useLocale()
         const { t } = useTranslations("profile-history", profileHistory)
+        const [view, setView] = useState<"timeline" | "monthly">("timeline")
 
         if (activities.size === 0 && !isLoading) {
             return (
@@ -42,37 +44,58 @@ export const ActivityHistoryView = memo(
         return (
             <ClusterGuardianFetchBudgetProvider>
                 <div className="flex w-full flex-col gap-4">
-                    {dayGroups.map(([dayKey, sessions]) => (
-                        <section key={dayKey} className="flex flex-col gap-3">
-                            <div className="border-line flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-2">
-                                <h3 className="text-lg font-semibold">
-                                    {toCustomDateString(parseLocalDateKey(dayKey), locale)}
-                                </h3>
-                                <span className="text-muted-foreground text-sm">
-                                    {formattedTimeSince(parseLocalDateKey(dayKey), locale)}
-                                </span>
-                            </div>
-
-                            <div className="flex flex-col gap-3">
-                                {sessions.map(session => (
-                                    <PlaySessionBlock
-                                        key={session.id}
-                                        session={session}
-                                        profileMembershipIds={profileMembershipIds}
-                                    />
-                                ))}
-                            </div>
-                        </section>
-                    ))}
-
-                    {hasMore && (
+                    <div className="flex gap-2" role="group" aria-label={t("breakdown.views")}>
                         <Button
-                            variant="outline"
-                            disabled={isLoading}
-                            onClick={onLoadMore}
-                            className="w-full sm:w-auto">
-                            {t("loadMore")}
+                            variant={view === "timeline" ? "secondary" : "ghost"}
+                            aria-pressed={view === "timeline"}
+                            onClick={() => setView("timeline")}>
+                            {t("breakdown.timeline")}
                         </Button>
+                        <Button
+                            variant={view === "monthly" ? "secondary" : "ghost"}
+                            aria-pressed={view === "monthly"}
+                            onClick={() => setView("monthly")}>
+                            {t("breakdown.monthly")}
+                        </Button>
+                    </div>
+
+                    {view === "monthly" ? (
+                        <MonthlyActivityBreakdown activities={activities} />
+                    ) : (
+                        <>
+                            {dayGroups.map(([dayKey, sessions]) => (
+                                <section key={dayKey} className="flex flex-col gap-3">
+                                    <div className="border-line flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-2">
+                                        <h3 className="text-lg font-semibold">
+                                            {toCustomDateString(parseLocalDateKey(dayKey), locale)}
+                                        </h3>
+                                        <span className="text-muted-foreground text-sm">
+                                            {formattedTimeSince(parseLocalDateKey(dayKey), locale)}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex flex-col gap-3">
+                                        {sessions.map(session => (
+                                            <PlaySessionBlock
+                                                key={session.id}
+                                                session={session}
+                                                profileMembershipIds={profileMembershipIds}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+                            ))}
+
+                            {hasMore && (
+                                <Button
+                                    variant="outline"
+                                    disabled={isLoading}
+                                    onClick={onLoadMore}
+                                    className="w-full sm:w-auto">
+                                    {t("loadMore")}
+                                </Button>
+                            )}
+                        </>
                     )}
                 </div>
             </ClusterGuardianFetchBudgetProvider>
