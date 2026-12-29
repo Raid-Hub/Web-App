@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback } from "react"
+import Link from "~/components/Link"
 import BasicDiamond from "~/components/icons/BasicDiamond"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"

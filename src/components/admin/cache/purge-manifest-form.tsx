@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache"
+import { updateTag } from "next/cache"
 import { getServerSession } from "~/lib/server/auth"
 import { PurgeManifestCard } from "./purge-manifest-card"
 
@@ -8,7 +8,7 @@ const purgeManifest = async () => {
     if (session?.user.role !== "ADMIN") {
         throw new Error("Forbidden")
     }
-    revalidateTag("manifest")
+    updateTag("manifest")
 }
 
 export function PurgeManifestForm() {

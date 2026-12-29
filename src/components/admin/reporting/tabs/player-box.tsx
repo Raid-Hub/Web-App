@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { Check, TriangleAlert, X } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { compactTimeSince } from "~/lib/presentation/dates"
@@ -12,6 +12,7 @@ import adminReporting from "~/messages/en/admin-reporting.json"
 import type { InstancePlayerFlag, InstancePlayerStanding } from "~/services/raidhub/types"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
+import { Badge } from "~/shad/badge"
 import { Button } from "~/shad/button"
 import {
     Select,
@@ -94,6 +95,9 @@ export function PlayerBox({
                         />
                         {getBungieDisplayName(player.playerInfo)}
                     </h3>
+                    {player.playerInfo.isPrivate && (
+                        <Badge variant="orange">{t("privateProfile")}</Badge>
+                    )}
                     <Select
                         onValueChange={value =>
                             setSelectedCheatLevel(

@@ -20,9 +20,9 @@ test("each useTranslations call passes the English file of the namespace it name
         const source = readFileSync(file, "utf8")
         for (const call of source.matchAll(/useTranslations\(\s*"([a-z-]+)"\s*,\s*(\w+)\s*\)/g)) {
             const [, namespace, identifier] = call
-            const importMatch = source.match(
-                new RegExp(`import ${identifier} from "~/messages/en/([a-z-]+)\\.json"`)
-            )
+            const importMatch = new RegExp(
+                `import ${identifier} from "~/messages/en/([a-z-]+)\\.json"`
+            ).exec(source)
             if (importMatch?.[1] !== namespace) {
                 mismatches.push(
                     `${path.relative(SOURCE_ROOT, file)}: ${namespace} with ${identifier}`

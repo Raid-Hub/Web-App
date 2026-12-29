@@ -23,7 +23,7 @@ export default class ServerBungieClient extends BaseBungieClient {
     }
 
     generatePayload(config: BungieFetchConfig): { headers: Headers } {
-        if (config.url.pathname.match(/\/common\/destiny2_content\/json\//)) {
+        if (/\/common\/destiny2_content\/json\//.exec(config.url.pathname)) {
             throw new Error("Manifest definitions are not available on the server")
         }
 
@@ -55,7 +55,7 @@ export default class ServerBungieClient extends BaseBungieClient {
 
     async handle<T>(url: URL, payload: RequestInit): Promise<T> {
         try {
-            return (await this.request(url, payload)) as T
+            return await this.request(url, payload)
         } catch (err) {
             if (
                 !(err instanceof DOMException) &&

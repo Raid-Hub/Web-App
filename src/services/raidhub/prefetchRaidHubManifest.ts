@@ -1,7 +1,7 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants"
 import { DynamicServerError } from "next/dist/client/components/hooks-server-context"
 import { reactRequestDedupe } from "~/lib/react-cache"
-import { saferFetch } from "~/lib/server/saferFetch"
+import { pageReadFetch } from "~/lib/server/saferFetch"
 import { getRaidHubApi } from "./common"
 import { type RaidHubManifestResponse } from "./types"
 
@@ -16,7 +16,7 @@ export const prefetchManifest = reactRequestDedupe(async (): Promise<RaidHubMani
             {
                 next: { revalidate: 86400, tags: ["manifest"] }
             },
-            saferFetch
+            pageReadFetch
         ).then(res => res.response)
     } catch (err) {
         if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
