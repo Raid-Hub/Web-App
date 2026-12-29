@@ -24,6 +24,7 @@
     "card.totalClears": "Total\nClears",
     "card.clears": "Clears",
     "card.weeklyClears": "Weekly clears",
+    "card.weeklyShort": "Weekly",
     "card.characterWeeklyClears": "{className}: {count} weekly clears",
     "card.recent": "Recent",
     "card.fastest": "Fastest",

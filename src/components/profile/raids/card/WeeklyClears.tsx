@@ -17,6 +17,7 @@ export const WeeklyClears = ({ compact = false }: { compact?: boolean }) => {
     return (
         <div
             aria-label={t("card.weeklyClears")}
+            role="group"
             className={
                 compact
                     ? "text-subtle flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase"
@@ -27,6 +28,7 @@ export const WeeklyClears = ({ compact = false }: { compact?: boolean }) => {
                     {t("card.weeklyClears")}
                 </span>
             )}
+            {compact && <span>{t("card.weeklyShort")}</span>}
             {isLoadingWeeklyClears ? (
                 <Skeleton className={compact ? "h-3 w-16" : "h-4 w-20"} />
             ) : (
