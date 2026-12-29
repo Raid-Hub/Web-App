@@ -100,6 +100,29 @@ describe("RaidTags.select", () => {
 
         expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
     })
+
+    test("a flawless Master duo checkpoint must not suppress a flawless Master trio or normal trio", () => {
+        const masterDuoCheckpoint = trio("master-duo", "2024-01-01T00:00:00Z", {
+            activityId: 9,
+            playerCount: 2,
+            versionId: 4,
+            flawless: true
+        })
+        const masterFlawlessTrio = trio("master-flawless-trio", "2024-03-01T00:00:00Z", {
+            activityId: 9,
+            versionId: 4,
+            flawless: true
+        })
+        const normalTrio = trio("normal-trio", "2024-06-01T00:00:00Z", { activityId: 9 })
+
+        const tags = rules.select([masterDuoCheckpoint, normalTrio, masterFlawlessTrio])
+
+        expect(tags.map(tag => tag.activity.instanceId)).toEqual([
+            "master-duo",
+            "master-flawless-trio",
+            "normal-trio"
+        ])
+    })
 })
 
 describe("RaidTags.candidates", () => {
