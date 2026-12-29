@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server"
 import { z } from "zod"
 import { protectedProcedure, publicProcedure } from "../.."
+import { assertOwnedMulti } from "./assertOwnedMulti"
 import { MAX_MULTI_SIZE, assertValidMultiSize } from "./multiSize"
 
 const zInstanceId = z.string().regex(/^\d+$/).min(9).max(12)
@@ -78,19 +79,7 @@ export const updateMultiPGCR = protectedProcedure
             }
         })
 
-        if (existingMulti?.ownerId !== ctx.session.user.id) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: "You do not own this Multi PGCR"
-            })
-        }
-
-        if (!existingMulti) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: "Multi PGCR not found"
-            })
-        }
+        assertOwnedMulti(existingMulti, ctx.session.user.id)
 
         assertValidMultiSize({
             currentSize: existingMulti._count.instances,
