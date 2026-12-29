@@ -43,6 +43,34 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -90,6 +118,34 @@ export interface paths {
               /** @enum {string} */
               readonly code: "ApiKeyError";
               readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -182,6 +238,34 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -205,10 +289,10 @@ export interface paths {
      * @description Batch variant of `/player/{membershipId}/basic`. Resolves up to 12 players in one round-trip.
      */
     post: {
-      requestBody: {
-        content: {
-          "application/json": {
-            membershipIds: string[];
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": {
+            readonly membershipIds: readonly string[];
           };
         };
       };
@@ -221,9 +305,77 @@ export interface paths {
               readonly minted: string;
               /** @enum {boolean} */
               readonly success: true;
-              readonly response: {
-                readonly players: readonly components["schemas"]["PlayerInfo"][];
-              };
+              readonly response: components["schemas"]["PlayerBasicBatchResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "BodyValidationError";
+              readonly error: components["schemas"]["BodyValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
             };
           };
         };
@@ -289,7 +441,7 @@ export interface paths {
             };
           };
         };
-        /** @description PlayerPrivateProfileError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -300,6 +452,14 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PlayerPrivateProfileError";
               readonly error: components["schemas"]["PlayerPrivateProfileError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
             };
           };
         };
@@ -322,6 +482,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -382,6 +556,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -401,6 +589,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -460,7 +662,7 @@ export interface paths {
             };
           };
         };
-        /** @description PlayerPrivateProfileError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -471,6 +673,14 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PlayerPrivateProfileError";
               readonly error: components["schemas"]["PlayerPrivateProfileError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
             };
           };
         };
@@ -493,6 +703,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -551,7 +775,7 @@ export interface paths {
             };
           };
         };
-        /** @description PlayerPrivateProfileError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -562,6 +786,14 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PlayerPrivateProfileError";
               readonly error: components["schemas"]["PlayerPrivateProfileError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
             };
           };
         };
@@ -584,6 +816,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -674,7 +920,7 @@ export interface paths {
             };
           };
         };
-        /** @description PlayerProtectedResourceError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -685,6 +931,14 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PlayerProtectedResourceError";
               readonly error: components["schemas"]["PlayerProtectedResourceError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
             };
           };
         };
@@ -707,6 +961,151 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/player/{membershipId}/shared-instances": {
+    /**
+     * /player/{membershipId}/shared-instances
+     * @description Every instance the player shares with another player, newest first. Requires authentication as the player.
+     */
+    get: {
+      parameters: {
+        query: {
+          membershipIds: readonly string[];
+          linkedMembershipIds?: readonly string[];
+        };
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["PlayerSharedInstancesResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "QueryValidationError";
+              readonly error: components["schemas"]["QueryValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerProtectedResourceError";
+              readonly error: components["schemas"]["PlayerProtectedResourceError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -765,6 +1164,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -784,6 +1197,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -861,6 +1288,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -880,6 +1321,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -958,6 +1413,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -985,6 +1454,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1063,6 +1546,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1090,6 +1587,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1177,6 +1688,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1196,6 +1721,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1273,6 +1812,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1300,6 +1853,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1374,6 +1941,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description PlayerNotOnLeaderboardError */
         404: {
           content: {
@@ -1385,6 +1966,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PlayerNotOnLeaderboardError";
               readonly error: components["schemas"]["PlayerNotOnLeaderboardError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1459,6 +2054,34 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -1517,6 +2140,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1536,6 +2173,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1594,6 +2245,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1613,6 +2278,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1685,6 +2364,20 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
         /** @description Not found */
         404: {
           content: {
@@ -1704,6 +2397,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1791,6 +2498,34 @@ export interface paths {
             };
           };
         };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -1838,6 +2573,342 @@ export interface paths {
               /** @enum {string} */
               readonly code: "ApiKeyError";
               readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/developer/keys": {
+    /**
+     * /developer/keys
+     * @description List the API keys owned by the signed-in user. Key values are never returned after creation. Requires a user token with the raidhub:keys scope.
+     */
+    get: {
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["DeveloperKeysResponse"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description InsufficientPermissionsError */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /developer/keys
+     * @description Create an API key for the signed-in user. The key value is returned once and cannot be retrieved again. Each user may hold 3 active keys. Requires a user token with the raidhub:keys scope.
+     */
+    post: {
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": {
+            readonly name: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        201: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["DeveloperKeysResponse"] & ({
+                readonly id: string;
+                readonly name: string | null;
+                readonly prefix: string;
+                /** Format: date-time */
+                readonly createdAt: string;
+                /** Format: date-time */
+                readonly lastUsedAt: string;
+                /** Format: date-time */
+                readonly revokedAt: string;
+                readonly key: string;
+              });
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "BodyValidationError";
+              readonly error: components["schemas"]["BodyValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description InsufficientPermissionsError */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description ApiKeyLimitError */
+        409: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyLimitError";
+              readonly error: components["schemas"]["ApiKeyLimitError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/developer/keys/{keyId}": {
+    /**
+     * /developer/keys/{keyId}
+     * @description Revoke one of the signed-in user's API keys. Takes effect within a minute. Requires a user token with the raidhub:keys scope.
+     */
+    delete: {
+      parameters: {
+        path: {
+          keyId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["DeveloperKeysResponse"] & {
+                /** @enum {boolean} */
+                readonly revoked: true;
+              };
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description InsufficientPermissionsError */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyNotFoundError";
+              readonly error: components["schemas"]["ApiKeyNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -1897,6 +2968,14 @@ export interface paths {
               /** @enum {boolean} */
               readonly success: false;
               /** @enum {string} */
+              readonly code: "AdminQuerySyntaxError";
+              readonly error: components["schemas"]["AdminQuerySyntaxError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
               readonly code: "BodyValidationError";
               readonly error: components["schemas"]["BodyValidationError"];
             };
@@ -1930,6 +3009,20 @@ export interface paths {
             };
           };
         };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -1944,8 +3037,30 @@ export interface paths {
             };
           };
         };
-        /** @description AdminQuerySyntaxError */
-        501: {
+      };
+    };
+  };
+  "/admin/taxis/": {
+    /**
+     * /admin/taxis/
+     * @description List every account on the taxi list. Numbers cover the last 30 days. Requires authentication.
+     */
+    get: {
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
           content: {
             readonly "application/json": {
               /** Format: date-time */
@@ -1953,8 +3068,433 @@ export interface paths {
               /** @enum {boolean} */
               readonly success: false;
               /** @enum {string} */
-              readonly code: "AdminQuerySyntaxError";
-              readonly error: components["schemas"]["AdminQuerySyntaxError"];
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/admin/taxis/{membershipId}": {
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Get one account's taxi list status and its numbers from the last 30 days, whether or not it is registered. Requires authentication.
+     */
+    get: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Approve an account as a taxi, or reject it, which also removes an approved one. Past runs are recounted within 20 minutes. Requires authentication.
+     */
+    put: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": {
+            /** @enum {string} */
+            readonly status: "approved" | "rejected";
+          };
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "BodyValidationError";
+              readonly error: components["schemas"]["BodyValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+    /**
+     * /admin/taxis/{membershipId}
+     * @description Delete a candidate, or a rejected account once its past runs have been recounted. It can be proposed again. Requires authentication.
+     */
+    delete: {
+      parameters: {
+        path: {
+          membershipId: string;
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["AdminTaxisResponse"] & ({
+                readonly playerInfo: components["schemas"]["PlayerInfo"];
+                /** @enum {string|null} */
+                readonly status: "candidate" | "approved" | "rejected" | null;
+                /** Format: date-time */
+                readonly decidedAt: string;
+                /** Format: date-time */
+                readonly recountedAt: string;
+                readonly runs: number;
+                readonly completions: number;
+                readonly medianSecondsPlayed: number | null;
+                readonly affectedRuns: number;
+              });
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PlayerNotFoundError";
+              readonly error: components["schemas"]["PlayerNotFoundError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "PathValidationError";
+              readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description TaxiAccountInUseError */
+        409: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "TaxiAccountInUseError";
+              readonly error: components["schemas"]["TaxiAccountInUseError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
             };
           };
         };
@@ -2032,6 +3572,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -2164,6 +3718,20 @@ export interface paths {
             };
           };
         };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -2252,6 +3820,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "PathValidationError";
               readonly error: components["schemas"]["PathValidationError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -2365,6 +3947,20 @@ export interface paths {
             };
           };
         };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -2437,7 +4033,7 @@ export interface paths {
             };
           };
         };
-        /** @description InvalidClientSecretError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -2448,6 +4044,28 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InvalidClientSecretError";
               readonly error: components["schemas"]["InvalidClientSecretError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -2524,7 +4142,7 @@ export interface paths {
             };
           };
         };
-        /** @description InvalidClientSecretError */
+        /** @description Forbidden */
         403: {
           content: {
             readonly "application/json": {
@@ -2535,6 +4153,28 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InvalidClientSecretError";
               readonly error: components["schemas"]["InvalidClientSecretError"];
+            } | {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -2607,6 +4247,20 @@ export interface paths {
               /** @enum {string} */
               readonly code: "InsufficientPermissionsError";
               readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
             };
           };
         };
@@ -2718,6 +4372,20 @@ export interface paths {
             };
           };
         };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -2790,6 +4458,20 @@ export interface paths {
             };
           };
         };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
         /** @description Internal Server Error */
         500: {
           content: {
@@ -2814,7 +4496,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /** @enum {string} */
-    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "BungieServiceOffline";
+    readonly ErrorCode: "ApiKeyError" | "PathValidationError" | "QueryValidationError" | "BodyValidationError" | "ApiKeyLimitError" | "ApiKeyNotFoundError" | "PlayerNotFoundError" | "PlayerPrivateProfileError" | "PlayerProtectedResourceError" | "InstanceNotFoundError" | "PGCRNotFoundError" | "PlayerNotOnLeaderboardError" | "PlayerNotInInstance" | "RaidNotFoundError" | "PantheonVersionNotFoundError" | "InvalidActivityVersionComboError" | "ClanNotFoundError" | "TaxiAccountInUseError" | "AdminQuerySyntaxError" | "InsufficientPermissionsError" | "InvalidClientSecretError" | "InvalidDiscordAuthError" | "InternalServerError" | "ServiceUnavailableError" | "RateLimitError" | "BungieServiceOffline";
     readonly RaidHubResponse: OneOf<[{
       /** Format: date-time */
       readonly minted: string;
@@ -2856,6 +4538,10 @@ export interface components {
     };
     readonly QueryValidationError: {
       readonly issues: readonly components["schemas"]["ZodIssue"][];
+    };
+    readonly RateLimitError: {
+      readonly message: string;
+      readonly retryAfterSeconds: number;
     };
     /**
      * @description MotT difficulty tier derived at read time from instance skull_hashes and activity_feat_definition. Adventure uses fixed skulls; Custom has selected feats; Standard is Custom with no feats.
@@ -2940,7 +4626,8 @@ export interface components {
      *   "membershipType": 3,
      *   "lastSeen": "2021-05-01T00:00:00.000Z",
      *   "isPrivate": false,
-     *   "cheatLevel": 0
+     *   "cheatLevel": 0,
+     *   "isTaxi": false
      * }
      */
     readonly PlayerInfo: {
@@ -2958,6 +4645,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      readonly isTaxi: boolean;
     };
     /**
      * Format: int64
@@ -3086,6 +4774,22 @@ export interface components {
       /** Format: date-time */
       readonly createdAt: string;
     };
+    readonly TaxiAccount: {
+      readonly playerInfo: components["schemas"]["PlayerInfo"];
+      /** @enum {string|null} */
+      readonly status: "candidate" | "approved" | "rejected" | null;
+      /** Format: date-time */
+      readonly decidedAt: string;
+      /** Format: date-time */
+      readonly recountedAt: string;
+      readonly runs: number;
+      readonly completions: number;
+      readonly medianSecondsPlayed: number | null;
+      readonly affectedRuns: number;
+    };
+    readonly TaxiAccountInUseError: {
+      readonly message: string;
+    };
     readonly ClanBasic: {
       /** Format: int64 */
       readonly groupId: string;
@@ -3157,6 +4861,13 @@ export interface components {
       readonly totalTimePlayedSeconds: number;
       readonly contestScore: number;
     };
+    readonly ApiKeyLimitError: {
+      readonly message: string;
+      readonly limit: number;
+    };
+    readonly ApiKeyNotFoundError: {
+      readonly keyId: string;
+    };
     readonly InstanceMetadata: {
       readonly activityName: string;
       readonly versionName: string;
@@ -3165,6 +4876,8 @@ export interface components {
     readonly InstanceCharacterWeapon: {
       /** Format: uint32 */
       readonly weaponHash: number;
+      /** Format: uint32 */
+      readonly canonicalWeaponHash: number;
       readonly kills: number;
       readonly precisionKills: number;
     };
@@ -3197,6 +4910,7 @@ export interface components {
     readonly InstancePlayerExtended: components["schemas"]["InstancePlayer"] & {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
       readonly characters: readonly components["schemas"]["InstanceCharacter"][];
+      readonly isExcludedTaxi: boolean;
     };
     readonly TeamLeaderboardEntry: {
       readonly position: number;
@@ -3308,6 +5022,8 @@ export interface components {
       readonly freshClears: number;
       readonly clears: number;
       readonly sherpas: number;
+      /** @description Rank on the raid's sherpa leaderboard as of its last refresh; null without sherpas or a rank */
+      readonly sherpasRank: number | null;
       readonly fastestInstance: components["schemas"]["Instance"];
     };
     readonly GlobalStat: {
@@ -3347,6 +5063,10 @@ export interface components {
       readonly instanceId: string;
       readonly rank: number;
       readonly isDayOne: boolean;
+    };
+    readonly SharedInstance: components["schemas"]["InstanceForPlayer"] & {
+      /** @description Whether both players completed the instance */
+      readonly clearedTogether: boolean;
     };
     readonly Teammate: {
       readonly estimatedTimePlayedSeconds: number;
@@ -3508,11 +5228,11 @@ export interface components {
       };
       /** @description The checkpoint encounter name for each raid activityId, used in lowman tag labels */
       readonly checkpointNames: {
-        readonly [key: string]: string;
+        [key: string]: string;
       };
       /** @description The checkpoint encounter name for each Pantheon versionId, used in lowman tag labels */
       readonly versionCheckpointNames: {
-        readonly [key: string]: string;
+        [key: string]: string;
       };
     };
     readonly StatusResponse: {
@@ -3530,6 +5250,9 @@ export interface components {
         readonly query: string;
       };
       readonly results: readonly components["schemas"]["PlayerInfo"][];
+    };
+    readonly PlayerBasicBatchResponse: {
+      readonly players: readonly components["schemas"]["PlayerInfo"][];
     };
     readonly PlayerHistoryResponse: {
       /** Format: int64 */
@@ -3556,7 +5279,8 @@ export interface components {
      *   "membershipType": 3,
      *   "lastSeen": "2021-05-01T00:00:00.000Z",
      *   "isPrivate": false,
-     *   "cheatLevel": 0
+     *   "cheatLevel": 0,
+     *   "isTaxi": false
      * }
      */
     readonly PlayerBasicResponse: {
@@ -3574,6 +5298,7 @@ export interface components {
       /** @description Whether or not the player has chosen to hide their on Bungie.net. */
       readonly isPrivate: boolean;
       readonly cheatLevel: components["schemas"]["CheatLevel"];
+      readonly isTaxi: boolean;
     };
     readonly PlayerProfileResponse: {
       readonly playerInfo: components["schemas"]["PlayerInfo"];
@@ -3599,6 +5324,11 @@ export interface components {
       readonly message: string;
       /** Format: int64 */
       readonly membershipId: string;
+    };
+    readonly PlayerSharedInstancesResponse: {
+      readonly instances: readonly components["schemas"]["SharedInstance"][];
+      /** @description Whether older instances were left out, past 10000 */
+      readonly truncated: boolean;
     };
     readonly InstanceResponse: components["schemas"]["Instance"] & ({
       readonly leaderboardRank: number | null;
@@ -3840,6 +5570,19 @@ export interface components {
         readonly hour: string;
         readonly population: components["schemas"]["PopulationByRaidMetric"];
       }[];
+    readonly DeveloperKeysResponse: {
+      readonly keys: readonly ({
+          readonly id: string;
+          readonly name: string | null;
+          readonly prefix: string;
+          /** Format: date-time */
+          readonly createdAt: string;
+          /** Format: date-time */
+          readonly lastUsedAt: string;
+          /** Format: date-time */
+          readonly revokedAt: string;
+        })[];
+    };
     readonly AdminQueryResponse: OneOf<[{
       /** @enum {string} */
       readonly type: "SELECT";
@@ -3860,8 +5603,12 @@ export interface components {
     readonly AdminQuerySyntaxError: {
       readonly name: string;
       readonly code?: string;
+      readonly message: string;
       readonly line?: string;
       readonly position?: number;
+    };
+    readonly AdminTaxisResponse: {
+      readonly accounts: readonly components["schemas"]["TaxiAccount"][];
     };
     readonly AdminReportingStandingResponse: {
       readonly instanceDetails: components["schemas"]["InstanceBasic"];

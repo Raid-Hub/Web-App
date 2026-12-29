@@ -1,4 +1,5 @@
 {
+    "taxi": "Taxi",
     "avatarAlt": "profile picture",
     "privateTitle": "The owner of this profile has chosen to keep their activity history private.",
     "privateLabel": "Private profile",
@@ -10,5 +11,7 @@
     "ranks.sherpas": "Sherpas",
     "ranks.inRaidTime": "In Raid Time",
     "ranks.unranked": "Unranked",
-    "ranks.rank": "Rank {rank}"
+    "ranks.rank": "Rank {rank}",
+    "admin.menu": "Admin options",
+    "admin.standing": "Player standing"
 }

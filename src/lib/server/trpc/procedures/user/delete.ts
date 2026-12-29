@@ -1,6 +1,12 @@
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { protectedProcedure } from "../.."
 
 export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
+    const profiles = await ctx.prisma.profile.findMany({
+        where: { bungieMembershipId: ctx.session.user.id },
+        select: { destinyMembershipId: true, vanity: true }
+    })
+
     const [, deleted] = await ctx.prisma.$transaction([
         // disconnect all profiles before deleting the user
         ctx.prisma.profile.updateMany({
@@ -17,6 +23,8 @@ export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
             }
         })
     ])
+
+    profiles.forEach(p => ProfileCache.invalidate(p))
 
     await ctx.signOut({
         redirect: false

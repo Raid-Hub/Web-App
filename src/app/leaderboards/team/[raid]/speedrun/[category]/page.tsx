@@ -26,6 +26,27 @@ type DynamicParams = {
     searchParams: Promise<Record<string, string | undefined>>
 }
 
+export async function generateStaticParams() {
+    const manifest = await prefetchManifest().catch(() => null)
+    if (!manifest) return []
+
+    return Object.values(manifest.activityDefinitions)
+        .filter(d => d.isRaid && SpeedrunVariables[d.path])
+        .flatMap(({ path }) => {
+            const values = SpeedrunVariables[path]?.variable?.values
+            const categories = values
+                ? (Object.keys(values) as RTABoardCategory[])
+                : ["all" as const]
+            return categories
+                .filter(
+                    category =>
+                        isSpeedrunCategoryServed(path, category) &&
+                        !resolveLegacySpeedrunRedirect(path, category)
+                )
+                .map(category => ({ raid: path, category }))
+        })
+}
+
 export async function generateMetadata(props: DynamicParams): Promise<Metadata> {
     const params = await props.params
     const manifest = await prefetchManifest()

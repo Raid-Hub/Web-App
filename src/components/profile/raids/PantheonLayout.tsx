@@ -14,18 +14,26 @@ import {
 import { RaidCardContext } from "./RaidCardContext"
 import RaidCard from "./card/RaidCard"
 
-const getPantheonSectionTitle = (activityName: string) => {
-    if (activityName === "Pantheon") return activityName
-    const prefix = "Pantheon: "
-    return activityName.startsWith(prefix) ? activityName.slice(prefix.length) : activityName
+const getPantheonSectionTitle = (activityName: string, isPantheon: boolean) => {
+    const separator = isPantheon ? activityName.indexOf(":") : -1
+    return {
+        title: separator < 0 ? activityName : activityName.slice(separator + 1).trim(),
+        showPantheonLabel: separator >= 0
+    }
 }
 
-const PantheonSectionHeader = ({ title }: { title: string }) => {
+const PantheonSectionHeader = ({
+    title,
+    showPantheonLabel
+}: {
+    title: string
+    showPantheonLabel: boolean
+}) => {
     const { t } = useTranslations("profile-raids", profileRaids)
 
     return (
         <header className="border-line border-b pb-3">
-            {title !== "Pantheon" && (
+            {showPantheonLabel && (
                 <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
                     {t("pantheon.heading")}
                 </span>
@@ -176,9 +184,13 @@ export const PantheonLayout = ({
                             versionDefinitions[versionId]?.associatedActivityId === activityId
                     )
                     const fullVersions = modes.filter(id => PANTHEON_V2_FULL_VERSION_IDS.has(id))
+                    const sectionTitle = getPantheonSectionTitle(
+                        getActivityString(activityId),
+                        pantheonIds.includes(activityId)
+                    )
                     return {
                         activityId,
-                        title: getPantheonSectionTitle(getActivityString(activityId)),
+                        ...sectionTitle,
                         modes: fullVersions.length > 0 ? fullVersions : modes
                     }
                 })
@@ -203,7 +215,10 @@ export const PantheonLayout = ({
         <div className="flex w-full flex-col gap-8">
             {pantheonSections.map(section => (
                 <section key={section.activityId} className="flex flex-col gap-4">
-                    <PantheonSectionHeader title={section.title} />
+                    <PantheonSectionHeader
+                        title={section.title}
+                        showPantheonLabel={section.showPantheonLabel}
+                    />
                     <PantheonModeGrid
                         modes={section.modes}
                         instancesByMode={instancesByMode}

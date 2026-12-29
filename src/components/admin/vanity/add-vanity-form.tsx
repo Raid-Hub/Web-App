@@ -5,9 +5,12 @@ import { useMemo } from "react"
 import { useForm } from "react-hook-form"
 import z from "zod"
 import Link from "~/components/Link"
+import { SinglePlayerSearchResult } from "~/components/SinglePlayerSearchResult"
+import { PlayerPicker } from "~/components/admin/PlayerPicker"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { trpc } from "~/lib/trpc"
 import admin from "~/messages/en/admin.json"
+import { useRaidHubResolvePlayer } from "~/services/raidhub/useRaidHubResolvePlayer"
 
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -58,12 +61,13 @@ export function AddVanityForm() {
                                 <FormItem>
                                     <FormLabel>{t("vanityMembershipLabel")}</FormLabel>
                                     <FormControl>
-                                        <Input
-                                            type="number"
-                                            placeholder={t("vanityMembershipPlaceholder")}
-                                            {...field}
+                                        <PlayerPicker
+                                            ref={field.ref}
+                                            onBlur={field.onBlur}
+                                            onPick={field.onChange}
                                         />
                                     </FormControl>
+                                    {field.value && <PickedPlayer membershipId={field.value} />}
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -116,5 +120,16 @@ export function AddVanityForm() {
                 </Form>
             </CardContent>
         </Card>
+    )
+}
+
+/** Shows who the picked id belongs to before a vanity is attached to it. */
+function PickedPlayer({ membershipId }: { membershipId: string }) {
+    const { data } = useRaidHubResolvePlayer(membershipId)
+
+    return data ? (
+        <SinglePlayerSearchResult player={data} size={1} noLink />
+    ) : (
+        <p className="text-muted-foreground text-sm tabular-nums">{membershipId}</p>
     )
 }

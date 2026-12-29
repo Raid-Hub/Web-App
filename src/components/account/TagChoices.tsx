@@ -6,7 +6,7 @@ import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { useRaidTagRules } from "~/hooks/profile/useRaidTags"
@@ -14,6 +14,7 @@ import { useTagCandidateTeam, useTagCandidateTeams } from "~/hooks/profile/useTa
 import { useAttributedRaidName } from "~/hooks/useAttributedRaidName"
 import { useDebounce } from "~/hooks/util/useDebounce"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { TagChoiceListing, type TagChoice } from "~/lib/profile/TagChoiceListing"
 import { TagClearSearch } from "~/lib/profile/TagClearSearch"
@@ -234,7 +235,7 @@ function TagChoiceRow({
                     </Badge>
                 </h4>
                 <span className="text-muted-foreground text-sm tabular-nums">
-                    {t(choice.candidates.length === 1 ? "optionsOne" : "optionsOther", {
+                    {t("options", {
                         count: choice.candidates.length
                     })}
                 </span>
@@ -295,6 +296,7 @@ function CandidateRow({
     isSaving: boolean
     onChoose: () => void
 }) {
+    const formatLocale = useFormatLocale()
     const { locale } = useLocale()
     const { t } = useTranslations("account-tags", accountTags)
     const [seen, setSeen] = useState(primary)
@@ -326,7 +328,7 @@ function CandidateRow({
                     <Link
                         href={`/pgcr/${candidate.instanceId}`}
                         className="text-hyperlink text-base font-semibold tabular-nums hover:underline">
-                        {secondsToHMS(candidate.duration, false).trim()}
+                        {secondsToHMS(candidate.duration, false, formatLocale).trim()}
                     </Link>
                 </div>
                 <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -399,7 +401,7 @@ function CandidateTeam({
         return <p className="text-muted-foreground text-xs">{t("teamError")}</p>
     }
 
-    const players = data.players.toSorted(
+    const players = teamPlayers(data.players).toSorted(
         (a, b) =>
             Number(b.playerInfo.membershipId === destinyMembershipId) -
             Number(a.playerInfo.membershipId === destinyMembershipId)

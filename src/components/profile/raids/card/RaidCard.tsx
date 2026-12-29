@@ -5,7 +5,7 @@ import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
@@ -22,14 +22,18 @@ import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
 import BigNumberStatItem from "./BigNumberStatItem"
 import DotGraphWrapper, { DOTS_CONTAINER_CLASS, FULL_HEIGHT } from "./DotGraph"
+import { FlawlessTriumphTag } from "./FlawlessTriumphTag"
 import RaceTagLabel from "./RaceTagLabel"
 import RaidGoals from "./RaidGoals"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
+import { SherpaRankLabel } from "./SherpaRankLabel"
 
 export default function RaidCard({
-    leaderboardEntry
+    leaderboardEntry,
+    sherpaRank = null
 }: {
+    sherpaRank?: number | null
     leaderboardEntry:
         | (Omit<RaidHubWorldFirstEntry, "rank"> & {
               rank: number | null
@@ -37,6 +41,7 @@ export default function RaidCard({
           })
         | null
 }) {
+    const formatLocale = useFormatLocale()
     const { activities, isLoadingActivities, raidId, versionId } = useRaidCardContext()
     const { t } = useTranslations("profile-raids", profileRaids)
     const { getVersionString, resprisedRaidIds, isChallengeMode, getActivityDefinition } =
@@ -108,6 +113,13 @@ export default function RaidCard({
         }
     }, [activities, isReprisedRaid, isChallengeMode, leaderboardEntry, activityDefinition])
 
+    const sherpas = useMemo(
+        () =>
+            activities?.reduce((sum, a) => sum + (a.player.completed ? a.player.sherpas : 0), 0) ??
+            0,
+        [activities]
+    )
+
     const { fastestFullClear, averageClear } = useMemo(() => {
         const freshFulls = activities?.filter(RaidTags.isEligible).filter(a => a.fresh)
         const fastestFullClear = freshFulls?.size
@@ -124,7 +136,7 @@ export default function RaidCard({
     }, [activities])
 
     return (
-        <Card className="hover:border-line-strong bg-card/65 flex-1 basis-0 gap-0 overflow-hidden transition-colors">
+        <Card className="hover:border-line-strong bg-card/65 relative flex-1 basis-0 gap-0 overflow-hidden transition-colors">
             <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden">
                 <CloudflareActivitySplash
                     className="h-full max-h-full w-full scale-[1.15] object-cover opacity-95 transition-all duration-[600ms] ease-in-out hover:scale-[1.2]"
@@ -177,6 +189,7 @@ export default function RaidCard({
                                 )}
                             </div>
                         ))}
+                        <FlawlessTriumphTag tags={tags ?? []} />
                     </div>
                     <span className="text-lg font-extrabold text-white uppercase [text-shadow:3px_3px_3px_rgb(0_0_0/0.6)] sm:text-xl">
                         {activityDefinition?.isRaid
@@ -205,40 +218,52 @@ export default function RaidCard({
                     </div>
                 </div>
 
-                <div className="border-line flex flex-wrap items-start justify-around gap-4 border-t p-4 text-center">
-                    <BigNumberStatItem
-                        displayValue={
-                            recentClear
-                                ? secondsToHMS(recentClear.duration, false)
-                                : t("card.notAvailable")
-                        }
-                        isLoading={isLoadingActivities}
-                        name={t("card.recent")}
-                        href={recentClear ? `/pgcr/${recentClear.instanceId}` : undefined}
-                    />
-                    <BigNumberStatItem
-                        displayValue={
-                            fastestFullClear
-                                ? secondsToHMS(fastestFullClear.duration, false)
-                                : t("card.notAvailable")
-                        }
-                        isLoading={isLoadingActivities}
-                        name={t("card.fastest")}
-                        href={fastestFullClear ? `/pgcr/${fastestFullClear.instanceId}` : undefined}
-                    />
-                    <BigNumberStatItem
-                        displayValue={
-                            averageClear
-                                ? secondsToHMS(averageClear.duration, false)
-                                : t("card.notAvailable")
-                        }
-                        isLoading={isLoadingActivities}
-                        name={t("card.average")}
-                        href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
-                    />
+                <div className="border-line @container border-t py-4">
+                    <div className="-mx-3 grid grid-cols-2 items-start gap-x-2 gap-y-4 text-center @[280px]:flex @[280px]:justify-around">
+                        <BigNumberStatItem
+                            displayValue={
+                                recentClear
+                                    ? secondsToHMS(recentClear.duration, false, formatLocale)
+                                    : t("card.notAvailable")
+                            }
+                            isLoading={isLoadingActivities}
+                            name={t("card.recent")}
+                            href={recentClear ? `/pgcr/${recentClear.instanceId}` : undefined}
+                        />
+                        <BigNumberStatItem
+                            displayValue={
+                                fastestFullClear
+                                    ? secondsToHMS(fastestFullClear.duration, false, formatLocale)
+                                    : t("card.notAvailable")
+                            }
+                            isLoading={isLoadingActivities}
+                            name={t("card.fastest")}
+                            href={
+                                fastestFullClear
+                                    ? `/pgcr/${fastestFullClear.instanceId}`
+                                    : undefined
+                            }
+                        />
+                        <BigNumberStatItem
+                            displayValue={
+                                averageClear
+                                    ? secondsToHMS(averageClear.duration, false, formatLocale)
+                                    : t("card.notAvailable")
+                            }
+                            isLoading={isLoadingActivities}
+                            name={t("card.average")}
+                            href={averageClear ? `/pgcr/${averageClear.instanceId}` : undefined}
+                        />
+                        <BigNumberStatItem
+                            displayValue={sherpas}
+                            isLoading={isLoadingActivities}
+                            name={t("card.sherpas")}
+                        />
+                    </div>
                 </div>
                 {versionId === undefined && <RaidGoals />}
             </div>
+            {sherpaRank && <SherpaRankLabel rank={sherpaRank} />}
         </Card>
     )
 }

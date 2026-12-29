@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server"
 import { z } from "zod"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { saferFetch } from "~/lib/server/saferFetch"
 import { protectedProcedure } from "../../../.."
 
@@ -71,6 +72,8 @@ export const addByAPIKey = protectedProcedure
                 }
             }
         })
+
+        await ProfileCache.invalidateOwnedBy(ctx.prisma, ctx.session.user.id)
 
         return {
             username: username

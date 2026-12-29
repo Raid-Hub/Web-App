@@ -2,10 +2,12 @@
 
 import { type UserInfoCard } from "bungie-net-core/models"
 import { Lock, LockOpen } from "lucide-react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useMemo, type CSSProperties } from "react"
 import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
+import { TaxiBadge } from "~/components/TaxiBadge"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
@@ -29,6 +31,11 @@ import { ProfileBadge } from "./ProfileBadge"
 import { ProfileBorderFrame } from "./ProfileBorderFrame"
 import { ProfileLinks } from "./ProfileLinks"
 import { UserRanks } from "./UserRanks"
+
+const ProfileAdminMenu = dynamic(
+    () => import("./ProfileAdminMenu").then(mod => mod.ProfileAdminMenu),
+    { ssr: false }
+)
 
 export function UserCard() {
     const props = usePageProps<ProfileProps>()
@@ -132,7 +139,7 @@ export function UserCard() {
                 : null,
         [clan]
     )
-    const badges = raidHubUser?.badges.slice(0, 5) ?? []
+    const badges = raidHubUser?.badges.slice(0, 6) ?? []
     const isPrivate = "isPrivate" in userInfo && userInfo.isPrivate
 
     const [displayName, displayNameCode] = getBungieDisplayName(userInfo).split("#")
@@ -156,6 +163,12 @@ export function UserCard() {
                     } as CSSProperties
                 }>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/10 to-black/45" />
+                {session?.user.role === "ADMIN" && (
+                    <ProfileAdminMenu
+                        destinyMembershipId={props.destinyMembershipId}
+                        className="absolute top-2 right-2 z-30 max-md:right-auto max-md:left-2"
+                    />
+                )}
                 {emblemDefinition?.secondaryOverlay && (
                     <Image
                         src={bungieProfileIconUrl(emblemDefinition.secondaryOverlay)}
@@ -168,9 +181,9 @@ export function UserCard() {
                     />
                 )}
                 {!!badges.length && (
-                    <div className="border-line bg-background/60 absolute inset-x-3 top-2 bottom-2 z-20 flex items-center gap-3.5 border p-2 md:hidden">
+                    <div className="absolute top-1/2 right-2 z-20 flex -translate-y-1/2 items-center gap-2 rounded-md bg-black/25 px-2 py-1 md:hidden">
                         {badges.map(badge => (
-                            <ProfileBadge key={badge.id} {...badge} size={32} />
+                            <ProfileBadge key={badge.id} {...badge} size={24} />
                         ))}
                     </div>
                 )}
@@ -186,7 +199,7 @@ export function UserCard() {
                         </Avatar>
                     </ProfileBorderFrame>
                     <PageHeader
-                        className="mb-0 min-w-0 flex-1 items-start"
+                        className="mb-0 min-w-0 flex-1 items-start max-md:gap-1"
                         description={
                             clan && (
                                 <Link
@@ -197,7 +210,7 @@ export function UserCard() {
                             )
                         }
                         title={
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 max-md:text-xl">
                                 {isPrivate && (
                                     <span
                                         title={t("privateTitle")}
@@ -209,11 +222,15 @@ export function UserCard() {
                                 <span className="min-w-0 break-words">
                                     {displayName}
                                     {displayNameCode && (
-                                        <span className="text-subtle font-normal">
+                                        <span className="text-subtle font-normal whitespace-nowrap">
                                             #{displayNameCode}
                                         </span>
                                     )}
                                 </span>
+                                <TaxiBadge
+                                    isTaxi={playerData?.playerInfo.isTaxi}
+                                    label={t("taxi")}
+                                />
                                 {!!badges.length && (
                                     <span className="ml-1 flex items-center gap-1.5 max-md:hidden">
                                         {badges.map(badge => (
@@ -223,11 +240,9 @@ export function UserCard() {
                                 )}
                             </span>
                         }
-                        actions={<ProfileLinks className="max-md:hidden" />}
+                        actions={<ProfileLinks className="max-md:-ml-1" />}
                     />
                 </div>
-
-                <ProfileLinks className="md:hidden" />
 
                 <UserRanks />
             </div>

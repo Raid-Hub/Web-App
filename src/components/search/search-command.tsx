@@ -1,23 +1,16 @@
 "use client"
 
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
-import Link from "~/components/Link"
 import { VisitedEntryIcon } from "~/components/home/VisitedEntryIcon"
-import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePlayerSearch } from "~/hooks/usePlayerSearch"
-import { useLocalStorage } from "~/hooks/util/useLocalStorage"
-import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
-import { formattedTimeSince } from "~/lib/presentation/dates"
 import {
     RecentlyVisited,
     type VisitedPage,
     type VisitedVisual
 } from "~/lib/storage/recentlyVisited"
 import search from "~/messages/en/search.json"
-import { type RaidHubPlayerInfo } from "~/services/raidhub/types"
 import {
     CommandDialog,
     CommandEmpty,
@@ -27,22 +20,15 @@ import {
     CommandList,
     CommandSeparator
 } from "~/shad/command"
+import { PlayerCommandItem } from "./PlayerCommandItem"
 import { useSearchContext } from "./search-provider"
-
-type SearchStore = {
-    searchDate: string
-} & RaidHubPlayerInfo
-
-const defaultRecentSearchValue: SearchStore[] = []
+import { useRecentPlayerSearches, type RecentPlayerSearch } from "./useRecentPlayerSearches"
 
 export function SearchCommand() {
     const { t } = useTranslations("search", search)
     const [open, setOpen] = useSearchContext()
     const { value, setValue, clearQuery, results, isLoading, debouncedQuery } = usePlayerSearch()
-    const [recentResults, setRecentResults] = useLocalStorage(
-        "recentPlayerSearchesV2",
-        defaultRecentSearchValue
-    )
+    const { recentSearches: recentResults, rememberPlayer } = useRecentPlayerSearches()
     const router = useRouter()
     const [visitedPages, setVisitedPages] = useState<VisitedPage[]>([])
     const [visuals, setVisuals] = useState<Record<string, VisitedVisual>>({})
@@ -68,17 +54,13 @@ export function SearchCommand() {
     }, [setOpen])
 
     const createSelectHandler = useCallback(
-        (player: Omit<SearchStore, "searchDate">) => () => {
+        (player: Omit<RecentPlayerSearch, "searchDate">) => () => {
             router.push(`/profile/${player.membershipId}`)
             setOpen(false)
-            setRecentResults(prev => {
-                const filtered = prev.filter(p => p.membershipId !== player.membershipId)
-                filtered.unshift({ ...player, searchDate: new Date().toISOString() })
-                return filtered.slice(0, 6)
-            })
+            rememberPlayer(player)
             clearQuery()
         },
-        [clearQuery, setOpen, setRecentResults, router]
+        [clearQuery, setOpen, rememberPlayer, router]
     )
 
     return (
@@ -151,52 +133,5 @@ export function SearchCommand() {
                 )}
             </CommandList>
         </CommandDialog>
-    )
-}
-
-const PlayerCommandItem = ({
-    player,
-    date,
-    handleSelect
-}: {
-    player: Omit<RaidHubPlayerInfo, "lastSeen">
-    date: Date | null
-    handleSelect: () => void
-}) => {
-    const { locale } = useLocale()
-
-    return (
-        <CommandItem
-            className="gap-3"
-            key={player.membershipId}
-            value={`${player.bungieGlobalDisplayName}#${player.bungieGlobalDisplayNameCode}:${player.membershipId}`}
-            onSelect={() => {
-                handleSelect()
-            }}
-            asChild>
-            <Link href={`/profile/${player.membershipId}`}>
-                <Image
-                    src={bungieProfileIconUrl(player.iconPath)}
-                    alt={getBungieDisplayName(player)}
-                    className="size-8"
-                    unoptimized
-                    width={96}
-                    height={96}
-                />
-                <div>
-                    <div>
-                        {player.bungieGlobalDisplayName}
-                        <span className="text-muted-foreground">
-                            #{player.bungieGlobalDisplayNameCode}
-                        </span>
-                    </div>
-                    {date && (
-                        <div className="text-muted-foreground text-xs">
-                            {formattedTimeSince(date, locale)}
-                        </div>
-                    )}
-                </div>
-            </Link>
-        </CommandItem>
     )
 }

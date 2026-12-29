@@ -106,7 +106,7 @@
     "cheatLevel": "Nivel de trampa",
     "cheatLevelTrigger": "Nivel de trampa: {level}",
     "saveCheatLevel": "Guardar nivel",
-    "playerClears": "• {count} completados",
+    "playerClears": "{count, plural, one {• # completada} other {• # completadas}}",
     "toastPlayerUpdated": "Jugador actualizado correctamente",
     "toastPlayerUpdatedDescription": "Jugador {name} actualizado",
     "toastPlayerUpdateFailed": "No se pudo actualizar al jugador",

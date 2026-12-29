@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { formattedNumber, secondsToYDHMS, truncatedNumber } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
@@ -20,6 +20,7 @@ export const LeaderboardEntryComponent = ({
     isTargetted: boolean
     placementIcon?: JSX.Element
 }) => {
+    const formatLocale = useFormatLocale()
     const { remove } = useQueryParams<{
         position: string
     }>()
@@ -27,7 +28,7 @@ export const LeaderboardEntryComponent = ({
     const { t } = useTranslations("leaderboards", leaderboards)
     const value =
         valueFormat === "duration"
-            ? secondsToYDHMS(entry.value, 3)
+            ? secondsToYDHMS(entry.value, 3, formatLocale)
             : formattedNumber(entry.value, locale, 3)
 
     const rowRef = useRef<HTMLDivElement>(null)

@@ -4,7 +4,7 @@ import { Collection } from "@discordjs/collection"
 import { CheckCircle, ChevronLeft, ChevronRight, LinkIcon, X } from "lucide-react"
 import { useCallback, useEffect, useMemo } from "react"
 import Link from "~/components/Link"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
@@ -16,6 +16,7 @@ import {
     formatTeamSharePercentage,
     getActivityParticipationPercentage
 } from "~/lib/pgcr/formatting"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import common from "~/messages/en/common.json"
@@ -26,7 +27,7 @@ import { Button } from "~/shad/button"
 import { Card } from "~/shad/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
-import { WeaponTable, useCanonicalWeaponHash } from "./pgcr-weapons"
+import { WeaponTable } from "./pgcr-weapons"
 import { PlayerBadge } from "./player-badge"
 import { PlayerLoadoutLink } from "./player-loadout-link"
 
@@ -78,9 +79,9 @@ export const PlayerDetailsPanelWrapper = () => {
         query: { validatedSearchParams, tx }
     } = usePGCRContext()
     const selectedPlayer = validatedSearchParams.get("player")
+    const team = teamPlayers(data.players)
     const selectedPlayerData =
-        data.players.find(player => player.playerInfo.membershipId === selectedPlayer) ??
-        data.players[0]
+        team.find(player => player.playerInfo.membershipId === selectedPlayer) ?? team[0]
 
     const exitPlayerPanel = () => {
         tx(({ remove }) => {
@@ -106,6 +107,7 @@ export const PlayerDetailsPanelWrapper = () => {
 }
 
 const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
+    const formatLocale = useFormatLocale()
     const {
         data,
         mvp,
@@ -229,7 +231,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
     const primaryStats: StatCell[] = [
         {
             label: t("stat.time"),
-            value: secondsToHMS(timePlayed, false),
+            value: secondsToHMS(timePlayed, false, formatLocale),
             detail: activityPercentage != null ? `${activityPercentage}%` : undefined,
             tooltip:
                 activityPercentage != null
@@ -307,7 +309,6 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         }
     ]
 
-    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<
             number,
@@ -321,7 +322,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
         const characters = activeCharacter ? [activeCharacter] : player.characters
         characters.forEach(character => {
             character.weapons.forEach(weapon => {
-                const hash = canonicalWeaponHash(weapon.weaponHash)
+                const hash = weapon.canonicalWeaponHash
                 const prev = weaponStats.get(hash)
                 weaponStats.set(hash, {
                     kills: (prev?.kills ?? 0) + weapon.kills,
@@ -343,7 +344,7 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
             energyWeapons: byBucket(2465295065),
             powerWeapons: byBucket(953998645)
         }
-    }, [activeCharacter, player, weaponsMap, canonicalWeaponHash])
+    }, [activeCharacter, player, weaponsMap])
 
     const sortedCharacters = player.characters.toSorted((c1, c2) => {
         if (!c1.completed !== c2.completed) {

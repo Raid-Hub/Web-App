@@ -3,7 +3,7 @@
 import Link from "~/components/Link"
 import Checkmark from "~/components/icons/Checkmark"
 import Xmark from "~/components/icons/Xmark"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { secondsToHMS } from "~/lib/presentation/formatting"
@@ -20,6 +20,7 @@ export const ActivityAttemptRow = ({
     activity: RaidHubInstanceForPlayer
     compact?: boolean
 }) => {
+    const formatLocale = useFormatLocale()
     const { t } = useTranslations("profile-history", profileHistory)
     const tagLabels = useActivityTagLabels()
     const display = useActivityDisplayParts(activity, {
@@ -72,7 +73,7 @@ export const ActivityAttemptRow = ({
             </div>
 
             <span className="text-muted-foreground w-14 shrink-0 text-right text-[11px] tabular-nums sm:text-xs">
-                {secondsToHMS(activity.duration, false)}
+                {secondsToHMS(activity.duration, false, formatLocale)}
             </span>
         </Link>
     )

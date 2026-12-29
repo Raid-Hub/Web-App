@@ -14,7 +14,7 @@ export const useActivityDisplayParts = (
         pantheonTitleStyle?: "boss" | "full"
     }
 ): ActivityDisplayParts | null => {
-    const { getActivityString, getVersionString, getCheckpointName, pantheonVersions } =
+    const { getActivityString, getVersionString, hasVersion, getCheckpointName, pantheonVersions } =
         useRaidHubManifest()
     const { includeFresh, excludeTitle, pantheonTitleStyle } = opts ?? {}
 
@@ -22,7 +22,13 @@ export const useActivityDisplayParts = (
         () =>
             getActivityDisplayParts(
                 activity,
-                { getActivityString, getVersionString, getCheckpointName, pantheonVersions },
+                {
+                    getActivityString,
+                    getVersionString,
+                    hasVersion,
+                    getCheckpointName,
+                    pantheonVersions
+                },
                 { includeFresh, excludeTitle, pantheonTitleStyle }
             ),
         [
@@ -31,6 +37,7 @@ export const useActivityDisplayParts = (
             getActivityString,
             getCheckpointName,
             getVersionString,
+            hasVersion,
             includeFresh,
             pantheonTitleStyle,
             pantheonVersions

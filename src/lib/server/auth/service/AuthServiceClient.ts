@@ -22,7 +22,7 @@ export type TokenResult =
     | { ok: true; tokens: AuthServiceTokens }
     | { ok: false; reason: "rejected" | "unavailable" }
 
-const SCOPE = "raidhub:read raidhub:player raidhub:admin"
+const SCOPE = "raidhub:read raidhub:player raidhub:keys raidhub:admin"
 
 export class AuthServiceClient {
     constructor(
@@ -79,7 +79,9 @@ export class AuthServiceClient {
             return { ok: false, reason: "unavailable" }
         }
 
-        if (res.status >= 400 && res.status < 500) return { ok: false, reason: "rejected" }
+        const throttled = res.status === 408 || res.status === 429
+        if (!throttled && res.status >= 400 && res.status < 500)
+            return { ok: false, reason: "rejected" }
         if (!res.ok) return { ok: false, reason: "unavailable" }
 
         const parsed = tokenResponseSchema.safeParse(await res.json().catch(() => null))

@@ -1,8 +1,6 @@
 {
     "title": "Buscador de instancias",
     "intro": "Esta herramienta te permite buscar incursiones específicas en las que has participado. Usa los filtros de abajo para acotar la búsqueda.",
-    "ownProfileOnly": "Por motivos de privacidad, esta función solo está disponible desde {link}",
-    "ownProfile": "tu propio perfil",
     "loading": "Cargando...",
     "loginRequired": "Debes iniciar sesión para ver esta página.",
     "logIn": "Iniciar sesión",
@@ -36,7 +34,7 @@
     "form.notSelected": "Sin seleccionar",
     "form.search": "Buscar",
     "form.clear": "Borrar",
-    "table.createMulti": "Crear vista múltiple para {count} instancias",
+    "table.createMulti": "{count, plural, one {Crear vista múltiple para # instancia} other {Crear vista múltiple para # instancias}}",
     "table.instanceId": "ID de instancia",
     "table.complete": "Completada",
     "table.activity": "Actividad",

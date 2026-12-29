@@ -6,9 +6,9 @@ export const LeaderboardEntriesLoadingWrapper = ({
     icons,
     ...query
 }: UseLeaderboardResult & { icons?: Record<number, JSX.Element> }) => {
-    if (query.isFetching) {
+    // No data is not an empty board: a failed server fetch gets cached, and the browser fills it in
+    if (query.isFetching || query.data === undefined) {
         return <LeaderboardEntriesLoading />
-    } else {
-        return <LeaderboardEntries entries={query.data ?? []} icons={icons} />
     }
+    return <LeaderboardEntries entries={query.data} icons={icons} />
 }

@@ -2,12 +2,13 @@
 
 import { useMemo } from "react"
 import Link from "~/components/Link"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useItemDefinition } from "~/hooks/dexie"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { bungieBannerEmblemUrl, bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { getActivityParticipationPercentage } from "~/lib/pgcr/formatting"
+import { getKillShare } from "~/lib/pgcr/roster"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import players from "~/messages/en/pgcr-players.json"
@@ -22,6 +23,7 @@ interface PlayerRowProps {
 }
 
 export default function PlayerRow({ player }: PlayerRowProps) {
+    const formatLocale = useFormatLocale()
     const { data, playerStatsMerged, query } = usePGCRContext()
     const { t } = useTranslations("pgcr-players", players)
 
@@ -30,7 +32,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
         () => playerStatsMerged.reduce((total, playerStats) => total + playerStats.kills, 0),
         [playerStatsMerged]
     )
-    const killSharePct = teamKills > 0 ? ((stats.kills + stats.assists) / teamKills) * 100 : 0
+    const killSharePct = getKillShare(stats, teamKills)
     const timePlayed = Math.min(stats.timePlayedSeconds, data.duration)
     const activityPercentage = getActivityParticipationPercentage(
         stats.timePlayedSeconds,
@@ -147,7 +149,7 @@ export default function PlayerRow({ player }: PlayerRowProps) {
                         : t("row.timeCapped")
                 }>
                 <span className={cn(statClassName, "block text-sm md:text-base")}>
-                    {secondsToHMS(timePlayed, false)}
+                    {secondsToHMS(timePlayed, false, formatLocale)}
                 </span>
                 {activityPercentage != null && (
                     <span className="text-subtle block text-xs">{activityPercentage}%</span>

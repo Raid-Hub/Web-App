@@ -1,11 +1,12 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { Search } from "lucide-react"
 import Image from "next/image"
-import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { toast } from "sonner"
 import Link from "~/components/Link"
+import { AdminPlayerSearch } from "~/components/admin/player-search"
 import { getCheatCheckReasonsFromBitmask } from "~/components/admin/reporting/tabs/cheat-flags"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
@@ -24,7 +25,6 @@ import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlaye
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/shad/card"
-import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
 import { Skeleton } from "~/shad/skeleton"
@@ -40,8 +40,6 @@ const cheatLevelColor: Record<CheatLevel, string> = {
     4: "text-status-error"
 }
 
-const membershipIdPattern = /^\d{1,19}$/
-
 const probabilityColor = (probability: number) =>
     probability > 0.7
         ? "text-status-error"
@@ -49,24 +47,10 @@ const probabilityColor = (probability: number) =>
           ? "text-status-warning"
           : "text-muted-foreground"
 
-export function PlayerStandingDashboard() {
+export function PlayerStandingDashboard({ membershipId = null }: { membershipId?: string | null }) {
     const { t } = useTranslations("admin-players", adminPlayers)
-    const [searchInput, setSearchInput] = useState("")
-    const [membershipId, setMembershipId] = useState<string | null>(null)
-    const [inputError, setInputError] = useState(false)
-
+    const router = useRouter()
     const query = usePlayerStanding(membershipId)
-
-    const handleSearch = (e: FormEvent) => {
-        e.preventDefault()
-        const trimmed = searchInput.trim()
-        if (!membershipIdPattern.test(trimmed)) {
-            setInputError(true)
-            return
-        }
-        setInputError(false)
-        setMembershipId(trimmed)
-    }
 
     return (
         <>
@@ -76,29 +60,14 @@ export function PlayerStandingDashboard() {
                 description={t("pageDescription")}
             />
 
-            <form onSubmit={handleSearch} className="mb-6 flex max-w-xl gap-2">
-                <Input
-                    inputMode="numeric"
-                    aria-label={t("membershipIdLabel")}
-                    aria-invalid={inputError}
-                    placeholder={t("membershipIdPlaceholder")}
-                    value={searchInput}
-                    onChange={e => setSearchInput(e.target.value)}
-                />
-                <Button type="submit" disabled={query.isFetching}>
-                    <Search className="size-4" />
-                    {t("search")}
-                </Button>
-            </form>
-
-            {inputError && (
-                <Alert variant="warning" className="mb-6">
-                    {t("membershipIdInvalid")}
-                </Alert>
-            )}
+            <AdminPlayerSearch
+                label={t("searchLabel")}
+                busy={query.isFetching}
+                onSelect={id => router.push(`/admin/players/${id}`)}
+            />
 
             {membershipId === null ? (
-                <Alert>{t("enterMembershipId")}</Alert>
+                <Alert>{t("enterPlayer")}</Alert>
             ) : query.isError ? (
                 <LookupError error={query.error} membershipId={membershipId} />
             ) : query.data ? (
@@ -234,7 +203,7 @@ function PlayerInfoCard({ data }: { data: RaidHubPlayerStandingResponse }) {
 }
 
 function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["recentFlags"] }) {
-    const { t } = useTranslations("admin-players", adminPlayers)
+    const { t, language } = useTranslations("admin-players", adminPlayers)
     const { locale } = useLocale()
     return (
         <Card>
@@ -272,7 +241,7 @@ function RecentFlagsTable({ flags }: { flags: RaidHubPlayerStandingResponse["rec
                                         {toMediumDateString(new Date(flag.instanceDate), locale)}
                                     </TableCell>
                                     <TableCell className="tabular-nums">
-                                        {compactTimeSince(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt), language)}
                                     </TableCell>
                                     <TableCell
                                         numeric

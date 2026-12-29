@@ -67,7 +67,16 @@ export const ProfileLinks = ({ className }: { className?: string }) => {
             label: "Trials Report",
             title: "Trials Report",
             href: `https://trials.report/report/${props.destinyMembershipType}/${props.destinyMembershipId}`,
-            icon: <Logo src="/logos/trials-report.png" />
+            icon: <Logo src="/logos/trials-osiris.png" />
+        },
+        {
+            label: "Guardian Report",
+            title: "Guardian Report",
+            href: `https://guardian.report/?${new URLSearchParams({
+                guardians: props.destinyMembershipId,
+                referrer: "raidhub"
+            }).toString()}`,
+            icon: <Logo src="/logos/guardian-report.png" />
         },
         {
             label: "Emblem Report",

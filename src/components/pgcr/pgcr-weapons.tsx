@@ -7,6 +7,7 @@ import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieItemUrl, getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { type PlayerStats } from "~/lib/pgcr/types"
 import players from "~/messages/en/pgcr-players.json"
 import { HoverNote } from "./hover-note"
@@ -20,27 +21,6 @@ interface WeaponData {
 const KINETIC_BUCKET = 1498876634
 const ENERGY_BUCKET = 2465295065
 const POWER_BUCKET = 953998645
-
-export const useCanonicalWeaponHash = () => {
-    const { weaponsMap } = usePGCRContext()
-
-    return useMemo(() => {
-        const firstHashByAppearance = new Map<string, number>()
-        const canonicalByHash = new Map<number, number>()
-        weaponsMap.forEach((definition, hash) => {
-            const appearance = `${definition.displayProperties.name}|${definition.displayProperties.icon}`
-            const first = firstHashByAppearance.get(appearance)
-            if (first === undefined) {
-                firstHashByAppearance.set(appearance, hash)
-                canonicalByHash.set(hash, hash)
-            } else {
-                canonicalByHash.set(hash, first)
-            }
-        })
-
-        return (hash: number) => canonicalByHash.get(hash) ?? hash
-    }, [weaponsMap])
-}
 
 export const WeaponTable = ({
     kineticWeapons,
@@ -161,7 +141,7 @@ const WeaponRow = ({
     const precisionPct = kills > 0 ? (100 * precisionKills) / kills : 0
     const userNames = Array.from(users)
         .map(id => {
-            const player = data.players.find(p => p.playerInfo.membershipId === id)
+            const player = teamPlayers(data.players).find(p => p.playerInfo.membershipId === id)
             return player ? getBungieDisplayName(player.playerInfo, { excludeCode: true }) : null
         })
         .filter((name): name is string => name != null)
@@ -192,9 +172,7 @@ const WeaponRow = ({
                     </Link>
                     <span className="text-subtle text-xs">
                         {showUsers
-                            ? t(users.size === 1 ? "weapons.playerOne" : "weapons.playerOther", {
-                                  count: users.size
-                              })
+                            ? t("weapons.players", { count: users.size })
                             : t("weapons.precision", { percent: precisionPct.toFixed(0) })}
                     </span>
                 </div>
@@ -211,13 +189,12 @@ const WeaponRow = ({
 
 export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
     const { data, weaponsMap } = usePGCRContext()
-    const canonicalWeaponHash = useCanonicalWeaponHash()
     const { kineticWeapons, energyWeapons, powerWeapons } = useMemo(() => {
         const weaponStats = new Collection<number, WeaponData>()
-        data.players.forEach(player => {
+        teamPlayers(data.players).forEach(player => {
             player.characters.forEach(character => {
                 character.weapons.forEach(weapon => {
-                    const hash = canonicalWeaponHash(weapon.weaponHash)
+                    const hash = weapon.canonicalWeaponHash
                     const prev = weaponStats.get(hash)
                     weaponStats.set(hash, {
                         kills: (prev?.kills ?? 0) + weapon.kills,
@@ -242,7 +219,7 @@ export const AllPgcrWeaponsWrapper = (stats: PlayerStats) => {
             energyWeapons: byBucket(ENERGY_BUCKET),
             powerWeapons: byBucket(POWER_BUCKET)
         }
-    }, [data, weaponsMap, canonicalWeaponHash])
+    }, [data, weaponsMap])
 
     if (!kineticWeapons.size && !energyWeapons.size && !powerWeapons.size) {
         return null

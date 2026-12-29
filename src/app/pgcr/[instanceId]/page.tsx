@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { PageWrapper } from "~/components/PageWrapper"
+import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import PGCR from "~/components/pgcr/pgcr-view"
 import { isValidInstanceId } from "~/lib/destiny/routeParams"
 import { baseMetadata } from "~/lib/metadata"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import {
     assertValidPath,
     getMetaData,
@@ -21,6 +23,14 @@ export default async function Page(props: PGCRPageProps) {
     const activity = await prefetchActivity(params.instanceId)
     return (
         <PageWrapper>
+            <VisitedVisualRecorder
+                visual={{
+                    type: "activity",
+                    completed: activity.completed,
+                    playerCount: activity.playerCount,
+                    dateCompleted: activity.dateCompleted
+                }}
+            />
             <PGCR data={activity} />
         </PageWrapper>
     )
@@ -56,7 +66,7 @@ export async function generateMetadata(props: PGCRPageProps): Promise<Metadata> 
             activity.leaderboardRank ? `#${activity.leaderboardRank}` : null,
             activity.metadata.activityName,
             activity.metadata.versionName,
-            ...activity.players
+            ...teamPlayers(activity.players)
                 .slice(0, 6)
                 .map(p => p.playerInfo.bungieGlobalDisplayName ?? p.playerInfo.displayName),
             "dot",

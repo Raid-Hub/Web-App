@@ -666,6 +666,24 @@ describe("ProfileSettings.update instance loadout", () => {
     })
 })
 
+describe("ProfileDirectory border lookup", () => {
+    const failing = { forPlayer: () => Promise.reject(new Error("RaidHub is down")) }
+
+    test("a failed history read leaves the stored row intact, so caching it cannot hide the border", async () => {
+        await settings.update(owned, "100", { profileBorder: "lowman" })
+        const db = prisma as unknown as PrismaClientWithExtensions
+
+        const stored = await new ProfileDirectory(db, failing).findStored({
+            destinyMembershipId: "100"
+        })
+        const during = await new ProfileDirectory(db, failing).withEarnedBorder(stored!)
+        const after = await new ProfileDirectory(db, borderUnlocks).withEarnedBorder(stored!)
+
+        expect(during.profileBorder).toBeNull()
+        expect(after.profileBorder).toBe("lowman")
+    })
+})
+
 describe("ProfileSettings.update profile border", () => {
     const storedBorder = async (id: string) =>
         (await prisma.profile.findUniqueOrThrow({ where: { destinyMembershipId: id } }))

@@ -1,11 +1,14 @@
 "use client"
 
 import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
+import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
+import { isExcludedTaxiPlayer, teamPlayers } from "~/lib/pgcr/roster"
 import { formatTimeRangeParts } from "~/lib/pgcr/time-range-title"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import header from "~/messages/en/pgcr-header.json"
@@ -36,13 +39,18 @@ const StatusIcon = ({
 )
 
 export const PGCRHeader = () => {
+    const formatLocale = useFormatLocale()
     const { data } = usePGCRContext()
+    const { getVersionString } = useRaidHubManifest()
     const raidNames = useRaidNames()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-header", header)
     const startDate = new Date(data.dateStarted)
     const endDate = new Date(data.dateCompleted)
-    const completedCount = data.players.reduce((acc, player) => +player.completed + acc, 0)
+    const completedCount = teamPlayers(data.players).reduce(
+        (acc, player) => +player.completed + acc,
+        0
+    )
 
     return (
         <CardArt size="tall" scrim="side" className="h-auto min-h-40">
@@ -96,6 +104,13 @@ export const PGCRHeader = () => {
                                     <MapPin className="size-4" />
                                 </StatusIcon>
                             )}
+                            {data.players.some(isExcludedTaxiPlayer) && (
+                                <StatusIcon
+                                    note={t("status.taxi")}
+                                    className="bg-tag-yellow/20 text-tag-yellow">
+                                    <TaxiIcon className="size-4" />
+                                </StatusIcon>
+                            )}
                             {data.isBlacklisted && (
                                 <StatusIcon
                                     note={t("status.blacklisted")}
@@ -111,7 +126,7 @@ export const PGCRHeader = () => {
                                 <Badge variant="grey">
                                     {data.isContest
                                         ? t("badge.contest")
-                                        : data.metadata.versionName}
+                                        : getVersionString(data.versionId)}
                                 </Badge>
                             )}
                             {data.difficultyTier === "adventure" && (
@@ -126,7 +141,7 @@ export const PGCRHeader = () => {
                                     formatTimeRangeParts(startDate, endDate, locale)
                                 )}>
                                 <Clock className="size-4" />
-                                {secondsToHMS(data.duration, false)}
+                                {secondsToHMS(data.duration, false, formatLocale)}
                             </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
                                 <HoverNote

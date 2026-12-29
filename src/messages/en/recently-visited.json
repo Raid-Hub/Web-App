@@ -6,5 +6,8 @@
     "kindClan": "Clan",
     "kindMulti": "Multi-activity report",
     "kindBoard": "Leaderboard",
-    "kindStats": "Stats"
+    "kindStats": "Stats",
+    "activityCleared": "Cleared",
+    "activityAttempt": "Attempt",
+    "players": "{count, plural, one {# player} other {# players}}"
 }

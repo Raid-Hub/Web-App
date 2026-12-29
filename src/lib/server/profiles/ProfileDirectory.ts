@@ -32,6 +32,22 @@ export class ProfileDirectory {
     }
 
     async findUnique(lookup: ProfileLookup) {
+        const stored = await this.findStored(lookup)
+        return stored && this.withEarnedBorder(stored)
+    }
+
+    /** Drops a chosen border the player's clears no longer earn. Kept apart from findStored so a failed history read is never cached with the row. */
+    async withEarnedBorder<T extends { destinyMembershipId: string; profileBorder: string | null }>(
+        stored: T
+    ) {
+        return {
+            ...stored,
+            profileBorder: await this.chosenBorder(stored.destinyMembershipId, stored.profileBorder)
+        }
+    }
+
+    /** The profile as saved, with its border not yet checked against the player's clears. */
+    async findStored(lookup: ProfileLookup) {
         const data = await this.prisma.profile.findUnique({
             where: lookup,
             include: {
@@ -66,7 +82,6 @@ export class ProfileDirectory {
         const preferredEmblemHash = ProfileDirectory.parseEmblemHash(data.preferredEmblemHash)
         const tagInstanceOverrides = RaidTagOverrides.parse(data.tagInstanceOverrides)
         const instanceLoadouts = InstanceLoadouts.parse(storedLoadouts)
-        const profileBorder = await this.chosenBorder(data.destinyMembershipId, data.profileBorder)
 
         if (!row.user)
             return {
@@ -74,7 +89,6 @@ export class ProfileDirectory {
                 preferredEmblemHash,
                 tagInstanceOverrides,
                 instanceLoadouts,
-                profileBorder,
                 connections: null
             }
 
@@ -88,7 +102,6 @@ export class ProfileDirectory {
             preferredEmblemHash,
             tagInstanceOverrides,
             instanceLoadouts,
-            profileBorder,
             user,
             connections
         }

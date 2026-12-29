@@ -1,25 +1,44 @@
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
-import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
+import { MessageFormat } from "~/lib/i18n/messageFormat"
 import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
-import { formatLeaderboardRaceLabel } from "~/lib/pgcr/leaderboard-tag"
+import { getActivityParticipationPercentage, getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
+import { EmblemArt } from "~/lib/pgcr/og/EmblemArt"
+import {
+    PGCR_OG_MAX_ROWS,
+    PGCR_OG_SIZE,
+    PgcrOgCard,
+    type OgStatusKind,
+    type PgcrOgCardProps
+} from "~/lib/pgcr/og/PgcrOgCard"
+import { getKillShare, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
 import { getMetaData, prefetchActivity } from "~/lib/pgcr/server"
+import { PGCR_TAG_MESSAGE_KEYS, getPgcrTags } from "~/lib/pgcr/tags"
 import { type PGCRPageProps } from "~/lib/pgcr/types"
 import { secondsToHMS } from "~/lib/presentation/formatting"
-import { baseUrl } from "~/lib/server/utils"
+import header from "~/messages/en/pgcr-header.json"
+import playerMessages from "~/messages/en/pgcr-players.json"
+import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { prefetchManifest } from "~/services/raidhub/prefetchRaidHubManifest"
+import { type RaidHubInstanceExtended } from "~/services/raidhub/types"
 import logo from "../../../../public/logo.png?inline"
-import interSemiBold from "./Inter-SemiBold.ttf?inline"
-
-const size = {
-    width: 800,
-    height: 450
-}
+import manropeBold from "./Manrope-Bold.ttf?inline"
+import manropeMedium from "./Manrope-Medium.ttf?inline"
 
 // Next 15 no longer caches fetches by default; keep the Next 14 behavior for these image routes.
 export const fetchCache = "default-cache"
+export const revalidate = 86400
 
-// Image generation
+const fontData = (inline: string) => Buffer.from(inline.split(",")[1], "base64")
+
+const statuses = (activity: RaidHubInstanceExtended): OgStatusKind[] => {
+    const kinds: OgStatusKind[] = [activity.completed ? "cleared" : "notCleared"]
+    if (!activity.fresh) kinds.push(activity.fresh === null ? "uncertain" : "checkpoint")
+    if (activity.isBlacklisted) kinds.push("blacklisted")
+    return kinds
+}
+
 export default async function Image(props: PGCRPageProps) {
     const { instanceId } = await props.params
     const [activity, manifest] = await Promise.all([
@@ -30,239 +49,121 @@ export default async function Image(props: PGCRPageProps) {
         notFound()
     }
 
-    const { ogTitle, dateString } = getMetaData(activity)
-    const raceLabel = formatLeaderboardRaceLabel(
-        {
-            isGauntletRace: activity.isGauntletRace,
-            isDayOne: activity.isDayOne,
-            isContest: activity.isContest,
-            isPantheon: activity.isPantheon,
-            versionId: activity.versionId,
-            leaderboardRank: activity.leaderboardRank,
-            versionName: activity.metadata.versionName
-        },
-        versionId => manifest.versionDefinitions[versionId]?.isChallengeMode ?? false
+    const displayName = (player: (typeof activity.players)[number]) =>
+        getBungieDisplayName(player.playerInfo, { excludeCode: true })
+    const emblemArt = new EmblemArt(
+        new ServerBungieClient({ next: { revalidate: 86400 }, timeout: 4000 })
     )
+    const playersOnTeam = teamPlayers(activity.players)
+    const ranked = rankPlayers(playersOnTeam)
+    const teamKills = playersOnTeam.reduce(
+        (total, player) => total + mergeCharacterStats(player).kills,
+        0
+    )
+    const players = await Promise.all(
+        ranked.slice(0, PGCR_OG_MAX_ROWS).map(async ({ player }) => {
+            const { playerInfo, characters } = player
+            const stats = mergeCharacterStats(player)
+            const emblemHash = characters[0]?.emblemHash
+            return {
+                id: playerInfo.membershipId,
+                name: displayName(player),
+                completed: player.completed,
+                classHashes: characters.flatMap(c => (c.classHash ? [c.classHash] : [])),
+                emblem: emblemHash ? await emblemArt.find(emblemHash) : null,
+                fallbackIcon: bungieProfileIconUrl(playerInfo.iconPath),
+                kills: stats.kills.toLocaleString("en-US"),
+                deaths: stats.deaths.toLocaleString("en-US"),
+                assists: stats.assists.toLocaleString("en-US"),
+                killShare: `${getKillShare(stats, teamKills).toFixed(1)}%`,
+                time: secondsToHMS(Math.min(stats.timePlayedSeconds, activity.duration), false),
+                participation: (percent => (percent == null ? null : `${percent}%`))(
+                    getActivityParticipationPercentage(stats.timePlayedSeconds, activity.duration)
+                )
+            }
+        })
+    )
+
+    const selectedFeats = activity.skullHashes.filter(hash =>
+        manifest.feats.some(feat => feat.skullHash === hash)
+    )
+    const tags: PgcrOgCardProps["tags"] = []
+    if (activity.metadata.isRaid) {
+        tags.push({
+            label: activity.isContest ? header["badge.contest"] : activity.metadata.versionName,
+            tone: "grey"
+        })
+    }
+    if (activity.difficultyTier === "adventure") {
+        tags.push({ label: header["badge.adventure"], tone: "orange" })
+    }
+    getPgcrTags(
+        { ...activity, versionName: activity.metadata.versionName },
+        versionId => manifest.versionDefinitions[versionId]?.isChallengeMode ?? false,
+        manifest.feats.length > 0 && selectedFeats.length === manifest.feats.length
+    ).forEach(({ tag, placement }) => {
+        const key = PGCR_TAG_MESSAGE_KEYS[tag as keyof typeof PGCR_TAG_MESSAGE_KEYS]
+        const label = key ? header[key] : tag
+        tags.push({
+            label: placement != null ? `${label} #${placement}` : label,
+            tone: "orange"
+        })
+    })
+    const playerCountTag =
+        activity.playerCount > 3 || !activity.completed
+            ? MessageFormat.format(header["players.badge"], { count: activity.playerCount })
+            : null
+
+    const firstClears = playersOnTeam.filter(p => p.isFirstClear)
+
     const imageVariants = manifest.splashUrls[activity.activityId]
-    const backgroundImageUrl =
-        imageVariants?.find(v => v.size === "medium")?.url ??
-        imageVariants?.find(v => v.size === "small")?.url ??
+    const splashUrl =
         imageVariants?.find(v => v.size === "large")?.url ??
+        imageVariants?.find(v => v.size === "medium")?.url ??
         imageVariants?.[0]?.url ??
         FallbackSplash
 
     return new ImageResponse(
         (
-            // ImageResponse JSX element
-            <div
-                style={{
-                    fontFamily: "Inter, sans-serif",
-                    color: "white",
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center"
-                }}>
-                <div
-                    style={{
-                        backgroundImage: `url(${backgroundImageUrl})`,
-                        backgroundSize: "100% 100%",
-                        filter: "blur(2px) brightness(0.7)",
-                        width: "100%",
-                        height: "100%",
-                        position: "absolute",
-                        top: 0,
-                        left: 0
-                    }}
-                />
-                <h1
-                    style={{
-                        textAlign: "center",
-                        padding: "0 100px",
-                        fontSize: 48,
-                        textShadow: "2px 2px 3px black"
-                    }}>
-                    {ogTitle}
-                </h1>
-                <div
-                    style={{
-                        width: activity.playerCount < 4 ? "60%" : "100%",
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        fontSize: 24,
-                        padding: "10px"
-                    }}>
-                    {activity.players.slice(0, 6).map(({ playerInfo, ...data }, idx) => (
-                        <div
-                            key={playerInfo.membershipId}
-                            style={{
-                                flexBasis:
-                                    activity.playerCount < 4
-                                        ? "100%"
-                                        : activity.playerCount === 5 && idx === 0
-                                          ? "55%"
-                                          : "48%",
-                                display: "flex",
-                                flexDirection: "row",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                backgroundColor: "rgba(0, 0, 0, 0.9)",
-                                borderRadius: 2,
-                                overflow: "hidden",
-                                filter:
-                                    activity.completed && !data.completed
-                                        ? "grayscale(100%) opacity(0.6)"
-                                        : "none",
-                                color: activity.completed && !data.completed ? "gray" : "white"
-                            }}>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    justifyContent: "flex-start",
-                                    gap: 16
-                                }}>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        width: 48,
-                                        height: 48
-                                    }}>
-                                    <img src={bungieIconUrl(playerInfo.iconPath)} alt="" />
-                                </div>
-                                <div>{getBungieDisplayName(playerInfo)}</div>
-                            </div>
-                            {data.completed ? (
-                                <svg
-                                    viewBox="0 0 32 32"
-                                    width={32}
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="green"
-                                    style={{
-                                        marginRight: 8
-                                    }}>
-                                    <polygon points="14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414" />
-                                    <path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z" />
-                                </svg>
-                            ) : (
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width={32}
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="rgb(227, 89, 79)"
-                                    style={{
-                                        marginRight: 8
-                                    }}>
-                                    <path d="M9.172 16.242 12 13.414l2.828 2.828 1.414-1.414L13.414 12l2.828-2.828-1.414-1.414L12 10.586 9.172 7.758 7.758 9.172 10.586 12l-2.828 2.828z" />
-                                    <path d="M12 22c5.514 0 10-4.486 10-10S17.514 2 12 2 2 6.486 2 12s4.486 10 10 10zm0-18c4.411 0 8 3.589 8 8s-3.589 8-8 8-8-3.589-8-8 3.589-8 8-8z" />
-                                </svg>
-                            )}
-                        </div>
-                    ))}
-                </div>
-                <div
-                    style={{
-                        position: "absolute",
-                        top: 16,
-                        left: 16,
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "flex-start",
-                        gap: 12
-                    }}>
-                    <div
-                        style={{
-                            position: "relative",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: 36,
-                            height: 36
-                        }}>
-                        <img src={logo} alt="" />
-                    </div>
-                    <div
-                        style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center",
-                            alignItems: "flex-start"
-                        }}>
-                        <h3
-                            style={{
-                                margin: 0,
-                                fontSize: 20
-                            }}>
-                            RaidHub
-                        </h3>
-                        <div
-                            style={{
-                                fontSize: 10
-                            }}>
-                            {baseUrl}
-                        </div>
-                    </div>
-                </div>
-                <div
-                    style={{
-                        position: "absolute",
-                        top: 16,
-                        right: 16
-                    }}>
-                    {dateString}
-                </div>
-                <div
-                    style={{
-                        position: "absolute",
-                        bottom: 16,
-                        right: 16
-                    }}>
-                    {secondsToHMS(activity.duration, false)}
-                </div>
-                <div
-                    style={{
-                        position: "absolute",
-                        bottom: 16,
-                        left: 16,
-                        display: "flex",
-                        flexDirection: "row",
-                        justifyContent: "center",
-                        alignItems: "center"
-                    }}>
-                    {raceLabel && (
-                        <div
-                            style={{
-                                backgroundColor: "rgb(201, 125, 2)",
-                                color: "white",
-                                padding: 4,
-                                borderRadius: 4
-                            }}>
-                            {raceLabel}
-                        </div>
-                    )}
-                </div>
-            </div>
+            <PgcrOgCard
+                title={getPgcrDisplayTitle(activity.metadata)}
+                date={getMetaData(activity).dateString}
+                duration={secondsToHMS(activity.duration, false)}
+                splashUrl={splashUrl}
+                logoUrl={logo}
+                statuses={statuses(activity)}
+                tags={tags}
+                columns={{
+                    player: playerMessages["table.player"],
+                    kills: playerMessages["table.kills"],
+                    deaths: playerMessages["table.deaths"],
+                    assists: playerMessages["table.assists"],
+                    killShare: playerMessages["table.killShare"],
+                    time: playerMessages["table.time"]
+                }}
+                playerCountTag={playerCountTag}
+                players={players}
+                firstClear={
+                    firstClears.length
+                        ? {
+                              label: playerMessages["badge.firstClear"],
+                              names: firstClears.slice(0, PGCR_OG_MAX_ROWS).map(displayName)
+                          }
+                        : null
+                }
+            />
         ),
         {
-            status: 200,
-            ...size,
+            ...PGCR_OG_SIZE,
+            // ImageResponse otherwise marks the image immutable for a year.
+            headers: { "cache-control": `public, max-age=${revalidate}` },
             fonts: [
-                {
-                    name: "Inter",
-                    data: Buffer.from(interSemiBold.split(",")[1], "base64"),
-                    style: "normal",
-                    weight: 400
-                }
+                { name: "Manrope", data: fontData(manropeMedium), style: "normal", weight: 500 },
+                { name: "Manrope", data: fontData(manropeBold), style: "normal", weight: 700 }
             ]
         }
     )
 }
+
+export const size = PGCR_OG_SIZE
+export const contentType = "image/png"

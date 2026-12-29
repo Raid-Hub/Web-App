@@ -158,7 +158,7 @@ export function PlayerBox({
                         className="text-hyperlink">
                         {player.playerInfo.membershipId}
                     </Link>{" "}
-                    {t("playerClears", { count: player.clears.toLocaleString() })}
+                    {t("playerClears", { count: player.clears })}
                 </p>
             </div>
 
@@ -246,7 +246,7 @@ function PlayerBlacklistedInstances({
 }
 
 function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
-    const { t } = useTranslations("admin-reporting", adminReporting)
+    const { t, language } = useTranslations("admin-reporting", adminReporting)
     return (
         <div>
             <h4 className="mb-2 text-sm font-medium">{t("otherRecentFlags")}</h4>
@@ -282,7 +282,7 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                                         </Link>
                                     </TableCell>
                                     <TableCell className="text-sm">
-                                        {compactTimeSince(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt), language)}
                                     </TableCell>
                                     <TableCell className="text-sm">
                                         <span

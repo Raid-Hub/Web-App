@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { getBungieDisplayName } from "~/lib/destiny"
+import { teamPlayers } from "~/lib/pgcr/roster"
 import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { trpc } from "~/lib/trpc"
 import loadoutText from "~/messages/en/pgcr-loadout.json"
@@ -32,7 +33,9 @@ export const LoadoutModal = ({ open, onOpenChange, ownedMembershipIds }: Loadout
     const { data } = usePGCRContext()
 
     const players: OwnedPlayer[] = ownedMembershipIds.flatMap(membershipId => {
-        const player = data.players.find(p => p.playerInfo.membershipId === membershipId)
+        const player = teamPlayers(data.players).find(
+            p => p.playerInfo.membershipId === membershipId
+        )
         return player ? [{ membershipId, name: getBungieDisplayName(player.playerInfo) }] : []
     })
 

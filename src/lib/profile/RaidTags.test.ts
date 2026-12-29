@@ -202,3 +202,31 @@ describe("RaidTags.isIllegal", () => {
         }
     })
 })
+
+describe("RaidTags.isBest", () => {
+    const MASTER = 4
+    const diamond = (activityId: number, overrides: object) => {
+        const clear = InstanceFactory.forPlayer({ activityId, fresh: true, ...overrides })
+        return RaidTags.isBest(clear, rules.weight(clear))
+    }
+
+    test("a Salvation's Edge flawless master needs three or fewer players for the diamond", () => {
+        const flawlessMaster = { versionId: MASTER, flawless: true }
+
+        expect(diamond(14, { ...flawlessMaster, playerCount: 6 })).toBe(false)
+        expect(diamond(14, { ...flawlessMaster, playerCount: 3 })).toBe(true)
+        expect(diamond(14, { ...flawlessMaster, playerCount: 2 })).toBe(true)
+    })
+
+    test("a Salvation's Edge duo master checkpoint keeps the diamond", () => {
+        expect(
+            diamond(14, { versionId: MASTER, playerCount: 2, fresh: false, flawless: false })
+        ).toBe(true)
+    })
+
+    test("only a solo flawless on master earns the Root of Nightmares diamond", () => {
+        expect(diamond(12, { playerCount: 1, flawless: true })).toBe(false)
+        expect(diamond(12, { versionId: MASTER, playerCount: 2, flawless: true })).toBe(false)
+        expect(diamond(12, { versionId: MASTER, playerCount: 1, flawless: true })).toBe(true)
+    })
+})

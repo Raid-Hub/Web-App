@@ -7,14 +7,21 @@ const OWNER = "1"
 const classNames: Record<number, string> = { 10: "Titan", 20: "Hunter", 30: "Warlock" }
 const search = new TagClearSearch(OWNER, hash => (hash === null ? "Unknown" : classNames[hash]))
 
-const player = (membershipId: string, name: string, code: string, classHash: number) => ({
+const player = (
+    membershipId: string,
+    name: string,
+    code: string,
+    classHash: number,
+    isExcludedTaxi = false
+) => ({
     playerInfo: {
         membershipId,
         displayName: name,
         bungieGlobalDisplayName: name,
         bungieGlobalDisplayNameCode: code
     },
-    characters: [{ characterId: `c${membershipId}`, classHash }]
+    characters: [{ characterId: `c${membershipId}`, classHash }],
+    isExcludedTaxi
 })
 
 const team = (...players: ReturnType<typeof player>[]) =>
@@ -91,5 +98,14 @@ describe("TagClearSearch.search", () => {
 
     test("the search hint is absent when no team has loaded, so the generic wording is used", () => {
         expect(search.example(undefined)).toBeNull()
+    })
+
+    test("an excluded taxi name does not find the clear, so a drop-in is not treated as a teammate", () => {
+        const withTaxi = new Map([
+            ["a", team(player(OWNER, "Newo", "9010", 10), player("9", "Cab", "0001", 20, true))]
+        ])
+
+        expect(search.search([a], withTaxi, "cab").visible).toEqual([])
+        expect(search.example(withTaxi.get("a"))).toBeNull()
     })
 })
