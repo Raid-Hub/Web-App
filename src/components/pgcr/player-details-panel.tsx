@@ -372,99 +372,99 @@ const PlayerDetailsPanel = ({ player, onClose }: PlayerDetailsPanelProps) => {
                     />
                 )}
                 <div className="from-card via-card/95 to-card/80 absolute inset-0 bg-gradient-to-r" />
-                <div className="relative z-10 p-4">
-                    <Button variant="ghost" size="sm" className="-ml-2" onClick={onClose}>
+                <div className="relative z-10 flex items-start gap-3 p-4 pt-14">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="absolute top-2 left-4"
+                        onClick={onClose}>
                         <ChevronLeft className="size-4" />
                         {t("backToActivity")}
                     </Button>
-                    <div className="mt-3 flex items-start gap-3">
-                        <Avatar className="size-10">
-                            <AvatarImage
-                                src={bungieIconUrl(emblemDefinition?.displayProperties.icon)}
-                                alt={displayName}
-                            />
-                            <AvatarFallback className="bg-raise text-xs">
-                                {displayName.charAt(0)}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                                <h2 className="truncate text-lg font-semibold">
-                                    {displayName}
-                                    {bungieNumbers && (
-                                        <span className="text-muted-foreground text-sm font-normal">
-                                            {` #${bungieNumbers}`}
-                                        </span>
-                                    )}
-                                </h2>
-                                {get("player") && (
-                                    <PlayerLoadoutLink
-                                        membershipId={player.playerInfo.membershipId}
-                                        instanceId={data.instanceId}
-                                    />
-                                )}
-                            </div>
-                            <Button variant="outline" size="sm" className="mt-2 h-7" asChild>
-                                <Link href={`/profile/${player.playerInfo.membershipId}`}>
-                                    <LinkIcon className="size-3.5" />
-                                    {t("viewProfile")}
-                                </Link>
-                            </Button>
-                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                {mvp === player.playerInfo.membershipId && (
-                                    <PlayerBadge variant="mvp" />
-                                )}
-                                {player.sherpas > 0 && (
-                                    <PlayerBadge
-                                        variant="sherpa"
-                                        titleOverride={t("sherpaCount", { count: player.sherpas })}
-                                    />
-                                )}
-                                {player.isFirstClear && <PlayerBadge variant="firstClear" />}
-                                {data.completed && !player.completed && (
-                                    <PlayerBadge variant="dnf" />
-                                )}
-                                {player.characters.length === 1 && (
-                                    <span className="text-subtle text-xs">
-                                        {getCharacterIcon(player.characters[0].classHash)[1]}
+                    <Avatar className="size-10">
+                        <AvatarImage
+                            src={bungieIconUrl(emblemDefinition?.displayProperties.icon)}
+                            alt={displayName}
+                        />
+                        <AvatarFallback className="bg-raise text-xs">
+                            {displayName.charAt(0)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                            <h2 className="truncate text-lg font-semibold">
+                                {displayName}
+                                {bungieNumbers && (
+                                    <span className="text-muted-foreground text-sm font-normal">
+                                        {` #${bungieNumbers}`}
                                     </span>
                                 )}
-                            </div>
+                            </h2>
+                            {get("player") && (
+                                <PlayerLoadoutLink
+                                    membershipId={player.playerInfo.membershipId}
+                                    instanceId={data.instanceId}
+                                />
+                            )}
                         </div>
-                        <div className="flex shrink-0 items-center gap-0.5">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title={t("previousTitle")}
-                                aria-label={t("previous")}
-                                className="size-7"
-                                disabled={!previousPlayerId}
-                                onClick={() => previousPlayerId && selectPlayer(previousPlayerId)}>
-                                <ChevronLeft className="size-5" />
-                            </Button>
-                            <span className="text-subtle text-xs tabular-nums">
-                                {t("position", { index: playerIndex + 1, total: playerIds.length })}
-                            </span>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title={t("nextTitle")}
-                                aria-label={t("next")}
-                                className="size-7"
-                                disabled={!nextPlayerId}
-                                onClick={() => nextPlayerId && selectPlayer(nextPlayerId)}>
-                                <ChevronRight className="size-5" />
-                            </Button>
+                        <Button variant="outline" size="sm" className="mt-2 h-7" asChild>
+                            <Link href={`/profile/${player.playerInfo.membershipId}`}>
+                                <LinkIcon className="size-3.5" />
+                                {t("viewProfile")}
+                            </Link>
+                        </Button>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            {mvp === player.playerInfo.membershipId && (
+                                <PlayerBadge variant="mvp" />
+                            )}
+                            {player.sherpas > 0 && (
+                                <PlayerBadge
+                                    variant="sherpa"
+                                    titleOverride={t("sherpaCount", { count: player.sherpas })}
+                                />
+                            )}
+                            {player.isFirstClear && <PlayerBadge variant="firstClear" />}
+                            {data.completed && !player.completed && <PlayerBadge variant="dnf" />}
+                            {player.characters.length === 1 && (
+                                <span className="text-subtle text-xs">
+                                    {getCharacterIcon(player.characters[0].classHash)[1]}
+                                </span>
+                            )}
                         </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
                         <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={tCommon("close")}
-                            className="size-7 shrink-0"
-                            onClick={onClose}>
-                            <X className="size-5" />
+                            title={t("previousTitle")}
+                            aria-label={t("previous")}
+                            className="size-7"
+                            disabled={!previousPlayerId}
+                            onClick={() => previousPlayerId && selectPlayer(previousPlayerId)}>
+                            <ChevronLeft className="size-5" />
+                        </Button>
+                        <span className="text-subtle text-xs tabular-nums">
+                            {t("position", { index: playerIndex + 1, total: playerIds.length })}
+                        </span>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            title={t("nextTitle")}
+                            aria-label={t("next")}
+                            className="size-7"
+                            disabled={!nextPlayerId}
+                            onClick={() => nextPlayerId && selectPlayer(nextPlayerId)}>
+                            <ChevronRight className="size-5" />
                         </Button>
                     </div>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={tCommon("close")}
+                        className="size-7 shrink-0"
+                        onClick={onClose}>
+                        <X className="size-5" />
+                    </Button>
                 </div>
             </div>
 
