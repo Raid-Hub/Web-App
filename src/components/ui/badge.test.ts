@@ -21,7 +21,7 @@ class Rgb {
 }
 
 const token = (name: string) => {
-    const match = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6});`))
+    const match = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6});`).exec(css)
     if (!match) throw new Error(`token --${name} is not a 6-digit hex in global.css`)
     return new Rgb(match[1])
 }

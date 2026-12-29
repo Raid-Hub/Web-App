@@ -1,8 +1,8 @@
 "use client"
 
 import { History } from "lucide-react"
-import Link from "next/link"
 import { useEffect, useState } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince } from "~/lib/presentation/dates"

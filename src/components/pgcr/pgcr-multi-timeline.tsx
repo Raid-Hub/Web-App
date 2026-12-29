@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useMemo } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"

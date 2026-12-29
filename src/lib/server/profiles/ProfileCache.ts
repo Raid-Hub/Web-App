@@ -12,9 +12,9 @@ export class ProfileCache {
     }
 
     static invalidate(profile: { destinyMembershipId: string; vanity: string | null }) {
-        revalidateTag(ProfileCache.idTag(profile.destinyMembershipId))
+        revalidateTag(ProfileCache.idTag(profile.destinyMembershipId), { expire: 0 })
         if (profile.vanity) {
-            revalidateTag(ProfileCache.vanityTag(profile.vanity))
+            revalidateTag(ProfileCache.vanityTag(profile.vanity), { expire: 0 })
         }
     }
 

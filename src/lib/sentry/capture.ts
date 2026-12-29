@@ -12,7 +12,7 @@ function normalizeContext(
     }
 
     if ("tags" in context || "extra" in context) {
-        return context as SentryCaptureContext
+        return context
     }
 
     return { extra: context }

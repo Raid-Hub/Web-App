@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { type ReactNode } from "react"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { formattedTimeSince, toTimeOfDayString, toTimestampString } from "~/lib/presentation/dates"

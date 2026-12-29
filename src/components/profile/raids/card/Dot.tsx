@@ -1,4 +1,3 @@
-import Link from "next/link"
 import {
     memo,
     useCallback,
@@ -8,6 +7,7 @@ import {
     type MouseEvent,
     type SetStateAction
 } from "react"
+import Link from "~/components/Link"
 import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"

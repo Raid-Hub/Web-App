@@ -1,8 +1,8 @@
 "use client"
 
 import { ChevronRight } from "lucide-react"
-import Link from "next/link"
 import { useMemo, useState } from "react"
+import Link from "~/components/Link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import type { SiteLanguage } from "~/lib/i18n/siteLanguages"

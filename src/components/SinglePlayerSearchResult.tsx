@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { bungieProfileIconUrl } from "~/lib/destiny"
 import { getBungieDisplayName } from "~/lib/destiny/getBungieDisplayName"

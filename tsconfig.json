@@ -9,15 +9,20 @@
         "noEmit": true,
         "esModuleInterop": true,
         "module": "esnext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "resolveJsonModule": true,
-        "jsx": "preserve",
+        "jsx": "react-jsx",
         "incremental": true,
         "isolatedModules": true,
         "sourceMap": true,
         "baseUrl": "src/",
         "paths": {
-            "@prisma/adapter-libsql/web": ["../node_modules/@prisma/adapter-libsql/dist/index-web.d.ts"],
+            "@prisma/adapter-libsql/web": [
+                "../node_modules/@prisma/adapter-libsql/dist/index-web.d.ts"
+            ],
+            "bungie-net-core/models/Destiny/Responses/DestinyProfileResponse": [
+                "../node_modules/bungie-net-core/models/Destiny/Responses/DestinyProfileResponse.d.ts"
+            ],
             "~/server/*": ["./app/(server)/*"],
             "~/app/*": ["./app/*"],
             "~/shad/*": ["./components/ui/*"],
@@ -37,7 +42,13 @@
             }
         ]
     },
-    "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "next.config.js"],
+    "include": [
+        "**/*.ts",
+        "**/*.tsx",
+        ".next/types/**/*.ts",
+        ".next/dev/types/**/*.ts",
+        "next.config.js"
+    ],
     "exclude": ["node_modules", "open-next.config.ts"],
     "ts-node": {
         "compilerOptions": {
