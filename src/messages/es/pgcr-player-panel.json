@@ -18,6 +18,7 @@
     "stat.killShareTooltip": "(Bajas + asistencias) / bajas del equipo",
     "stat.precisionKills": "{count} de prec.",
     "viewProfile": "Ver perfil",
+    "backToActivity": "Volver a la actividad",
     "sherpaCount": "Sherpa x{count}",
     "previous": "Jugador anterior",
     "previousTitle": "Jugador anterior (←)",
