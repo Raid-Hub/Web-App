@@ -1,28 +1,35 @@
 "use client"
 
-import { type BungieMembershipType } from "bungie-net-core/models"
-import Link from "~/components/Link"
+import { type BungieMembershipType, type GroupV2 } from "bungie-net-core/models"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import clans from "~/messages/en/clans.json"
 import { useClansForMember } from "~/services/bungie/hooks"
 import { Button } from "~/shad/button"
 
-export const YourClanLink = () => {
+export const YourClanButton = (props: { onPick: (clan: GroupV2) => void }) => {
     const { data: session } = useSession()
     const profile = session?.user.profiles.find(
         p => p.destinyMembershipId === session.primaryDestinyMembershipId
     )
 
     return profile ? (
-        <MemberClanLink
+        <MemberClanButton
             membershipId={profile.destinyMembershipId}
             membershipType={profile.destinyMembershipType}
+            onPick={props.onPick}
         />
     ) : null
 }
 
-const MemberClanLink = (member: { membershipId: string; membershipType: BungieMembershipType }) => {
+const MemberClanButton = ({
+    onPick,
+    ...member
+}: {
+    membershipId: string
+    membershipType: BungieMembershipType
+    onPick: (clan: GroupV2) => void
+}) => {
     const { t } = useTranslations("clans", clans)
     const { data: clan } = useClansForMember(member, {
         staleTime: 10 * 60000,
@@ -30,8 +37,8 @@ const MemberClanLink = (member: { membershipId: string; membershipType: BungieMe
     })
 
     return clan ? (
-        <Button variant="outline" asChild>
-            <Link href={`/clan/${clan.groupId}`}>{t("search.yourClan")}</Link>
+        <Button variant="outline" onClick={() => onPick(clan)}>
+            {t("search.yourClan")}
         </Button>
     ) : null
 }

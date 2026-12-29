@@ -14,6 +14,8 @@
     "search.players": "Jugadores",
     "search.noClan": "{name} no está en ningún clan.",
     "search.yourClan": "Tu clan",
+    "search.notRanked": "{name} no está en esta clasificación.",
+    "search.openClan": "Abrir la página del clan",
     "column.clan": "Clan",
     "column.weightedContestScore": "Puntaje ponderado de Primero del Mundo",
     "column.totalContestScore": "Puntaje total de Primero del Mundo",
