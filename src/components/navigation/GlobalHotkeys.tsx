@@ -23,7 +23,7 @@ export function GlobalHotkeys() {
             if (isProfilePath(pathname)) {
                 const params = new URLSearchParams(window.location.search)
                 params.set("tab", tab)
-                router.push(`${pathname}?${params.toString()}`)
+                window.history.pushState(null, "", `${pathname}?${params.toString()}`)
                 return
             }
 
