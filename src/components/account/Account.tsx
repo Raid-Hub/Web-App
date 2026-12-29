@@ -46,7 +46,7 @@ const Account = ({ session, providers }: AccountProps) => {
     })
     const { mutate: deleteUserMutation } = trpc.user.delete.useMutation({
         onSuccess() {
-            window.location.href = "/"
+            void signOut({ callbackUrl: "/" })
         },
         onError(error) {
             console.error(error)
