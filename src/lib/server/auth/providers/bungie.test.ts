@@ -9,7 +9,7 @@ const origin = "https://raidhub.io"
 class SignInFlow {
     private readonly config: AuthConfig
 
-    constructor(redirectProxyUrl?: string) {
+    constructor(redirectProxyUrl?: string, fetchFn?: typeof fetch) {
         this.config = {
             basePath: "/api/auth",
             secret: "test-secret",
@@ -17,7 +17,10 @@ class SignInFlow {
             redirectProxyUrl,
             logger: { error: () => undefined },
             providers: [
-                BungieProvider({ apiKey: "key", clientId: "43917", clientSecret: "secret" })
+                BungieProvider(
+                    { apiKey: "key", clientId: "43917", clientSecret: "secret" },
+                    fetchFn
+                )
             ]
         }
     }
@@ -51,6 +54,16 @@ class SignInFlow {
         return new URL(res.headers.get("location")!).searchParams.get("error")
     }
 
+    async codeCallback(state: string, cookie: string) {
+        const query = new URLSearchParams({ code: "abc", state })
+        await Auth(
+            new Request(`${origin}/api/auth/callback/bungie?${query.toString()}`, {
+                headers: { cookie }
+            }),
+            this.config
+        )
+    }
+
     private static cookies(res: Response) {
         return res.headers
             .getSetCookie()
@@ -80,5 +93,22 @@ describe("Bungie sign-in state", () => {
         const flow = new SignInFlow()
         const { cookie } = await flow.start()
         expect(await flow.deniedCallback("forged", cookie)).not.toBe("OAuthCallbackError")
+    })
+})
+
+describe("Bungie token request", () => {
+    // Bungie answers invalid_request when it names a redirect address other than the registered one
+    test("names no redirect_uri, so the registered one can point at the auth service", async () => {
+        const bodies: string[] = []
+        const flow = new SignInFlow(undefined, (async (_: unknown, init?: RequestInit) => {
+            bodies.push(String(init?.body))
+            return Response.json({ error: "invalid_grant" }, { status: 400 })
+        }) as typeof fetch)
+        const { state, cookie } = await flow.start()
+
+        await flow.codeCallback(state, cookie)
+
+        expect(new URLSearchParams(bodies[0]).get("code")).toBe("abc")
+        expect(new URLSearchParams(bodies[0]).has("redirect_uri")).toBe(false)
     })
 })
