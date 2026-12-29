@@ -13,6 +13,7 @@ import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { AppearanceSettings } from "~/lib/storage/appearanceSettings"
+import { DotActivityState } from "~/lib/storage/dotActivityState"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { RADIUS, SKULL_FACTOR, SPACING, STAR_OFFSETS } from "./DotGraph"
 import { type DotTooltipProps } from "./DotTooltip"
@@ -22,10 +23,20 @@ type DotProps = {
     centerX: number
     centerY: number
     isTargeted: boolean
+    isViewed: boolean
+    navigationIds: readonly string[]
     setTooltip: Dispatch<SetStateAction<DotTooltipProps | null>>
 }
 
-const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setTooltip }: DotProps) {
+const Dot = memo(function Dot({
+    centerX,
+    activity,
+    centerY,
+    isTargeted,
+    isViewed,
+    navigationIds,
+    setTooltip
+}: DotProps) {
     const { raidId } = useRaidCardContext()
     const { getActivityDefinition } = useRaidHubManifest()
     const isRaid = !!getActivityDefinition(raidId)?.isRaid
@@ -81,6 +92,7 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
             href={`/pgcr/${activity.instanceId}`}
             rel="nofollow"
             ref={ref}
+            onClick={() => DotActivityState.startNavigation(navigationIds)}
             onMouseEnter={handleHover}
             onMouseLeave={handleMouseLeave}
             className="cursor-pointer [&:hover_circle]:[r:8] [&>circle]:pointer-events-none [&>polygon]:pointer-events-none [&>svg]:pointer-events-none">
@@ -98,11 +110,12 @@ const Dot = memo(function Dot({ centerX, activity, centerY, isTargeted, setToolt
                               : "fail"
                     )
                 }}
-                fillOpacity={0.978}
+                fillOpacity={isViewed ? 0.45 : 0.978}
                 r={RADIUS}
                 cx={centerX}
                 cy={centerY}
             />
+            {isViewed && <circle fill="white" r={RADIUS * 0.3} cx={centerX + 4} cy={centerY - 4} />}
 
             {activity.completed && activity.playerCount <= 3 ? (
                 <Star x={centerX} y={centerY} spinning={activity.playerCount === 1} />

@@ -29,6 +29,7 @@ import {
 import { Button } from "~/shad/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shad/tabs"
 import { ActivityHistoryLayout } from "./ActivityHistoryLayout"
+import { DotActivityFilterControls } from "./DotActivityFilterControls"
 import { FilterContextProvider } from "./FilterContext"
 import { FilterSelect } from "./FilterSelect"
 import { PantheonLayout } from "./PantheonLayout"
@@ -365,7 +366,10 @@ export const RaidsWrapper = () => {
                         {(tab === "classic" || tab === "pantheon") && (
                             <>
                                 <ToolbarItem label={t("toolbar.filter")}>
-                                    <FilterSelect />
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <FilterSelect />
+                                        <DotActivityFilterControls />
+                                    </div>
                                 </ToolbarItem>
                             </>
                         )}

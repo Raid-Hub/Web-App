@@ -30,6 +30,7 @@ export default async function Page(props: PGCRPageProps) {
                     playerCount: activity.playerCount,
                     dateCompleted: activity.dateCompleted
                 }}
+                activityInstanceId={activity.instanceId}
             />
             <PGCR data={activity} />
         </PageWrapper>

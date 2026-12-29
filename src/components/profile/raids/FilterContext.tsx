@@ -5,8 +5,14 @@ import {
     useReducer,
     useState,
     type Dispatch,
-    type ReactNode
+    type ReactNode,
+    type SetStateAction
 } from "react"
+import {
+    DEFAULT_DOT_ACTIVITY_FILTERS,
+    parseDotActivityFilters,
+    type DotActivityFilters
+} from "~/lib/profile/DotActivityFilter"
 import {
     FilterPresets,
     decodeFilters,
@@ -18,6 +24,8 @@ const FilterContext = createContext<
     | {
           filter: FilterData | null
           setFilter: Dispatch<FilterData | null>
+          dotFilters: DotActivityFilters
+          setDotFilters: Dispatch<SetStateAction<DotActivityFilters>>
           isMounted: boolean
       }
     | undefined
@@ -75,9 +83,13 @@ export const FilterContextProvider = ({ children }: { children: ReactNode }) => 
         displayName: FilterPresets.Default.displayName,
         filter: FilterPresets.Default.getFilter()
     }))
+    const [dotFilters, setDotFilters] = useState(DEFAULT_DOT_ACTIVITY_FILTERS)
+    const [areDotFiltersHydrated, setAreDotFiltersHydrated] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
 
     useEffect(() => {
+        setDotFilters(parseDotActivityFilters(safeGetItem(KEY_DOT_ACTIVITY_FILTER)))
+        setAreDotFiltersHydrated(true)
         const allFilters = safeGetItem(KEY_ACTIVITY_FILTER)
         if (allFilters !== null) {
             try {
@@ -99,10 +111,18 @@ export const FilterContextProvider = ({ children }: { children: ReactNode }) => 
         setIsMounted(true)
     }, [])
 
+    useEffect(() => {
+        if (areDotFiltersHydrated) {
+            safeSetItem(KEY_DOT_ACTIVITY_FILTER, JSON.stringify(dotFilters))
+        }
+    }, [areDotFiltersHydrated, dotFilters])
+
     return (
         <FilterContext.Provider
             value={{
                 setFilter: setFilterData,
+                dotFilters,
+                setDotFilters,
                 filter: data,
                 isMounted
             }}>
@@ -112,3 +132,4 @@ export const FilterContextProvider = ({ children }: { children: ReactNode }) => 
 }
 
 const KEY_ACTIVITY_FILTER = "profile_activity_filter_v2"
+const KEY_DOT_ACTIVITY_FILTER = "profile_dot_activity_filter_v1"

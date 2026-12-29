@@ -1,7 +1,10 @@
 import { type Collection } from "@discordjs/collection"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFilterContext } from "~/components/profile/raids/FilterContext"
+import { useTagCandidateTeams } from "~/hooks/profile/useTagCandidateTeam"
 import { median } from "~/lib/math"
+import { matchesDotActivity, type DotActivityFilters } from "~/lib/profile/DotActivityFilter"
+import { DotActivityState, VIEWED_ACTIVITIES_CHANGED_EVENT } from "~/lib/storage/dotActivityState"
 import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import Dot from "./Dot"
 import DotTooltip, { type DotTooltipProps } from "./DotTooltip"
@@ -51,15 +54,41 @@ export default memo(function DotGraphWrapper({
     targetDot,
     unfiltered = false
 }: DotGraphWrapperProps) {
-    const { filter } = useFilterContext()
+    const { filter, dotFilters } = useFilterContext()
     const filterPredicate = useMemo(
         () =>
             (unfiltered ? undefined : filter?.filter.predicate.bind(filter.filter)) ?? (() => true),
         [filter, unfiltered]
     )
+    const [viewed, setViewed] = useState<ReadonlySet<string>>(() => new Set())
+
+    useEffect(() => {
+        const syncViewed = () => setViewed(DotActivityState.readViewed())
+        syncViewed()
+        window.addEventListener(VIEWED_ACTIVITIES_CHANGED_EVENT, syncViewed)
+        return () => window.removeEventListener(VIEWED_ACTIVITIES_CHANGED_EVENT, syncViewed)
+    }, [])
+
+    const lightweightFilters = useMemo<DotActivityFilters>(
+        () => ({ ...dotFilters, player: "", characterClass: "all" }),
+        [dotFilters]
+    )
+    const candidates = useMemo(
+        () =>
+            unfilteredActivities.filter(
+                activity =>
+                    filterPredicate(activity) &&
+                    matchesDotActivity(activity, new Map(), lightweightFilters, viewed)
+            ),
+        [filterPredicate, lightweightFilters, unfilteredActivities, viewed]
+    )
+    const needsTeamDetails = !!dotFilters.player.trim() || dotFilters.characterClass !== "all"
+    const candidateIds = useMemo(() => Array.from(candidates.keys()), [candidates])
+    const teams = useTagCandidateTeams(candidateIds, needsTeamDetails)
     const activities = useMemo(
-        () => unfilteredActivities.filter(filterPredicate),
-        [filterPredicate, unfilteredActivities]
+        () =>
+            candidates.filter(activity => matchesDotActivity(activity, teams, dotFilters, viewed)),
+        [candidates, dotFilters, teams, viewed]
     )
     const getHeight = useMemo(() => {
         let { min, max } = activities.reduce(
@@ -86,16 +115,19 @@ export default memo(function DotGraphWrapper({
         return findCurve([min, MIN_Y], [avg, LINE_Y], [max, MAX_Y])
     }, [activities])
 
-    return <DotGraph getHeight={getHeight} dots={activities} targetDot={targetDot} />
+    return (
+        <DotGraph getHeight={getHeight} dots={activities} targetDot={targetDot} viewed={viewed} />
+    )
 })
 
 type DotGraphProps = {
     getHeight: (duration: number) => number
     dots: Collection<string, RaidHubInstanceForPlayer>
     targetDot: string | null
+    viewed: ReadonlySet<string>
 }
 
-const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraphProps) {
+const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot, viewed }: DotGraphProps) {
     const [dotTooltipData, setDotTooltipData] = useState<DotTooltipProps | null>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const svgRef = useRef<SVGSVGElement>(null)
@@ -142,6 +174,7 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
     const targetted = targetDot ? dots.get(targetDot) : null
 
     const dotArr = useMemo(() => Array.from(dots.values()), [dots])
+    const navigationIds = useMemo(() => dotArr.map(activity => activity.instanceId), [dotArr])
 
     return (
         <div ref={containerRef} className={DOTS_CONTAINER_CLASS} style={{ height: FULL_HEIGHT }}>
@@ -169,6 +202,8 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         centerY={getHeight(a.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={a.instanceId === targetDot}
+                        isViewed={viewed.has(a.instanceId)}
+                        navigationIds={navigationIds}
                     />
                 ))}
                 {/* Ensure the target dot is rendered */}
@@ -183,6 +218,8 @@ const DotGraph = memo(function DotGraph({ dots, getHeight, targetDot }: DotGraph
                         centerY={getHeight(targetted.duration)}
                         setTooltip={setDotTooltipData}
                         isTargeted={true}
+                        isViewed={viewed.has(targetted.instanceId)}
+                        navigationIds={navigationIds}
                     />
                 )}
             </svg>

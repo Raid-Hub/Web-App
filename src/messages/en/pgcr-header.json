@@ -18,5 +18,7 @@
     "tag.challenge": "Challenge",
     "tag.dayOne": "Day One",
     "tag.gauntletRace": "Gauntlet Race",
-    "tag.contest": "Contest"
+    "tag.contest": "Contest",
+    "dotNavigation.previous": "Previous activity",
+    "dotNavigation.next": "Next activity"
 }
