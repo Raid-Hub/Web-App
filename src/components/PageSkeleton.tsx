@@ -5,7 +5,7 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import common from "~/messages/en/common.json"
 import { Skeleton } from "~/shad/skeleton"
 
-export default function LoadingSuspense() {
+export function PageSkeleton() {
     const { t } = useTranslations("common", common)
     return (
         <PageWrapper>
