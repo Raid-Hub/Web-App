@@ -1,9 +1,9 @@
 "use client"
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { shouldIgnoreKeyboardShortcut } from "~/lib/navigation/shortcuts"
@@ -86,7 +86,7 @@ const NeighborButton = ({
 }) =>
     instanceId ? (
         <Button variant="outline" size="icon" className="bg-background hover:bg-raise" asChild>
-            <Link href={`/pgcr/${instanceId}`} prefetch={false} aria-label={label} title={label}>
+            <Link href={`/pgcr/${instanceId}`} aria-label={label} title={label}>
                 {children}
             </Link>
         </Button>
