@@ -11,9 +11,11 @@ import { createVanity, removeVanity } from "./procedures/admin/vanity"
 import { createMultiPGCR, getMultiPGCR, updateMultiPGCR } from "./procedures/multi/user"
 import { getProfile } from "./procedures/profile/getProfile"
 import { reportPGCR } from "./procedures/reporting/report-pgcr"
+import { getDestinyPlayers } from "./procedures/speedrun/getDestinyPlayers"
 import { createPresignedProfilePicURL } from "./procedures/user/account/createPresignedProfilePicURL"
 import { removeProvider } from "./procedures/user/account/removeProvider"
 import { addByAPIKey } from "./procedures/user/account/speedrun-com/addByAPIKey"
+import { updateLeaderboardConfirmation } from "./procedures/user/account/speedrun/updateLeaderboardConfirmation"
 import { createApiKey, listApiKeys, revokeApiKey } from "./procedures/user/apiKeys"
 import { deleteUser } from "./procedures/user/delete"
 import { getConnections } from "./procedures/user/getConnections"
@@ -27,6 +29,7 @@ export const appRouter = createTRPCRouter({
     // protected router for a user logged in with a session
     user: createTRPCRouter({
         createSpeedrunComAccount: addByAPIKey,
+        updateSpeedrunLeaderboardConfirmation: updateLeaderboardConfirmation,
 
         getConnections: getConnections,
         getPrimaryProfile: getPrimaryAuthenticatedProfile,
@@ -49,6 +52,9 @@ export const appRouter = createTRPCRouter({
     // public router for finding and loading profiles
     profile: createTRPCRouter({
         getUnique: getProfile
+    }),
+    speedrun: createTRPCRouter({
+        getDestinyPlayers
     }),
     // admin router for managing profiles and users
     admin: createTRPCRouter({

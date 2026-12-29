@@ -29,6 +29,8 @@
     "iconTooLarge": "File too large. Max: 256kb",
     "speedrunTitle": "Connect with Speedrun.com",
     "speedrunIntro": "In order to authenticate with speedrun.com, you must paste your secret API key into the text box below. You can access this key at {link}",
+    "showSpeedrunLeaderboardIdentity": "Show my primary Destiny 2 profile on Speedrun.com leaderboards",
+    "hideSpeedrunLeaderboardIdentity": "Hide my Destiny 2 profile on Speedrun.com leaderboards",
     "speedrunNoCredentials": "We will not ask for your username or password, though you might be prompted to log in or create an account on speedrun.com if you are not logged in already.",
     "speedrunFullSteps": "Full steps:",
     "speedrunStepLogin": "Login to {link}",

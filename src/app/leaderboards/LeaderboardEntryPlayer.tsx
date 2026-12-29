@@ -11,7 +11,11 @@ import leaderboards from "~/messages/en/leaderboards.json"
 
 export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) => {
     const { t } = useTranslations("leaderboards", leaderboards)
-    const [icon, setIcon] = useState<string>(player.iconUrl ?? bungieProfileIconUrl(null))
+    const [brokenIcon, setBrokenIcon] = useState<string>()
+    const icon =
+        player.iconUrl && player.iconUrl !== brokenIcon
+            ? player.iconUrl
+            : bungieProfileIconUrl(null)
     return (
         <OptionalWrapper
             condition={player.url}
@@ -27,7 +31,7 @@ export const LeaderboardEntryPlayerComponent = (player: LeaderboardEntryPlayer) 
                 <div className="relative size-6 shrink-0">
                     <Image
                         unoptimized
-                        onError={() => setIcon(bungieProfileIconUrl(null))}
+                        onError={() => setBrokenIcon(player.iconUrl)}
                         src={icon}
                         alt={t("entry.playerIcon", { name: player.displayName })}
                         fill
