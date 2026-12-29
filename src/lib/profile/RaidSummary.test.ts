@@ -1,89 +1,50 @@
 import { describe, expect, test } from "bun:test"
 import { InstanceFactory } from "~/test/factories"
-import { summarizeRaidActivities } from "./RaidSummary"
+import { RaidSummary } from "./RaidSummary"
 
 const raidIds = new Set([4])
 
-describe("summarizeRaidActivities", () => {
-    test("checkpoint clears do not count as full clears", () => {
-        const stats = summarizeRaidActivities(
-            [
-                InstanceFactory.forPlayer({ activityId: 4, fresh: true }),
-                InstanceFactory.forPlayer({ activityId: 4, fresh: false }),
-                InstanceFactory.forPlayer({ activityId: 4, fresh: null })
-            ],
-            raidIds
-        )
+const raid = (overrides: Parameters<typeof InstanceFactory.forPlayer>[0] = {}) =>
+    InstanceFactory.forPlayer({ activityId: 4, ...overrides })
 
-        expect(stats).toMatchObject({ clears: 3, fullClears: 1, checkpointClears: 1 })
+describe("RaidSummary", () => {
+    test("a clear of unknown freshness is counted as neither full nor checkpoint", () => {
+        const breakdown = RaidSummary.clearBreakdown([
+            raid({ fresh: true }),
+            raid({ fresh: false }),
+            raid({ fresh: null }),
+            raid({ fresh: true, player: { completed: false } })
+        ])
+
+        expect(breakdown).toEqual({ clears: 3, full: 1, checkpoint: 1, unknown: 1 })
     })
 
-    test("only completed duo, trio, and flawless raids add to their totals", () => {
-        const stats = summarizeRaidActivities(
+    test("unfinished, blacklisted and non-raid instances do not add to the totals", () => {
+        const totals = RaidSummary.totals(
             [
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    playerCount: 2,
-                    flawless: true
-                }),
-                InstanceFactory.forPlayer({ activityId: 4, playerCount: 3, flawless: false }),
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    playerCount: 3,
-                    player: { completed: false },
-                    flawless: true
-                }),
-                InstanceFactory.forPlayer({ activityId: 99, playerCount: 2, flawless: true })
+                raid({ playerCount: 2, flawless: true }),
+                raid({ playerCount: 3 }),
+                raid({ playerCount: 3, flawless: true, player: { completed: false } }),
+                raid({ playerCount: 2, flawless: true, isBlacklisted: true }),
+                raid({ activityId: 99, playerCount: 2, flawless: true })
             ],
             raidIds
         )
 
-        expect(stats).toMatchObject({ clears: 2, flawless: 1, duos: 1, trios: 1 })
+        expect(totals).toMatchObject({ flawless: 1, duo: 1, trio: 1 })
     })
 
-    test("the successful raid streak stops at the most recent failed raid", () => {
-        const stats = summarizeRaidActivities(
+    test("the streak stops at the most recent raid not completed, whatever the input order", () => {
+        const totals = RaidSummary.totals(
             [
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    instanceId: "older-success",
-                    dateStarted: "2024-01-01T00:00:00Z"
-                }),
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    instanceId: "failure",
-                    dateStarted: "2024-01-02T00:00:00Z",
-                    player: { completed: false }
-                }),
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    instanceId: "newer-success",
-                    dateStarted: "2024-01-03T00:00:00Z"
-                })
+                raid({ dateCompleted: "2024-01-01T00:00:00Z" }),
+                raid({ dateCompleted: "2024-01-03T00:00:00Z" }),
+                raid({ dateCompleted: "2024-01-02T00:00:00Z", player: { completed: false } }),
+                raid({ dateCompleted: "2024-01-04T00:00:00Z" })
             ],
             raidIds
         )
 
-        expect(stats.streak).toBe(1)
-    })
-
-    test("the successful raid streak counts all consecutive latest clears", () => {
-        const stats = summarizeRaidActivities(
-            [
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    instanceId: "old",
-                    dateStarted: "2024-01-01T00:00:00Z"
-                }),
-                InstanceFactory.forPlayer({
-                    activityId: 4,
-                    instanceId: "new",
-                    dateStarted: "2024-01-02T00:00:00Z"
-                })
-            ],
-            raidIds
-        )
-
-        expect(stats.streak).toBe(2)
+        expect(totals.streak).toBe(2)
     })
 })

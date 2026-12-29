@@ -1,45 +1,38 @@
-import type { RaidHubInstanceForPlayer } from "~/services/raidhub/types"
+import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
-export type RaidSummaryStats = {
-    clears: number
-    fullClears: number
-    checkpointClears: number
-    flawless: number
-    duos: number
-    trios: number
-    streak: number
-}
+export class RaidSummary {
+    /** How one raid's clears split; unknown is a clear whose start the API could not determine. */
+    static clearBreakdown(activities: readonly RaidHubInstanceForPlayer[]) {
+        const clears = activities.filter(activity => activity.player.completed)
+        const full = clears.filter(activity => activity.fresh === true).length
+        const checkpoint = clears.filter(activity => activity.fresh === false).length
 
-export const summarizeRaidActivities = (
-    activities: readonly RaidHubInstanceForPlayer[],
-    raidActivityIds: ReadonlySet<number>
-): RaidSummaryStats => {
-    const raidsByInstance = new Map(
-        activities
-            .filter(activity => raidActivityIds.has(activity.activityId))
-            .map(activity => [activity.instanceId, activity])
-    )
-    const raids = Array.from(raidsByInstance.values())
-    const clears = raids.filter(activity => activity.player.completed)
-
-    const latestFirst = raids.toSorted(
-        (a, b) =>
-            Date.parse(b.dateStarted) - Date.parse(a.dateStarted) ||
-            Date.parse(b.dateCompleted) - Date.parse(a.dateCompleted)
-    )
-    let streak = 0
-    for (const activity of latestFirst) {
-        if (!activity.player.completed) break
-        streak += 1
+        return {
+            clears: clears.length,
+            full,
+            checkpoint,
+            unknown: clears.length - full - checkpoint
+        }
     }
 
-    return {
-        clears: clears.length,
-        fullClears: clears.filter(activity => activity.fresh === true).length,
-        checkpointClears: clears.filter(activity => activity.fresh === false).length,
-        flawless: clears.filter(activity => activity.flawless === true).length,
-        duos: clears.filter(activity => activity.playerCount === 2).length,
-        trios: clears.filter(activity => activity.playerCount === 3).length,
-        streak
+    /** Lifetime totals across raids. The streak is the current one: clears since the last raid not completed. */
+    static totals(
+        activities: readonly RaidHubInstanceForPlayer[],
+        raidActivityIds: ReadonlySet<number>
+    ) {
+        const raids = activities
+            .filter(activity => raidActivityIds.has(activity.activityId))
+            .sort((a, b) => Date.parse(b.dateCompleted) - Date.parse(a.dateCompleted))
+        const legitimate = raids.filter(
+            activity => activity.player.completed && !activity.isBlacklisted
+        )
+        const lastMiss = raids.findIndex(activity => !activity.player.completed)
+
+        return {
+            flawless: legitimate.filter(activity => activity.flawless === true).length,
+            duo: legitimate.filter(activity => activity.playerCount === 2).length,
+            trio: legitimate.filter(activity => activity.playerCount === 3).length,
+            streak: lastMiss === -1 ? raids.length : lastMiss
+        }
     }
 }

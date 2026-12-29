@@ -12,7 +12,7 @@ import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
-import { summarizeRaidActivities } from "~/lib/profile/RaidSummary"
+import { RaidSummary } from "~/lib/profile/RaidSummary"
 import { RaidTags } from "~/lib/profile/RaidTags"
 import profileRaids from "~/messages/en/profile-raids.json"
 import {
@@ -135,9 +135,9 @@ export default function RaidCard({
         return { fastestFullClear, averageClear }
     }, [activities])
 
-    const clearSummary = useMemo(
-        () => summarizeRaidActivities(Array.from(activities?.values() ?? []), new Set([raidId])),
-        [activities, raidId]
+    const clearBreakdown = useMemo(
+        () => RaidSummary.clearBreakdown(Array.from(activities?.values() ?? [])),
+        [activities]
     )
 
     return (
@@ -215,14 +215,16 @@ export default function RaidCard({
                     )}
                     <div className="ml-4 flex flex-[0] flex-col justify-center">
                         <BigNumberStatItem
-                            displayValue={clearSummary.clears}
+                            displayValue={clearBreakdown.clears}
                             isLoading={isLoadingActivities}
                             name={t("card.totalClears")}
                             extraLarge={true}
-                            title={t("card.clearBreakdown", {
-                                fullClears: clearSummary.fullClears,
-                                checkpointClears: clearSummary.checkpointClears
-                            })}
+                            title={t(
+                                clearBreakdown.unknown
+                                    ? "card.clearBreakdownUnknown"
+                                    : "card.clearBreakdown",
+                                clearBreakdown
+                            )}
                         />
                     </div>
                 </div>
