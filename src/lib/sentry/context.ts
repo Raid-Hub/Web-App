@@ -185,23 +185,21 @@ export function classifyAuthError(err: { name?: string; message?: string; cause?
     const name = err.name ?? ""
     const combinedText = getAuthErrorText(err)
 
+    // Only what the person chose or their browser dropped. CallbackRouteError wraps any failure while
+    // handling the provider's callback, and every Auth.js message links errors.authjs.dev.
     const likelyUserAction =
-        name === "CallbackRouteError" ||
         name === "AccessDenied" ||
-        name === "OAuthCallbackError" ||
-        name === "OAuthSignInError" ||
         combinedText.includes("State cookie was missing") ||
-        combinedText.includes("access_denied") ||
-        combinedText.includes("errors.authjs.dev") ||
-        combinedText.includes("No primary Destiny membership found")
+        combinedText.includes("access_denied")
 
     const extra: Record<string, unknown> = {
         auth_error_message: err.message ?? ""
     }
 
-    if (err.cause instanceof Error) {
-        extra.auth_cause_name = err.cause.name
-        extra.auth_cause_message = err.cause.message
+    const cause = authCause(err.cause)
+    if (cause instanceof Error) {
+        extra.auth_cause_name = cause.name
+        extra.auth_cause_message = cause.message
     } else if (err.cause !== undefined) {
         extra.auth_cause_type = typeof err.cause
     }
@@ -215,17 +213,22 @@ export function classifyAuthError(err: { name?: string; message?: string; cause?
     }
 }
 
+/** Auth.js wraps the original error as `cause.err`. */
+function authCause(cause: unknown): unknown {
+    return typeof cause === "object" && cause !== null && "err" in cause ? cause.err : cause
+}
+
 function getAuthErrorText(err: { message?: string; cause?: unknown }): string {
     const parts: string[] = []
     if (err.message) {
         parts.push(err.message)
     }
 
-    let cause: unknown = err.cause
+    let cause = authCause(err.cause)
     for (let depth = 0; depth < 4 && cause; depth++) {
         if (cause instanceof Error) {
             parts.push(cause.message)
-            cause = cause.cause
+            cause = authCause(cause.cause)
         } else {
             break
         }
