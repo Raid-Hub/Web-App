@@ -9,8 +9,7 @@ import {
     getUniqueProfileByDestinyMembershipId,
     prefetchDestinyLinkedProfiles,
     prefetchRaidHubPlayerBasic,
-    prefetchRaidHubPlayerProfile,
-    prefetchRaidHubPlayerProfileAuthenticated
+    prefetchRaidHubPlayerProfileForViewer
 } from "~/lib/profile/prefetch"
 import { type ProfileProps } from "~/lib/profile/types"
 import { getServerSession } from "~/lib/server/auth"
@@ -46,11 +45,10 @@ export default async function Page(props: PageProps) {
     }
 
     // Find the app profile by id if it exists
-    const [appProfile, basicProfile, session, publicRaidHubProfile] = await Promise.all([
+    const [appProfile, basicProfile, raidHubProfile] = await Promise.all([
         getUniqueProfileByDestinyMembershipId(params.destinyMembershipId),
         prefetchRaidHubPlayerBasic(params.destinyMembershipId),
-        getServerSession(),
-        prefetchRaidHubPlayerProfile(params.destinyMembershipId)
+        prefetchRaidHubPlayerProfileForViewer(params.destinyMembershipId, getServerSession())
     ])
 
     if (!basicProfile?.membershipType) {
@@ -99,13 +97,6 @@ export default async function Page(props: PageProps) {
             )
         }
     }
-
-    const raidHubProfile = session?.raidHubAccessToken
-        ? await prefetchRaidHubPlayerProfileAuthenticated(
-              params.destinyMembershipId,
-              session.raidHubAccessToken.value
-          )
-        : publicRaidHubProfile
 
     const pageProps: ProfileProps = {
         ...params,
