@@ -1,9 +1,9 @@
 import { Prisma } from "@prisma/client"
 import { TRPCError } from "@trpc/server"
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
-import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 import { isUniqueViolation } from "~/lib/server/prismaErrors"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import ServerBungieClient from "~/services/bungie/ServerBungieClient"
 import { adminProcedure } from "../.."
 
@@ -26,7 +26,7 @@ export const createVanity = adminProcedure
             })
 
             if (profile) {
-                return await ctx.prisma.profile.update({
+                const renamed = await ctx.prisma.profile.update({
                     where: {
                         destinyMembershipId: input.destinyMembershipId
                     },
@@ -43,6 +43,9 @@ export const createVanity = adminProcedure
                         }
                     }
                 })
+                // The handler refreshes the new vanity; this drops the one it replaces.
+                ProfileCache.invalidate(profile)
+                return renamed
             } else {
                 // Ensure the profile exists according to Bungie
                 const d2Profile = await getLinkedProfiles(
@@ -92,9 +95,7 @@ export const createVanity = adminProcedure
         try {
             const updated = await updateProfileWithVanity()
 
-            revalidatePath(`/profile/${updated.destinyMembershipId}`)
-            revalidatePath(`/user/${updated.vanity}`)
-            revalidateTag("vanity")
+            ProfileCache.invalidate(updated)
 
             return updated
         } catch (err) {
@@ -150,9 +151,10 @@ export const removeVanity = adminProcedure
             }
         })
 
-        revalidatePath(`/profile/${updated.destinyMembershipId}`)
-        revalidatePath(`/user/${input.vanity}`)
-        revalidateTag("vanity")
+        ProfileCache.invalidate({
+            destinyMembershipId: updated.destinyMembershipId,
+            vanity: input.vanity
+        })
 
         return updated
     })

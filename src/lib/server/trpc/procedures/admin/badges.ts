@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server"
-import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { adminProcedure } from "../.."
 
 const badgeExtension = adminProcedure.use(({ ctx, next }) => {
@@ -91,10 +91,7 @@ export const addBadge = badgeExtension
             })
         }
 
-        revalidatePath(`/profile/${updatedUser.destinyMembershipId}`)
-        if (updatedUser.vanity) {
-            revalidatePath(`/user/${updatedUser.vanity}`)
-        }
+        ProfileCache.invalidate(updatedUser)
 
         return updatedUser
     })
@@ -127,6 +124,8 @@ export const removeBadge = badgeExtension
                 message: `User with destinyMembershipId ${input.destinyMembershipId} not found`
             })
         }
+
+        ProfileCache.invalidate(updatedUser)
 
         return updatedUser
     })

@@ -4,6 +4,7 @@ import { DimLoadoutLink } from "~/lib/profile/DimLoadoutLink"
 import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { PROFILE_BORDER_IDS } from "~/lib/profile/ProfileBorders"
 import { CachedProfileBorderUnlocks } from "~/lib/server/profiles/CachedProfileBorderUnlocks"
+import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { ProfileSettingsFactory } from "~/lib/server/profiles/ProfileSettingsFactory"
 import { protectedProcedure } from "../.."
 
@@ -50,10 +51,7 @@ export const updateProfile = protectedProcedure
         if (input.data.profileBorder !== undefined) {
             CachedProfileBorderUnlocks.invalidate(updated.destinyMembershipId)
         }
-        if (updated.vanity) {
-            revalidatePath(`/user/${updated.vanity}`)
-        }
-        revalidatePath(`/profile/${updated.destinyMembershipId}`)
+        ProfileCache.invalidate(updated)
         if (input.data.instanceLoadout) {
             revalidatePath(`/pgcr/${input.data.instanceLoadout.instanceId}`)
         }
