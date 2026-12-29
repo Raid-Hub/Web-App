@@ -21,11 +21,10 @@ import { type ClanStatsColumns } from "~/services/raidhub/types"
 import { useClanStatsLeaderboard } from "~/services/raidhub/useClanStatsLeaderboard"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
-import { Input } from "~/shad/input"
 import { PageHeader } from "~/shad/page-header"
 import { Skeleton } from "~/shad/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/shad/table"
-import { filterClans } from "./filterClans"
+import { ClanSearch } from "./ClanSearch"
 
 type THParams = {
     title: string
@@ -46,7 +45,6 @@ export const ClanLeaderboards = () => {
     }
 
     const [page, setPage] = useState(1)
-    const [search, setSearch] = useState("")
     const isFirstPage = page === 1
     const canGoBack = page > 1
 
@@ -56,7 +54,6 @@ export const ClanLeaderboards = () => {
         column: sortColumn,
         count: ROWS_PER_PAGE
     })
-    const filteredData = filterClans(data ?? [], search)
     const queryClient = useQueryClient()
 
     const registerHeading = useCallback(
@@ -124,18 +121,7 @@ export const ClanLeaderboards = () => {
                     </div>
                 }
             />
-            <div className="mb-3 max-w-sm">
-                <Input
-                    type="search"
-                    aria-label={t("search.label")}
-                    placeholder={t("search.placeholder")}
-                    value={search}
-                    onChange={event => {
-                        setSearch(event.target.value)
-                        setPage(1)
-                    }}
-                />
-            </div>
+            <ClanSearch />
             <Table className="min-w-300 table-fixed">
                 <TableHeader>
                     <TableRow>
@@ -187,25 +173,9 @@ export const ClanLeaderboards = () => {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {!isLoading &&
-                        !isFetching &&
-                        search.trim() &&
-                        filteredData.length === 0 && (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={12}
-                                    className="text-muted-foreground py-8 text-center">
-                                    {t("search.empty")}
-                                </TableCell>
-                            </TableRow>
-                        )}
                     {!isLoading && !isFetching
-                        ? filteredData.map((entry, idx) => {
-                              const entryIndex =
-                                  data?.findIndex(
-                                      ({ clan }) => clan.groupId === entry.clan.groupId
-                                  ) ?? idx
-                              const rank = (page - 1) * ROWS_PER_PAGE + entryIndex + 1
+                        ? data.map((entry, idx) => {
+                              const rank = (page - 1) * ROWS_PER_PAGE + idx + 1
                               return (
                                   <TableRow key={entry.clan.groupId}>
                                       <TableCell
