@@ -362,7 +362,10 @@ export const RaidsWrapper = () => {
                                 </Button>
                             </>
                         )}
-                        {(tab === "classic" || tab === "pantheon") && <DotActivityFilterMenu />}
+                        {(tab === "classic" ||
+                            tab === "pantheon" ||
+                            tab === "history" ||
+                            tab === "together") && <DotActivityFilterMenu />}
                         {tab !== "teammates" && (
                             <Button
                                 variant="ghost"

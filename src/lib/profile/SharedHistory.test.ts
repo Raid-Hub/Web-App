@@ -73,18 +73,6 @@ describe("SharedHistory", () => {
         expect(history.stats().average?.duration).toBe(500)
     })
 
-    it("counts only cleared small fireteams as lowman", () => {
-        const history = new SharedHistory([
-            shared({ instanceId: "trio", playerCount: 3 }),
-            shared({ instanceId: "wiped", playerCount: 2, clearedTogether: false }),
-            shared({ instanceId: "full" })
-        ])
-
-        expect(history.list({ result: "lowman", sort: "newest" }).map(a => a.instanceId)).toEqual([
-            "trio"
-        ])
-    })
-
     it("sorts fastest over full clears only", () => {
         const history = new SharedHistory([
             shared({ instanceId: "slow", duration: 900 }),
@@ -92,10 +80,7 @@ describe("SharedHistory", () => {
             shared({ instanceId: "quick", duration: 300 })
         ])
 
-        expect(history.list({ result: "all", sort: "fastest" }).map(a => a.instanceId)).toEqual([
-            "quick",
-            "slow"
-        ])
+        expect(history.list({ sort: "fastest" }).map(a => a.instanceId)).toEqual(["quick", "slow"])
     })
 
     it("narrows the list to one raid and can show the oldest first", () => {
@@ -105,9 +90,10 @@ describe("SharedHistory", () => {
             shared({ instanceId: "a", activityId: 4, dateCompleted: on(2) })
         ])
 
-        expect(
-            history.list({ activityId: 4, result: "all", sort: "oldest" }).map(a => a.instanceId)
-        ).toEqual(["a", "b"])
+        expect(history.list({ activityId: 4, sort: "oldest" }).map(a => a.instanceId)).toEqual([
+            "a",
+            "b"
+        ])
     })
 })
 

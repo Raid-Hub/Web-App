@@ -5,5 +5,6 @@
     "stats.attempts": "attempts",
     "stats.clears": "clears",
     "stats.best": "best",
-    "standard": "Standard"
+    "standard": "Standard",
+    "noMatches": "No raids match."
 }

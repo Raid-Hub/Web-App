@@ -5,7 +5,6 @@ import { RaidTags } from "./RaidTags"
 
 export type SharedInstance = RaidHubInstanceForPlayer & { clearedTogether: boolean }
 
-export type SharedResultFilter = "all" | "clears" | "lowman" | "flawless"
 export type SharedSort = "newest" | "oldest" | "fastest"
 
 /** The raids the signed-in viewer shares with the player whose profile they are on. */
@@ -115,22 +114,9 @@ export class SharedHistory {
         }
     }
 
-    list({
-        activityId,
-        result,
-        sort
-    }: {
-        activityId?: number
-        result: SharedResultFilter
-        sort: SharedSort
-    }) {
+    list({ activityId, sort }: { activityId?: number; sort: SharedSort }) {
         const matches = this.activities.filter(
-            a =>
-                (activityId === undefined || a.activityId === activityId) &&
-                (result === "all" ||
-                    (a.player.completed &&
-                        (result === "clears" ||
-                            (result === "lowman" ? a.playerCount <= 3 : !!a.flawless))))
+            a => activityId === undefined || a.activityId === activityId
         )
 
         switch (sort) {
