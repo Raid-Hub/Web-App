@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, jest, test } from "bun:test"
 import { createServer } from "node:http"
 import { saferFetch, withDeadline } from "./saferFetch"
 
@@ -33,5 +33,33 @@ describe("withDeadline", () => {
 
         expect(outcome).toBe("rejected")
         expect(calls).toBe(1)
+    })
+})
+
+describe("saferFetch", () => {
+    const realFetch = globalThis.fetch
+
+    afterEach(() => {
+        globalThis.fetch = realFetch
+        jest.useRealTimers()
+    })
+
+    // The API is one process, so a restart answers 502 until it is listening again
+    test("succeeds when the upstream is back within the length of an API restart", async () => {
+        jest.useFakeTimers({ now: 0 })
+        globalThis.fetch = (async () =>
+            new Response(null, { status: Date.now() < 5600 ? 502 : 200 })) as typeof fetch
+        let outcome: number | string | undefined
+
+        void saferFetch("https://api.example.com/instance/1").then(
+            response => (outcome = response.status),
+            () => (outcome = "gave up")
+        )
+        while (outcome === undefined) {
+            await new Promise(resolve => setImmediate(resolve))
+            jest.advanceTimersByTime(100)
+        }
+
+        expect(outcome).toBe(200)
     })
 })

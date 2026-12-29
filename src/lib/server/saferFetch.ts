@@ -84,7 +84,8 @@ async function fetchWithRetriableStatuses(
 export const saferFetch = withRetries(
     {
         maxAttempts: 5,
-        backoff: attempt => attempt ** 2 * 5,
+        // 6.5 seconds in all, long enough to outlast an API restart and inside the page read deadline
+        backoff: attempt => Math.min(500 * 2 ** (attempt - 1), 3000),
         retryOn: isRetriableFetchError
     },
     fetchWithRetriableStatuses
