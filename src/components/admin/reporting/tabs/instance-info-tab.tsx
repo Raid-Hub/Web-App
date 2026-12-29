@@ -1,7 +1,7 @@
 import { Check, X } from "lucide-react"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { secondsToHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import adminReporting from "~/messages/en/admin-reporting.json"
@@ -15,9 +15,11 @@ interface InstanceInfoTabProps {
 }
 
 export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
+    const formatLocale = useFormatLocale()
     const { t } = useTranslations("admin-reporting", adminReporting)
     const { getDefinitionFromHash } = useRaidHubManifest()
     const defs = getDefinitionFromHash(standing.instanceDetails.hash)
+    const isRaid = defs?.activity?.isRaid
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -55,12 +57,24 @@ export function InstanceInfoTab({ standing }: InstanceInfoTabProps) {
                             )}
                         </div>
                         <div className="flex justify-start gap-2">
+                            <span className="text-muted-foreground">{t("labelIsRaid")}</span>
+                            <span>
+                                {isRaid === undefined ? t("unknown") : t(isRaid ? "yes" : "no")}
+                            </span>
+                        </div>
+                        <div className="flex justify-start gap-2">
                             <span className="text-muted-foreground">{t("labelPlayers")}</span>
                             <span>{standing.instanceDetails.playerCount}</span>
                         </div>
                         <div className="flex justify-start gap-2">
                             <span className="text-muted-foreground">{t("labelDuration")}</span>
-                            <span>{secondsToHMS(standing.instanceDetails.duration, false)}</span>
+                            <span>
+                                {secondsToHMS(
+                                    standing.instanceDetails.duration,
+                                    false,
+                                    formatLocale
+                                )}
+                            </span>
                         </div>
                     </div>
                 </ReportPanelItemBox>

@@ -3,7 +3,8 @@
 import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
 import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
-import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
+import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
@@ -39,7 +40,9 @@ const StatusIcon = ({
 )
 
 export const PGCRHeader = () => {
+    const formatLocale = useFormatLocale()
     const { data } = usePGCRContext()
+    const { getVersionString } = useRaidHubManifest()
     const raidNames = useRaidNames()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-header", header)
@@ -125,7 +128,7 @@ export const PGCRHeader = () => {
                                 <Badge variant="grey">
                                     {data.isContest
                                         ? t("badge.contest")
-                                        : data.metadata.versionName}
+                                        : getVersionString(data.versionId)}
                                 </Badge>
                             )}
                             {data.difficultyTier === "adventure" && (
@@ -140,7 +143,7 @@ export const PGCRHeader = () => {
                                     formatTimeRangeParts(startDate, endDate, locale)
                                 )}>
                                 <Clock className="size-4" />
-                                {secondsToHMS(data.duration, false)}
+                                {secondsToHMS(data.duration, false, formatLocale)}
                             </HoverNote>
                             {(data.playerCount > 3 || !data.completed) && (
                                 <HoverNote

@@ -14,6 +14,7 @@
     "heading.worldFirst": "World First Leaderboards",
     "heading.firstCompletionsLabel": "First Completion Leaderboards",
     "heading.firstCompletions": "First Completions Leaderboard",
+    "heading.versionActivity": "{version} {activity}",
     "heading.gauntletRace": "Gauntlet Race Leaderboard",
     "heading.categoryLeaderboard": "{category} Leaderboard",
     "category.clears": "Clears",

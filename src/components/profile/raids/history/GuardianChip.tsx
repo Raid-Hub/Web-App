@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useGetCharacterClass } from "~/hooks/pgcr/useCharacterClass"
 import { type ClusterGuardian } from "~/lib/activity/guardians"
 import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"

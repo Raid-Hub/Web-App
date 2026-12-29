@@ -6,18 +6,24 @@ import { KEYBOARD_SHORTCUTS } from "~/lib/navigation/shortcuts"
 import shortcuts from "~/messages/en/shortcuts.json"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "~/shad/dialog"
 
-function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: string }) {
+function ShortcutKeys({ keys, isApple }: { keys: readonly string[]; isApple: boolean }) {
+    const modKey = isApple ? "⌘" : "Ctrl"
+
     return (
         <span className="flex items-center gap-1">
             {keys.map(key => {
                 const label =
                     key === "mod"
                         ? modKey
-                        : key === "shift"
-                          ? "⇧"
-                          : key.length === 1
-                            ? key.toUpperCase()
-                            : key
+                        : key === "historyMod"
+                          ? isApple
+                              ? modKey
+                              : "Alt"
+                          : key === "shift"
+                            ? "⇧"
+                            : key.length === 1
+                              ? key.toUpperCase()
+                              : key
 
                 return (
                     <kbd
@@ -34,8 +40,6 @@ function ShortcutKeys({ keys, modKey }: { keys: readonly string[]; modKey: strin
 export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
     const { device } = useLocale()
     const { t } = useTranslations("shortcuts", shortcuts)
-    const modKey = device.isApple ? "⌘" : "Ctrl"
-
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
             <DialogContent className="sm:max-w-md">
@@ -49,7 +53,7 @@ export function ShortcutsDialog(props: { open: boolean; onOpenChange: (open: boo
                             key={shortcut.labelKey}
                             className="flex items-center justify-between gap-4 text-sm">
                             <span>{t(shortcut.labelKey)}</span>
-                            <ShortcutKeys keys={shortcut.keys} modKey={modKey} />
+                            <ShortcutKeys keys={shortcut.keys} isApple={device.isApple} />
                         </li>
                     ))}
                 </ul>

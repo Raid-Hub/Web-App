@@ -81,21 +81,44 @@ describe("formattedTimeSince", () => {
 })
 
 describe("compactTimeSince", () => {
+    const englishRelative = new Intl.RelativeTimeFormat("en", {
+        numeric: "always",
+        style: "narrow"
+    })
+
     test("stays in seconds up to 100, then switches to minutes", () => {
-        expect(compactTimeSince(secondsAgo(100))).toBe("100s ago")
-        expect(compactTimeSince(secondsAgo(101))).toBe("1m ago")
+        expect(compactTimeSince(secondsAgo(100), "en")).toBe(englishRelative.format(-100, "second"))
+        expect(compactTimeSince(secondsAgo(101), "en")).toBe(englishRelative.format(-1, "minute"))
     })
 
     test("minutes run to 60 and hours to 48 before the next unit takes over", () => {
-        expect(compactTimeSince(secondsAgo(60 * 60))).toBe("60m ago")
-        expect(compactTimeSince(secondsAgo(61 * 60))).toBe("1h ago")
-        expect(compactTimeSince(secondsAgo(48 * 3600))).toBe("48h ago")
-        expect(compactTimeSince(secondsAgo(49 * 3600))).toBe("2d ago")
+        expect(compactTimeSince(secondsAgo(60 * 60), "en")).toBe(
+            englishRelative.format(-60, "minute")
+        )
+        expect(compactTimeSince(secondsAgo(61 * 60), "en")).toBe(englishRelative.format(-1, "hour"))
+        expect(compactTimeSince(secondsAgo(48 * 3600), "en")).toBe(
+            englishRelative.format(-48, "hour")
+        )
+        expect(compactTimeSince(secondsAgo(49 * 3600), "en")).toBe(
+            englishRelative.format(-2, "day")
+        )
     })
 
     test("days run to 28, then weeks, then years with leftover weeks", () => {
-        expect(compactTimeSince(secondsAgo(28 * 86400))).toBe("28d ago")
-        expect(compactTimeSince(secondsAgo(29 * 86400))).toBe("4w ago")
-        expect(compactTimeSince(secondsAgo(400 * 86400))).toBe("1y 5w ago")
+        expect(compactTimeSince(secondsAgo(28 * 86400), "en")).toBe(
+            englishRelative.format(-28, "day")
+        )
+        expect(compactTimeSince(secondsAgo(29 * 86400), "en")).toBe(
+            englishRelative.format(-4, "week")
+        )
+        expect(compactTimeSince(secondsAgo(400 * 86400), "en")).toBe(
+            englishRelative.format(-57, "week")
+        )
+    })
+
+    test("uses localized relative units and wording", () => {
+        const spanish = new Intl.RelativeTimeFormat("es", { numeric: "always", style: "narrow" })
+        expect(compactTimeSince(secondsAgo(101), "es")).toBe(spanish.format(-1, "minute"))
+        expect(compactTimeSince(secondsAgo(101), "es")).not.toContain("ago")
     })
 })

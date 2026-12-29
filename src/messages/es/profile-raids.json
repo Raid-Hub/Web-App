@@ -44,7 +44,7 @@
     "goals.tier.master": "Maestro",
     "goals.heading": "{tier} · {size}",
     "goals.solo": "Solo",
-    "goals.players": "{count} jugadores",
+    "goals.players": "{count, plural, one {# jugador} other {# jugadores}}",
     "goals.met": "Meta cumplida {time}",
     "goals.yours": "Tu meta {time}",
     "goals.progressLabel": "Mejor tiempo frente a tu meta",

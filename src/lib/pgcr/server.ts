@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { getPgcrShortActivityName } from "~/lib/pgcr/formatting"
 import { formatLeaderboardRaceLabel } from "~/lib/pgcr/leaderboard-tag"
 import { reactRequestDedupe } from "~/lib/react-cache"
+import { pageReadFetch } from "~/lib/server/saferFetch"
 import { Tag } from "~/models/tag"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { getRaidHubApi } from "~/services/raidhub/common"
@@ -14,7 +15,7 @@ export const assertValidPath = (instanceId: string) => {
 }
 
 export const tryPrefetchActivity = reactRequestDedupe((instanceId: string) =>
-    getRaidHubApi("/instance/{instanceId}", { instanceId }, null)
+    getRaidHubApi("/instance/{instanceId}", { instanceId }, null, undefined, pageReadFetch)
         .then(res => res.response)
         .catch(err => {
             if (err instanceof RaidHubError && err.errorCode === "InstanceNotFoundError") {

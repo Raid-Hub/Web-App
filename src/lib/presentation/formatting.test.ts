@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test"
-import { formattedNumber, truncatedNumber } from "./formatting"
+import {
+    formattedNumber,
+    secondsToHMS,
+    secondsToString,
+    secondsToYDHMS,
+    truncatedNumber
+} from "./formatting"
 
 describe("formattedNumber", () => {
     test("groups digits by the given locale, not the runtime default", () => {
@@ -28,5 +34,29 @@ describe("truncatedNumber", () => {
         expect(truncatedNumber(999999, "en-US")).toBe("999k")
         expect(truncatedNumber(1000000, "en-US")).toBe("1M")
         expect(truncatedNumber(2500000, "en-US")).toBe("2M")
+    })
+})
+
+describe("duration formatting", () => {
+    test("uses the locale's plural rules for long units", () => {
+        expect(secondsToString(1, "ru")).toBe("1 секунда")
+        expect(secondsToString(2, "ru")).toBe("2 секунды")
+        expect(secondsToString(5, "ru")).toBe("5 секунд")
+        expect(secondsToString(60, "es")).toBe("1 minuto")
+    })
+
+    test("uses localized narrow units in compact durations", () => {
+        const spanishHours = new Intl.NumberFormat("es", {
+            style: "unit",
+            unit: "hour",
+            unitDisplay: "narrow"
+        }).format(1)
+        const spanishMinutes = new Intl.NumberFormat("es", {
+            style: "unit",
+            unit: "minute",
+            unitDisplay: "narrow"
+        }).format(1)
+        expect(secondsToHMS(3660, false, "es")).toBe(`${spanishHours} ${spanishMinutes}`)
+        expect(secondsToYDHMS(3660, 5, "es")).toBe(`${spanishHours} ${spanishMinutes}`)
     })
 })

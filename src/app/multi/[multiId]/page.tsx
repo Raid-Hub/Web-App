@@ -7,6 +7,7 @@ import { Suspense } from "react"
 import { PageWrapper } from "~/components/PageWrapper"
 import { MultiHeaderLabel } from "~/components/multi/multi-header-label"
 import { MultiLoader } from "~/components/multi/multi-loader"
+import { BackButton } from "~/components/navigation/BackButton"
 import { baseMetadata } from "~/lib/metadata"
 import { reactRequestDedupe } from "~/lib/react-cache"
 import { trpcServer } from "~/lib/server/trpc/rpc"
@@ -40,6 +41,7 @@ export default async function Page(props: PageProps) {
 
     return (
         <PageWrapper>
+            <BackButton className="mb-3" />
             <PageHeader label={<MultiHeaderLabel />} title={multi.name} />
             <Suspense>
                 <MultiLoader

@@ -1,5 +1,3 @@
-import { animate } from "framer-motion"
-import Link from "next/link"
 import {
     memo,
     useCallback,
@@ -9,6 +7,7 @@ import {
     type MouseEvent,
     type SetStateAction
 } from "react"
+import Link from "~/components/Link"
 import RaidSkull from "~/components/icons/RaidSkull"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
@@ -72,11 +71,11 @@ const Dot = memo(function Dot({
                 behavior: "smooth"
             })
 
-            void animate(
-                ref.current,
-                { opacity: [1, 0, 1] },
-                { repeat: 3, duration: 1, type: "tween" }
-            )
+            ref.current.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], {
+                duration: 1000,
+                easing: "ease-in-out",
+                iterations: 4
+            })
         }
     }, [isTargeted])
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { PageWrapper } from "~/components/PageWrapper"
+import { BackButton } from "~/components/navigation/BackButton"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
 import PGCR from "~/components/pgcr/pgcr-view"
 import { isValidInstanceId } from "~/lib/destiny/routeParams"
@@ -32,6 +33,7 @@ export default async function Page(props: PGCRPageProps) {
                 }}
                 activityInstanceId={activity.instanceId}
             />
+            <BackButton className="mx-auto mb-3 w-full max-w-274" />
             <PGCR data={activity} />
         </PageWrapper>
     )

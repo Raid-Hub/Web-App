@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { Check, TriangleAlert, X } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { bungieIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { compactTimeSince } from "~/lib/presentation/dates"
@@ -12,6 +12,7 @@ import adminReporting from "~/messages/en/admin-reporting.json"
 import type { InstancePlayerFlag, InstancePlayerStanding } from "~/services/raidhub/types"
 import { type RaidHubInstanceStandingResponse } from "~/services/raidhub/types"
 import { useRaidHubUpdatePlayer } from "~/services/raidhub/useRaidHubUpdatePlayer"
+import { Badge } from "~/shad/badge"
 import { Button } from "~/shad/button"
 import {
     Select,
@@ -94,6 +95,9 @@ export function PlayerBox({
                         />
                         {getBungieDisplayName(player.playerInfo)}
                     </h3>
+                    {player.playerInfo.isPrivate && (
+                        <Badge variant="orange">{t("privateProfile")}</Badge>
+                    )}
                     <Select
                         onValueChange={value =>
                             setSelectedCheatLevel(
@@ -158,7 +162,7 @@ export function PlayerBox({
                         className="text-hyperlink">
                         {player.playerInfo.membershipId}
                     </Link>{" "}
-                    {t("playerClears", { count: player.clears.toLocaleString() })}
+                    {t("playerClears", { count: player.clears })}
                 </p>
             </div>
 
@@ -246,7 +250,7 @@ function PlayerBlacklistedInstances({
 }
 
 function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
-    const { t } = useTranslations("admin-reporting", adminReporting)
+    const { t, language } = useTranslations("admin-reporting", adminReporting)
     return (
         <div>
             <h4 className="mb-2 text-sm font-medium">{t("otherRecentFlags")}</h4>
@@ -282,7 +286,7 @@ function PlayerOtherFlags({ flags }: { flags: readonly InstancePlayerFlag[] }) {
                                         </Link>
                                     </TableCell>
                                     <TableCell className="text-sm">
-                                        {compactTimeSince(new Date(flag.flaggedAt))}
+                                        {compactTimeSince(new Date(flag.flaggedAt), language)}
                                     </TableCell>
                                     <TableCell className="text-sm">
                                         <span

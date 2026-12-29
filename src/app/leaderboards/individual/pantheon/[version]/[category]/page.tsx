@@ -118,7 +118,7 @@ export default async function Page(props: PantheonVersionLeaderboardDynamicParam
                 <LeaderboardHeading
                     kind="pantheon"
                     activityName={activity?.name ?? "The Pantheon"}
-                    versionName={definition.name}
+                    versionId={definition.id}
                     category={params.category}
                     actions={actions}
                 />

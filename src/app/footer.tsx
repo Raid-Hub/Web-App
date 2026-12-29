@@ -1,5 +1,5 @@
 import { Github, Mail, Twitter } from "lucide-react"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { DiscordIcon } from "~/components/icons/DiscordIcon"
 import { KofiIcon } from "~/components/icons/Kofi"
 import { FooterCredits, FooterLegalLinks } from "./FooterText"

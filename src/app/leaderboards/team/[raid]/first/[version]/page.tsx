@@ -116,7 +116,7 @@ export default async function Page(props: DynamicParams) {
                 <LeaderboardHeading
                     kind="firstCompletions"
                     activityName={activity.name}
-                    versionName={version.name}
+                    versionId={version.id}
                     isPantheon={isPantheon}
                     actions={actions}
                 />

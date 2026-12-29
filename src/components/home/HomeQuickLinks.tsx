@@ -11,7 +11,7 @@ import {
     Users,
     type LucideIcon
 } from "lucide-react"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { cn } from "~/lib/tw"
 import home from "~/messages/en/home.json"

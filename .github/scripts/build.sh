@@ -20,4 +20,4 @@ fi
 echo "Building ${APP_ENV:-production} ${APP_VERSION:+(version $APP_VERSION)}"
 
 bun prisma generate
-bun next build
+bun next build --webpack

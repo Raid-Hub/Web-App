@@ -54,13 +54,29 @@ export class NewAuthSessions {
         return storedSessionSchema.parse(tokens)
     }
 
+    private async stored(cookies: CookieReader) {
+        const raw = cookies.get(this.cookieName)?.value
+        return raw ? this.sealer.unseal(raw, storedSessionSchema) : null
+    }
+
+    /** Revokes the website's grant for the session in the cookie, if there is one. */
+    async revoke(cookies: CookieReader) {
+        const stored = await this.stored(cookies)
+        if (stored) await this.client.revoke(stored.refreshToken)
+    }
+
+    /** Removes the signed-in person's access at the auth service. False when it was not confirmed. */
+    async disconnect(cookies: CookieReader) {
+        const stored = await this.stored(cookies)
+        return stored ? this.client.disconnect(stored.refreshToken) : false
+    }
+
     /**
      * Rotation consumes the refresh token, so only call sites that can write the cookie back
      * (route handlers) may pass `refresh: true`. Server components read what the cookie holds.
      */
     async resolve(cookies: CookieReader, options: { refresh: boolean }): Promise<ResolvedSession> {
-        const raw = cookies.get(this.cookieName)?.value
-        const stored = raw ? await this.sealer.unseal(raw, storedSessionSchema) : null
+        const stored = await this.stored(cookies)
         if (!stored) return { session: null, rotated: null }
 
         let current = stored

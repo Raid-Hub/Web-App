@@ -38,7 +38,7 @@ export function isProfilePath(pathname: string): boolean {
         return true
     }
 
-    const match = pathname.match(/^\/([^/]+)$/)
+    const match = /^\/([^/]+)$/.exec(pathname)
     if (!match?.[1]) {
         return false
     }
@@ -84,6 +84,7 @@ export function shouldIgnoreKeyboardShortcut(event: KeyboardEvent): boolean {
 
 export const KEYBOARD_SHORTCUTS = [
     { labelKey: "search", keys: ["mod", "K"] },
+    { labelKey: "back", keys: ["historyMod", "←"] },
     { labelKey: "home", keys: ["mod", "shift", "H"] },
     { labelKey: "myProfile", keys: ["mod", "shift", "M"] },
     { labelKey: "teammates", keys: ["mod", "shift", "T"] },
