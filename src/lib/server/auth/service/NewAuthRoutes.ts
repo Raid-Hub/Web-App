@@ -119,12 +119,12 @@ export class NewAuthRoutes {
         if (action === "signout" && req.method === "POST") {
             const form = await req.formData()
             const callbackUrl = form.get("callbackUrl")
-            const res = NextResponse.json({
-                url: new URL(
-                    this.returnTarget(typeof callbackUrl === "string" ? callbackUrl : null),
-                    this.config.origin
-                ).toString()
-            })
+            const returnTo = new URL(
+                this.returnTarget(typeof callbackUrl === "string" ? callbackUrl : null),
+                this.config.origin
+            )
+            await this.sessions.revoke(req.cookies)
+            const res = NextResponse.json({ url: this.client.logoutUrl(returnTo).toString() })
             res.cookies.delete(this.sessions.cookieName)
             return res
         }
