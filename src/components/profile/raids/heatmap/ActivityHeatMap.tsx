@@ -53,19 +53,19 @@ export const ActivityHeatMap = ({
 }) => {
     const { t } = useTranslations("profile-history", profileHistory)
     const definitions = useSeasons()
-    const { listedRaidIds, getActivityDefinition } = useRaidHubManifest()
+    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
     const raidIcon = useActivityModeDefinition(RAID_MODE_HASH)?.displayProperties.icon
     const releases = useMemo(
         () =>
             new Map(
-                listedRaidIds.flatMap(id => {
+                [...listedRaidIds, ...pantheonIds].flatMap(id => {
                     const raid = getActivityDefinition(id)
                     return raid?.releaseDate
                         ? [[RaidHeatMap.dayKey(Date.parse(raid.releaseDate)), raid.name] as const]
                         : []
                 })
             ),
-        [listedRaidIds, getActivityDefinition]
+        [listedRaidIds, pantheonIds, getActivityDefinition]
     )
 
     const seasons = useMemo(() => RaidHeatMap.bySeason(activities.values()), [activities])
@@ -135,7 +135,7 @@ const SeasonHeatMap = ({
     dates: readonly Date[]
     days: ReadonlyMap<string, DayTally>
     shades: readonly number[]
-    /** Raid names by the local day they came out. */
+    /** Raid and Pantheon names by the raid day they came out. */
     releases: ReadonlyMap<string, string>
     raidIcon: string | undefined
 }) => {
@@ -151,7 +151,7 @@ const SeasonHeatMap = ({
     const offset = dates[0].getUTCDay()
     const column = (index: number) => Math.floor((offset + index) / 7) + 1
     const tally = ({ seconds, clears }: DayTally) =>
-        `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} · ${clears.toLocaleString(locale)} ${t("stats.clears")}`
+        `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} / ${clears.toLocaleString(locale)} ${t("stats.clears")}`
     const tallyOf = (date: Date) => days.get(keyOf(date)) ?? { seconds: 0, clears: 0 }
     const label = (index: number) =>
         [
@@ -160,7 +160,7 @@ const SeasonHeatMap = ({
             releases.get(keyOf(dates[index]))
         ]
             .filter(Boolean)
-            .join(" · ")
+            .join(" / ")
     // The busiest shade is always the brightest, however few shades the counts split into
     const colorOf = (level: number) =>
         level ? SHADES[level + SHADES.length - 1 - shades.length] : "bg-foreground/[0.06]"
@@ -238,7 +238,14 @@ const SeasonHeatMap = ({
                             <img
                                 src={bungieIconUrl(raidIcon)}
                                 alt=""
-                                className="absolute inset-0 size-full drop-shadow-[0_0_1px_black]"
+                                // The symbol is white, so it turns black on the palest shade
+                                className={cn(
+                                    "absolute inset-0 size-full",
+                                    RaidHeatMap.level(tallyOf(date).seconds, shades) ===
+                                        shades.length
+                                        ? "brightness-0"
+                                        : "drop-shadow-[0_0_1px_black]"
+                                )}
                             />
                         )}
                     </button>
