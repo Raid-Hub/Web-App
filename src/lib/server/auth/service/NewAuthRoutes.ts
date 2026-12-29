@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
+import { captureServerException } from "~/lib/sentry/capture"
+import { AccessTokenClaimsReader } from "./AccessTokenClaims"
 import { AuthServiceClient } from "./AuthServiceClient"
 import { AuthServiceConfig } from "./AuthServiceConfig"
 import { Base64Url } from "./Base64Url"
 import { CookieSealer } from "./CookieSealer"
 import { NewAuthSessions, SESSION_MAX_AGE_SECONDS, type StoredSession } from "./NewAuthSessions"
+import { NewAuthUserRecords } from "./NewAuthUserRecords"
 import { Pkce } from "./Pkce"
 import { ReturnTarget } from "./ReturnTarget"
 
@@ -26,7 +29,8 @@ export class NewAuthRoutes {
         private readonly config: AuthServiceConfig,
         private readonly client: AuthServiceClient,
         private readonly sealer: CookieSealer,
-        private readonly sessions: NewAuthSessions
+        private readonly sessions: NewAuthSessions,
+        private readonly records: NewAuthUserRecords
     ) {}
 
     static fromEnv() {
@@ -37,7 +41,8 @@ export class NewAuthRoutes {
             config,
             client,
             sealer,
-            new NewAuthSessions(config, client, sealer)
+            new NewAuthSessions(config, client, sealer),
+            new NewAuthUserRecords()
         )
     }
 
@@ -94,10 +99,23 @@ export class NewAuthRoutes {
         const result = await this.client.exchangeCode(code, flow.verifier)
         if (!result.ok) return failure("TokenExchange")
 
+        await this.syncUserRecords(result.tokens.accessToken)
+
         const res = NextResponse.redirect(new URL(flow.returnTo, this.config.origin))
         res.cookies.delete(this.flowCookieName)
         await this.writeSession(res, this.sessions.fromTokens(result.tokens))
         return res
+    }
+
+    /** A failure here must not block sign-in; the next sign-in tries again. */
+    private async syncUserRecords(accessToken: string) {
+        const bungieMembershipId = AccessTokenClaimsReader.read(accessToken)?.bungieMembershipIds[0]
+        if (!bungieMembershipId) return
+        await this.records.sync(bungieMembershipId).catch((err: unknown) => {
+            captureServerException(err, {
+                tags: { area: "session", operation: "new_login_user_records" }
+            })
+        })
     }
 
     /** Returns null for paths Auth.js should keep handling. */
