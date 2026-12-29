@@ -10,7 +10,8 @@ import { publicProcedure } from "../.."
 export const getDestinyPlayers = publicProcedure
     .input(
         z.object({
-            playerIds: z.array(z.string().min(1).max(64)).max(120)
+            // Full boards are unpaginated; the largest has about 150 players
+            playerIds: z.array(z.string().regex(/^[a-z0-9]{1,16}$/)).max(500)
         })
     )
     .query(async ({ input, ctx }) => {
