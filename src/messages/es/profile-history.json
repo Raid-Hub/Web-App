@@ -6,5 +6,7 @@
     "stats.clears": "completadas",
     "stats.best": "mejor",
     "standard": "Estándar",
+    "heatMap.failed": "No se pudo cargar todo el historial.",
+    "heatMap.season": "Temporada {number}",
     "noMatches": "Ninguna raid coincide."
 }

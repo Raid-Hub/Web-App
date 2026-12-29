@@ -38,9 +38,10 @@ import { Teammates } from "./Teammates"
 import RaidCard from "./card/RaidCard"
 import { RaidCompactCard } from "./card/RaidCompactCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
+import { ActivityHeatMap } from "./heatmap/ActivityHeatMap"
 import { TogetherView } from "./together/TogetherView"
 
-type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder" | "together"
+type TabTitle = "classic" | "pantheon" | "history" | "heatmap" | "teammates" | "finder" | "together"
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
@@ -69,6 +70,7 @@ export const RaidsWrapper = () => {
     const {
         activities,
         isLoading: isLoadingActivities,
+        historyStatus,
         refresh: refreshActivities
     } = useRaidHubActivities(membershipIds)
 
@@ -267,6 +269,8 @@ export const RaidsWrapper = () => {
                         profileMembershipIds={membershipIds}
                     />
                 )
+            case "heatmap":
+                return <ActivityHeatMap activities={activities} historyStatus={historyStatus} />
             case "teammates":
                 return <Teammates />
             case "finder":
@@ -294,6 +298,7 @@ export const RaidsWrapper = () => {
         listedRaidIds,
         pantheonIds,
         isLoadingActivities,
+        historyStatus,
         areMembershipsFetched,
         activities,
         activitiesByRaid,
@@ -318,10 +323,12 @@ export const RaidsWrapper = () => {
             />
             <Tabs value={tab} onValueChange={value => setTab(value as TabTitle)} className="w-full">
                 <div className="border-line relative flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b">
-                    <TabsList className="w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0">
+                    {/* Phones get a grid, so no tab hides past the edge of a scrolling row */}
+                    <TabsList className="max-sm:*:data-[state=active]:bg-raise w-auto max-w-full justify-start overflow-x-auto overflow-y-hidden border-b-0 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-1 max-sm:overflow-visible max-sm:*:mb-0 max-sm:*:justify-center max-sm:*:py-2.5">
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
                         <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
+                        <TabsTrigger value="heatmap">{t("tabs.heatMap")}</TabsTrigger>
                         <TabsTrigger value="teammates">{t("tabs.teammates")}</TabsTrigger>
                         {searchTabs.together && (
                             <TabsTrigger value="together">{t("tabs.together")}</TabsTrigger>
@@ -330,7 +337,7 @@ export const RaidsWrapper = () => {
                             <TabsTrigger value="finder">{t("tabs.finder")}</TabsTrigger>
                         )}
                     </TabsList>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2 max-sm:w-full max-sm:justify-end">
                         {tab === "classic" && (
                             <>
                                 {storedRaidOrder.length > 0 && (
