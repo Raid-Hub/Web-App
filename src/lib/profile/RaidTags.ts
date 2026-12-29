@@ -35,6 +35,7 @@ const Duo = 0b001010 // includes trio
 const Fresh = 0b000100
 const Trio = 0b00010
 const Tier2Difficulty = 0b000001
+const MasterFlawlessTrio = Trio | Flawless | Tier2Difficulty
 
 const soloTaniksFirst = new Date("2024-09-12T17:00:00Z")
 const trioFreshSalvationsEdgeAllowed = new Date("2025-01-01T00:00:00Z")
@@ -89,28 +90,34 @@ export class RaidTags {
     ): RaidTag[] {
         const eligible = this.eligibleWithWeight(activities)
 
+        let bitfield = 0
         let bitfieldForNormalDifficulty = 0
         let bitfieldForElevatedDifficulty = 0
+        // A master trio flawless keeps a tag, and a slot, unless a solo one outranks it
+        let owesMasterFlawlessTrio =
+            eligible.some(c => c.weight === MasterFlawlessTrio) &&
+            !eligible.some(c => RaidTags.matches(c.weight, Solo | MasterFlawlessTrio))
         const result = new Array<RaidTag>()
         for (const { activity, weight } of eligible) {
             const isElevatedDifficulty = !!(weight & Tier2Difficulty)
-            const isMasterFlawlessTrio =
-                isElevatedDifficulty &&
-                activity.playerCount === 3 &&
-                activity.flawless &&
-                !result.some(tag => tag.category === weight)
-            const covers = isMasterFlawlessTrio
-                ? weight
-                : isElevatedDifficulty
-                  ? weight & ~bitfieldForElevatedDifficulty
-                  : weight & ~bitfieldForNormalDifficulty
+            // Master clears never cover a normal trio, so each difficulty keeps its own trio tag
+            const covered = isElevatedDifficulty
+                ? bitfieldForElevatedDifficulty
+                : activity.playerCount === 3
+                  ? bitfieldForNormalDifficulty
+                  : bitfield
+            const isOwed = owesMasterFlawlessTrio && weight === MasterFlawlessTrio
+            const isSlotReserved =
+                owesMasterFlawlessTrio && !isOwed && result.length === RaidTags.MAX_TAGS - 1
 
-            if (covers) {
+            if ((isOwed || weight & ~covered) && !isSlotReserved) {
+                if (isOwed) owesMasterFlawlessTrio = false
                 if (isElevatedDifficulty) {
                     bitfieldForElevatedDifficulty |= weight
                 } else {
                     bitfieldForNormalDifficulty |= weight
                 }
+                bitfield |= weight
 
                 const chosen = eligible.find(
                     c => c.weight === weight && c.activity.instanceId === choices[weight]

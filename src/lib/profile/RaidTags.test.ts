@@ -101,27 +101,52 @@ describe("RaidTags.select", () => {
         expect(tags.map(t => t.activity.instanceId)).toEqual(["early"])
     })
 
-    test("a flawless Master duo checkpoint must not suppress a flawless Master trio or normal trio", () => {
-        const masterDuoCheckpoint = trio("master-duo", "2024-01-01T00:00:00Z", {
-            activityId: 9,
-            playerCount: 2,
-            versionId: 4,
-            flawless: true
-        })
-        const masterFlawlessTrio = trio("master-flawless-trio", "2024-03-01T00:00:00Z", {
-            activityId: 9,
-            versionId: 4,
-            flawless: true
-        })
-        const normalTrio = trio("normal-trio", "2024-06-01T00:00:00Z", { activityId: 9 })
+    const MASTER = 4
+    const clear = (instanceId: string, overrides = {}) =>
+        trio(instanceId, "2024-03-01T00:00:00Z", { activityId: 9, ...overrides })
+    const selected = (...clears: ReturnType<typeof clear>[]) =>
+        rules.select(clears).map(tag => tag.activity.instanceId)
 
-        const tags = rules.select([masterDuoCheckpoint, normalTrio, masterFlawlessTrio])
+    test("a duo flawless master does not hide the trio flawless master", () => {
+        const duo = clear("duo-master", { playerCount: 2, versionId: MASTER, flawless: true })
+        const flawless = clear("trio-master", { versionId: MASTER, flawless: true })
 
-        expect(tags.map(tag => tag.activity.instanceId)).toEqual([
-            "master-duo",
-            "master-flawless-trio",
-            "normal-trio"
-        ])
+        expect(selected(flawless, duo)).toEqual(["duo-master", "trio-master"])
+    })
+
+    test("the tag cap does not drop the trio flawless master behind solo and duo tags", () => {
+        const tags = selected(
+            clear("solo", { playerCount: 1 }),
+            clear("duo-flawless", { playerCount: 2, flawless: true }),
+            clear("duo-master", { playerCount: 2, versionId: MASTER, fresh: true }),
+            clear("trio-master", { versionId: MASTER, flawless: true })
+        )
+
+        expect(tags).toEqual(["solo", "duo-flawless", "trio-master"])
+    })
+
+    test("a master trio does not hide the normal trio", () => {
+        const master = clear("trio-master", { versionId: MASTER, flawless: true })
+
+        expect(selected(clear("trio-normal"), master)).toEqual(["trio-master", "trio-normal"])
+    })
+
+    test("a master duo still hides the normal duo, so no redundant tag appears", () => {
+        const master = clear("duo-master", { playerCount: 2, versionId: MASTER })
+
+        expect(selected(clear("duo-normal", { playerCount: 2 }), master)).toEqual(["duo-master"])
+    })
+
+    test("a solo flawless master is not followed by a weaker trio flawless master", () => {
+        const solo = clear("solo-master", {
+            playerCount: 1,
+            versionId: MASTER,
+            flawless: true,
+            dateCompleted: "2025-11-01T00:00:00Z"
+        })
+        const flawless = clear("trio-master", { versionId: MASTER, flawless: true })
+
+        expect(selected(flawless, solo)).toEqual(["solo-master"])
     })
 })
 
