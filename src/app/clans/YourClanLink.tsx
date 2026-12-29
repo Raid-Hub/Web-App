@@ -1,7 +1,7 @@
 "use client"
 
 import { type BungieMembershipType } from "bungie-net-core/models"
-import Link from "next/link"
+import Link from "~/components/Link"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import clans from "~/messages/en/clans.json"
