@@ -76,9 +76,11 @@ export default function Connection({
                             <p role="alert" className="text-destructive w-full">
                                 {link.error.message === "youtubeHandle"
                                     ? t("linkYoutubeHandle")
-                                    : link.error.message === "invalid"
-                                      ? t("linkInvalid")
-                                      : t("linkFailed")}
+                                    : link.error.message === "channelNotFound"
+                                      ? t("linkChannelNotFound")
+                                      : link.error.message === "invalid"
+                                        ? t("linkInvalid")
+                                        : t("linkFailed")}
                             </p>
                         )}
                     </form>

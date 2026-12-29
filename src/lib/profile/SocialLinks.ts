@@ -4,6 +4,8 @@ export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number]
 
 export type SocialLinkResult =
     | { ok: true; displayName: string; url: string | null }
+    /** A channel link carries no name, so whoever stores it has to look one up. */
+    | { ok: true; displayName: null; url: string; youtubeChannelId: string }
     | { ok: false; reason: "invalid" | "youtubeHandle" }
 
 const invalid = { ok: false, reason: "invalid" } as const
@@ -55,7 +57,12 @@ export class SocialLinks {
             const path = pathOn(["youtube\\.com"], input)
             const value = path === null ? input : decoded(path)
             if (value === null) return invalid
-            // Only an @handle names a channel without asking YouTube
+            const channel = /^channel\/(UC[\w-]{22})$/.exec(value)?.[1]
+            if (channel) {
+                const url = `https://youtube.com/channel/${channel}`
+                return { ok: true, displayName: null, url, youtubeChannelId: channel }
+            }
+            // Otherwise only an @handle names a channel without asking YouTube
             if (/^(channel|c|user)\//.test(value) || /^[\w.-]+$/.test(input)) {
                 return { ok: false, reason: "youtubeHandle" }
             }
