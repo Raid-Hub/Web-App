@@ -1,7 +1,6 @@
 "use client"
 
-import type { GroupResponse } from "bungie-net-core/models"
-import { type GroupMember } from "bungie-net-core/models"
+import { type ClanBannerSource, type GroupMember, type GroupResponse } from "bungie-net-core/models"
 import { useMemo } from "react"
 import { ClanMember, type ClanMemberProps } from "~/app/clan/ClanMember"
 import { StatBox } from "~/app/clan/StatBox"
@@ -10,6 +9,7 @@ import { ClanVisitedRecorder } from "~/components/clan/ClanVisitedRecorder"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
+import { resolveClanBanner } from "~/lib/destiny/ClanBanner"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { decodeHtmlEntities, formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { urlHighlight } from "~/lib/presentation/urlHighlight"
@@ -24,7 +24,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 /**
  * @deprecated
  */
-export function ClanComponent(props: { groupId: string; clan: GroupResponse | null }) {
+export function ClanComponent(props: {
+    groupId: string
+    clan: GroupResponse | null
+    bannerDefinitions: ClanBannerSource
+}) {
     const { locale } = useLocale()
     const { t } = useTranslations("clan", clanMessages)
     const {
@@ -115,6 +119,13 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
         () => decodeHtmlEntities(fixClanName(clan?.detail.motto ?? "")),
         [clan]
     )
+    const bannerData = useMemo(
+        () =>
+            clan
+                ? resolveClanBanner(clan.detail.clanInfo.clanBannerData, props.bannerDefinitions)
+                : null,
+        [clan, props.bannerDefinitions]
+    )
 
     if (isLoading) return null
 
@@ -122,13 +133,15 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
         return <Alert variant="error">{String(error)}</Alert>
     }
 
+    if (!clan || !bannerData) return null
+
     const aggStats = clanStatsQuery.data?.aggregateStats.stats
     const aggRanks = clanStatsQuery.data?.aggregateStats.ranks
     const clanLevelProgression = clan?.detail.clanInfo.d2ClanProgressions[584850370]
 
     return (
         <div>
-            <ClanVisitedRecorder banner={clan.detail.clanInfo.clanBannerData} />
+            <ClanVisitedRecorder banner={bannerData} />
             <PageHeader
                 label={t("label")}
                 title={
@@ -143,7 +156,7 @@ export function ClanComponent(props: { groupId: string; clan: GroupResponse | nu
                 <div className="relative flex [flex-basis:150px] items-start justify-center max-sm:hidden">
                     <ClanBannerComponent
                         id={"lg" + clan.detail.groupId}
-                        data={clan.detail.clanInfo.clanBannerData}
+                        bannerData={bannerData}
                         sx={14}
                     />
                 </div>

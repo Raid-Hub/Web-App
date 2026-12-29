@@ -1,15 +1,13 @@
 "use client"
 
-import type { ClanBanner } from "bungie-net-core/models"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
-import { useClanBanner } from "~/hooks/dexie"
+import { type ResolvedClanBanner } from "~/lib/storage/recentlyVisited"
 
-export const ClanVisitedRecorder = ({ banner }: { banner: ClanBanner }) => {
-    const resolved = useClanBanner(banner)
-    const isResolved = !!resolved.gonfalcons.path
+export const ClanVisitedRecorder = ({ banner }: { banner: ResolvedClanBanner }) => {
+    const isResolved = !!banner.gonfalcons.path
     return (
         <VisitedVisualRecorder
-            visual={isResolved ? { type: "clanBanner", banner: resolved } : null}
+            visual={isResolved ? { type: "clanBanner", banner } : null}
         />
     )
 }

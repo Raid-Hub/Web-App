@@ -1,4 +1,5 @@
 import { PageWrapper } from "~/components/PageWrapper"
+import { getClanBannerDefinitions } from "~/app/clan/server"
 import { baseMetadata } from "~/lib/metadata"
 import { ClanLeaderboards } from "./ClanLeaderboards"
 
@@ -13,10 +14,12 @@ export const metadata = {
     keywords: [...baseMetadata.keywords, "clan", "rankings"]
 }
 
-export default function Page() {
+export default async function Page() {
+    const bannerDefinitions = await getClanBannerDefinitions()
+
     return (
         <PageWrapper>
-            <ClanLeaderboards />
+            <ClanLeaderboards bannerDefinitions={bannerDefinitions} />
         </PageWrapper>
     )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { Collection } from "@discordjs/collection"
+import { useMemo } from "react"
 import { ClientStateManager } from "~/hooks/pgcr/ClientStateManager"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
 import { getMvpId, mergeCharacterStats, rankPlayers, teamPlayers } from "~/lib/pgcr/roster"
@@ -10,6 +11,8 @@ import { PGCRHeader } from "./pgcr-header"
 import { PGCRMultiTimeline } from "./pgcr-multi-timeline"
 import { PGCRPlayers } from "./pgcr-players"
 import { PlayerDetailsPanelWrapper } from "./player-details-panel"
+
+const defaultSortScoreOptions = { capTPS: true }
 
 interface PGCRProps {
     data: RaidHubInstanceExtended
@@ -21,33 +24,49 @@ interface PGCRProps {
 
 export default function PGCR({
     data,
-    sortScoreOptions = { capTPS: true },
+    sortScoreOptions = defaultSortScoreOptions,
     multiTimeline,
     allowsReporting = true
 }: PGCRProps) {
-    const players = teamPlayers(data.players)
-    const ranked = rankPlayers(players, sortScoreOptions)
-    const sortScores = new Collection(
-        ranked.map(({ player, score }) => [
-            player.playerInfo.membershipId,
-            { completed: player.completed, score }
-        ])
+    const players = useMemo(() => teamPlayers(data.players), [data.players])
+    const ranked = useMemo(
+        () => rankPlayers(players, sortScoreOptions),
+        [players, sortScoreOptions]
+    )
+    const sortScores = useMemo(
+        () =>
+            new Collection(
+                ranked.map(({ player, score }) => [
+                    player.playerInfo.membershipId,
+                    { completed: player.completed, score }
+                ])
+            ),
+        [ranked]
     )
 
-    const playerMergedStats = new Collection(
-        players.map(
-            player => [player.playerInfo.membershipId, mergeCharacterStats(player)] as const
-        )
+    const playerMergedStats = useMemo(
+        () =>
+            new Collection(
+                players.map(
+                    player => [player.playerInfo.membershipId, mergeCharacterStats(player)] as const
+                )
+            ),
+        [players]
     )
 
-    const mvp = getMvpId(data, ranked)
+    const mvp = useMemo(() => getMvpId(data, ranked), [data, ranked])
+    const scores = useMemo(() => Array.from(sortScores.entries()), [sortScores])
+    const playerStatsMerged = useMemo(
+        () => Array.from(playerMergedStats.entries()),
+        [playerMergedStats]
+    )
 
     return (
         <ClientStateManager
             data={data}
             mvp={mvp}
-            scores={Array.from(sortScores.entries())}
-            playerStatsMerged={Array.from(playerMergedStats.entries())}
+            scores={scores}
+            playerStatsMerged={playerStatsMerged}
             allowsReporting={allowsReporting}>
             <Card variant="ledger" className="mx-auto w-full max-w-274 gap-0">
                 <PGCRHeader />

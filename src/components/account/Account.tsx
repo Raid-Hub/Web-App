@@ -4,7 +4,7 @@ import { type Collection } from "@discordjs/collection"
 import { type Session } from "next-auth"
 import { signIn, signOut } from "next-auth/react"
 import Link from "next/link"
-import { useMemo, useRef } from "react"
+import { useMemo, useRef, useState } from "react"
 import { DiscordIconOld } from "~/components/icons/DiscordIcon"
 import { SpeedrunIcon } from "~/components/icons/SpeedrunIcon"
 import TwitchIcon from "~/components/icons/TwitchIcon"
@@ -54,6 +54,7 @@ const Account = ({ session, providers }: AccountProps) => {
         }
     })
     const speedrunAPIKeyModalRef = useRef<HTMLDialogElement | null>(null)
+    const [hasOpenedEmblemPicker, setHasOpenedEmblemPicker] = useState(false)
 
     const { discordProvider, twitchProvider, twitterProvider, youtubeProvider } = useMemo(
         () => ({
@@ -103,24 +104,35 @@ const Account = ({ session, providers }: AccountProps) => {
                 <IconUploadForm />
             </section>
             <section className="mb-8">
-                <h2 className="mb-3 text-lg font-semibold">{t("profileEmblem")}</h2>
-                <DestinyManifestManager>
-                    <div className="flex flex-col gap-6">
-                        {session.user.profiles.map(profile => (
-                            <div key={profile.destinyMembershipId} className="flex flex-col gap-2">
-                                {session.user.profiles.length > 1 && (
-                                    <h3 className="text-muted-foreground text-sm font-semibold">
-                                        {PLATFORM_NAMES[profile.destinyMembershipType]}
-                                    </h3>
-                                )}
-                                <EmblemSelector
-                                    destinyMembershipId={profile.destinyMembershipId}
-                                    destinyMembershipType={profile.destinyMembershipType}
-                                />
+                <details
+                    onToggle={event => {
+                        if (event.currentTarget.open) setHasOpenedEmblemPicker(true)
+                    }}>
+                    <summary className="mb-3 cursor-pointer text-lg font-semibold">
+                        {t("profileEmblem")}
+                    </summary>
+                    {hasOpenedEmblemPicker && (
+                        <DestinyManifestManager>
+                            <div className="flex flex-col gap-6">
+                                {session.user.profiles.map(profile => (
+                                    <div
+                                        key={profile.destinyMembershipId}
+                                        className="flex flex-col gap-2">
+                                        {session.user.profiles.length > 1 && (
+                                            <h3 className="text-muted-foreground text-sm font-semibold">
+                                                {PLATFORM_NAMES[profile.destinyMembershipType]}
+                                            </h3>
+                                        )}
+                                        <EmblemSelector
+                                            destinyMembershipId={profile.destinyMembershipId}
+                                            destinyMembershipType={profile.destinyMembershipType}
+                                        />
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
-                </DestinyManifestManager>
+                        </DestinyManifestManager>
+                    )}
+                </details>
             </section>
             <section className="mb-8">
                 <h2 className="mb-3 text-lg font-semibold">{t("profileBorder")}</h2>
