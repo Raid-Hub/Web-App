@@ -12,6 +12,7 @@ import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
 import { useTimeout } from "~/hooks/util/useTimeout"
 import { medianElement } from "~/lib/math"
 import { secondsToHMS } from "~/lib/presentation/formatting"
+import { RaidSummary } from "~/lib/profile/RaidSummary"
 import { RaidTags } from "~/lib/profile/RaidTags"
 import profileRaids from "~/messages/en/profile-raids.json"
 import {
@@ -135,6 +136,11 @@ export default function RaidCard({
         return { fastestFullClear, averageClear }
     }, [activities])
 
+    const clearBreakdown = useMemo(
+        () => RaidSummary.clearBreakdown(Array.from(activities?.values() ?? [])),
+        [activities]
+    )
+
     return (
         <Card className="hover:border-line-strong bg-card/65 relative flex-1 basis-0 gap-0 overflow-hidden transition-colors">
             <div className="relative flex max-h-full min-h-[180px] min-w-[320px] overflow-hidden">
@@ -210,10 +216,16 @@ export default function RaidCard({
                     )}
                     <div className="ml-4 flex flex-[0] flex-col justify-center">
                         <BigNumberStatItem
-                            displayValue={activities?.filter(a => a.player.completed).size ?? 0}
+                            displayValue={clearBreakdown.clears}
                             isLoading={isLoadingActivities}
                             name={t("card.totalClears")}
                             extraLarge={true}
+                            title={t(
+                                clearBreakdown.unknown
+                                    ? "card.clearBreakdownUnknown"
+                                    : "card.clearBreakdown",
+                                clearBreakdown
+                            )}
                         />
                     </div>
                 </div>

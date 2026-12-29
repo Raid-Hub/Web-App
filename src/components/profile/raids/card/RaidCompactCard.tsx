@@ -8,6 +8,7 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
 import { useRaidTags } from "~/hooks/profile/useRaidTags"
 import { useTagInstanceChoices } from "~/hooks/profile/useTagInstanceChoices"
+import { RaidSummary } from "~/lib/profile/RaidSummary"
 import profileRaids from "~/messages/en/profile-raids.json"
 import { Card } from "~/shad/card"
 import { Skeleton } from "~/shad/skeleton"
@@ -26,7 +27,7 @@ export const RaidCompactCard = () => {
     const loadouts = useInstanceLoadouts()
 
     const activityDefinition = getActivityDefinition(raidId)
-    const clears = activities?.filter(a => a.player.completed).size ?? 0
+    const clearBreakdown = RaidSummary.clearBreakdown(Array.from(activities?.values() ?? []))
 
     return (
         <Card className="bg-card/65 relative h-36 gap-0 overflow-hidden">
@@ -75,8 +76,15 @@ export const RaidCompactCard = () => {
                     {isLoadingActivities ? (
                         <Skeleton className="h-7 w-10" />
                     ) : (
-                        <span className="text-2xl font-extrabold text-white tabular-nums">
-                            {clears}
+                        <span
+                            title={t(
+                                clearBreakdown.unknown
+                                    ? "card.clearBreakdownUnknown"
+                                    : "card.clearBreakdown",
+                                clearBreakdown
+                            )}
+                            className="text-2xl font-extrabold text-white tabular-nums">
+                            {clearBreakdown.clears}
                         </span>
                     )}
                     <span className="text-subtle text-[10px] font-semibold tracking-wider uppercase">
