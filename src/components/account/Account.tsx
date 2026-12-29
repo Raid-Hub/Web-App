@@ -44,6 +44,14 @@ const Account = ({ session, providers }: AccountProps) => {
             void refetchSocials()
         }
     })
+    const {
+        mutate: updateSpeedrunLeaderboardConfirmation,
+        isLoading: isUpdatingSpeedrunLeaderboardConfirmation
+    } = trpc.user.updateSpeedrunLeaderboardConfirmation.useMutation({
+        onSuccess() {
+            void refetchSocials()
+        }
+    })
     const { mutate: deleteUserMutation } = trpc.user.delete.useMutation({
         onSuccess() {
             window.location.href = "/"
@@ -170,7 +178,7 @@ const Account = ({ session, providers }: AccountProps) => {
                                 unlink={() => unlinkAccountFromUser({ providerId: "discord" })}
                                 link={() => signIn("discord", {}, { prompt: "consent" })}
                                 serviceName={discordProvider.name}
-                                username={socialNames?.get("discord") ?? null}
+                                username={socialNames?.socialNames.get("discord") ?? null}
                                 Icon={DiscordIconOld}
                             />
                         )}
@@ -179,7 +187,7 @@ const Account = ({ session, providers }: AccountProps) => {
                                 unlink={() => unlinkAccountFromUser({ providerId: "twitter" })}
                                 link={() => signIn("twitter", {}, { force_login: "true" })}
                                 serviceName={twitterProvider.name}
-                                username={socialNames?.get("twitter") ?? null}
+                                username={socialNames?.socialNames.get("twitter") ?? null}
                                 Icon={TwitterIcon}
                             />
                         )}
@@ -188,7 +196,7 @@ const Account = ({ session, providers }: AccountProps) => {
                                 unlink={() => unlinkAccountFromUser({ providerId: "twitch" })}
                                 link={() => signIn("twitch", {}, { force_verify: "true" })}
                                 serviceName={twitchProvider.name}
-                                username={socialNames?.get("twitch") ?? null}
+                                username={socialNames?.socialNames.get("twitch") ?? null}
                                 Icon={TwitchIcon}
                             />
                         )}
@@ -197,7 +205,7 @@ const Account = ({ session, providers }: AccountProps) => {
                                 unlink={() => unlinkAccountFromUser({ providerId: "youtube" })}
                                 link={() => signIn("youtube", {}, { prompt: "select_account" })}
                                 serviceName={youtubeProvider.name}
-                                username={socialNames?.get("youtube") ?? null}
+                                username={socialNames?.socialNames.get("youtube") ?? null}
                                 Icon={YoutubeIcon}
                             />
                         )}
@@ -205,11 +213,29 @@ const Account = ({ session, providers }: AccountProps) => {
                             unlink={() => unlinkAccountFromUser({ providerId: "speedrun" })}
                             link={() => speedrunAPIKeyModalRef.current?.showModal()}
                             serviceName="Speedrun.com"
-                            username={socialNames?.get("speedrun") ?? null}
+                            username={socialNames?.socialNames.get("speedrun") ?? null}
                             Icon={props => <SpeedrunIcon {...props} />}
                         />
                     </TableBody>
                 </Table>
+                {socialNames?.socialNames.get("speedrun") && (
+                    <Button
+                        className="mt-3"
+                        variant="outline"
+                        size="sm"
+                        disabled={isUpdatingSpeedrunLeaderboardConfirmation}
+                        onClick={() =>
+                            updateSpeedrunLeaderboardConfirmation({
+                                confirmed: !socialNames.speedrunLeaderboardConfirmed
+                            })
+                        }>
+                        {t(
+                            socialNames.speedrunLeaderboardConfirmed
+                                ? "hideSpeedrunLeaderboardIdentity"
+                                : "showSpeedrunLeaderboardIdentity"
+                        )}
+                    </Button>
+                )}
             </section>
         </>
     )
