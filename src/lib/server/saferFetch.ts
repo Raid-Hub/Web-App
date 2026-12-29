@@ -9,7 +9,6 @@ const retriableErrorCauseStrings = [
     "ECONNRESET",
     "fetch failed",
     "network error",
-    "timeout",
     "Connection terminated unexpectedly",
     "HTTP status 502",
     "HTTP status 503",
@@ -17,14 +16,13 @@ const retriableErrorCauseStrings = [
 ]
 
 const retriableHttpStatuses = new Set([502, 503, 504])
-const fetchTimeoutMs = 1500
 
 function collectErrorMessages(err: unknown): string[] {
     const messages: string[] = []
     let current: unknown = err
 
     while (current instanceof Error) {
-        messages.push(current.message, current.name)
+        messages.push(current.message)
         current = current.cause
     }
 
@@ -33,7 +31,7 @@ function collectErrorMessages(err: unknown): string[] {
 
 function isRetriableFetchError(err: unknown): boolean {
     return collectErrorMessages(err).some(message =>
-        retriableErrorCauseStrings.some(str => message.toLowerCase().includes(str.toLowerCase()))
+        retriableErrorCauseStrings.some(str => message.includes(str))
     )
 }
 
@@ -74,21 +72,7 @@ async function fetchWithRetriableStatuses(
     request: RequestInfo | URL,
     options?: RequestInit
 ): Promise<Response> {
-    const timeoutSignal = AbortSignal.timeout(fetchTimeoutMs)
-    const signals = [
-        options?.signal,
-        request instanceof Request ? request.signal : undefined,
-        timeoutSignal
-    ].filter((signal): signal is AbortSignal => signal !== undefined && signal !== null)
-    const combinedSignal = (
-        AbortSignal as typeof AbortSignal & {
-            any(signals: AbortSignal[]): AbortSignal
-        }
-    ).any(signals)
-    const response = await fetchWithBodyClone(request, {
-        ...options,
-        signal: combinedSignal
-    })
+    const response = await fetchWithBodyClone(request, options)
 
     if (retriableHttpStatuses.has(response.status)) {
         throw new Error(`Server returned HTTP status ${response.status}`)
@@ -105,3 +89,13 @@ export const saferFetch = withRetries(
     },
     fetchWithRetriableStatuses
 )
+
+/**
+ * One deadline across every attempt, so a page read fails on its own before the 10 second function
+ * limit. Only for idempotent reads; writes keep saferFetch so a slow one is never cut off midway.
+ */
+export const withDeadline = (fetchFn: typeof fetch, timeoutMs: number) =>
+    ((request: RequestInfo | URL, options?: RequestInit) =>
+        fetchFn(request, { ...options, signal: AbortSignal.timeout(timeoutMs) })) as typeof fetch
+
+export const pageReadFetch = withDeadline(saferFetch, 8000)
