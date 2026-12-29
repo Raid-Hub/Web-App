@@ -8,17 +8,17 @@ import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useLocalStorage } from "~/hooks/util/useLocalStorage"
 import { useQueryParams } from "~/hooks/util/useQueryParams"
 import { useSmoothAnchorScroll } from "~/hooks/util/useSmoothAnchorScroll"
-import { toMediumDateString } from "~/lib/presentation/dates"
 import weaponMeta from "~/messages/en/analytics-weapon-meta.json"
 import analytics from "~/messages/en/analytics.json"
 import { PageHeader } from "~/shad/page-header"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shad/select"
+import { RollingDateRange } from "../RollingDateRange"
 import { WeaponTables } from "./WeaponTables"
 
 type SortKey = "kills" | "usage"
 
 export default function Page() {
-    const { locale, device } = useLocale()
+    const { device } = useLocale()
     const { t: tAnalytics } = useTranslations("analytics", analytics)
     const { t } = useTranslations("analytics-weapon-meta", weaponMeta)
     const count = device.isMobile ? 10 : 25
@@ -31,10 +31,6 @@ export default function Page() {
 
     const [sort, setSort] = useLocalStorage("weapon-meta-sort", () => getParam("sort", "kills"))
 
-    const now = new Date()
-    const lastWeek = new Date(now)
-    lastWeek.setDate(now.getDate() - 7)
-
     const ref = useRef<HTMLDivElement>(null)
     useSmoothAnchorScroll(ref)
 
@@ -43,7 +39,7 @@ export default function Page() {
             <PageHeader
                 label={tAnalytics("label")}
                 title={t("title")}
-                description={`${toMediumDateString(lastWeek, locale)} - ${toMediumDateString(now, locale)}`}
+                description={<RollingDateRange days={7} />}
                 actions={
                     <div className="flex items-center gap-3">
                         <label
