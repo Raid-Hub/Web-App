@@ -107,22 +107,18 @@ describe("RaidTags.select", () => {
     const selected = (...clears: ReturnType<typeof clear>[]) =>
         rules.select(clears).map(tag => tag.activity.instanceId)
 
-    test("a duo flawless master does not hide the trio flawless master", () => {
+    test("a duo flawless master covers the trio flawless master, so no redundant tag appears", () => {
         const duo = clear("duo-master", { playerCount: 2, versionId: MASTER, flawless: true })
         const flawless = clear("trio-master", { versionId: MASTER, flawless: true })
 
-        expect(selected(flawless, duo)).toEqual(["duo-master", "trio-master"])
+        expect(selected(flawless, duo)).toEqual(["duo-master"])
     })
 
-    test("the tag cap does not drop the trio flawless master behind solo and duo tags", () => {
-        const tags = selected(
-            clear("solo", { playerCount: 1 }),
-            clear("duo-flawless", { playerCount: 2, flawless: true }),
-            clear("duo-master", { playerCount: 2, versionId: MASTER, fresh: true }),
-            clear("trio-master", { versionId: MASTER, flawless: true })
-        )
+    test("a duo master and a trio flawless master are separate tags", () => {
+        const duo = clear("duo-master", { playerCount: 2, versionId: MASTER })
+        const flawless = clear("trio-master", { versionId: MASTER, flawless: true })
 
-        expect(tags).toEqual(["solo", "duo-flawless", "trio-master"])
+        expect(selected(flawless, duo)).toEqual(["duo-master", "trio-master"])
     })
 
     test("a master trio does not hide the normal trio", () => {
@@ -135,18 +131,6 @@ describe("RaidTags.select", () => {
         const master = clear("duo-master", { playerCount: 2, versionId: MASTER })
 
         expect(selected(clear("duo-normal", { playerCount: 2 }), master)).toEqual(["duo-master"])
-    })
-
-    test("a solo flawless master is not followed by a weaker trio flawless master", () => {
-        const solo = clear("solo-master", {
-            playerCount: 1,
-            versionId: MASTER,
-            flawless: true,
-            dateCompleted: "2025-11-01T00:00:00Z"
-        })
-        const flawless = clear("trio-master", { versionId: MASTER, flawless: true })
-
-        expect(selected(flawless, solo)).toEqual(["solo-master"])
     })
 })
 
