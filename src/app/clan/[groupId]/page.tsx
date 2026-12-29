@@ -5,7 +5,7 @@ import { PageWrapper } from "~/components/PageWrapper"
 import { fixClanName } from "~/lib/destiny/fixClanName"
 import { isValidClanGroupId } from "~/lib/destiny/routeParams"
 import { baseMetadata } from "~/lib/metadata"
-import { getClan, getClanBannerDefinitions, type PageProps } from "../server"
+import { getClan, type PageProps } from "../server"
 
 export const revalidate = 0
 
@@ -19,15 +19,10 @@ export default async function Page(props: PageProps) {
     if (!clan) {
         notFound()
     }
-    const bannerDefinitions = await getClanBannerDefinitions()
 
     return (
         <PageWrapper>
-            <ClanComponent
-                clan={clan}
-                groupId={params.groupId}
-                bannerDefinitions={bannerDefinitions}
-            />
+            <ClanComponent clan={clan} groupId={params.groupId} />
         </PageWrapper>
     )
 }

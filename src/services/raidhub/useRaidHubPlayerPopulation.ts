@@ -7,5 +7,5 @@ export const useRaidHubPlayerPopulation = () =>
         queryKey: ["raidhub", "metrics", "population", "day"],
         queryFn: () =>
             getRaidHubApi("/metrics/population/rolling-day", null, null).then(res => res.response),
-        refetchInterval: 3_600_000
+        refetchInterval: 300_000
     })

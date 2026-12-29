@@ -3,7 +3,7 @@ import { type ClanBanner, type ClanBannerSource } from "bungie-net-core/models"
 import { resolveClanBanner } from "./ClanBanner"
 
 describe("resolveClanBanner", () => {
-    test("uses each banner definition to create the rendered banner", () => {
+    test("takes each path and color from the matching definition table", () => {
         const banner: ClanBanner = {
             decalId: 1,
             decalColorId: 2,

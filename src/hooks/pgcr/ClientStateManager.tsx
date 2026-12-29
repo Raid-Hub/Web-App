@@ -58,7 +58,7 @@ interface PGCRState {
     weaponsMap: Collection<number, DestinyInventoryItemDefinition>
     isReportModalOpen: boolean
     setIsReportModalOpen: Dispatch<SetStateAction<boolean>>
-    query: Pick<RaidHubQueryParams<PGCRPageParams>, "set">
+    query: RaidHubQueryParams<PGCRPageParams>
     selectedFeats: RaidHubFeatDefinition[]
     allowsReporting: boolean
 }
@@ -103,22 +103,11 @@ export const ClientStateManager = ({
                 .catch((): (DestinyInventoryItemDefinition | undefined)[] => []),
         [data.players]
     )
-    const weaponsMap = useMemo(
-        () =>
-            new Collection(
-                (weapons ?? [])
-                    .filter(
-                        (weapon): weapon is DestinyInventoryItemDefinition => weapon !== undefined
-                    )
-                    .map(weapon => [weapon.hash, weapon])
-            ),
-        [weapons]
+    const weaponsMap = new Collection(
+        (weapons ?? [])
+            .filter((weapon): weapon is DestinyInventoryItemDefinition => weapon !== undefined)
+            .map(weapon => [weapon.hash, weapon])
     )
-    const playerStatsCollection = useMemo(
-        () => new Collection(playerStatsMerged),
-        [playerStatsMerged]
-    )
-    const scoresCollection = useMemo(() => new Collection(scores), [scores])
 
     const [isReportModalOpen, setIsReportModalOpen] = useState(false)
     const [isBlacklisted, setIsBlacklisted] = useState(data.isBlacklisted)
@@ -145,35 +134,22 @@ export const ClientStateManager = ({
                 .filter((def): def is RaidHubFeatDefinition => !!def),
         [data.skullHashes, feats]
     )
-    const contextValue = useMemo(
-        () => ({
-            data: instanceData,
-            setIsBlacklisted,
-            mvp,
-            playerStatsMerged: playerStatsCollection,
-            weaponsMap,
-            scores: scoresCollection,
-            isReportModalOpen,
-            setIsReportModalOpen,
-            query: { set: query.set },
-            selectedFeats,
-            allowsReporting
-        }),
-        [
-            instanceData,
-            mvp,
-            playerStatsCollection,
-            weaponsMap,
-            scoresCollection,
-            isReportModalOpen,
-            query.set,
-            selectedFeats,
-            allowsReporting
-        ]
-    )
 
     return (
-        <PGCRContext.Provider value={contextValue}>
+        <PGCRContext.Provider
+            value={{
+                data: instanceData,
+                setIsBlacklisted,
+                mvp,
+                playerStatsMerged: new Collection(playerStatsMerged),
+                weaponsMap,
+                scores: new Collection(scores),
+                isReportModalOpen,
+                setIsReportModalOpen,
+                query,
+                selectedFeats,
+                allowsReporting
+            }}>
             {children}
         </PGCRContext.Provider>
     )

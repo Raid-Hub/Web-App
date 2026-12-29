@@ -76,9 +76,10 @@ const useCreateQuery = <T = RaidHubPlayerHistoryResponse>(
             refetchIntervalInBackground: false,
             retry: false,
             ...opts,
-            ...overrides
+            ...overrides,
+            ...(session.status === "loading" ? { enabled: false } : {})
         }),
-        [opts, viewer, session.data?.raidHubAccessToken?.value]
+        [opts, viewer, session.data?.raidHubAccessToken?.value, session.status]
     )
 }
 

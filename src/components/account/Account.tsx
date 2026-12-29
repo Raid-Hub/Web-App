@@ -109,7 +109,7 @@ const Account = ({ session, providers }: AccountProps) => {
                         if (event.currentTarget.open) setHasOpenedEmblemPicker(true)
                     }}>
                     <summary className="mb-3 cursor-pointer text-lg font-semibold">
-                        {t("profileEmblem")}
+                        <h2 className="inline">{t("profileEmblem")}</h2>
                     </summary>
                     {hasOpenedEmblemPicker && (
                         <DestinyManifestManager>

@@ -1,6 +1,5 @@
 "use client"
 
-import { type ClanBannerSource } from "bungie-net-core/models"
 import { useQueryClient } from "@tanstack/react-query"
 import {
     ArrowDown,
@@ -15,7 +14,6 @@ import { useCallback, useState } from "react"
 import { ClanBannerComponent } from "~/components/clan/ClanBanner"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { resolveClanBanner } from "~/lib/destiny/ClanBanner"
 import { formattedNumber, secondsToYDHMS } from "~/lib/presentation/formatting"
 import { cn } from "~/lib/tw"
 import clans from "~/messages/en/clans.json"
@@ -36,11 +34,7 @@ type THParams = {
 
 const ROWS_PER_PAGE = 50
 
-export const ClanLeaderboards = ({
-    bannerDefinitions
-}: {
-    bannerDefinitions: ClanBannerSource
-}) => {
+export const ClanLeaderboards = () => {
     const { locale } = useLocale()
     const { t } = useTranslations("clans", clans)
     const headerProps = {
@@ -198,10 +192,7 @@ export const ClanLeaderboards = ({
                                               <div className="flex items-center justify-start gap-3">
                                                   <ClanBannerComponent
                                                       id={entry.clan.groupId}
-                                                      bannerData={resolveClanBanner(
-                                                          entry.clan.clanBannerData,
-                                                          bannerDefinitions
-                                                      )}
+                                                      data={entry.clan.clanBannerData}
                                                       sx={2}
                                                   />
                                                   <div className="min-w-0 flex-1">

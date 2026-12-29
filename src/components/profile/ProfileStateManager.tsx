@@ -1,7 +1,7 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { useEffect, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import { usePageProps } from "~/components/PageWrapper"
 import { type ProfileProps } from "~/lib/profile/types"
 import { trpc } from "~/lib/trpc"
@@ -23,23 +23,24 @@ export function ProfileStateManager(props: { children: ReactNode }) {
         { enabled: false, initialData: ssrAppProfile }
     )
 
-    useEffect(() => {
-        if (ssrRaidHubProfile) {
-            queryClient.setQueryData<RaidHubPlayerProfileResponse>(
-                ["raidhub", "player", destinyMembershipId],
-                old => old ?? ssrRaidHubProfile
-            )
-            queryClient.setQueryData<RaidHubPlayerInfo>(
-                ["raidhub", "player", "basic", destinyMembershipId],
-                old => old ?? ssrRaidHubProfile.playerInfo
-            )
-        } else if (ssrRaidHubBasic) {
-            queryClient.setQueryData<RaidHubPlayerInfo>(
-                ["raidhub", "player", "basic", destinyMembershipId],
-                old => old ?? ssrRaidHubBasic
-            )
-        }
-    }, [queryClient, destinyMembershipId, ssrRaidHubProfile, ssrRaidHubBasic])
+    if (ssrRaidHubProfile) {
+        queryClient.setQueryData<RaidHubPlayerProfileResponse>(
+            ["raidhub", "player", destinyMembershipId],
+            // Set the query data if it doesn't exist
+            old => old ?? ssrRaidHubProfile
+        )
+        queryClient.setQueryData<RaidHubPlayerInfo>(
+            ["raidhub", "player", "basic", destinyMembershipId],
+            // Set the query data if it doesn't exist
+            old => old ?? ssrRaidHubProfile.playerInfo
+        )
+    } else if (ssrRaidHubBasic) {
+        queryClient.setQueryData<RaidHubPlayerInfo>(
+            ["raidhub", "player", "basic", destinyMembershipId],
+            // Set the query data if it doesn't exist
+            old => old ?? ssrRaidHubBasic
+        )
+    }
 
     return <>{props.children}</>
 }
