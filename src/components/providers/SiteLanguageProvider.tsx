@@ -87,8 +87,8 @@ export const useTranslations = <English extends MessageCatalog>(
         () => false
     )
     const translator = useMemo(
-        () => new Translator(english, hydrated ? (catalog ?? {}) : {}),
-        [english, catalog, hydrated]
+        () => new Translator(english, hydrated ? (catalog ?? {}) : {}, language),
+        [english, catalog, hydrated, language]
     )
     return { t: translator.text, rich: translator.rich, language }
 }

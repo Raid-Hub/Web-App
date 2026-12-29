@@ -100,14 +100,12 @@ export const DataView = ({
             return (
                 <>
                     <p className="text-subtle mb-2 text-xs tabular-nums">
-                        {mutation.data.data.length === 1
-                            ? t("rowCountOne", { count: 1 })
-                            : mutation.data.data.length >= API_ROW_LIMIT
-                              ? t("rowCountManyLimited", {
-                                    count: mutation.data.data.length,
-                                    limit: API_ROW_LIMIT
-                                })
-                              : t("rowCountMany", { count: mutation.data.data.length })}
+                        {mutation.data.data.length >= API_ROW_LIMIT
+                            ? t("rowCountLimited", {
+                                  count: mutation.data.data.length,
+                                  limit: API_ROW_LIMIT
+                              })
+                            : t("rowCount", { count: mutation.data.data.length })}
                     </p>
                     <SQLTable
                         title={title}

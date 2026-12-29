@@ -9,6 +9,5 @@
     "kindStats": "Stats",
     "activityCleared": "Cleared",
     "activityAttempt": "Attempt",
-    "onePlayer": "1 player",
-    "manyPlayers": "{count} players"
+    "players": "{count, plural, one {# player} other {# players}}"
 }

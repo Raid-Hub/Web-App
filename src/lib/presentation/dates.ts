@@ -39,21 +39,25 @@ export function toTimestampString(date: Date, locale: string): string {
     return date.toLocaleString(locale, { timeZoneName: "short" })
 }
 
-export function compactTimeSince(date: Date) {
+export function compactTimeSince(date: Date, locale?: string) {
     const age = CompactAge.measure(Date.now() - date.getTime())
+    const rtf = new Intl.RelativeTimeFormat(
+        locale ?? (typeof document === "undefined" ? undefined : document.documentElement.lang),
+        { numeric: "always", style: "narrow" }
+    )
     switch (age.unit) {
         case "seconds":
-            return age.count + "s ago"
+            return rtf.format(-age.count, "second")
         case "minutes":
-            return age.count + "m ago"
+            return rtf.format(-age.count, "minute")
         case "hours":
-            return age.count + "h ago"
+            return rtf.format(-age.count, "hour")
         case "days":
-            return age.count + "d ago"
+            return rtf.format(-age.count, "day")
         case "weeks":
-            return age.count + "w ago"
+            return rtf.format(-age.count, "week")
         case "yearsWeeks":
-            return age.years + "y " + age.weeks + "w ago"
+            return rtf.format(-(age.years * 52 + age.weeks), "week")
     }
 }
 

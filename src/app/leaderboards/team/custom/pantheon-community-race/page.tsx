@@ -79,7 +79,7 @@ export default async function Page(props: {
                 <LeaderboardHeading
                     kind="gauntletRace"
                     activityName={activity.name}
-                    versionName={version.name}
+                    versionId={version.id}
                     actions={actions}
                 />
             )}

@@ -1,5 +1,8 @@
+import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { useActivityTagLabels } from "~/hooks/profile/useActivityTagLabels"
 import { useActivityDisplayParts } from "~/hooks/useActivityDisplayParts"
 import { formatActivityDisplayParts } from "~/lib/activity/display"
+import profileTags from "~/messages/en/profile-tags.json"
 
 export const useAttributedRaidName = (
     tag: {
@@ -16,6 +19,8 @@ export const useAttributedRaidName = (
         excludeRaidName?: boolean
     }
 ): string | null => {
+    const { t, language } = useTranslations("profile-tags", profileTags)
+    const tagLabels = useActivityTagLabels()
     const parts = useActivityDisplayParts(tag, {
         includeFresh: opts?.includeFresh,
         excludeTitle: opts?.excludeRaidName,
@@ -26,5 +31,9 @@ export const useAttributedRaidName = (
         return null
     }
 
-    return formatActivityDisplayParts(parts)
+    return formatActivityDisplayParts(parts, {
+        locale: language,
+        formatActivityVersion: (activity, version) => t("activityVersion", { activity, version }),
+        formatTags: tags => tagLabels.labels(tags)
+    })
 }

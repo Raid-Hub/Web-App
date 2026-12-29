@@ -3,6 +3,7 @@
 import { CheckCircle, Clock, MapPin, TriangleAlert, XCircle } from "lucide-react"
 import { TaxiIcon } from "~/components/TaxiBadge"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { useRaidNames } from "~/hooks/useRaidNames"
@@ -39,6 +40,7 @@ const StatusIcon = ({
 
 export const PGCRHeader = () => {
     const { data } = usePGCRContext()
+    const { getVersionString } = useRaidHubManifest()
     const raidNames = useRaidNames()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-header", header)
@@ -123,7 +125,7 @@ export const PGCRHeader = () => {
                                 <Badge variant="grey">
                                     {data.isContest
                                         ? t("badge.contest")
-                                        : data.metadata.versionName}
+                                        : getVersionString(data.versionId)}
                                 </Badge>
                             )}
                             {data.difficultyTier === "adventure" && (

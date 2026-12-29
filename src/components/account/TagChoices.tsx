@@ -235,7 +235,7 @@ function TagChoiceRow({
                     </Badge>
                 </h4>
                 <span className="text-muted-foreground text-sm tabular-nums">
-                    {t(choice.candidates.length === 1 ? "optionsOne" : "optionsOther", {
+                    {t("options", {
                         count: choice.candidates.length
                     })}
                 </span>

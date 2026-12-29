@@ -25,7 +25,10 @@ export class ActivityTagLabels {
         [Tag.WISH_WALL]: "wishWall"
     }
 
-    constructor(private readonly translate: (key: TagKey) => string) {}
+    constructor(
+        private readonly translate: (key: TagKey) => string,
+        private readonly locale = "en"
+    ) {}
 
     /** Checkpoint names come from the manifest, not the catalog, so a name that is not a Tag is returned as given. */
     label(tag: string): string {
@@ -34,6 +37,8 @@ export class ActivityTagLabels {
     }
 
     labels(tags: readonly string[]): string {
-        return tags.map(tag => this.label(tag)).join(" ")
+        return new Intl.ListFormat(this.locale, { type: "conjunction", style: "short" }).format(
+            tags.map(tag => this.label(tag))
+        )
     }
 }

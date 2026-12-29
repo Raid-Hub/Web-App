@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useCallback, useMemo } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
+import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useRaidNames } from "~/hooks/useRaidNames"
 import { type MultiInstanceTimelineSegment } from "~/lib/multi/multi-types"
@@ -12,6 +13,7 @@ import timeline from "~/messages/en/pgcr-timeline.json"
 
 export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelineSegment[] }) => {
     const raidNames = useRaidNames()
+    const { getVersionString } = useRaidHubManifest()
     const { locale } = useLocale()
     const { t } = useTranslations("pgcr-timeline", timeline)
     const { overallStart, overallEnd } = useMemo(() => {
@@ -71,7 +73,7 @@ export const PGCRMultiTimeline = ({ segments }: { segments: MultiInstanceTimelin
                                 key={d.instanceId}
                                 title={[
                                     t("instance", { number: i + 1, instanceId: d.instanceId }),
-                                    `${raidNames.localize(d.activityName)}: ${d.versionName}`,
+                                    `${raidNames.localize(d.activityName)}: ${getVersionString(d.versionId)}`,
                                     t("started", { time: d.start.toLocaleString(locale) }),
                                     t("ended", { time: d.end.toLocaleString(locale) }),
                                     t("duration", { duration: secondsToHMS(d.duration, false) })

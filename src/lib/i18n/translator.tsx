@@ -9,7 +9,8 @@ export type RichMessageParams = Record<string, ReactNode>
 export class Translator<English extends MessageCatalog> {
     constructor(
         private readonly english: English,
-        private readonly catalog: Partial<MessageCatalog>
+        private readonly catalog: Partial<MessageCatalog>,
+        private readonly locale = "en"
     ) {}
 
     message(key: keyof English & string): string {
@@ -18,7 +19,7 @@ export class Translator<English extends MessageCatalog> {
     }
 
     readonly text = (key: keyof English & string, params?: MessageParams): string =>
-        MessageFormat.format(this.message(key), params)
+        MessageFormat.format(this.message(key), params, this.locale)
 
     /** Like text, but placeholders may be filled with elements such as links or bold spans. */
     readonly rich = (key: keyof English & string, params: RichMessageParams): ReactNode => {
