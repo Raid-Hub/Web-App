@@ -141,5 +141,8 @@
         "plugins": {
             "@tailwindcss/postcss": {}
         }
+    },
+    "patchedDependencies": {
+        "@auth/core@0.41.3": "patches/@auth%2Fcore@0.41.3.patch"
     }
 }
