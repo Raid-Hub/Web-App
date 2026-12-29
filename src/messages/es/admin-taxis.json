@@ -8,6 +8,7 @@
     "headerCompletions": "Completadas",
     "headerMedian": "Tiempo mediano",
     "headerAffected": "Afectadas (30 días)",
+    "headerLastSeen": "Visto por última vez",
     "statusNone": "Sin registrar",
     "statusCandidate": "Candidato",
     "statusApproved": "Aprobado",
