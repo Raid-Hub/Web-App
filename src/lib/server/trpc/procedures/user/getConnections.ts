@@ -11,7 +11,8 @@ export const getConnections = protectedProcedure.query(async ({ ctx }) => {
             accounts: {
                 select: {
                     provider: true,
-                    displayName: true
+                    displayName: true,
+                    speedrunLeaderboardConfirmed: true
                 },
                 where: {
                     provider: {
@@ -22,5 +23,12 @@ export const getConnections = protectedProcedure.query(async ({ ctx }) => {
         }
     })
 
-    return new Map(data.accounts.map(({ provider, displayName }) => [provider, displayName]))
+    return {
+        socialNames: new Map(
+            data.accounts.map(({ provider, displayName }) => [provider, displayName])
+        ),
+        speedrunLeaderboardConfirmed:
+            data.accounts.find(account => account.provider === "speedrun")
+                ?.speedrunLeaderboardConfirmed ?? false
+    }
 })

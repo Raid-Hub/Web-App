@@ -11,6 +11,35 @@ export const SpeedrunPlacementIcons = {
     }
 }
 
+export type SpeedrunComLinkedIdentity = {
+    speedrunPlayerId: string
+    username: string
+    destinyMembershipId: string
+}
+
+export function resolveConfirmedSpeedrunIdentities(
+    playerIds: readonly string[],
+    linkedIdentities: readonly SpeedrunComLinkedIdentity[],
+    claimedUsernames: readonly string[]
+): Map<string, string> {
+    const playerIdSet = new Set(playerIds)
+    const usernameCounts = new Map<string, number>()
+
+    for (const username of claimedUsernames) {
+        usernameCounts.set(username, (usernameCounts.get(username) ?? 0) + 1)
+    }
+
+    return new Map(
+        linkedIdentities
+            .filter(
+                identity =>
+                    playerIdSet.has(identity.speedrunPlayerId) &&
+                    usernameCounts.get(identity.username) === 1
+            )
+            .map(identity => [identity.speedrunPlayerId, identity.destinyMembershipId])
+    )
+}
+
 type SpeedrunValue = {
     id: string
     displayName: string

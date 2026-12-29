@@ -6,9 +6,11 @@ import { LeaderboardEntries } from "~/app/leaderboards/LeaderboardEntries"
 import { LeaderboardEntriesLoading } from "~/app/leaderboards/LeaderboardEntriesLoading"
 import { useLeaderboard } from "~/app/leaderboards/useLeaderboard"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { bungieProfileIconUrl } from "~/lib/destiny"
 import { o } from "~/lib/o"
 import { buildSpeedrunComPageUrl } from "~/lib/speedrun/speedrun-com-board"
 import { SpeedrunPlacementIcons, type RTABoardCategory } from "~/lib/speedrun/speedrun-com-mappings"
+import { trpc } from "~/lib/trpc"
 import speedrunLeaderboards from "~/messages/en/speedrun-leaderboards.json"
 import { getSpeedrunComLeaderboard } from "~/services/speedrun-com/getSpeedrunComLeaderboard"
 import { type LeaderboardEntry } from "../../../../LeaderboardEntries"
@@ -53,7 +55,7 @@ export const SpeedrunEntries = (props: {
                     team: run.players.map(player => {
                         if (player.rel === "guest") {
                             return {
-                                id: player.name,
+                                id: `guest:${player.name}`,
                                 displayName: player.name
                             }
                         }
@@ -69,6 +71,13 @@ export const SpeedrunEntries = (props: {
             )
         }
     })
+    const speedrunPlayerIds = [
+        ...new Set(query.data?.flatMap(entry => entry.team.map(player => player.id)) ?? [])
+    ]
+    const linkedPlayers = trpc.speedrun.getDestinyPlayers.useQuery(
+        { playerIds: speedrunPlayerIds },
+        { enabled: speedrunPlayerIds.length > 0 }
+    )
 
     const icons = o.mapValues(SpeedrunPlacementIcons.variants, (place, path) => (
         <Image
@@ -92,5 +101,23 @@ export const SpeedrunEntries = (props: {
         return <p className="text-muted-foreground py-2 text-center text-sm">{t("empty")}</p>
     }
 
-    return <LeaderboardEntries entries={query.data} icons={icons} />
+    const linkedPlayersById = new Map(
+        linkedPlayers.data?.map(player => [player.speedrunPlayerId, player])
+    )
+    const entries = query.data.map(entry => ({
+        ...entry,
+        team: entry.team.map(player => {
+            const linkedPlayer = linkedPlayersById.get(player.id)
+            return linkedPlayer
+                ? {
+                      ...player,
+                      displayName: linkedPlayer.displayName,
+                      iconUrl: bungieProfileIconUrl(linkedPlayer.iconPath),
+                      url: `/profile/${linkedPlayer.destinyMembershipId}`
+                  }
+                : player
+        })
+    }))
+
+    return <LeaderboardEntries entries={entries} icons={icons} />
 }
