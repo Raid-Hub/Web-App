@@ -6,9 +6,6 @@
     "stats.clears": "clears",
     "stats.best": "best",
     "standard": "Standard",
-    "breakdown.views": "History views",
-    "breakdown.timeline": "Timeline",
-    "breakdown.heatMap": "Heat map",
     "heatMap.failed": "Couldn't load the full history.",
     "heatMap.season": "Season {number}"
 }

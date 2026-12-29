@@ -38,9 +38,10 @@ import { Teammates } from "./Teammates"
 import RaidCard from "./card/RaidCard"
 import { RaidCompactCard } from "./card/RaidCompactCard"
 import { InstanceFinder } from "./finder/InstanceFinder"
+import { ActivityHeatMap } from "./heatmap/ActivityHeatMap"
 import { TogetherView } from "./together/TogetherView"
 
-type TabTitle = "classic" | "pantheon" | "history" | "teammates" | "finder" | "together"
+type TabTitle = "classic" | "pantheon" | "history" | "heatmap" | "teammates" | "finder" | "together"
 
 export const RaidsWrapper = () => {
     const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
@@ -265,10 +266,11 @@ export const RaidsWrapper = () => {
                     <ActivityHistoryLayout
                         activities={activities}
                         isLoading={isLoadingActivities}
-                        historyStatus={historyStatus}
                         profileMembershipIds={membershipIds}
                     />
                 )
+            case "heatmap":
+                return <ActivityHeatMap activities={activities} historyStatus={historyStatus} />
             case "teammates":
                 return <Teammates />
             case "finder":
@@ -325,6 +327,7 @@ export const RaidsWrapper = () => {
                         <TabsTrigger value="classic">{t("tabs.classic")}</TabsTrigger>
                         <TabsTrigger value="pantheon">{t("tabs.pantheon")}</TabsTrigger>
                         <TabsTrigger value="history">{t("tabs.history")}</TabsTrigger>
+                        <TabsTrigger value="heatmap">{t("tabs.heatMap")}</TabsTrigger>
                         <TabsTrigger value="teammates">{t("tabs.teammates")}</TabsTrigger>
                         {searchTabs.together && (
                             <TabsTrigger value="together">{t("tabs.together")}</TabsTrigger>

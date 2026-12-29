@@ -6,9 +6,6 @@
     "stats.clears": "completadas",
     "stats.best": "mejor",
     "standard": "Estándar",
-    "breakdown.views": "Vistas del historial",
-    "breakdown.timeline": "Cronología",
-    "breakdown.heatMap": "Mapa de calor",
     "heatMap.failed": "No se pudo cargar todo el historial.",
     "heatMap.season": "Temporada {number}"
 }
