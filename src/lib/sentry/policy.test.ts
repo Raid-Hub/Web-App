@@ -84,3 +84,16 @@ describe("translated DOM insertBefore errors", () => {
         ).toBe(false)
     })
 })
+
+describe("SCDynimacBridge injected by Snapchat's in-app browser", () => {
+    test("document-level errors are dropped but app-source errors are still reported", () => {
+        const message = "Can't find variable: SCDynimacBridge"
+
+        expect(shouldDropClientEvent(referenceErrorEvent(message, "app:///"))).toBe(true)
+        expect(
+            shouldDropClientEvent(
+                referenceErrorEvent(message, "app:///_next/static/chunks/src/app/page.js")
+            )
+        ).toBe(false)
+    })
+})

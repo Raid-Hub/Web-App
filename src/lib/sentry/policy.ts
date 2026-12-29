@@ -490,6 +490,7 @@ export function shouldDropClientEvent(event: ErrorEvent, hint?: EventHint): bool
         !hasAppStackFrame &&
         (/_0x[0-9a-f]+/i.test(text) ||
             text.includes("Can't find variable: CONFIG") ||
+            text.includes("SCDynimacBridge") ||
             text.includes("pageHiddenToOthersPage") ||
             text.includes("Can't find variable: currentInset") ||
             text.includes("CONFIG is not defined") ||
