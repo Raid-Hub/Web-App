@@ -12,8 +12,8 @@ import { type HistoryStatus } from "~/services/raidhub/HistoryPages"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
 import { Skeleton } from "~/shad/skeleton"
+import { ActivityHeatMap } from "./ActivityHeatMap"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
-import { MonthlyActivityBreakdown } from "./MonthlyActivityBreakdown"
 import { PlaySessionBlock } from "./PlaySessionBlock"
 
 export const ActivityHistoryView = memo(
@@ -35,7 +35,7 @@ export const ActivityHistoryView = memo(
         const { dayGroups, hasMore } = useActivitySessions(activities, visibleSessionCount)
         const { locale } = useLocale()
         const { t } = useTranslations("profile-history", profileHistory)
-        const [view, setView] = useState<"timeline" | "monthly">("timeline")
+        const [view, setView] = useState<"timeline" | "heatMap">("timeline")
 
         if (activities.size === 0 && !isLoading) {
             return (
@@ -58,19 +58,23 @@ export const ActivityHistoryView = memo(
                         </Button>
                         <Button
                             size="sm"
-                            variant={view === "monthly" ? "secondary" : "ghost"}
-                            aria-pressed={view === "monthly"}
-                            onClick={() => setView("monthly")}>
-                            {t("breakdown.monthly")}
+                            variant={view === "heatMap" ? "secondary" : "ghost"}
+                            aria-pressed={view === "heatMap"}
+                            onClick={() => setView("heatMap")}>
+                            {t("breakdown.heatMap")}
                         </Button>
                     </div>
 
-                    {view === "monthly" ? (
-                        // Older pages still arriving would show as days without clears
+                    {view === "heatMap" ? (
+                        // A partial history would show as days without clears
                         historyStatus === "loading" ? (
-                            <Skeleton className="h-80 w-full max-w-md" />
+                            <Skeleton className="h-48 w-full" />
+                        ) : historyStatus === "failed" ? (
+                            <p className="text-muted-foreground py-4 text-sm">
+                                {t("heatMap.failed")}
+                            </p>
                         ) : (
-                            <MonthlyActivityBreakdown activities={activities} />
+                            <ActivityHeatMap activities={activities} />
                         )
                     ) : (
                         <>

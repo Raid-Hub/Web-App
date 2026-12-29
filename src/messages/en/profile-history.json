@@ -8,7 +8,7 @@
     "standard": "Standard",
     "breakdown.views": "History views",
     "breakdown.timeline": "Timeline",
-    "breakdown.monthly": "By month",
-    "breakdown.previousMonth": "Previous month",
-    "breakdown.nextMonth": "Next month"
+    "breakdown.heatMap": "Heat map",
+    "heatMap.failed": "Couldn't load the full history.",
+    "heatMap.season": "Season {number}"
 }
