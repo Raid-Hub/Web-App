@@ -1,3 +1,9 @@
+export type WritableCookies = {
+    set(name: string, value: string, options: CookieOptions): unknown
+}
+
+type CookieOptions = ReturnType<AuthServiceConfig["cookieOptions"]>
+
 export class AuthServiceConfig {
     private constructor(
         readonly issuer: string,
@@ -39,5 +45,20 @@ export class AuthServiceConfig {
 
     get secureCookies() {
         return this.origin.startsWith("https:")
+    }
+
+    cookieOptions(maxAge: number) {
+        return {
+            httpOnly: true,
+            sameSite: "lax" as const,
+            secure: this.secureCookies,
+            path: "/",
+            maxAge
+        }
+    }
+
+    /** Sent with the attributes it was set with, which a __Secure- name requires. */
+    expireCookie(cookies: WritableCookies, name: string) {
+        cookies.set(name, "", this.cookieOptions(0))
     }
 }

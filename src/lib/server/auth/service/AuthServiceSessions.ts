@@ -3,7 +3,7 @@ import { type Session } from "~/lib/auth/session"
 import { prisma } from "~/lib/server/prisma"
 import { AccessTokenClaimsReader, type AccessTokenClaims } from "./AccessTokenClaims"
 import { AuthServiceClient, type AuthServiceTokens } from "./AuthServiceClient"
-import { AuthServiceConfig } from "./AuthServiceConfig"
+import { AuthServiceConfig, type WritableCookies } from "./AuthServiceConfig"
 import { BungieSessionAccess } from "./BungieSessionAccess"
 import { CookieSealer } from "./CookieSealer"
 
@@ -49,8 +49,8 @@ export class AuthServiceSessions {
         return this.config.sessionCookieName
     }
 
-    clear(cookies: { delete(name: string): unknown }) {
-        cookies.delete(this.cookieName)
+    clear(cookies: WritableCookies) {
+        this.config.expireCookie(cookies, this.cookieName)
     }
 
     seal(stored: StoredSession) {
