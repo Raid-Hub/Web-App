@@ -78,6 +78,34 @@ describe("Prestige", () => {
 
         expect(prestige?.tags).not.toContain(Tag.MASTER)
     })
+
+    const soloArgos = {
+        activityId: 2,
+        playerCount: 1,
+        fresh: false,
+        flawless: false,
+        versionId: 3,
+        isContest: false,
+        completed: true
+    }
+    const eater = {
+        ...context,
+        getActivityString: () => "Eater of Worlds",
+        getVersionString: () => "Prestige",
+        getCheckpointName: () => "Argos"
+    }
+
+    test("a label without the raid title still says Prestige", () => {
+        const parts = getActivityDisplayParts(soloArgos, eater, { excludeTitle: true })
+
+        expect(parts?.tags).toEqual([Tag.SOLO, Tag.PRESTIGE, "Argos"])
+    })
+
+    test("a label with the raid title does not say Prestige twice", () => {
+        const parts = getActivityDisplayParts(soloArgos, eater)
+
+        expect(formatActivityDisplayParts(parts!)).toBe("Eater of Worlds Prestige Solo Argos")
+    })
 })
 
 describe("formatActivityDisplayParts", () => {
