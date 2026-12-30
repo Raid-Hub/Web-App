@@ -221,33 +221,20 @@ const SeasonHeatMap = ({
                 onPointerLeave={() => setActive(null)}
                 style={{ paddingRight: (months.length - 1) * MONTH_SPACING }}
                 className="grid min-w-36 auto-cols-[minmax(0,0.875rem)] grid-rows-[repeat(8,auto)] gap-0.5">
-                {months.map(({ date, start }, i) => (
+                {months.map(({ date, start, width }, i) => (
                     <span
                         key={start}
                         aria-hidden="true"
                         style={{
-                            gridColumnStart: start,
+                            gridColumn: `${start} / span ${width}`,
                             gridRowStart: 1,
                             left: i * MONTH_SPACING
                         }}
-                        className="text-subtle relative w-0 text-[0.625rem] leading-4 whitespace-nowrap">
-                        {monthFormat.format(date)}
-                        {yearLabels.get(date.getUTCFullYear()) === i &&
-                            ` '${String(date.getUTCFullYear()).slice(2)}`}
+                        className="text-subtle relative flex w-0 min-w-full justify-center text-[0.625rem] leading-4 whitespace-nowrap">
+                        {yearLabels.get(date.getUTCFullYear()) === i
+                            ? `${monthFormat.format(date)} '${String(date.getUTCFullYear()).slice(2)}`
+                            : monthFormat.format(date)}
                     </span>
-                ))}
-                {months.slice(1).map(({ start }, i) => (
-                    <span
-                        key={start}
-                        aria-hidden="true"
-                        style={{
-                            gridColumnStart: start,
-                            gridRow: "2 / span 7",
-                            // Halfway across the gap that the spacing opens before this month
-                            left: (i + 1) * MONTH_SPACING - MONTH_SPACING / 2 - 1.5
-                        }}
-                        className="bg-foreground/35 relative w-px"
-                    />
                 ))}
                 {dates.map((date, index) => (
                     <button
