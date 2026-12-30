@@ -21,6 +21,7 @@ import { HoverNote } from "./hover-note"
 import { PGCRDate } from "./pgcr-date"
 import { PGCRFeats } from "./pgcr-feats"
 import { PGCRMenu } from "./pgcr-menu"
+import { PGCRModifiers } from "./pgcr-modifiers"
 import { PGCRTags } from "./pgcr-tags"
 
 const StatusIcon = ({
@@ -131,6 +132,7 @@ export const PGCRHeader = () => {
                                         : getVersionString(data.versionId)}
                                 </Badge>
                             )}
+                            <PGCRModifiers />
                             {data.difficultyTier === "adventure" && (
                                 <Badge variant="orange">{t("badge.adventure")}</Badge>
                             )}

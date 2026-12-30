@@ -81,6 +81,11 @@ function mergeNullableBool(values: readonly (boolean | null)[]): boolean | null 
  * Merges multiple PGCR instances (same fireteam session) into one synthetic {@link RaidHubInstanceExtended}
  * so the standard PGCR UI can render aggregated stats.
  */
+function mergeModifierHashes(instances: readonly RaidHubInstanceExtended[]) {
+    const hashes = [...new Set(instances.flatMap(i => i.modifierHashes ?? []))]
+    return hashes.length ? hashes : null
+}
+
 export function mergeRaidHubInstances(
     instances: RaidHubInstanceExtended[],
     multiId: string
@@ -164,6 +169,7 @@ export function mergeRaidHubInstances(
         fresh: mergeNullableBool(sorted.map(i => i.fresh)),
         playerCount: teamPlayers(players).length,
         skullHashes: [...new Set(sorted.flatMap(i => [...i.skullHashes]))],
+        modifierHashes: mergeModifierHashes(sorted),
         score: sorted.reduce((s, i) => s + i.score, 0),
         dateStarted: first.dateStarted,
         dateCompleted: last.dateCompleted,

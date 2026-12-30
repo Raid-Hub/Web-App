@@ -45,6 +45,24 @@ const instance = (
     }) as unknown as RaidHubInstanceExtended
 
 describe("mergeRaidHubInstances", () => {
+    test("a session spanning a surge change keeps the modifiers of every segment", () => {
+        const segment = (id: string, modifierHashes: number[] | null) => ({
+            ...instance(id, [player("finisher")]),
+            modifierHashes
+        })
+
+        const { merged } = mergeRaidHubInstances(
+            [segment("1", [1, 2]), segment("2", null), segment("3", [2, 3])],
+            "multi"
+        )
+
+        expect(merged.modifierHashes).toEqual([1, 2, 3])
+        expect(
+            mergeRaidHubInstances([segment("1", null), segment("2", null)], "multi").merged
+                .modifierHashes
+        ).toBeNull()
+    })
+
     test("an excluded taxi stays on the merged players with the flag, and playerCount leaves them out", () => {
         const { merged } = mergeRaidHubInstances(
             [

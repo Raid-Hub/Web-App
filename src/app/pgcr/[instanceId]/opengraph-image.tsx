@@ -4,7 +4,9 @@ import { bungieProfileIconUrl, getBungieDisplayName } from "~/lib/destiny"
 import { MessageFormat } from "~/lib/i18n/messageFormat"
 import { FallbackSplash } from "~/lib/pgcr/fallbackSplash"
 import { getActivityParticipationPercentage, getPgcrDisplayTitle } from "~/lib/pgcr/formatting"
+import { resolveModifiers } from "~/lib/pgcr/modifiers"
 import { EmblemArt } from "~/lib/pgcr/og/EmblemArt"
+import { ModifierArt } from "~/lib/pgcr/og/ModifierArt"
 import {
     PGCR_OG_MAX_ROWS,
     PGCR_OG_SIZE,
@@ -84,6 +86,17 @@ export default async function Image(props: PGCRPageProps) {
         })
     )
 
+    const modifierArt = new ModifierArt(url =>
+        fetch(url, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) })
+    )
+    const modifiers = (
+        await Promise.all(
+            resolveModifiers(activity.modifierHashes, manifest.modifiers).map(
+                async ({ name, iconPath }) => ({ name, icon: await modifierArt.find(iconPath) })
+            )
+        )
+    ).flatMap(({ name, icon }) => (icon ? [{ name, icon }] : []))
+
     const selectedFeats = activity.skullHashes.filter(hash =>
         manifest.feats.some(feat => feat.skullHash === hash)
     )
@@ -133,6 +146,7 @@ export default async function Image(props: PGCRPageProps) {
                 logoUrl={logo}
                 statuses={statuses(activity)}
                 tags={tags}
+                modifiers={modifiers}
                 columns={{
                     player: playerMessages["table.player"],
                     kills: playerMessages["table.kills"],
