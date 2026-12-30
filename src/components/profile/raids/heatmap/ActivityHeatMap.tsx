@@ -20,6 +20,9 @@ const keyOf = (date: Date) => date.toISOString().slice(0, 10)
 
 const RAID_MODE_HASH = 2043403989
 
+/** Season ids that go by their expansion's name. */
+const NAMED_BY_DLC = new Set([27, 28])
+
 /** Dimmest to brightest. */
 const SHADES = [
     "bg-[color-mix(in_oklab,var(--logo)_42%,var(--card))]",
@@ -69,7 +72,7 @@ export const ActivityHeatMap = ({
     const seasonOf = (season: number) => {
         const index = published.findIndex(({ id }) => id === season)
         return {
-            name: published[index]?.name,
+            name: NAMED_BY_DLC.has(season) ? published[index]?.dlc : published[index]?.name,
             startDate: published[index]?.startDate,
             endDate: published[index + 1]?.startDate
         }
