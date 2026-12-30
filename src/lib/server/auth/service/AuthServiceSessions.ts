@@ -1,5 +1,5 @@
-import { type Session } from "next-auth"
 import { z } from "zod"
+import { type Session } from "~/lib/auth/session"
 import { prisma } from "~/lib/server/prisma"
 import { AccessTokenClaimsReader, type AccessTokenClaims } from "./AccessTokenClaims"
 import { AuthServiceClient, type AuthServiceTokens } from "./AuthServiceClient"
@@ -29,7 +29,7 @@ export type ResolvedSession = {
     rotated: StoredSession | null
 }
 
-export class NewAuthSessions {
+export class AuthServiceSessions {
     constructor(
         private readonly config: AuthServiceConfig,
         private readonly client: AuthServiceClient,
@@ -38,7 +38,7 @@ export class NewAuthSessions {
 
     static fromEnv() {
         const config = AuthServiceConfig.fromEnv()
-        return new NewAuthSessions(
+        return new AuthServiceSessions(
             config,
             new AuthServiceClient(config),
             new CookieSealer(config.secret)
@@ -47,6 +47,10 @@ export class NewAuthSessions {
 
     get cookieName() {
         return this.config.sessionCookieName
+    }
+
+    clear(cookies: { delete(name: string): unknown }) {
+        cookies.delete(this.cookieName)
     }
 
     seal(stored: StoredSession) {
@@ -150,13 +154,6 @@ export class NewAuthSessions {
                 image: record?.image ?? null,
                 createdAt: record?.createdAt ?? new Date(stored.accessExpiresAt),
                 role: claims.role.toUpperCase() === "ADMIN" ? "ADMIN" : "USER",
-                bungieAccount: {
-                    refreshToken: null,
-                    accessToken: null,
-                    expiresAt: null,
-                    refreshExpiresAt: null
-                },
-                raidHubAccessToken: null,
                 profiles
             },
             primaryDestinyMembershipId: profiles.find(p => p.isPrimary)?.destinyMembershipId,
@@ -168,10 +165,10 @@ export class NewAuthSessions {
                 : undefined,
             bungieAccessToken: BungieSessionAccess.token(stored),
             errors: [
-                ...(refreshUnavailable ? ["RaidHubAuthorizationError"] : []),
+                ...(refreshUnavailable ? (["RaidHubAuthorizationError"] as const) : []),
                 ...BungieSessionAccess.errors(stored)
             ],
-            expires: new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000)
-        } as unknown as Session
+            expires: new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000).toISOString()
+        }
     }
 }

@@ -1,9 +1,9 @@
 "use client"
 
-import { type Session } from "next-auth"
-import { signIn } from "next-auth/react"
 import { type ReactNode } from "react"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
+import { type Session } from "~/lib/auth/session"
 
 export function ForceClientSideBungieSignIn(props: {
     callbackUrl?: string
@@ -12,9 +12,7 @@ export function ForceClientSideBungieSignIn(props: {
     const { data } = useSession({
         required: true,
         onUnauthenticated() {
-            void signIn("bungie", {
-                callbackUrl: props.callbackUrl
-            })
+            AuthClient.signIn({ callbackUrl: props.callbackUrl })
         }
     })
 

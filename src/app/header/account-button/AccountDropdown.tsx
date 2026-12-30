@@ -1,8 +1,8 @@
 "use client"
 
-import { signIn, signOut } from "next-auth/react"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import accountMenu from "~/messages/en/account-menu.json"
 import { DropdownButton, DropdownLink } from "./DropdownItem"
 
@@ -49,11 +49,11 @@ export const AccountDropdown = (props: { isDropdownOpen: boolean }) => {
                         )}
                         <DropdownButton
                             title={t("logOut")}
-                            onClick={() => signOut({ callbackUrl: "/" })}
+                            onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}
                         />
                     </>
                 ) : status === "unauthenticated" ? (
-                    <DropdownButton title={t("logIn")} onClick={() => signIn("bungie")} />
+                    <DropdownButton title={t("logIn")} onClick={() => AuthClient.signIn()} />
                 ) : null}
             </div>
         </div>

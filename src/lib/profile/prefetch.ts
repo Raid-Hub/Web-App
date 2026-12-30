@@ -1,7 +1,7 @@
 import { getLinkedProfiles } from "bungie-net-core/endpoints/Destiny2"
-import { type Session } from "next-auth"
 import { unstable_cache } from "next/cache"
 import "server-only"
+import { type Session } from "~/lib/auth/session"
 import { isMissingFromBungie } from "~/lib/destiny/bungieAbsence"
 import { prisma } from "~/lib/server/prisma"
 import { ProfileCache } from "~/lib/server/profiles/ProfileCache"

@@ -1,22 +1,23 @@
 "use client"
 
+import { useContext, useEffect } from "react"
 import {
     SessionContext,
-    type SessionContextValue,
-    type useSession as useNextAuthSession
-} from "next-auth/react"
-import { useContext, useEffect } from "react"
+    type SessionContextValue
+} from "~/components/providers/session/SessionProvider"
+import { AuthClient } from "~/lib/auth/AuthClient"
+
+type UseSessionOptions<R extends boolean> = {
+    required: R
+    onUnauthenticated?: () => void
+}
 
 /**
- * This is an override of the useSession hook from next-auth/react
- *
- * React Hook that gives you access
- * to the logged in user's session data.
- *
- * [Documentation](https://next-auth.js.org/getting-started/client#usesession)
+ * Gives access to the logged in user's session data. With `required`, an unauthenticated visitor
+ * is sent to sign in.
  */
 export function useSession<R extends boolean>(
-    options?: Parameters<typeof useNextAuthSession<R>>[0]
+    options?: UseSessionOptions<R>
 ): SessionContextValue<R> {
     const ctx = useContext(SessionContext)
 
@@ -26,12 +27,8 @@ export function useSession<R extends boolean>(
 
     useEffect(() => {
         if (requiredAndNotLoading) {
-            const url = `/api/auth/signin?${new URLSearchParams({
-                error: "SessionRequired",
-                callbackUrl: window.location.href
-            })}`
             if (onUnauthenticated) onUnauthenticated()
-            else window.location.href = url
+            else AuthClient.signIn()
         }
     }, [requiredAndNotLoading, onUnauthenticated])
 
