@@ -15,6 +15,7 @@ import { Skeleton } from "~/shad/skeleton"
 import { FlawlessTriumphTag } from "./FlawlessTriumphTag"
 import RaidTagLabel from "./RaidTagLabel"
 import { RaidTagLoadoutLink } from "./RaidTagLoadoutLink"
+import { WeeklyClears } from "./WeeklyClears"
 
 const IGNORE_HOVER = () => undefined
 
@@ -40,6 +41,7 @@ export const RaidCompactCard = () => {
                 versionId={versionId}
             />
             <div className="from-background/95 via-background/50 absolute inset-0 bg-gradient-to-t to-transparent" />
+            <WeeklyClears compact />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
                 <div className="min-w-0">
                     <div className="mb-1 flex flex-wrap items-center gap-1">

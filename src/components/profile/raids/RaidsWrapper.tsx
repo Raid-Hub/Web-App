@@ -18,6 +18,7 @@ import { type ProfileProps } from "~/lib/profile/types"
 import { APPEARANCE_CHANGED_EVENT, AppearanceSettings } from "~/lib/storage/appearanceSettings"
 import profileRaids from "~/messages/en/profile-raids.json"
 import { useLinkedProfiles } from "~/services/bungie/hooks"
+import { useWeeklyRaidClears } from "~/services/bungie/hooks/useWeeklyRaidClears"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
 import { useRaidHubActivities, useRaidHubPlayers } from "~/services/raidhub/hooks"
 import {
@@ -44,7 +45,7 @@ import { TogetherView } from "./together/TogetherView"
 type TabTitle = "classic" | "pantheon" | "history" | "heatmap" | "teammates" | "finder" | "together"
 
 export const RaidsWrapper = () => {
-    const { destinyMembershipId, ready } = usePageProps<ProfileProps>()
+    const { destinyMembershipId, destinyMembershipType, ready } = usePageProps<ProfileProps>()
     const { t } = useTranslations("profile-raids", profileRaids)
 
     const { data: membershipsData, isFetched: areMembershipsFetched } = useLinkedProfiles({
@@ -75,6 +76,10 @@ export const RaidsWrapper = () => {
     } = useRaidHubActivities(membershipIds)
 
     const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+    const { weeklyClears, refresh: refreshWeeklyClears } = useWeeklyRaidClears(
+        { destinyMembershipId, destinyMembershipType },
+        ready
+    )
 
     const [storedRaidOrder, setStoredRaidOrder] = useState<readonly number[]>([])
     const [isReordering, setIsReordering] = useState(false)
@@ -213,6 +218,7 @@ export const RaidsWrapper = () => {
                                     isLoadingActivities={
                                         isLoadingActivities || !areMembershipsFetched
                                     }
+                                    weeklyClears={weeklyClears?.get(raidId) ?? null}
                                     raidId={raidId}>
                                     {isCompact ? (
                                         <RaidCompactCard />
@@ -302,6 +308,7 @@ export const RaidsWrapper = () => {
         areMembershipsFetched,
         activities,
         activitiesByRaid,
+        weeklyClears,
         leaderboardEntriesByRaid,
         gauntletRaceEntry,
         pantheonVersionFirstEntries,
@@ -383,6 +390,7 @@ export const RaidsWrapper = () => {
                                 onClick={() => {
                                     refetchPlayers()
                                     refreshActivities()
+                                    refreshWeeklyClears()
                                 }}>
                                 <RefreshCw />
                             </Button>

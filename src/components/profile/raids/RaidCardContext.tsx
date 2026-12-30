@@ -2,16 +2,19 @@
 
 import { Collection } from "@discordjs/collection"
 import { createContext, useContext, useMemo, type ReactNode } from "react"
+import type { WeeklyRaidCharacterClearCount } from "~/lib/profile/WeeklyRaidClears"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
 const RaidContext = createContext<
-    | {
-          raidId: number
-          versionId?: number
-          isLoadingActivities: false
-          activities: Collection<string, RaidHubInstanceForPlayer>
-      }
-    | { raidId: number; versionId?: number; isLoadingActivities: true; activities: null }
+    | ({ weeklyClears: readonly WeeklyRaidCharacterClearCount[] | null } & (
+          | {
+                raidId: number
+                versionId?: number
+                isLoadingActivities: false
+                activities: Collection<string, RaidHubInstanceForPlayer>
+            }
+          | { raidId: number; versionId?: number; isLoadingActivities: true; activities: null }
+      ))
     | null
 >(null)
 
@@ -25,12 +28,14 @@ export const RaidCardContext = ({
     children,
     activities = new Collection(),
     isLoadingActivities,
+    weeklyClears = null,
     raidId,
     versionId
 }: {
     children: ReactNode
     activities: Collection<string, RaidHubInstanceForPlayer> | undefined
     isLoadingActivities: boolean
+    weeklyClears?: readonly WeeklyRaidCharacterClearCount[] | null
     raidId: number
     /** Pantheon cards pass the encounter version separately from the parent activity id. */
     versionId?: number
@@ -48,6 +53,7 @@ export const RaidCardContext = ({
             value={{
                 raidId,
                 versionId,
+                weeklyClears,
                 ...(isLoadingActivities
                     ? { isLoadingActivities: true, activities: null }
                     : {
