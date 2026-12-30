@@ -73,7 +73,7 @@ export class RaidHeatMap {
                 startDate ? dayNumber(Date.parse(startDate)) : Infinity,
                 ...played
             )
-            // Bungie can date a season's end decades out, or not list the season at all
+            // The current season has no end date yet, and an unlisted season has no dates at all
             const end = Math.min(
                 endDate ? dayNumber(Date.parse(endDate) - 1) : newerFirst ? -Infinity : today,
                 newerFirst ? newerFirst - 1 : today

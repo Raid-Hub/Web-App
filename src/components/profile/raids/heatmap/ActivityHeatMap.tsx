@@ -5,7 +5,7 @@ import { useMemo, useState, type KeyboardEvent } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { useActivityModeDefinition, useSeasons } from "~/hooks/dexie"
+import { useActivityModeDefinition } from "~/hooks/dexie"
 import { RaidHeatMap, type DayTally } from "~/lib/activity/raidHeatMap"
 import { bungieIconUrl } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -28,22 +28,6 @@ const SHADES = [
     "bg-raidhub"
 ]
 
-/**
- * Bungie never added a season for Monument of Triumph and renamed season 28 to it instead, so these
- * two follow RaidHub's own season table.
- */
-const SEASON_CORRECTIONS = new Map([
-    [
-        28,
-        {
-            name: "Season: Lawless",
-            startDate: "2025-12-02T17:00:00Z",
-            endDate: "2026-06-09T17:00:00Z"
-        }
-    ],
-    [29, { name: "Monument of Triumph", startDate: "2026-06-09T17:00:00Z", endDate: undefined }]
-])
-
 export const ActivityHeatMap = ({
     activities,
     historyStatus
@@ -52,8 +36,12 @@ export const ActivityHeatMap = ({
     historyStatus: HistoryStatus
 }) => {
     const { t } = useTranslations("profile-history", profileHistory)
-    const definitions = useSeasons()
-    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+    const {
+        listedRaidIds,
+        pantheonIds,
+        getActivityDefinition,
+        seasons: published
+    } = useRaidHubManifest()
     const raidIcon = useActivityModeDefinition(RAID_MODE_HASH)?.displayProperties.icon
     const releases = useMemo(
         () =>
@@ -79,14 +67,11 @@ export const ActivityHeatMap = ({
         [seasons]
     )
     const seasonOf = (season: number) => {
-        const correction = SEASON_CORRECTIONS.get(season)
-        if (correction) return correction
-
-        const definition = definitions?.find(d => d.seasonNumber === season)
+        const index = published.findIndex(({ id }) => id === season)
         return {
-            name: definition?.displayProperties.name,
-            startDate: definition?.startDate,
-            endDate: definition?.endDate
+            name: published[index]?.name,
+            startDate: published[index]?.startDate,
+            endDate: published[index + 1]?.startDate
         }
     }
 
@@ -148,6 +133,10 @@ const SeasonHeatMap = ({
 
     const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" })
     const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
+    const years = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        timeZone: "UTC"
+    }).formatRange(dates[0], dates[dates.length - 1])
     const offset = dates[0].getUTCDay()
     const column = (index: number) => Math.floor((offset + index) / 7) + 1
     const tally = ({ seconds, clears }: DayTally) =>
@@ -181,7 +170,12 @@ const SeasonHeatMap = ({
     return (
         <section className="border-line bg-card/30 flex max-w-full min-w-0 flex-col gap-2 border p-3">
             <div className="flex flex-col">
-                <h3 className="w-0 min-w-full truncate text-sm font-semibold">{name}</h3>
+                <div className="flex w-0 min-w-full items-baseline justify-between gap-2">
+                    <h3 className="truncate text-sm font-semibold">{name}</h3>
+                    <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                        {years}
+                    </span>
+                </div>
                 <p
                     className="text-muted-foreground w-0 min-w-full truncate text-xs tabular-nums"
                     aria-live="polite">
