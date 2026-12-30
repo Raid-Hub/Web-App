@@ -5122,6 +5122,9 @@ export interface components {
     readonly SeasonDefinition: {
       readonly id: number;
       readonly name: string;
+      readonly shortName: string;
+      /** @description The expansion the season belongs to */
+      readonly dlc: string;
       /** Format: date-time */
       readonly startDate: string;
     };
