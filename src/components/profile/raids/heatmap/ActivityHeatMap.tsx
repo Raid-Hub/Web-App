@@ -20,6 +20,9 @@ const keyOf = (date: Date) => date.toISOString().slice(0, 10)
 
 const RAID_MODE_HASH = 2043403989
 
+/** Extra pixels that push each month apart from the one before it. */
+const MONTH_SPACING = 6
+
 /** Season ids that go by their expansion's name. */
 const NAMED_BY_DLC = new Set([27, 28])
 
@@ -138,11 +141,6 @@ const SeasonHeatMap = ({
     const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
     const offset = dates[0].getUTCDay()
     const column = (index: number) => Math.floor((offset + index) / 7) + 1
-    const monthYearFormat = new Intl.DateTimeFormat(locale, {
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC"
-    })
     const tally = ({ seconds, clears }: DayTally) =>
         `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} / ${clears.toLocaleString(locale)} ${t("stats.clears")}`
     const tallyOf = (date: Date) => days.get(keyOf(date)) ?? { seconds: 0, clears: 0 }
@@ -157,10 +155,28 @@ const SeasonHeatMap = ({
     // The busiest shade is always the brightest, however few shades the counts split into
     const colorOf = (level: number) =>
         level ? SHADES[level + SHADES.length - 1 - shades.length] : "bg-foreground/[0.06]"
-    // The starting month always shows, and its year needs four columns, so a month that close is skipped
+    // Every month is labelled, pushed right where the one before it is a single column wide
     const months = dates
         .map((date, index) => ({ date, index }))
-        .filter(({ date, index }) => index === 0 || (date.getUTCDate() === 1 && column(index) > 4))
+        .filter(({ date, index }) => index === 0 || date.getUTCDate() === 1)
+        .reduce<{ date: Date; start: number }[]>((labels, { date, index }) => {
+            const previous = labels.at(-1)
+            const start = previous ? Math.max(column(index), previous.start + 2) : 1
+            return [...labels, { date, start }]
+        }, [])
+    // A year takes three columns, so it goes on the first month of that year with the room
+    const yearLabels = new Map<number, number>()
+    months.forEach(({ date, start }, i) => {
+        const next = months[i + 1]
+        if (!yearLabels.has(date.getUTCFullYear()) && (!next || next.start - start > 2)) {
+            yearLabels.set(date.getUTCFullYear(), i)
+        }
+    })
+
+    const monthOf = (date: Date) =>
+        (date.getUTCFullYear() - dates[0].getUTCFullYear()) * 12 +
+        date.getUTCMonth() -
+        dates[0].getUTCMonth()
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
@@ -192,17 +208,21 @@ const SeasonHeatMap = ({
                 aria-label={name}
                 onKeyDown={onKeyDown}
                 onPointerLeave={() => setActive(null)}
+                style={{ paddingRight: (months.length - 1) * MONTH_SPACING }}
                 className="grid min-w-36 auto-cols-[minmax(0,0.875rem)] grid-rows-[repeat(8,auto)] gap-0.5">
-                {months.map(({ date, index }, i) => (
+                {months.map(({ date, start }, i) => (
                     <span
-                        key={index}
+                        key={start}
                         aria-hidden="true"
-                        style={{ gridColumnStart: column(index), gridRowStart: 1 }}
-                        className="text-subtle w-0 text-[0.625rem] leading-4 whitespace-nowrap">
-                        {/* The first label of each year carries it */}
-                        {date.getUTCFullYear() === months[i - 1]?.date.getUTCFullYear()
-                            ? monthFormat.format(date)
-                            : monthYearFormat.format(date)}
+                        style={{
+                            gridColumnStart: start,
+                            gridRowStart: 1,
+                            left: i * MONTH_SPACING
+                        }}
+                        className="text-subtle relative w-0 text-[0.625rem] leading-4 whitespace-nowrap">
+                        {monthFormat.format(date)}
+                        {yearLabels.get(date.getUTCFullYear()) === i &&
+                            ` '${String(date.getUTCFullYear()).slice(2)}`}
                     </span>
                 ))}
                 {dates.map((date, index) => (
@@ -221,11 +241,20 @@ const SeasonHeatMap = ({
                         onPointerEnter={() => setActive(index)}
                         style={{
                             gridColumnStart: column(index),
-                            gridRowStart: date.getUTCDay() + 2
+                            gridRowStart: date.getUTCDay() + 2,
+                            left: monthOf(date) * MONTH_SPACING
                         }}
                         className={cn(
                             "hover:outline-foreground focus-visible:outline-foreground relative aspect-square w-full rounded-[2px] hover:outline focus-visible:outline-2",
                             releases.has(keyOf(date)) && "ring-foreground/70 ring-1",
+                            // Segments in the gaps join into one stepped line between two months
+                            monthOf(date) > 0 &&
+                                date.getUTCDate() <= 7 &&
+                                "before:bg-foreground/35 before:absolute before:-inset-y-px before:-left-[4.5px] before:w-px",
+                            monthOf(date) > 0 &&
+                                date.getUTCDate() === 1 &&
+                                date.getUTCDay() > 0 &&
+                                "after:bg-foreground/35 after:absolute after:-top-[1.5px] after:right-[1.5px] after:-left-[4.5px] after:h-px",
                             colorOf(RaidHeatMap.level(tallyOf(date).seconds, shades))
                         )}>
                         {raidIcon && releases.has(keyOf(date)) && (
