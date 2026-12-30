@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import { InstanceFactory } from "~/test/factories"
 import { RaidTags } from "./RaidTags"
 import { TagChoiceListing } from "./TagChoiceListing"
@@ -99,5 +100,37 @@ describe("TagChoiceListing.forRaids", () => {
         expect(
             listing.forRaids([GOS], [...other, early, late], {}).every(c => c.raidId === GOS)
         ).toBe(true)
+    })
+})
+
+describe("TagChoiceListing with Cutthroat", () => {
+    const trioFlawless = (instanceId: string, dateCompleted: string, skullHashes: number[] = []) =>
+        clear(instanceId, dateCompleted, {
+            activityId: 15,
+            fresh: true,
+            flawless: true,
+            skullHashes
+        })
+    const plain = trioFlawless("plain", "2026-03-01T00:00:00Z")
+    const cutthroat = trioFlawless("cutthroat", "2026-07-01T00:00:00Z", [
+        790421403,
+        CUTTHROAT_SKULL_HASH
+    ])
+
+    test("only Cutthroat clears are offered for the Cutthroat tag, and an older plain choice is ignored", () => {
+        const choices = listing.forRaids([15], [plain, cutthroat], { "15": { "22": "plain" } })
+
+        expect(choices.map(c => c.selected.instanceId)).toEqual(["cutthroat"])
+        expect(choices[0].candidates.map(c => c.instanceId)).toEqual(["cutthroat"])
+        expect(choices[0].isOverridden).toBe(false)
+    })
+
+    test("a player with no Cutthroat clear keeps their stored choice", () => {
+        const later = trioFlawless("later", "2026-04-01T00:00:00Z")
+
+        const [choice] = listing.forRaids([15], [plain, later], { "15": { "22": "later" } })
+
+        expect(choice.selected.instanceId).toBe("later")
+        expect(choice.isOverridden).toBe(true)
     })
 })

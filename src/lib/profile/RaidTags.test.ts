@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import {
     PANTHEON_V2_CALUS_VERSION_ID,
     PANTHEON_V2_INSURRECTION_VERSION_ID,
@@ -252,5 +253,64 @@ describe("RaidTags.isBest", () => {
         expect(diamond(12, { playerCount: 1, flawless: true })).toBe(false)
         expect(diamond(12, { versionId: MASTER, playerCount: 2, flawless: true })).toBe(false)
         expect(diamond(12, { versionId: MASTER, playerCount: 1, flawless: true })).toBe(true)
+    })
+})
+
+describe("Cutthroat", () => {
+    const trioFlawless = (instanceId: string, skullHashes: number[]) =>
+        InstanceFactory.forPlayer({
+            instanceId,
+            activityId: 15,
+            playerCount: 3,
+            fresh: true,
+            flawless: true,
+            skullHashes
+        })
+
+    test("a Desert Perpetual trio flawless earns the diamond only with Cutthroat", () => {
+        const [plain] = rules.select([trioFlawless("plain", [])])
+        const [cutthroat] = rules.select([trioFlawless("cutthroat", [CUTTHROAT_SKULL_HASH])])
+
+        expect(plain?.bestPossible).toBe(false)
+        expect(cutthroat?.bestPossible).toBe(true)
+    })
+
+    test("a Cutthroat clear hides the same shape without it", () => {
+        const tags = rules.select([
+            trioFlawless("plain", []),
+            trioFlawless("cutthroat", [CUTTHROAT_SKULL_HASH])
+        ])
+
+        expect(tags.map(t => t.activity.instanceId)).toEqual(["cutthroat"])
+    })
+})
+
+describe("Cutthroat diamonds in Pantheon", () => {
+    const diamond = (versionId: number, playerCount: number, skullHashes: number[]) => {
+        const clear = InstanceFactory.forPlayer({
+            activityId: 102,
+            versionId,
+            playerCount,
+            fresh: true,
+            flawless: true,
+            skullHashes
+        })
+        return RaidTags.isBest(clear, rules.weight(clear))
+    }
+
+    test("Calus Resplendent needs a duo flawless with Cutthroat", () => {
+        const calus = PANTHEON_V2_CALUS_VERSION_ID
+        expect(diamond(calus, 2, [CUTTHROAT_SKULL_HASH])).toBe(true)
+        expect(diamond(calus, 2, [])).toBe(false)
+        expect(diamond(calus, 3, [CUTTHROAT_SKULL_HASH])).toBe(false)
+    })
+
+    test("bosses with no recorded Cutthroat lowman flawless get no diamond", () => {
+        for (const versionId of [
+            PANTHEON_V2_MORGETH_VERSION_ID,
+            PANTHEON_V2_INSURRECTION_VERSION_ID
+        ]) {
+            expect(diamond(versionId, 2, [CUTTHROAT_SKULL_HASH])).toBe(false)
+        }
     })
 })

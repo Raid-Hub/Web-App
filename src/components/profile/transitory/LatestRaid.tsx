@@ -78,7 +78,8 @@ const LatestRaidCard = ({
             fresh: null,
             flawless: null,
             isContest: false,
-            completed: false
+            completed: false,
+            skullHashes: []
         },
         {
             includeFresh: false,

@@ -23,6 +23,7 @@ const RaidTagLabel = ({
     versionId: number
     isContest: boolean
     completed: boolean
+    skullHashes: readonly number[]
 }) => {
     const hoverAction = useCallback(() => {
         setActiveId(instanceId)

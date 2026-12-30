@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import { InstanceFactory } from "~/test/factories"
 import { PROFILE_BORDER_IDS, ProfileBorders, type ProfileBorderId } from "./ProfileBorders"
 import { RaidTags } from "./RaidTags"
@@ -26,6 +27,12 @@ const earnedBy = (...clears: ReturnType<typeof clear>[]) => borders.unlocked(cle
 describe("ProfileBorders.unlocked", () => {
     test("a player with only full-team normal clears has earned no border", () => {
         expect(earnedBy(clear({}))).toEqual([])
+    })
+
+    test("a Cutthroat flawless does not count as Master", () => {
+        expect(earnedBy(clear({ flawless: true, skullHashes: [CUTTHROAT_SKULL_HASH] }))).toEqual([
+            "flawless"
+        ])
     })
 
     test("a trio clear earns Lowman but not Solo or Lowman Flawless", () => {

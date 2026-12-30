@@ -56,6 +56,7 @@ export const RaidCompactCard = () => {
                                     fresh={tag.activity.fresh}
                                     flawless={tag.activity.flawless}
                                     isContest={tag.activity.isContest}
+                                    skullHashes={tag.activity.skullHashes}
                                 />
                                 {loadouts?.[tag.activity.instanceId] && (
                                     <RaidTagLoadoutLink

@@ -1,4 +1,5 @@
 import { includedIn } from "~/lib/helpers"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import {
     PANTHEON_V1_NEZAREC_VERSION_ID,
     PANTHEON_V1_ORYX_VERSION_ID,
@@ -145,7 +146,7 @@ export class RaidTags {
         return RaidTags.isIllegal(activity, weight) ? 0 : weight
     }
 
-    /** Whether a clear was on one of the elevated difficulties, whatever the team size. */
+    /** Whether a clear was on one of the elevated difficulty versions, whatever the team size; Cutthroat does not count. */
     isElevatedDifficulty(activity: RaidHubInstance) {
         return includedIn(this.elevatedDifficulties, activity.versionId)
     }
@@ -179,7 +180,10 @@ export class RaidTags {
             bitfield |= Fresh
         }
 
-        if (includedIn(this.elevatedDifficulties, activity.versionId)) {
+        if (
+            this.isElevatedDifficulty(activity) ||
+            activity.skullHashes.includes(CUTTHROAT_SKULL_HASH)
+        ) {
             bitfield |= Tier2Difficulty
         }
 
@@ -328,17 +332,23 @@ export class RaidTags {
     }
 
     static isBest(
-        { activityId }: { activityId: number; versionId: number },
+        { activityId, versionId }: { activityId: number; versionId: number },
         weight: number
     ): boolean {
         switch (activityId) {
+            case 102:
+                // duo flawless cutthroat Calus Resplendent
+                return (
+                    versionId === PANTHEON_V2_CALUS_VERSION_ID &&
+                    RaidTags.matches(weight, Duo | Flawless | Tier2Difficulty)
+                )
             case 16:
                 // epic desert perpetual - solo or trio flawless
                 return RaidTags.matches(weight, Solo)
 
             case 15:
-                // normal desert perpetual - trio flawless
-                return RaidTags.matches(weight, Trio | Flawless)
+                // normal desert perpetual - trio flawless cutthroat
+                return RaidTags.matches(weight, Trio | Flawless | Tier2Difficulty)
             case 14:
                 // trio flawless master or duo master witness or solo witness
                 return (

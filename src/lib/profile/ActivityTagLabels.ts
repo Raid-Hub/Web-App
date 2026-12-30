@@ -17,6 +17,7 @@ export class ActivityTagLabels {
         [Tag.WEEK_ONE]: "weekOne",
         [Tag.MASTER]: "master",
         [Tag.PRESTIGE]: "prestige",
+        [Tag.CUTTHROAT]: "cutthroat",
         [Tag.FLAWLESS]: "flawless",
         [Tag.ABILITIES_ONLY]: "abilitiesOnly",
         [Tag.FRESH]: "fresh",

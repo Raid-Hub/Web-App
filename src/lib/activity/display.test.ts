@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import { Tag } from "~/models/tag"
 import { formatActivityDisplayParts, getActivityDisplayParts } from "./display"
 
@@ -20,7 +21,8 @@ describe("getActivityDisplayParts", () => {
                 flawless: false,
                 versionId: 1,
                 isContest: false,
-                completed: true
+                completed: true,
+                skullHashes: []
             },
             context
         )
@@ -32,7 +34,8 @@ describe("getActivityDisplayParts", () => {
                 flawless: false,
                 versionId: 4,
                 isContest: false,
-                completed: true
+                completed: true,
+                skullHashes: []
             },
             context
         )
@@ -51,7 +54,8 @@ describe("getActivityDisplayParts", () => {
                 flawless: false,
                 versionId: 1,
                 isContest: false,
-                completed: true
+                completed: true,
+                skullHashes: []
             },
             context
         )
@@ -71,7 +75,8 @@ describe("Prestige", () => {
                 flawless: false,
                 versionId: 3,
                 isContest: false,
-                completed: true
+                completed: true,
+                skullHashes: []
             },
             context
         )
@@ -86,7 +91,8 @@ describe("Prestige", () => {
         flawless: false,
         versionId: 3,
         isContest: false,
-        completed: true
+        completed: true,
+        skullHashes: []
     }
     const eater = {
         ...context,
@@ -119,5 +125,25 @@ describe("formatActivityDisplayParts", () => {
                 }
             )
         ).toBe("Último deseo (Desafío) Solo Impecable")
+    })
+})
+
+describe("Cutthroat label", () => {
+    test("a Cutthroat clear is named after its shape", () => {
+        const parts = getActivityDisplayParts(
+            {
+                activityId: 15,
+                playerCount: 1,
+                fresh: true,
+                flawless: true,
+                versionId: 1,
+                isContest: false,
+                completed: true,
+                skullHashes: [CUTTHROAT_SKULL_HASH]
+            },
+            context
+        )
+
+        expect(parts?.tags).toEqual([Tag.SOLO, Tag.FLAWLESS, Tag.CUTTHROAT])
     })
 })
