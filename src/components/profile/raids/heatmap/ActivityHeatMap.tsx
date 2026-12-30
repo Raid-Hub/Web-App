@@ -5,7 +5,7 @@ import { useMemo, useState, type KeyboardEvent } from "react"
 import { useLocale } from "~/components/providers/LocaleManager"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { useActivityModeDefinition, useSeasons } from "~/hooks/dexie"
+import { useActivityModeDefinition } from "~/hooks/dexie"
 import { RaidHeatMap, type DayTally } from "~/lib/activity/raidHeatMap"
 import { bungieIconUrl } from "~/lib/destiny"
 import { secondsToYDHMS } from "~/lib/presentation/formatting"
@@ -20,6 +20,12 @@ const keyOf = (date: Date) => date.toISOString().slice(0, 10)
 
 const RAID_MODE_HASH = 2043403989
 
+/** Extra pixels that push each month apart from the one before it. */
+const MONTH_SPACING = 6
+
+/** Season ids that go by their expansion's name. */
+const NAMED_BY_DLC = new Set([27, 28])
+
 /** Dimmest to brightest. */
 const SHADES = [
     "bg-[color-mix(in_oklab,var(--logo)_42%,var(--card))]",
@@ -27,22 +33,6 @@ const SHADES = [
     "bg-logo",
     "bg-raidhub"
 ]
-
-/**
- * Bungie never added a season for Monument of Triumph and renamed season 28 to it instead, so these
- * two follow RaidHub's own season table.
- */
-const SEASON_CORRECTIONS = new Map([
-    [
-        28,
-        {
-            name: "Season: Lawless",
-            startDate: "2025-12-02T17:00:00Z",
-            endDate: "2026-06-09T17:00:00Z"
-        }
-    ],
-    [29, { name: "Monument of Triumph", startDate: "2026-06-09T17:00:00Z", endDate: undefined }]
-])
 
 export const ActivityHeatMap = ({
     activities,
@@ -52,8 +42,12 @@ export const ActivityHeatMap = ({
     historyStatus: HistoryStatus
 }) => {
     const { t } = useTranslations("profile-history", profileHistory)
-    const definitions = useSeasons()
-    const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
+    const {
+        listedRaidIds,
+        pantheonIds,
+        getActivityDefinition,
+        seasons: published
+    } = useRaidHubManifest()
     const raidIcon = useActivityModeDefinition(RAID_MODE_HASH)?.displayProperties.icon
     const releases = useMemo(
         () =>
@@ -79,14 +73,11 @@ export const ActivityHeatMap = ({
         [seasons]
     )
     const seasonOf = (season: number) => {
-        const correction = SEASON_CORRECTIONS.get(season)
-        if (correction) return correction
-
-        const definition = definitions?.find(d => d.seasonNumber === season)
+        const index = published.findIndex(({ id }) => id === season)
         return {
-            name: definition?.displayProperties.name,
-            startDate: definition?.startDate,
-            endDate: definition?.endDate
+            name: NAMED_BY_DLC.has(season) ? published[index]?.dlc : published[index]?.name,
+            startDate: published[index]?.startDate,
+            endDate: published[index + 1]?.startDate
         }
     }
 
@@ -148,8 +139,6 @@ const SeasonHeatMap = ({
 
     const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" })
     const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
-    const offset = dates[0].getUTCDay()
-    const column = (index: number) => Math.floor((offset + index) / 7) + 1
     const tally = ({ seconds, clears }: DayTally) =>
         `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} / ${clears.toLocaleString(locale)} ${t("stats.clears")}`
     const tallyOf = (date: Date) => days.get(keyOf(date)) ?? { seconds: 0, clears: 0 }
@@ -164,11 +153,41 @@ const SeasonHeatMap = ({
     // The busiest shade is always the brightest, however few shades the counts split into
     const colorOf = (level: number) =>
         level ? SHADES[level + SHADES.length - 1 - shades.length] : "bg-foreground/[0.06]"
-    // A month that starts in the last weeks of the one before it has no room for both names
+    // Each month starts a column of its own, so no column holds days of two months
     const months = dates
         .map((date, index) => ({ date, index }))
         .filter(({ date, index }) => index === 0 || date.getUTCDate() === 1)
-        .filter(({ index }, i, all) => !all[i + 1] || column(all[i + 1].index) - column(index) > 2)
+        .reduce<{ date: Date; index: number; start: number; width: number }[]>(
+            (laid, { date, index }, i, all) => {
+                const previous = laid.at(-1)
+                const days = (all[i + 1]?.index ?? dates.length) - index
+                return [
+                    ...laid,
+                    {
+                        date,
+                        index,
+                        start: previous ? previous.start + previous.width : 1,
+                        width: Math.ceil((date.getUTCDay() + days) / 7)
+                    }
+                ]
+            },
+            []
+        )
+    const cellOf = (index: number) => {
+        const month = months.findLastIndex(m => m.index <= index)
+        const { date, start, index: first } = months[month]
+        return {
+            month,
+            column: start + Math.floor((date.getUTCDay() + index - first) / 7)
+        }
+    }
+    // A year takes three columns, so it goes on the first month of that year with the room
+    const yearLabels = new Map<number, number>()
+    months.forEach(({ date, width }, i) => {
+        if (!yearLabels.has(date.getUTCFullYear()) && (i === months.length - 1 || width > 2)) {
+            yearLabels.set(date.getUTCFullYear(), i)
+        }
+    })
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
@@ -200,14 +219,21 @@ const SeasonHeatMap = ({
                 aria-label={name}
                 onKeyDown={onKeyDown}
                 onPointerLeave={() => setActive(null)}
+                style={{ paddingRight: (months.length - 1) * MONTH_SPACING }}
                 className="grid min-w-36 auto-cols-[minmax(0,0.875rem)] grid-rows-[repeat(8,auto)] gap-0.5">
-                {months.map(({ date, index }) => (
+                {months.map(({ date, start, width }, i) => (
                     <span
-                        key={index}
+                        key={start}
                         aria-hidden="true"
-                        style={{ gridColumnStart: column(index), gridRowStart: 1 }}
-                        className="text-subtle w-0 text-[0.625rem] leading-4 whitespace-nowrap">
-                        {monthFormat.format(date)}
+                        style={{
+                            gridColumn: `${start} / span ${width}`,
+                            gridRowStart: 1,
+                            left: i * MONTH_SPACING
+                        }}
+                        className="text-subtle relative flex w-0 min-w-full justify-center text-[0.625rem] leading-4 whitespace-nowrap">
+                        {yearLabels.get(date.getUTCFullYear()) === i
+                            ? `${monthFormat.format(date)} '${String(date.getUTCFullYear()).slice(2)}`
+                            : monthFormat.format(date)}
                     </span>
                 ))}
                 {dates.map((date, index) => (
@@ -225,8 +251,9 @@ const SeasonHeatMap = ({
                         onBlur={() => setActive(null)}
                         onPointerEnter={() => setActive(index)}
                         style={{
-                            gridColumnStart: column(index),
-                            gridRowStart: date.getUTCDay() + 2
+                            gridColumnStart: cellOf(index).column,
+                            gridRowStart: date.getUTCDay() + 2,
+                            left: cellOf(index).month * MONTH_SPACING
                         }}
                         className={cn(
                             "hover:outline-foreground focus-visible:outline-foreground relative aspect-square w-full rounded-[2px] hover:outline focus-visible:outline-2",

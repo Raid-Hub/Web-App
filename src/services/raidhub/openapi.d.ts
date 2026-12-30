@@ -5118,6 +5118,16 @@ export interface components {
       readonly path: string;
       readonly url: string;
     };
+    /** @description A season in the RaidHub database. It runs until the next season's start date. */
+    readonly SeasonDefinition: {
+      readonly id: number;
+      readonly name: string;
+      readonly shortName: string;
+      /** @description The expansion the season belongs to */
+      readonly dlc: string;
+      /** Format: date-time */
+      readonly startDate: string;
+    };
     /** @description The definition of a version in the RaidHub database. */
     readonly VersionDefinition: {
       readonly id: number;
@@ -5341,6 +5351,8 @@ export interface components {
           readonly tierColor: string;
         }[];
       readonly feats: readonly components["schemas"]["FeatDefinition"][];
+      /** @description Every season, oldest first */
+      readonly seasons: readonly components["schemas"]["SeasonDefinition"][];
       /** @description The mapping of each RaidHub activityId to its splash image URLs */
       readonly splashUrls: {
         [key: string]: readonly components["schemas"]["ImageContentData"][];
