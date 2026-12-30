@@ -5118,6 +5118,13 @@ export interface components {
       readonly path: string;
       readonly url: string;
     };
+    readonly ModifierDefinition: {
+      /** Format: uint32 */
+      readonly hash: number;
+      readonly name: string;
+      readonly description: string;
+      readonly iconPath: string | null;
+    };
     /** @description A season in the RaidHub database. It runs until the next season's start date. */
     readonly SeasonDefinition: {
       readonly id: number;
@@ -5351,6 +5358,8 @@ export interface components {
           readonly tierColor: string;
         }[];
       readonly feats: readonly components["schemas"]["FeatDefinition"][];
+      /** @description Names for the hashes in modifierHashes, including modifiers Bungie has removed from its manifest */
+      readonly modifiers: readonly components["schemas"]["ModifierDefinition"][];
       /** @description Every season, oldest first */
       readonly seasons: readonly components["schemas"]["SeasonDefinition"][];
       /** @description The mapping of each RaidHub activityId to its splash image URLs */
@@ -5470,6 +5479,8 @@ export interface components {
       readonly leaderboardRank: number | null;
       readonly isGauntletRace: boolean;
       readonly metadata: components["schemas"]["InstanceMetadata"];
+      /** @description Hashes of the activity modifiers, such as surges, in force on this raid and difficulty when the run started. Null when none were recorded. */
+      readonly modifierHashes: (readonly number[]) | null;
       readonly players: readonly components["schemas"]["InstancePlayerExtended"][];
     });
     readonly InstanceNotFoundError: {
