@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server"
 import { cookies } from "next/headers"
-import { AuthServiceConfig } from "~/lib/server/auth/service/AuthServiceConfig"
-import { NewAuthSessions } from "~/lib/server/auth/service/NewAuthSessions"
+import { AuthServiceSessions } from "~/lib/server/auth/service/AuthServiceSessions"
 import { ProfileCache } from "~/lib/server/profiles/ProfileCache"
 import { protectedProcedure } from "../.."
 
@@ -11,11 +10,11 @@ export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
         select: { destinyMembershipId: true, vanity: true }
     })
 
+    const sessions = AuthServiceSessions.fromEnv()
+    const cookieStore = await cookies()
+
     // Access is removed first, so a failure leaves the account in place instead of orphaning it.
-    if (
-        AuthServiceConfig.isEnabled() &&
-        !(await NewAuthSessions.fromEnv().disconnect(await cookies()))
-    ) {
+    if (!(await sessions.disconnect(cookieStore))) {
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not remove access." })
     }
 
@@ -38,9 +37,7 @@ export const deleteUser = protectedProcedure.mutation(async ({ ctx }) => {
 
     profiles.forEach(p => ProfileCache.invalidate(p))
 
-    await ctx.signOut({
-        redirect: false
-    })
+    sessions.clear(cookieStore)
 
     return deleted
 })

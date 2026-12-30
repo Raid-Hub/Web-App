@@ -1,10 +1,10 @@
 "use client"
 
-import { signIn } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 import { z } from "zod"
 import { PageWrapper } from "~/components/PageWrapper"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import auth from "~/messages/en/auth.json"
 import { Alert } from "~/shad/alert"
 import { Button } from "~/shad/button"
@@ -36,8 +36,8 @@ export default function Page() {
                 ) : (
                     <Button
                         onClick={() =>
-                            signIn("bungie", {
-                                callbackUrl: callbackUrl.success ? callbackUrl.data : ""
+                            AuthClient.signIn({
+                                callbackUrl: callbackUrl.success ? callbackUrl.data : undefined
                             })
                         }>
                         {t("loginButton")}

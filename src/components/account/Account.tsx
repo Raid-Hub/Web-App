@@ -1,7 +1,5 @@
 "use client"
 
-import { type Session } from "next-auth"
-import { signIn, signOut } from "next-auth/react"
 import { useState } from "react"
 import Link from "~/components/Link"
 import { type SVGComponent } from "~/components/SVG"
@@ -12,6 +10,8 @@ import TwitterIcon from "~/components/icons/TwitterIcon"
 import YoutubeIcon from "~/components/icons/YoutubeIcon"
 import DestinyManifestManager from "~/components/providers/DestinyManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
+import { AuthClient } from "~/lib/auth/AuthClient"
+import { type Session } from "~/lib/auth/session"
 import { PLATFORM_NAMES } from "~/lib/destiny/platformNames"
 import { SOCIAL_PROVIDERS, type SocialProvider } from "~/lib/profile/SocialLinks"
 import { trpc } from "~/lib/trpc"
@@ -37,7 +37,7 @@ const Account = ({ session }: { session: Session }) => {
     const { data: socialNames, refetch: refetchSocials } = trpc.user.getConnections.useQuery()
     const { mutate: deleteUserMutation } = trpc.user.delete.useMutation({
         onSuccess() {
-            void signOut({ callbackUrl: "/" })
+            void AuthClient.signOut({ callbackUrl: "/" })
         },
         onError(error) {
             console.error(error)
@@ -58,13 +58,13 @@ const Account = ({ session }: { session: Session }) => {
                         </Link>
                     </Button>
                 ))}
+                <Button variant="outline" size="sm" onClick={() => AuthClient.signIn()}>
+                    {t("signInDifferent")}
+                </Button>
                 <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => signIn("bungie", {}, "reauth=true")}>
-                    {t("signInDifferent")}
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/" })}>
+                    onClick={() => void AuthClient.signOut({ callbackUrl: "/" })}>
                     {t("logOut")}
                 </Button>
                 <Button

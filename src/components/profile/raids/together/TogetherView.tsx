@@ -1,10 +1,10 @@
 "use client"
 
-import { signIn } from "next-auth/react"
 import { useMemo } from "react"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
+import { AuthClient } from "~/lib/auth/AuthClient"
 import { SharedHistory } from "~/lib/profile/SharedHistory"
 import profileTogether from "~/messages/en/profile-together.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
@@ -55,7 +55,7 @@ export const TogetherView = ({
                     size="sm"
                     className="mt-2"
                     onClick={() => {
-                        void signIn("bungie")
+                        AuthClient.signIn()
                     }}>
                     {t("logIn")}
                 </Button>
