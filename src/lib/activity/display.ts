@@ -1,4 +1,8 @@
-import { CUTTHROAT_SKULL_HASH, MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
+import {
+    CUTTHROAT_SKULL_HASH,
+    MASTER_VERSION_ID,
+    PRESTIGE_VERSION_ID
+} from "~/lib/manifest/elevatedDifficulties"
 import { getPantheonDisplayName } from "~/lib/pgcr/formatting"
 import { Tag } from "~/models/tag"
 
@@ -90,6 +94,9 @@ export const getActivityDisplayParts = (
 
     if (activity.versionId === MASTER_VERSION_ID) {
         tags.push(Tag.MASTER)
+    } else if (activity.versionId === PRESTIGE_VERSION_ID && opts?.excludeTitle) {
+        // A label with a title already carries Prestige as its version label
+        tags.push(Tag.PRESTIGE)
     } else if (activity.isContest) {
         tags.push(Tag.CONTEST)
     }
