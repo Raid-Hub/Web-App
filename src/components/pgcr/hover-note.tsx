@@ -2,11 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 
-export const HoverNote = (props: {
-    note: string | null
-    children: ReactNode
-    className?: string
-}) => {
+export const HoverNote = (props: { note: ReactNode; children: ReactNode; className?: string }) => {
     const [position, setPosition] = useState<{ x: number; y: number } | null>(null)
 
     return (

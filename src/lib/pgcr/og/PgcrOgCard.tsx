@@ -36,6 +36,7 @@ export interface PgcrOgCardProps {
     logoUrl: string
     statuses: OgStatusKind[]
     tags: { label: string; tone: OgTagTone }[]
+    modifiers: { name: string; icon: string }[]
     columns: {
         player: string
         kills: string
@@ -370,6 +371,9 @@ export const PgcrOgCard = (props: PgcrOgCardProps) => (
                             <Tag key={tag.label} tone={tag.tone}>
                                 {tag.label}
                             </Tag>
+                        ))}
+                        {props.modifiers.map(modifier => (
+                            <img key={modifier.name} src={modifier.icon} width={52} height={52} />
                         ))}
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <svg

@@ -15,11 +15,8 @@ describe("resolveModifiers", () => {
         expect(resolveModifiers([2, 1], definitions).map(m => m.name)).toEqual(["Strand", "Arc"])
     })
 
-    test("leaves out a hash with no name rather than showing a blank", () => {
-        expect(resolveModifiers([9, 3, 1], definitions).map(m => m.name)).toEqual([
-            "Iconless",
-            "Arc"
-        ])
+    test("leaves out a hash with no name or no icon rather than showing a blank", () => {
+        expect(resolveModifiers([9, 3, 1], definitions).map(m => m.name)).toEqual(["Arc"])
     })
 
     test("shows nothing for a run without recorded modifiers", () => {

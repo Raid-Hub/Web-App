@@ -6,21 +6,24 @@ import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManage
 import { usePGCRContext } from "~/hooks/pgcr/ClientStateManager"
 import { bungieIconUrl } from "~/lib/destiny"
 import { resolveModifiers } from "~/lib/pgcr/modifiers"
-import { type RaidHubModifierDefinition } from "~/services/raidhub/types"
-import { Badge } from "~/shad/badge"
 import { HoverNote } from "./hover-note"
 
-const ModifierMark = ({ modifier }: { modifier: RaidHubModifierDefinition }) => {
+const ModifierIcon = ({ modifier }: { modifier: ReturnType<typeof resolveModifiers>[number] }) => {
     // Bungie deletes the icons of some retired modifiers
-    const [iconMissing, setIconMissing] = useState(!modifier.iconPath)
+    const [iconMissing, setIconMissing] = useState(false)
 
     return (
-        <HoverNote className="inline-flex" note={`${modifier.name} — ${modifier.description}`}>
-            {iconMissing ? (
-                <Badge variant="grey">{modifier.name}</Badge>
-            ) : (
+        !iconMissing && (
+            <HoverNote
+                className="inline-flex"
+                note={
+                    <>
+                        <strong className="block font-bold">{modifier.name}</strong>
+                        {modifier.description}
+                    </>
+                }>
                 <Image
-                    src={bungieIconUrl(modifier.iconPath!)}
+                    src={bungieIconUrl(modifier.iconPath)}
                     alt={modifier.name}
                     width={60}
                     height={60}
@@ -28,8 +31,8 @@ const ModifierMark = ({ modifier }: { modifier: RaidHubModifierDefinition }) => 
                     onError={() => setIconMissing(true)}
                     unoptimized
                 />
-            )}
-        </HoverNote>
+            </HoverNote>
+        )
     )
 }
 
@@ -42,7 +45,7 @@ export const PGCRModifiers = () => {
         !!modifiers.length && (
             <span className="flex flex-wrap items-center gap-1">
                 {modifiers.map(modifier => (
-                    <ModifierMark key={modifier.hash} modifier={modifier} />
+                    <ModifierIcon key={modifier.hash} modifier={modifier} />
                 ))}
             </span>
         )

@@ -5,5 +5,8 @@ export const resolveModifiers = (
     definitions: readonly RaidHubModifierDefinition[] = []
 ) => {
     const byHash = new Map(definitions.map(d => [d.hash, d]))
-    return (hashes ?? []).flatMap(hash => byHash.get(hash) ?? [])
+    return (hashes ?? []).flatMap(hash => {
+        const definition = byHash.get(hash)
+        return definition?.iconPath ? [{ ...definition, iconPath: definition.iconPath }] : []
+    })
 }
