@@ -74,7 +74,7 @@ export class AuthServiceRoutes {
                 verifier: pkce.verifier,
                 returnTo: this.returnTarget(req.nextUrl.searchParams.get("callbackUrl"))
             }),
-            this.cookieOptions(FLOW_MAX_AGE_SECONDS)
+            this.config.cookieOptions(FLOW_MAX_AGE_SECONDS)
         )
         return res
     }
@@ -88,7 +88,7 @@ export class AuthServiceRoutes {
             const res = NextResponse.redirect(
                 new URL(`/auth/error?error=${error}`, this.config.origin)
             )
-            res.cookies.delete(this.flowCookieName)
+            this.config.expireCookie(res.cookies, this.flowCookieName)
             return res
         }
 
@@ -102,7 +102,7 @@ export class AuthServiceRoutes {
         await this.syncUserRecords(result.tokens.accessToken)
 
         const res = NextResponse.redirect(new URL(flow.returnTo, this.config.origin))
-        res.cookies.delete(this.flowCookieName)
+        this.config.expireCookie(res.cookies, this.flowCookieName)
         await this.writeSession(res, this.sessions.fromTokens(result.tokens))
         return res
     }
@@ -130,7 +130,7 @@ export class AuthServiceRoutes {
         )
         await this.sessions.revoke(req.cookies)
         const res = NextResponse.json({ url: this.client.logoutUrl(returnTo).toString() })
-        res.cookies.delete(this.sessions.cookieName)
+        this.config.expireCookie(res.cookies, this.sessions.cookieName)
         return res
     }
 
@@ -145,17 +145,7 @@ export class AuthServiceRoutes {
         res.cookies.set(
             this.sessions.cookieName,
             await this.sessions.seal(stored),
-            this.cookieOptions(SESSION_MAX_AGE_SECONDS)
+            this.config.cookieOptions(SESSION_MAX_AGE_SECONDS)
         )
-    }
-
-    private cookieOptions(maxAge: number) {
-        return {
-            httpOnly: true,
-            sameSite: "lax" as const,
-            secure: this.config.secureCookies,
-            path: "/",
-            maxAge
-        }
     }
 }
