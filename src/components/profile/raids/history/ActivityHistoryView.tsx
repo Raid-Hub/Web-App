@@ -10,6 +10,7 @@ import { formattedTimeSince, toCustomDateString } from "~/lib/presentation/dates
 import profileHistory from "~/messages/en/profile-history.json"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 import { Button } from "~/shad/button"
+import { Skeleton } from "~/shad/skeleton"
 import { ClusterGuardianFetchBudgetProvider } from "./ClusterGuardianFetchBudget"
 import { PlaySessionBlock } from "./PlaySessionBlock"
 
@@ -33,7 +34,9 @@ export const ActivityHistoryView = memo(
         const { locale } = useLocale()
         const { t } = useTranslations("profile-history", profileHistory)
 
-        if (activities.size === 0 && !isLoading) {
+        if (isLoading) return <Skeleton className="h-64 w-full" />
+
+        if (activities.size === 0) {
             return (
                 <div className="border-line bg-card/40 text-muted-foreground border px-4 py-10 text-center text-sm">
                     {t(isFilteredOut ? "noMatches" : "empty")}
@@ -68,11 +71,7 @@ export const ActivityHistoryView = memo(
                     ))}
 
                     {hasMore && (
-                        <Button
-                            variant="outline"
-                            disabled={isLoading}
-                            onClick={onLoadMore}
-                            className="w-full sm:w-auto">
+                        <Button variant="outline" onClick={onLoadMore} className="w-full sm:w-auto">
                             {t("loadMore")}
                         </Button>
                     )}

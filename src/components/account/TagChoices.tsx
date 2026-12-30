@@ -44,7 +44,9 @@ export function TagChoices({ destinyMembershipId }: Props) {
     const utils = trpc.useUtils()
 
     const membershipIds = useMemo(() => [destinyMembershipId], [destinyMembershipId])
-    const { activities, isLoading } = useRaidHubActivities(membershipIds)
+    const { activities, isLoading } = useRaidHubActivities(membershipIds, {
+        areMembershipsFetched: true
+    })
 
     const { data: overrides } = trpc.profile.getUnique.useQuery(
         { destinyMembershipId },

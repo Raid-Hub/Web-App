@@ -33,7 +33,48 @@ describe("HistoryPages.status", () => {
         expect(HistoryPages.status([page("a"), { isError: true }], followed)).toBe("failed")
     })
 
+    test("one failed account does not end loading while another is still paging", () => {
+        expect(HistoryPages.status([{ isError: true }, page("a")], new Map())).toBe("loading")
+    })
+
     test("a fully followed history is complete", () => {
         expect(HistoryPages.status([page("a"), page(null)], followed)).toBe("complete")
+    })
+})
+
+describe("HistoryPages.shown", () => {
+    it("shows no history while the first load is still paging", () => {
+        expect(HistoryPages.shown("loading", "partial", null)).toEqual({
+            status: "loading",
+            history: null
+        })
+    })
+
+    it("keeps the finished history up while a new run pages it again", () => {
+        expect(HistoryPages.shown("loading", "partial", "finished")).toEqual({
+            status: "complete",
+            history: "finished"
+        })
+    })
+
+    it("keeps the finished history when paging it again fails", () => {
+        expect(HistoryPages.shown("failed", "partial", "finished")).toEqual({
+            status: "complete",
+            history: "finished"
+        })
+    })
+
+    it("shows what arrived when the first load fails", () => {
+        expect(HistoryPages.shown("failed", "partial", null)).toEqual({
+            status: "failed",
+            history: "partial"
+        })
+    })
+
+    it("replaces the finished history once the newer one is whole", () => {
+        expect(HistoryPages.shown("complete", "newer", "finished")).toEqual({
+            status: "complete",
+            history: "newer"
+        })
     })
 })
