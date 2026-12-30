@@ -74,6 +74,7 @@ export const TogetherRaidCard = ({ history }: { history: SharedHistory }) => {
                                 fresh={tag.activity.fresh}
                                 flawless={tag.activity.flawless}
                                 isContest={tag.activity.isContest}
+                                skullHashes={tag.activity.skullHashes}
                             />
                         ))}
                         <FlawlessTriumphTag tags={tags} />

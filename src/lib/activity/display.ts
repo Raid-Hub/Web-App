@@ -1,4 +1,4 @@
-import { MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
+import { CUTTHROAT_SKULL_HASH, MASTER_VERSION_ID } from "~/lib/manifest/elevatedDifficulties"
 import { getPantheonDisplayName } from "~/lib/pgcr/formatting"
 import { Tag } from "~/models/tag"
 
@@ -12,6 +12,7 @@ export type ActivityDisplayInput = {
     versionId: number
     isContest: boolean
     completed: boolean
+    skullHashes: readonly number[]
 }
 
 export type ActivityDisplayContext = {
@@ -91,6 +92,10 @@ export const getActivityDisplayParts = (
         tags.push(Tag.MASTER)
     } else if (activity.isContest) {
         tags.push(Tag.CONTEST)
+    }
+
+    if (activity.skullHashes.includes(CUTTHROAT_SKULL_HASH)) {
+        tags.push(Tag.CUTTHROAT)
     }
 
     if (wishWall) {

@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { fileURLToPath } from "url"
+import { CUTTHROAT_SKULL_HASH } from "~/lib/manifest/elevatedDifficulties"
 import { InstanceLoadouts } from "~/lib/profile/InstanceLoadouts"
 import { ProfileBorders } from "~/lib/profile/ProfileBorders"
 import { RaidTagOverrides } from "~/lib/profile/RaidTagOverrides"
@@ -68,6 +69,7 @@ const instanceFor = (
         fresh: false,
         playerCount: 3,
         isBlacklisted: false,
+        skullHashes: [],
         dateStarted: "2024-03-01T10:00:00.000Z",
         dateCompleted: "2024-03-01T11:00:00.000Z",
         ...overrides,
@@ -85,7 +87,17 @@ const raidHubInstances = new Map([
     ["4001", instanceFor("4001", { isBlacklisted: true })],
     ["5001", instanceFor("5001", { activityId: 8 })],
     ["6001", instanceFor("6001", {}, ["100"], false)],
-    ["7001", instanceFor("7001", { playerCount: 6 })]
+    ["7001", instanceFor("7001", { playerCount: 6 })],
+    ["8001", instanceFor("8001", { activityId: 15, fresh: true, flawless: true })],
+    [
+        "8002",
+        instanceFor("8002", {
+            activityId: 15,
+            fresh: true,
+            flawless: true,
+            skullHashes: [CUTTHROAT_SKULL_HASH]
+        })
+    ]
 ])
 
 const clearFor = (overrides: Partial<RaidHubInstanceForPlayer>) =>
@@ -99,6 +111,7 @@ const clearFor = (overrides: Partial<RaidHubInstanceForPlayer>) =>
         isBlacklisted: false,
         isDayOne: false,
         isContest: false,
+        skullHashes: [],
         dateStarted: "2024-03-01T10:00:00.000Z",
         dateCompleted: "2024-03-01T11:00:00.000Z",
         player: { completed: true },
@@ -384,6 +397,18 @@ describe("ProfileSettings.update tag instance choice", () => {
 
         expect((err as TRPCError).code).toBe("BAD_REQUEST")
         expect(await storedOverrides("100")).toEqual({})
+    })
+
+    test("a clear without Cutthroat cannot be chosen for a Cutthroat tag", async () => {
+        const choice = { raidId: 15, category: 0b010111 }
+        const save = (instanceId: string) =>
+            settings.update(owned, "100", { tagInstanceOverride: { ...choice, instanceId } })
+
+        const err = await rejection(save("8001"))
+        await save("8002")
+
+        expect((err as TRPCError).code).toBe("BAD_REQUEST")
+        expect(await storedOverrides("100")).toEqual({ "15": { "23": "8002" } })
     })
 
     test("a RaidHub outage is a server error, not a claim that the instance is invalid", async () => {

@@ -10,6 +10,7 @@ export enum Tag {
     WEEK_ONE = "Week One",
     MASTER = "Master",
     PRESTIGE = "Prestige",
+    CUTTHROAT = "Cutthroat",
     FLAWLESS = "Flawless",
     ABILITIES_ONLY = "Abilities Only",
     FRESH = "Full",

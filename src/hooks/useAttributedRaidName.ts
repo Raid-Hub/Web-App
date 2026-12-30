@@ -13,6 +13,7 @@ export const useAttributedRaidName = (
         versionId: number
         isContest: boolean
         completed: boolean
+        skullHashes: readonly number[]
     },
     opts?: {
         includeFresh?: boolean

@@ -18,6 +18,7 @@ export class InstanceFactory {
             dateStarted: "2024-01-10T10:00:00.000Z",
             dateCompleted: "2024-01-10T10:10:00.000Z",
             isContest: false,
+            skullHashes: [],
             ...instance,
             player: { completed: true, ...player }
         } as RaidHubInstanceForPlayer
