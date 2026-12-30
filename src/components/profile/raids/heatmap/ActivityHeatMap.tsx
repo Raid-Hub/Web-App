@@ -154,15 +154,10 @@ const SeasonHeatMap = ({
     // The busiest shade is always the brightest, however few shades the counts split into
     const colorOf = (level: number) =>
         level ? SHADES[level + SHADES.length - 1 - shades.length] : "bg-foreground/[0.06]"
-    // A month that starts in the last weeks of the one before it has no room for both names
+    // The starting month always shows, and its year needs four columns, so a month that close is skipped
     const months = dates
         .map((date, index) => ({ date, index }))
-        .filter(({ date, index }) => index === 0 || date.getUTCDate() === 1)
-        // The first label carries a year, so it needs a column more than the others
-        .filter(
-            ({ index }, i, all) =>
-                !all[i + 1] || column(all[i + 1].index) - column(index) > (i ? 2 : 3)
-        )
+        .filter(({ date, index }) => index === 0 || (date.getUTCDate() === 1 && column(index) > 4))
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
