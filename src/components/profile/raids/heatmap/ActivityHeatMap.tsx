@@ -133,12 +133,13 @@ const SeasonHeatMap = ({
 
     const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" })
     const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
-    const years = new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        timeZone: "UTC"
-    }).formatRange(dates[0], dates[dates.length - 1])
     const offset = dates[0].getUTCDay()
     const column = (index: number) => Math.floor((offset + index) / 7) + 1
+    const monthYearFormat = new Intl.DateTimeFormat(locale, {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    })
     const tally = ({ seconds, clears }: DayTally) =>
         `${seconds ? secondsToYDHMS(seconds, 2) : "0m"} / ${clears.toLocaleString(locale)} ${t("stats.clears")}`
     const tallyOf = (date: Date) => days.get(keyOf(date)) ?? { seconds: 0, clears: 0 }
@@ -157,7 +158,11 @@ const SeasonHeatMap = ({
     const months = dates
         .map((date, index) => ({ date, index }))
         .filter(({ date, index }) => index === 0 || date.getUTCDate() === 1)
-        .filter(({ index }, i, all) => !all[i + 1] || column(all[i + 1].index) - column(index) > 2)
+        // The first label carries a year, so it needs a column more than the others
+        .filter(
+            ({ index }, i, all) =>
+                !all[i + 1] || column(all[i + 1].index) - column(index) > (i ? 2 : 3)
+        )
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
@@ -170,12 +175,7 @@ const SeasonHeatMap = ({
     return (
         <section className="border-line bg-card/30 flex max-w-full min-w-0 flex-col gap-2 border p-3">
             <div className="flex flex-col">
-                <div className="flex w-0 min-w-full items-baseline justify-between gap-2">
-                    <h3 className="truncate text-sm font-semibold">{name}</h3>
-                    <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                        {years}
-                    </span>
-                </div>
+                <h3 className="w-0 min-w-full truncate text-sm font-semibold">{name}</h3>
                 <p
                     className="text-muted-foreground w-0 min-w-full truncate text-xs tabular-nums"
                     aria-live="polite">
@@ -195,13 +195,16 @@ const SeasonHeatMap = ({
                 onKeyDown={onKeyDown}
                 onPointerLeave={() => setActive(null)}
                 className="grid min-w-36 auto-cols-[minmax(0,0.875rem)] grid-rows-[repeat(8,auto)] gap-0.5">
-                {months.map(({ date, index }) => (
+                {months.map(({ date, index }, i) => (
                     <span
                         key={index}
                         aria-hidden="true"
                         style={{ gridColumnStart: column(index), gridRowStart: 1 }}
                         className="text-subtle w-0 text-[0.625rem] leading-4 whitespace-nowrap">
-                        {monthFormat.format(date)}
+                        {/* The first label of each year carries it */}
+                        {date.getUTCFullYear() === months[i - 1]?.date.getUTCFullYear()
+                            ? monthFormat.format(date)
+                            : monthYearFormat.format(date)}
                     </span>
                 ))}
                 {dates.map((date, index) => (
