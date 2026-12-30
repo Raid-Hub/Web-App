@@ -6,8 +6,9 @@ const defaultIcon = "/img/theme/destiny/icons/missing_emblem.jpg"
 const defaultEmblem = "/common/destiny2_content/icons/2644a073545e566485629b95989b5f83.jpg"
 const defaultBannerEmblem = "/common/destiny2_content/icons/1740254cb1bb978b2c7f0f3d03f58c6b.jpg"
 
+/** A full URL is an icon RaidHub hosts, such as one Bungie has deleted. */
 export function bungieIconUrl(path: string | undefined | null) {
-    return baseBungieUrl + (path || defaultIcon)
+    return path?.startsWith("https://") ? path : baseBungieUrl + (path || defaultIcon)
 }
 
 export function bungieItemWatermarkUrl(path: string | undefined | null) {
