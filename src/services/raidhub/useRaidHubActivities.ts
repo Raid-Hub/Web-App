@@ -92,13 +92,12 @@ export const useRaidHubActivtiesFirstPage = <T = RaidHubPlayerHistoryResponse>(
     return useQuery(createQuery(membershipId))
 }
 /**
- * @returns The activities of all memberships in reverse chronological order
+ * @returns The activities of all memberships in reverse chronological order. Loading lasts until
+ * every page of every membership has arrived.
  */
 export const useRaidHubActivities = (
     membershipIds: string[],
-    opts?: {
-        enabled?: boolean
-    }
+    { areMembershipsFetched }: { areMembershipsFetched: boolean }
 ): {
     refresh: () => void
     activities: Collection<string, RaidHubInstanceForPlayer>
@@ -109,7 +108,12 @@ export const useRaidHubActivities = (
     // Collection of membership IDs and their cursors
     const [cursors, setCursors] = useState(() => new Collection<string, Set<string>>())
 
-    const createQuery = useCreateQuery(opts)
+    const createQuery = useCreateQuery()
+    const session = useSession()
+    const lastCompleteRef = useRef<{
+        key: string
+        activities: Collection<string, RaidHubInstanceForPlayer>
+    } | null>(null)
 
     const removeOlderPages = useCallback(
         (membershipId: string) =>
@@ -190,13 +194,11 @@ export const useRaidHubActivities = (
         })
     }, [queries, updateCursors])
 
-    const isLoading =
-        queries.length === 0 || queries.slice(0, membershipIds.length).some(q => q.isLoading)
+    const status = areMembershipsFetched ? HistoryPages.status(queries, cursors) : "loading"
 
-    // Cursor pages that are still loading must not hide the pages already fetched, so only
-    // first-page loading empties the list. Page arrays keep their identity until the query data
-    // changes, which lets the merged collection be reused across unrelated renders.
-    const pages = isLoading ? [] : queries.map(q => q.data?.activities)
+    // Pages are merged once, when no more are coming. Page arrays keep their identity until the
+    // query data changes, which lets the merged collection be reused across unrelated renders.
+    const pages = status === "loading" ? [] : queries.map(q => q.data?.activities)
     const mergedRef = useRef<{
         pages: typeof pages
         activities: Collection<string, RaidHubInstanceForPlayer>
@@ -217,8 +219,21 @@ export const useRaidHubActivities = (
             )
         }
     }
-    const activities = mergedRef.current.activities
-    const historyStatus = HistoryPages.status(queries, cursors)
+
+    // A history belongs to the accounts it covers and the viewer it was read for
+    const key = [session.data?.user.id ?? "", ...membershipIds].join()
+    const lastComplete = lastCompleteRef.current
+    const shown = HistoryPages.shown(
+        status,
+        mergedRef.current.activities,
+        lastComplete?.key === key ? lastComplete.activities : null
+    )
+    if (status === "complete") {
+        lastCompleteRef.current = { key, activities: mergedRef.current.activities }
+    }
+    const activities = shown.history ?? mergedRef.current.activities
+    const historyStatus = shown.status
+    const isLoading = historyStatus === "loading"
 
     return useMemo(
         () => ({
@@ -233,6 +248,7 @@ export const useRaidHubActivities = (
                     )
                 }
 
+                lastCompleteRef.current = null
                 membershipIds.forEach(removeOlderPages)
                 setCursors(oldCursors =>
                     oldCursors.filter((_, membershipId) => !membershipIds.includes(membershipId))

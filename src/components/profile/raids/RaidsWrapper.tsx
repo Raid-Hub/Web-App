@@ -72,7 +72,7 @@ export const RaidsWrapper = () => {
         isLoading: isLoadingActivities,
         historyStatus,
         refresh: refreshActivities
-    } = useRaidHubActivities(membershipIds)
+    } = useRaidHubActivities(membershipIds, { areMembershipsFetched })
 
     const { listedRaidIds, pantheonIds, getActivityDefinition } = useRaidHubManifest()
 
@@ -210,9 +210,7 @@ export const RaidsWrapper = () => {
                             const card = (
                                 <RaidCardContext
                                     activities={activitiesByRaid?.get(raidId)}
-                                    isLoadingActivities={
-                                        isLoadingActivities || !areMembershipsFetched
-                                    }
+                                    isLoadingActivities={isLoadingActivities}
                                     raidId={raidId}>
                                     {isCompact ? (
                                         <RaidCompactCard />
@@ -256,7 +254,7 @@ export const RaidsWrapper = () => {
                         instances={pantheonIds.map(
                             id => activitiesByRaid?.get(id) ?? new Collection()
                         )}
-                        isLoading={isLoadingActivities || !areMembershipsFetched}
+                        isLoading={isLoadingActivities}
                         gauntletRaceEntry={gauntletRaceEntry}
                         pantheonVersionFirstEntries={pantheonVersionFirstEntries}
                     />

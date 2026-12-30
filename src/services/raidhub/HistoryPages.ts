@@ -10,14 +10,26 @@ export class HistoryPages {
         }[],
         held: ReadonlyMap<string, ReadonlySet<string>>
     ): HistoryStatus {
-        if (pages.some(page => page.isError && !page.data)) return "failed"
-        const complete =
-            pages.length > 0 &&
-            pages.every(
-                ({ data }) =>
-                    data && (!data.nextCursor || held.get(data.membershipId)?.has(data.nextCursor))
+        const pending =
+            pages.length === 0 ||
+            pages.some(({ data, isError }) =>
+                data
+                    ? !!data.nextCursor && !held.get(data.membershipId)?.has(data.nextCursor)
+                    : !isError
             )
-        return complete ? "complete" : "loading"
+        if (pending) return "loading"
+        return pages.some(page => !page.data) ? "failed" : "complete"
+    }
+
+    /** A finished history stays up while a newer copy of it is paged in behind it. */
+    static shown<T>(
+        status: HistoryStatus,
+        latest: T,
+        lastComplete: T | null
+    ): { status: HistoryStatus; history: T | null } {
+        if (status === "complete") return { status, history: latest }
+        if (lastComplete !== null) return { status: "complete", history: lastComplete }
+        return { status, history: status === "failed" ? latest : null }
     }
 
     /**
