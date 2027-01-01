@@ -18,6 +18,7 @@ import { fixClanName } from "~/lib/destiny/fixClanName"
 import { decodeHtmlEntities } from "~/lib/presentation/formatting"
 import clans from "~/messages/en/clans.json"
 import { RaidHubError } from "~/services/raidhub/RaidHubError"
+import { parseClanLeaderboard } from "~/services/raidhub/clanLeaderboard"
 import { getRaidHubApi } from "~/services/raidhub/common"
 import {
     type ClanStatsColumns,
@@ -72,7 +73,9 @@ export const ClanSearch = (props: {
                     count: props.count,
                     search: clan.groupId
                 })
-                return { clan, found: response }
+                const found = parseClanLeaderboard(response, 1)
+                // A bare array means the API ignored `search`
+                return { clan, found: found.paged ? found : null }
             } catch (error) {
                 if (
                     error instanceof RaidHubError &&

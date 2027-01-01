@@ -3,6 +3,7 @@ import {
     type ClanStatsColumns,
     type RaidHubLeaderboardClanResponse
 } from "~/services/raidhub/types"
+import { parseClanLeaderboard } from "./clanLeaderboard"
 import { getRaidHubApi } from "./common"
 
 export const useClanStatsLeaderboard = ({
@@ -26,7 +27,7 @@ export const useClanStatsLeaderboard = ({
                 column: queryKey[3],
                 page: queryKey[4],
                 count
-            }).then(res => res.response.entries),
+            }).then(res => parseClanLeaderboard(res.response, queryKey[4]).entries),
         staleTime: 300_000,
         refetchOnReconnect: true,
         refetchOnWindowFocus: false
