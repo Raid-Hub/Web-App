@@ -7,5 +7,6 @@
     "howEarned": "Was earned by completing {total} triumphs in {activity}",
     "sealTriumphs": "Seal triumphs",
     "otherTriumphs": "Other raid triumphs",
+    "loadFailed": "Triumphs could not be loaded",
     "open": "View {title} triumphs"
 }

@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { getRaidHubApi } from "./common"
 
-export const useRaidHubSeals = (language: "en" | "es") =>
+export const useRaidHubSeals = () =>
     useQuery({
-        queryKey: ["raidhub", "seals", language],
-        queryFn: () =>
-            getRaidHubApi("/manifest/seals", null, { language }).then(res => res.response),
+        queryKey: ["raidhub", "seals"],
+        queryFn: () => getRaidHubApi("/manifest/seals", null, null).then(res => res.response.seals),
         staleTime: 1000 * 60 * 60
     })

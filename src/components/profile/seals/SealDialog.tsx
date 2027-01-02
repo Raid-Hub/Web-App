@@ -4,13 +4,14 @@ import { ChevronRight } from "lucide-react"
 import Image from "next/image"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { useSealCatalog, useTriumphRecords } from "~/hooks/profile/useRaidSeals"
+import { useTriumphRecords } from "~/hooks/profile/useRaidSeals"
+import { useTriumphDefinitions } from "~/hooks/profile/useTriumphDefinitions"
 import { bungieProfileIconUrl } from "~/lib/destiny"
 import { type RaidSeal } from "~/lib/profile/RaidSeals"
+import { type TriumphDefinition } from "~/lib/profile/TriumphDefinitions"
 import { type TriumphRecords } from "~/lib/profile/TriumphRecords"
 import { cn } from "~/lib/tw"
 import profileSeals from "~/messages/en/profile-seals.json"
-import { type RaidHubSealTriumph } from "~/services/raidhub/types"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/shad/dialog"
 import { Skeleton } from "~/shad/skeleton"
 import { SealIcon } from "./SealIcon"
@@ -30,7 +31,7 @@ const Triumph = ({
     records
 }: {
     hash: number
-    definition: RaidHubSealTriumph
+    definition: TriumphDefinition
     records: TriumphRecords
 }) => {
     const earned = records.isEarned(hash)
@@ -88,7 +89,7 @@ export const SealDialog = ({ seal, onClose }: { seal: RaidSeal; onClose: () => v
     const { t } = useTranslations("profile-seals", profileSeals)
     const { getActivityString } = useRaidHubManifest()
     const records = useTriumphRecords()
-    const definitions = useSealCatalog().data?.triumphs
+    const { data: definitions, isError } = useTriumphDefinitions()
     const activity = getActivityString(seal.activityIds[0])
 
     const summarize = (hashes: readonly number[]) => {
@@ -172,6 +173,8 @@ export const SealDialog = ({ seal, onClose }: { seal: RaidSeal; onClose: () => v
                             {section(t("sealTriumphs"), sealSummary, otherSummary.complete)}
                             {section(t("otherTriumphs"), otherSummary, sealSummary.complete)}
                         </>
+                    ) : isError ? (
+                        <p className="text-muted-foreground px-5 text-sm">{t("loadFailed")}</p>
                     ) : (
                         <Skeleton className="m-5 h-40" />
                     )}

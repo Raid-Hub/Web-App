@@ -7,5 +7,6 @@
     "howEarned": "Se conseguía completando {total} triunfos de {activity}",
     "sealTriumphs": "Triunfos del sello",
     "otherTriumphs": "Otros triunfos de la incursión",
+    "loadFailed": "No se pudieron cargar los triunfos",
     "open": "Ver los triunfos de {title}"
 }
