@@ -1,0 +1,11 @@
+{
+    "heading": "Sellos",
+    "private": "Los triunfos son privados",
+    "earned": "Conseguido",
+    "progress": "{done} / {total} triunfos",
+    "unavailable": "Ya no está disponible",
+    "howEarned": "Se conseguía completando {total} triunfos de {activity}",
+    "sealTriumphs": "Triunfos del sello",
+    "otherTriumphs": "Otros triunfos de la incursión",
+    "open": "Ver los triunfos de {title}"
+}

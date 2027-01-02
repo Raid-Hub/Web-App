@@ -1,0 +1,2404 @@
+{
+    "22094034": {
+        "name": "Rover rojo",
+        "description": "Completa el desafío \"Rover rojo\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2958973035": "Completado"
+        }
+    },
+    "31076871": {
+        "name": "Heraldos de la nada",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada por subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2302237652": "Encuentro de Cataclismo completado",
+            "2302237653": "Encuentro de Escisión completado",
+            "2302237654": "Encuentro de Macrocosmos completado",
+            "2302237655": "Encuentro de Nezarec completado"
+        }
+    },
+    "44547560": {
+        "name": "Teoría de repulsión",
+        "description": "Invoca a la Mente Consagrada sin ensogar un repetidor mientras estás en Iluminación.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1776894789": "Completado"
+        }
+    },
+    "61627171": {
+        "name": "Al completo",
+        "description": "Completa el desafío \"Al completo\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1105456984": "Completado"
+        }
+    },
+    "64856166": {
+        "name": "Copias de copias",
+        "description": "Completa el desafío \"Copias de copias\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "700065239": "Completado"
+        }
+    },
+    "70932677": {
+        "name": "Corte de bufones",
+        "description": "Completa todos los encuentros de \"Caída del Rey\" con una escuadra formada exclusivamente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2990296142": "Incursión \"Caída del Rey\" completada"
+        }
+    },
+    "86267802": {
+        "name": "Patrones de Raíz de las pesadillas",
+        "description": "Consigue patrones de las armas de Raíz de las pesadillas.\n\nPor cada patrón que obtengas, aumentará la probabilidad de que aparezcan rasgos adicionales en las armas de nivel experto de Raíz de las pesadillas.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1902645120": "Patrones de Raíz de las pesadillas obtenidos",
+            "1902645121": "Patrones de Raíz de las pesadillas obtenidos",
+            "1902645122": "Patrones de Raíz de las pesadillas obtenidos",
+            "1902645123": "Patrones de Raíz de las pesadillas obtenidos",
+            "1902645126": "Patrones de Raíz de las pesadillas obtenidos",
+            "1902645127": "Patrones de Raíz de las pesadillas obtenidos"
+        }
+    },
+    "116345475": {
+        "name": "Ingobernable",
+        "description": "Completa todos los encuentros de \"El fin de Crota\" con una escuadra formada exclusivamente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "552809144": "Incursión \"El fin de Crota\" completada"
+        }
+    },
+    "133832942": {
+        "name": "Patrones de Cámara de Cristal",
+        "description": "Consigue patrones de las armas de Cámara de Cristal.\n\nPor cada patrón que obtengas, aumentará la probabilidad de que aparezcan rasgos adicionales en las armas de nivel experto de Cámara de Cristal.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "146760714": "",
+            "146760715": "",
+            "146760716": "",
+            "146760717": "",
+            "146760718": "",
+            "146760719": ""
+        }
+    },
+    "134885948": {
+        "name": "Ni un rasguño",
+        "description": "Trae todas las barracudas de la burbuja de calor inicial a la burbuja de calor final.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1699023681": ""
+        }
+    },
+    "139617739": {
+        "name": "Desbloqueos del libro de historia \"Raíz de las pesadillas\"",
+        "description": "Desbloquea el libro de historia \"Raíz de las pesadillas\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1856991376": "Completado",
+            "1856991377": "Completado",
+            "1856991378": "Completado",
+            "1856991379": "Completado",
+            "1856991380": "Completado",
+            "1856991381": "Completado",
+            "1856991382": "Completado",
+            "1856991383": "Completado",
+            "1856991384": "Completado",
+            "1856991385": "Completado"
+        }
+    },
+    "146328065": {
+        "name": "Información básica",
+        "description": "Completa el desafío \"Información básica\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1183566322": "Completado"
+        }
+    },
+    "154213552": {
+        "name": "Fuera de su camino",
+        "description": "Completa el modo Desafío del Templario.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "2220013021": "Completado"
+        }
+    },
+    "210713679": {
+        "name": "Todos a una",
+        "description": "Completa el desafío \"Todos a una\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3781449324": "Completado"
+        }
+    },
+    "277137394": {
+        "name": "Sombra en el Jardín",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2866235400": "Mente Santificada derrotada",
+            "2866235401": "Mente Consagrada derrotada",
+            "2866235402": "Invoca a la Mente Consagrada",
+            "2866235403": "Mente consagrada evitada"
+        }
+    },
+    "279569799": {
+        "name": "Ingresos controlados",
+        "description": "Completa el encuentro de la Sala de las Almas sin permitir que un mismo jugador vuelva a depositar reliquias antes de que todos los demás lo hayan hecho una vez.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1576125012": "Completado"
+        }
+    },
+    "292491321": {
+        "name": "Por turnos",
+        "description": "Completa el encuentro de Golgoroth sin permitir que un mismo jugador vuelva a provocar a Golgoroth antes de que todos los demás lo hayan hecho una vez.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1201291866": "Completado"
+        }
+    },
+    "295018272": {
+        "name": "Conquista virtuosa",
+        "description": "Completa todos los desafíos de encuentros en el nivel maestro de \"El fin de Crota\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3256765900": "Desafío \"Equilibrio precario\" completado",
+            "3256765901": "Desafío \"Conservación de energía\" completado",
+            "3256765902": "Desafío \"Todos para uno\" completado",
+            "3256765903": "Desafío \"Receptáculos equivalentes\" completado"
+        }
+    },
+    "307846729": {
+        "name": "Tejerredes",
+        "description": "Completa todos los encuentros de la incursión \"Caída del Rey\" con una escuadra formada exclusivamente por subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1256900520": "Encuentro de Golgoroth completado",
+            "1256900521": "Encuentro de las hijas completado",
+            "1256900522": "Encuentro de la Basílica completado",
+            "1256900523": "Encuentro del Sacerdote de Guerra completado",
+            "1256900526": "Encuentro de Oryx completado"
+        }
+    },
+    "337542929": {
+        "name": "Manitas",
+        "description": "Completa el desafío \"Manitas\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1054997250": "Completado"
+        }
+    },
+    "342038729": {
+        "name": "La nueva forma de jugar",
+        "description": "Completa todos los encuentros de la incursión con una escuadra compuesta por la misma clase de guardianes.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "134011688": "Morgeth, el guardián de la espira derrotado",
+            "134011689": "Depósito infiltrado",
+            "134011690": "Kalli derrotada",
+            "134011691": "Shuro Chi derrotada",
+            "134011694": "Riven de las mil voces derrotada",
+            "134011695": "Incursión \"Último deseo\" completada"
+        }
+    },
+    "354655351": {
+        "name": "Regalos ternarios",
+        "description": "Saquea todos los cofres ocultos de la incursión \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2141191748": "Cofres ocultos saqueados",
+            "2141191749": "Cofres ocultos saqueados",
+            "2141191750": "Cofres ocultos saqueados"
+        }
+    },
+    "380332968": {
+        "name": "Carrera de Petra",
+        "description": "Completa la versión Carrera de Petra de la incursión el \"Último deseo\".",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1709885189": "Incursión completada"
+        }
+    },
+    "391307104": {
+        "name": "\"Raíz de las pesadillas\" en dificultad maestra",
+        "description": "Completa la incursión \"Raíz de las pesadillas\" en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "730674445": ""
+        }
+    },
+    "397062446": {
+        "name": "Pesadillas vivientes",
+        "description": "Completa todos los encuentros en \"Raíz de las pesadillas\" sin que ningún miembro de tu escuadra muera.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3122351951": "Incursión \"Raíz de las pesadillas\" completada"
+        }
+    },
+    "417313118": {
+        "name": "Patrones de Juramento del discípulo",
+        "description": "Consigue patrones de las armas de Juramento del discípulo.\n\nPor cada patrón que obtengas, aumentará la probabilidad de que aparezcan rasgos adicionales en las armas de nivel experto de Juramento del discípulo.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "754696250": "Patrones de Juramento del discípulo obtenidos",
+            "754696251": "Patrones de Juramento del discípulo obtenidos",
+            "754696252": "Patrones de Juramento del discípulo obtenidos",
+            "754696253": "Patrones de Juramento del discípulo obtenidos",
+            "754696254": "Patrones de Juramento del discípulo obtenidos",
+            "754696255": "Patrones de Juramento del discípulo obtenidos"
+        }
+    },
+    "486676807": {
+        "name": "Desbloqueo del libro de historia \"Juramento del discípulo\"",
+        "description": "Desbloquea el libro de historia \"Juramento del discípulo\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "602978576": "Completado",
+            "602978577": "Completado",
+            "602978578": "Completado",
+            "602978579": "Completado",
+            "602978580": "Completado",
+            "602978581": "Completado",
+            "602978582": "Completado",
+            "602978583": "Completado",
+            "602978588": "Completado",
+            "602978589": "Completado"
+        }
+    },
+    "499953236": {
+        "name": "Órbita singular",
+        "description": "En Macrocosmos, el jugador no puede obtener Perspicacia planetaria dos veces en el mismo Cambio planetario.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "4050438153": "Completado"
+        }
+    },
+    "513707022": {
+        "name": "Punto de congelación",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "524787884": "Taniks, la Abominación, derrotado",
+            "524787885": "Descenso superado",
+            "524787886": "Atraks-1 derrotada",
+            "524787887": "Seguridad de la cripta eludida"
+        }
+    },
+    "518342793": {
+        "name": "Noche de clan: Cripta de la Piedra Profunda",
+        "description": "Completa la incursión \"Cripta de la Piedra Profunda\" con una escuadra formada totalmente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3012976874": "Incursión \"Cripta de la Piedra Profunda\" completada"
+        }
+    },
+    "521675034": {
+        "name": "La llamada de la divinidad",
+        "description": "Consigue el fusil de rastreo excepcional Divinidad.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3488688131": "\"Jardín de la Salvación\" completada"
+        }
+    },
+    "564366615": {
+        "name": "Grupo de control",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes de la misma clase.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "746456548": "Seguridad de la cripta eludida",
+            "746456549": "Atraks-1 derrotada",
+            "746456550": "Descenso superado",
+            "746456551": "Taniks, la Abominación, derrotado"
+        }
+    },
+    "578313932": {
+        "name": "Alijos temporales",
+        "description": "Saquea todos los cofres ocultos de la incursión \"Cámara de Cristal\".",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4020541200": "Cofre saqueado",
+            "4020541201": "Cofre saqueado",
+            "4020541202": "Cofre saqueado",
+            "4020541203": "Cofre saqueado"
+        }
+    },
+    "610864524": {
+        "name": "\"Juramento del discípulo\" en dificultad maestra",
+        "description": "Completa la incursión \"Juramento del discípulo\" en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "4216059601": ""
+        }
+    },
+    "623283604": {
+        "name": "Quemadura solar",
+        "description": "Completa todos los encuentros de la incursión con una escuadra compuesta solamente por subclases solares.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3670796616": "Shuro Chi derrotada",
+            "3670796617": "Kalli derrotada",
+            "3670796618": "Depósito infiltrado",
+            "3670796619": "Morgeth, el guardián de la espira derrotado",
+            "3670796620": "Incursión \"Último deseo\" completada",
+            "3670796621": "Riven de las mil voces derrotada"
+        }
+    },
+    "628370196": {
+        "name": "Cofre del tesoro",
+        "description": "Saquea cofres en la incursión \"Último deseo\" 10 veces.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1743363529": "Cofres ocultos saqueados"
+        }
+    },
+    "632048942": {
+        "name": "Cambio de táctica",
+        "description": "En Disipación, completa el encuentro usando solo resonancia de alas alternativas para cargar conductores.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3641344847": "Completado"
+        }
+    },
+    "637935773": {
+        "name": "Un eslabón de la cadena",
+        "description": "Completada el desafío Un eslabón de la cadena.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2240022294": "Completado"
+        }
+    },
+    "651338370": {
+        "name": "Eficacia brutal",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con la proeza Carrera de fases activa.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3061039448": "Koregos derrotado",
+            "3061039449": "Agraios derrotado",
+            "3061039450": "Iatros derrotado",
+            "3061039451": "Epoptes derrotado"
+        }
+    },
+    "674616608": {
+        "name": "Incursión: Raíz de las pesadillas",
+        "description": "Trofeos de la incursión \"Raíz de las pesadillas\".",
+        "icon": "/common/destiny2_content/icons/1bf10397ce25b3563550ac90e79837ac.png",
+        "objectives": {
+            "3522715597": ""
+        }
+    },
+    "680822308": {
+        "name": "Receptáculos equivalentes",
+        "description": "Completa el modo Desafío de \"Receptáculos equivalentes\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1997649689": "Completada"
+        }
+    },
+    "706596766": {
+        "name": "Espera…",
+        "description": "Completa el modo Desafío de las confluencias.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1435730303": "Completado"
+        }
+    },
+    "710681626": {
+        "name": "Botín de la conquista",
+        "description": "Saquea todos los cofres ocultos de la incursión \"El fin de Crota\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1832003842": "Cofres saqueados",
+            "1832003843": "Cofres saqueados"
+        }
+    },
+    "717856991": {
+        "name": "Deseador habitual",
+        "description": "Realiza 10 deseos en la incursión \"Último deseo\".",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "2155799292": "Deseos deseados"
+        }
+    },
+    "752641838": {
+        "name": "Todos para uno",
+        "description": "Completa el modo Desafío de \"Todos para uno\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3466977615": ""
+        }
+    },
+    "787552349": {
+        "name": "A cubierto",
+        "description": "No derrotes a ningún hobgoblin durante el encuentro de los oráculos.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3783891670": "Completado"
+        }
+    },
+    "801186532": {
+        "name": "Energía simétrica",
+        "description": "Todos los depósitos de energía de Dominio deben acompañarse de otro depósito en cinco segundos o menos.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "484337625": "Completado"
+        }
+    },
+    "819153082": {
+        "name": "Una vez más, juntos",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1392045091": "Incursión \"El filo de la salvación\" completada"
+        }
+    },
+    "870477756": {
+        "name": "Esfuerzos coordinados",
+        "description": "Completa el desafío \"Esfuerzos coordinados\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2291900353": "Completado"
+        }
+    },
+    "874956966": {
+        "name": "Cuidado con las placas",
+        "description": "Completa el encuentro de Ruinas del Despertar sin que los vex os quiten ninguna placa de sincronización.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "448183575": "Completado"
+        }
+    },
+    "894827020": {
+        "name": "Extinción frustrada",
+        "description": "Completa todos los encuentros de El Panteón: Atraks, la Soberana.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "921507736": {
+        "name": "Secretos terraformados",
+        "description": "Saquea todos los cofres ocultos de la incursión \"Raíz de las pesadillas\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2673159540": "Cofres ocultos saqueados",
+            "2673159541": "Cofres ocultos saqueados"
+        }
+    },
+    "922211732": {
+        "name": "Día en la Pirámide",
+        "description": "Completa la incursión \"Juramento del discípulo\" en las primeras 24 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1180631368": "Cuidador derrotado",
+            "1180631369": "Adquisición examinada",
+            "1180631370": "Rhulk derrotado",
+            "1180631371": "Inverso conquistado"
+        }
+    },
+    "932039090": {
+        "name": "Perla de Cristal",
+        "description": "Encuentra todos los objetos coleccionables ocultos en la Cámara de Cristal.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "948196546": "Completado",
+            "948196547": "Completado",
+            "948196552": "Completado",
+            "948196553": "Completado",
+            "948196554": "Completado",
+            "948196555": "Completado",
+            "948196556": "Completado",
+            "948196557": "Completado",
+            "948196558": "Completado",
+            "948196559": "Completado",
+            "3260119502": "Completado",
+            "3260119503": "Completado"
+        }
+    },
+    "942933865": {
+        "name": "Al unísono",
+        "description": "Completa todos los encuentros de \"El fin de Crota\" con una escuadra formada exclusivamente por guardianes de la misma clase.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1357535176": "Encuentro de Ir Yût completado",
+            "1357535177": "Encuentro de Crota, hijo de Oryx, completado",
+            "1357535178": "Encuentro del abismo completado",
+            "1357535179": "Encuentro del puente del Trono del Alma Suprema completado"
+        }
+    },
+    "989244596": {
+        "name": "Lucha eterna",
+        "description": "Completa el desafío Lucha eterna.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "832060137": "Desafío completado"
+        }
+    },
+    "990479197": {
+        "name": "Catalizador en bucle",
+        "description": "Completa el desafío \"Catalizador en bucle\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2190742486": "Completado"
+        }
+    },
+    "991121189": {
+        "name": "Cámara de clanes",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por miembros de tu clan.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "278844334": "Cristal fragmentado"
+        }
+    },
+    "992355976": {
+        "name": "Vigilante de la cripta",
+        "description": "Saquea cofres ocultos en la incursión \"Cripta de la Piedra Profunda\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "4216467812": "Cofres ocultos saqueados",
+            "4216467813": "Cofres ocultos saqueados"
+        }
+    },
+    "1001835628": {
+        "name": "Abismo infinito",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "514666288": "Encuentro de Disipación completado",
+            "514666289": "Encuentro de Sustrato completado",
+            "514666290": "Encuentro de Veracidad completado",
+            "514666291": "Encuentro de Repositorio completado",
+            "514666293": "Encuentro del Testigo completado"
+        }
+    },
+    "1018843056": {
+        "name": "Patrones de El fin de Crota",
+        "description": "Consigue patrones de las armas de El fin de Crota.\n\nPor cada patrón que obtengas, aumentará la probabilidad de que aparezcan rasgos adicionales en las armas de nivel experto de El fin de Crota.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "704300760": "Patrones de El fin de Crota obtenidos",
+            "704300761": "Patrones de El fin de Crota obtenidos",
+            "704300764": "Patrones de El fin de Crota obtenidos",
+            "704300765": "Patrones de El fin de Crota obtenidos",
+            "704300766": "Patrones de El fin de Crota obtenidos",
+            "704300767": "Patrones de El fin de Crota obtenidos"
+        }
+    },
+    "1024875083": {
+        "name": "Vigila a Atheon",
+        "description": "Derrota a Atheon sin eliminar a ningún suplicante.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1052787216": "Completado"
+        }
+    },
+    "1053120087": {
+        "name": "Carga oscura",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada solamente por subclases de arco.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3347420964": "Adquisición examinada",
+            "3347420965": "Cuidador derrotado",
+            "3347420966": "Inverso conquistado",
+            "3347420967": "Rhulk derrotado"
+        }
+    },
+    "1120467498": {
+        "name": "De glifo a glifo",
+        "description": "Acaba con cada grupo de guardaglifos en Exhibición con cinco segundos o menos de diferencia.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "520205907": "Completado"
+        }
+    },
+    "1129667036": {
+        "name": "Estrofa de la orquesta",
+        "description": "Completa el desafío \"Estrofa de la orquesta\" en el encuentro de Atheon.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "998035297": "Completado"
+        }
+    },
+    "1160810407": {
+        "name": "Terror clásico",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra compuesta por la misma clase de guardianes.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2091955060": "Encuentro de Cataclismo completado",
+            "2091955061": "Encuentro de Escisión completado",
+            "2091955062": "Encuentro de Macrocosmos completado",
+            "2091955063": "Encuentro de Nezarec completado"
+        }
+    },
+    "1174708723": {
+        "name": "Deidad destruida",
+        "description": "Completa todos los encuentros de El Panteón: Nezarec, el Sublime.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "1221037312": {
+        "name": "Noche de clan: Jardín de la Salvación",
+        "description": "Completa la incursión \"Jardín de la Salvación\" con una escuadra formada totalmente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1616965933": "\"Jardín de la Salvación\" completada"
+        }
+    },
+    "1228853337": {
+        "name": "Enredo oscuro",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "758449144": "Inverso conquistado",
+            "758449145": "Rhulk derrotado",
+            "758449146": "Adquisición examinada",
+            "758449147": "Cuidador derrotado"
+        }
+    },
+    "1247482413": {
+        "name": "Equilibrio cósmico",
+        "description": "Completa el desafío \"Equilibrio cósmico\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3532353190": "Completado"
+        }
+    },
+    "1277450448": {
+        "name": "Cortocircuito",
+        "description": "Enfréntate a Taniks mientras un solo miembro de tu escuadra ingresa núcleos atómicos.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3154087677": "Completado"
+        }
+    },
+    "1286905586": {
+        "name": "Hebras del destino",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3090343176": "Encuentro de Veracidad completado",
+            "3090343177": "Encuentro de Repositorio completado",
+            "3090343178": "Encuentro de Disipación completado",
+            "3090343179": "Encuentro de Sustrato completado",
+            "3090343183": "Encuentro del Testigo completado"
+        }
+    },
+    "1287928419": {
+        "name": "Proezas de revolución",
+        "description": "Completa todos los encuentros de \"El Panteón: Insurrección Primaria revolucionaria\" con dos o más proezas activas.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "716040600": "Has derrotado a Argos",
+            "716040601": "Has derrotado al Sacerdote de Guerra",
+            "716040602": "Has derrotado a Gahlran",
+            "716040603": "Has derrotado a la Mente Consagrada",
+            "716040604": "Has derrotado a Calus",
+            "716040605": "Has derrotado a Morgeth",
+            "716040606": "Has derrotado a la Insurrección Primaria"
+        }
+    },
+    "1287928420": {
+        "name": "Revolución total",
+        "description": "Completa todos los encuentros de \"El Panteón: Insurrección Primaria revolucionaria\" con todas las proezas activas.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2400098904": "Has derrotado al Sacerdote de Guerra",
+            "2400098905": "Has derrotado a Argos",
+            "2400098906": "Has derrotado a la Mente Consagrada",
+            "2400098907": "Has derrotado a Gahlran",
+            "2400098908": "Has derrotado a Morgeth",
+            "2400098909": "Has derrotado a Calus",
+            "2400098911": "Has derrotado a la Insurrección Primaria"
+        }
+    },
+    "1311861933": {
+        "name": "Geometría diversa",
+        "description": "Completa el desafío \"Geometría diversa\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1709990438": "Completado"
+        }
+    },
+    "1316855926": {
+        "name": "El encuentro más afilado",
+        "description": "Completa cualquier encuentro con la proeza Combate despiadado activa.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "1348383399": "Encuentro completado"
+        }
+    },
+    "1329091971": {
+        "name": "Mente de la colmena",
+        "description": "Completa todos los encuentros de \"Caída del Rey\" con una escuadra formada exclusivamente por guardianes de la misma clase.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3172502456": "Encuentro de la Basílica completado",
+            "3172502457": "Encuentro del Sacerdote de Guerra completado",
+            "3172502458": "Encuentro de Golgoroth completado",
+            "3172502459": "Encuentro de las hijas completado",
+            "3172502460": "Encuentro de Oryx completado"
+        }
+    },
+    "1334890488": {
+        "name": "Equilibrio precario",
+        "description": "Completa el modo Desafío de \"Equilibrio precario\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "323203925": "Completada"
+        }
+    },
+    "1359055399": {
+        "name": "Ponle una banderita",
+        "description": "Coloca 5 estandartes de incursión Último deseo.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1427801844": "Estandartes colocados"
+        }
+    },
+    "1360511082": {
+        "name": "Relevancia del rey",
+        "description": "Completa la incursión \"Caída del Rey\" sin morir.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "967942035": "Derrota a Oryx, el rey de los poseídos, sin morir"
+        }
+    },
+    "1417273794": {
+        "name": "Dominio superior con la espada",
+        "description": "Completa la incursión \"El fin de Crota\" y todos los desafíos de encuentros en las primeras 48 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "992312728": "Desafío \"Receptáculos equivalentes\" completado",
+            "992312729": "Desafío \"Equilibrio precario\" completado",
+            "992312730": "Desafío \"Conservación de energía\" completado",
+            "992312731": "Incursión \"El fin de Crota\" completada",
+            "992312735": "Desafío \"Todos para uno\" completado"
+        }
+    },
+    "1431020244": {
+        "name": "Esto es la guerra",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con la proeza Combate despiadado activa.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2674301320": "Iatros derrotado",
+            "2674301321": "Epoptes derrotado",
+            "2674301322": "Koregos derrotado",
+            "2674301323": "Agraios derrotado"
+        }
+    },
+    "1447905713": {
+        "name": "Ligero como una pluma",
+        "description": "Completa el encuentro del abismo en los Letargos sin dejar que ningún jugador alcance las 10 acumulaciones de Peso de la Oscuridad.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2596477346": "Completada"
+        }
+    },
+    "1470555531": {
+        "name": "Purga psiónica",
+        "description": "En Cataclismo, derrota a todos los psiónicos antes de que pase 1 segundo entre cada baja.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2126283600": "Completado"
+        }
+    },
+    "1487317889": {
+        "name": "¡Preparados, listos, ya!",
+        "description": "Derrota a Taniks, la Abominación, mientras activas pares de nodos de conducto con un intervalo de menos de 5 segundos.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2746935922": "Completado"
+        }
+    },
+    "1510515137": {
+        "name": "Profundidades ocultas",
+        "description": "Completa todos los encuentros de la incursión \"El fin de Crota\" con una escuadra formada exclusivamente por guardianes con subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1218158000": "Encuentro de Ir Yût completado",
+            "1218158001": "Encuentro de Crota, hijo de Oryx, completado",
+            "1218158002": "Encuentro del abismo completado",
+            "1218158003": "Encuentro del puente del Trono del Alma Suprema completado"
+        }
+    },
+    "1522774125": {
+        "name": "Perfección inherente",
+        "description": "Completa todos los encuentros en la incursión \"Jardín de la Salvación\" sin que ningún miembro de tu escuadra muera.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1864182246": "\"Jardín de la Salvación\" completada"
+        }
+    },
+    "1523324457": {
+        "name": "Tiritando de frío",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2021964936": "Encuentro de Repositorio completado",
+            "2021964937": "Encuentro de Veracidad completado",
+            "2021964938": "Encuentro de Sustrato completado",
+            "2021964939": "Encuentro de Disipación completado",
+            "2021964942": "Encuentro del Testigo completado"
+        }
+    },
+    "1538747266": {
+        "name": "As de la tortura",
+        "description": "En Repositorio, completa el encuentro con un solo jugador eliminando a los torturadores.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2625569883": "Completado"
+        }
+    },
+    "1568864289": {
+        "name": "Incursión: El filo de la salvación",
+        "description": "Trofeos de la incursión \"El filo de la salvación\".",
+        "icon": "/common/destiny2_content/icons/217d4c1c15acff014cb39346b730e2b6.png",
+        "objectives": {
+            "4175782034": ""
+        }
+    },
+    "1594888684": {
+        "name": "Rescate del Rey",
+        "description": "Saquea todos los cofres ocultos de la incursión \"Caída del Rey\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2377915312": "Cofres saqueados",
+            "2377915313": "Cofres saqueados",
+            "2377915315": "Cofres saqueados"
+        }
+    },
+    "1607471906": {
+        "name": "Frío oscuro",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada solamente por subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1842959992": "Rhulk derrotado",
+            "1842959993": "Inverso conquistado",
+            "1842959994": "Cuidador derrotado",
+            "1842959995": "Adquisición examinada"
+        }
+    },
+    "1673084356": {
+        "name": "A mi señal",
+        "description": "Mata a los seguidores calmados solo cuando hayan empezado a atacar un obelisco en Adquisición.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "111716153": "Completado"
+        }
+    },
+    "1682546621": {
+        "name": "Destrucción rápida",
+        "description": "Completa el desafío \"Destrucción rápida\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2455919542": "Completado"
+        }
+    },
+    "1682552548": {
+        "name": "Encuentro sin fases",
+        "description": "Completa cualquier encuentro con la proeza Límite de fases activa.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2272084953": "Encuentro completado"
+        }
+    },
+    "1711136422": {
+        "name": "Fuerza de la memoria",
+        "description": "Completa el desafío Fuerza de la memoria.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "18378519": "Desafío completado"
+        }
+    },
+    "1728165205": {
+        "name": "\"El filo de la salvación\" en dificultad maestra",
+        "description": "Completa la incursión \"El filo de la salvación\" en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "913452698": "Encuentro del Testigo completado",
+            "913452700": "Encuentro de Repositorio completado",
+            "913452701": "Encuentro de Veracidad completado",
+            "913452702": "Encuentro de Sustrato completado",
+            "913452703": "Encuentro de Disipación completado"
+        }
+    },
+    "1729647218": {
+        "name": "Incursión: Juramento del discípulo",
+        "description": "Trofeos de la incursión \"Juramento del discípulo\" del Mundo Trono.",
+        "icon": "/common/destiny2_content/icons/57ecb24f1f8deb62b19761fc715cf5ed.png",
+        "objectives": {
+            "2630306699": ""
+        }
+    },
+    "1732432755": {
+        "name": "Trono roto",
+        "description": "Completa el nivel maestro de \"El fin de Crota\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1149714536": "Encuentro del abismo completado",
+            "1149714537": "Encuentro del puente del Trono del Alma Suprema completado",
+            "1149714538": "Encuentro de Ir Yût completado",
+            "1149714539": "Encuentro de Crota, hijo de Oryx, completado"
+        }
+    },
+    "1760261415": {
+        "name": "Chispa de desafío",
+        "description": "Completa todos los encuentros de la incursión \"Caída del Rey\" con una escuadra formada exclusivamente por guardianes con subclases de arco.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "345341936": "Encuentro de Oryx completado",
+            "345341940": "Encuentro de la Basílica completado",
+            "345341941": "Encuentro del Sacerdote de Guerra completado",
+            "345341942": "Encuentro de Golgoroth completado",
+            "345341943": "Encuentro de las hijas completado"
+        }
+    },
+    "1783937755": {
+        "name": "Realidad enmarañada",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2921237024": "Encuentro del abismo completado",
+            "2921237025": "Encuentro del puente del Trono del Alma Suprema completado",
+            "2921237026": "Encuentro de Ir Yût completado",
+            "2921237027": "Encuentro de Crota, hijo de Oryx, completado"
+        }
+    },
+    "1801648027": {
+        "name": "Encuentro de exterminio",
+        "description": "Completa cualquier encuentro con la proeza Batallones activa.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "351270880": "Encuentro completado"
+        }
+    },
+    "1803186219": {
+        "name": "Más vale gorgona en mano…",
+        "description": "Completa el encuentro del Laberinto de las Gorgonas y derrota a 2 o más gorgonas con un intervalo de 3 segundos o menos.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4220640752": "Completado"
+        }
+    },
+    "1830799772": {
+        "name": "Fiesta en el jardín",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes de la misma clase.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "59726624": "Invoca a la Mente Consagrada",
+            "59726625": "Mente consagrada evitada",
+            "59726626": "Mente Santificada derrotada",
+            "59726627": "Mente Consagrada derrotada"
+        }
+    },
+    "1837704669": {
+        "name": "Jaque mate",
+        "description": "Completa todos los encuentros de El Panteón: Oryx, el Exaltado.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "1843442132": {
+        "name": "Distribución igualitaria",
+        "description": "En Veracidad, completa el encuentro sin realizar dos ingresos seguidos en la misma estatua.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2920717961": "Completado"
+        }
+    },
+    "1847670729": {
+        "name": "Ritual de invocación",
+        "description": "Completa el desafío Ritual de invocación.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1160417322": "Desafío completado"
+        }
+    },
+    "1888851130": {
+        "name": "Tu único oráculo",
+        "description": "Completa el modo Desafío de los oráculos.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "323858467": "Completado"
+        }
+    },
+    "1896685129": {
+        "name": "Sensación singular",
+        "description": "Completa el encuentro de Crota, hijo de Oryx, con solo un jugador iluminado cada vez.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3300657066": "Completada"
+        }
+    },
+    "1904303292": {
+        "name": "Victoria abrumadora",
+        "description": "Completa todos los encuentros de \"El Panteón: Morgeth abrumador\".",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "1054928576": "Has derrotado a la Mente Consagrada",
+            "1054928577": "Has derrotado al Sacerdote de Guerra",
+            "1054928579": "Has derrotado a Morgeth"
+        }
+    },
+    "1922270325": {
+        "name": "Jardín secreto",
+        "description": "Saquea cofres ocultos en la incursión \"Jardín de la Salvación\".",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3893548222": "Cofres ocultos saqueados"
+        }
+    },
+    "1937728407": {
+        "name": "La hierba siempre es más verde",
+        "description": "Completa el modo Desafío de \"La hierba siempre es más verde\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1195691364": "Completado"
+        }
+    },
+    "1959737632": {
+        "name": "Con cuidado",
+        "description": "Derrota al Cuidador cuando cada miembro de la escuadra haya sido desestabilizado al menos una vez por planta.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "596782029": "Completado"
+        }
+    },
+    "1961032859": {
+        "name": "Cristal vacío",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por guardianes con subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1646808800": "Encuentro de las confluencias completado",
+            "1646808801": "Encuentro de los oráculos completado",
+            "1646808802": "Encuentro del Templario completado",
+            "1646808803": "Encuentro de los custodios completado",
+            "1646808804": "Encuentro de Atheon completado"
+        }
+    },
+    "1982000933": {
+        "name": "Tejedores de sueños",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada por subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "967750572": "Encuentro de Macrocosmos completado",
+            "967750573": "Encuentro de Nezarec completado",
+            "967750574": "Encuentro de Cataclismo completado",
+            "967750575": "Encuentro de Escisión completado"
+        }
+    },
+    "1983700615": {
+        "name": "Cristal cargado",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por guardianes con subclases de arco.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3280409936": "Encuentro de Atheon completado",
+            "3280409940": "Encuentro de las confluencias completado",
+            "3280409941": "Encuentro de los oráculos completado",
+            "3280409942": "Encuentro del Templario completado",
+            "3280409943": "Encuentro de los custodios completado"
+        }
+    },
+    "2003855362": {
+        "name": "Sombra proyectada",
+        "description": "Completa todos los encuentros de El Panteón: Rhulk, el Indomable.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2006434999": {
+        "name": "Abajo las defensas",
+        "description": "Completa el desafío \"Abajo las defensas\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1521894788": "Completado"
+        }
+    },
+    "2009395386": {
+        "name": "En el Cénit",
+        "description": "Completa todos los encuentros de El Panteón: Nezarec, el Sublime con una puntuación alta.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395388": {
+        "name": "Derroca al rey",
+        "description": "Completa todos los encuentros de El Panteón: Oryx, el Exaltado con una puntuación alta.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395389": {
+        "name": "Doble filo",
+        "description": "Completa todos los encuentros de El Panteón: Rhulk, el Indomable con una puntuación alta.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395391": {
+        "name": "Conquista la Cripta",
+        "description": "Completa todos los encuentros de El Panteón: Atraks, la Soberana con una puntuación alta.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2010125540": {
+        "name": "Salvación mutilada",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2964065752": "Invoca a la Mente Consagrada",
+            "2964065753": "Mente consagrada evitada",
+            "2964065754": "Mente Santificada derrotada",
+            "2964065755": "Mente Consagrada derrotada"
+        }
+    },
+    "2037346146": {
+        "name": "Detén el reloj",
+        "description": "Completa \"El desierto perpetuo\" en las primeras 48 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "258756024": "Koregos derrotado",
+            "258756025": "Iatros derrotado",
+            "258756026": "Epoptes derrotado",
+            "258756027": "Agraios derrotado"
+        }
+    },
+    "2044897173": {
+        "name": "Un desafío mayor",
+        "description": "Completa cualquier encuentro con la proeza Desafíos de encuentros activa.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "3507293150": "Encuentro completado"
+        }
+    },
+    "2045104041": {
+        "name": "Fibra de vidrio",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4266992904": "Encuentro del Templario completado",
+            "4266992905": "Encuentro de los custodios completado",
+            "4266992906": "Encuentro de las confluencias completado",
+            "4266992907": "Encuentro de los oráculos completado",
+            "4266992910": "Encuentro de Atheon completado"
+        }
+    },
+    "2045739672": {
+        "name": "El fin de Crota",
+        "description": "Completa cualquier versión de la incursión \"El fin de Crota\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "950904436": "Encuentro del puente del Trono del Alma Suprema completado",
+            "950904437": "Encuentro del abismo completado",
+            "950904438": "Encuentro de Crota, hijo de Oryx, completado",
+            "950904439": "Encuentro de Ir Yût completado"
+        }
+    },
+    "2062070439": {
+        "name": "Situación impredecible",
+        "description": "En Sustrato, completa el encuentro sin que ningún jugador consiga una acumulación adicional de resonancia antes de que el resto de la escuadra haya conseguido una acumulación de resonancia.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3349353588": "Completado"
+        }
+    },
+    "2084487708": {
+        "name": "Tormento iluminado",
+        "description": "Completa el desafío \"Tormento iluminado\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "489674913": "Completado"
+        }
+    },
+    "2120297138": {
+        "name": "Rey de reyes",
+        "description": "Completa todos los desafíos de encuentros en el nivel maestro de \"Caída del Rey\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "906436552": "Desafío \"En construcción\" completado",
+            "906436553": "Desafío \"Mirada asombrada\" completado",
+            "906436554": "Desafío \"Hurto taimado\" completado",
+            "906436555": "Desafío \"La hierba siempre es más verde\" completado",
+            "906436559": "Desafío \"Manos libres\" completado"
+        }
+    },
+    "2168422218": {
+        "name": "Juramento del discípulo",
+        "description": "Completa la incursión \"Juramento del discípulo\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "578065523": ""
+        }
+    },
+    "2174160579": {
+        "name": "Caleidoscopio",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases prismáticas.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1168178936": "Encuentro de Sustrato completado",
+            "1168178937": "Encuentro de Disipación completado",
+            "1168178938": "Encuentro de Repositorio completado",
+            "1168178939": "Encuentro de Veracidad completado",
+            "1168178940": "Encuentro del Testigo completado"
+        }
+    },
+    "2191554152": {
+        "name": "De cero a cien",
+        "description": "Completa el desafío De cero a cien.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3804037317": "Completado"
+        }
+    },
+    "2194860860": {
+        "name": "Vidas preciadas",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con la proeza Límite de fichas activa.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2407636544": "Iatros derrotado",
+            "2407636545": "Epoptes derrotado",
+            "2407636546": "Koregos derrotado",
+            "2407636547": "Agraios derrotado"
+        }
+    },
+    "2203607979": {
+        "name": "Cálculos meticulosos",
+        "description": "En Cénit, completa el encuentro sin que ningún jugador pase de 2 acumulaciones de cualquier energía resonante.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1192166512": "Completado"
+        }
+    },
+    "2237801267": {
+        "name": "Ritos comunitarios",
+        "description": "En cada ronda del encuentro de Ir Yût, al menos un jugador debe eliminar a Ir Yût.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1459820840": "Completada"
+        }
+    },
+    "2238088494": {
+        "name": "Frente unido",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra compuesta por la misma clase de guardianes.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2569399115": "Encuentro del Testigo completado",
+            "2569399116": "Encuentro de Veracidad completado",
+            "2569399117": "Encuentro de Repositorio completado",
+            "2569399118": "Encuentro de Disipación completado",
+            "2569399119": "Encuentro de Sustrato completado"
+        }
+    },
+    "2259810484": {
+        "name": "Emanación de Iluminación",
+        "description": "Completa todos los encuentros de la incursión \"El fin de Crota\" con una escuadra formada exclusivamente por guardianes con subclases solares.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1514143464": "Encuentro del puente del Trono del Alma Suprema completado",
+            "1514143465": "Encuentro del abismo completado",
+            "1514143466": "Encuentro de Crota, hijo de Oryx, completado",
+            "1514143467": "Encuentro de Ir Yût completado"
+        }
+    },
+    "2297765454": {
+        "name": "Patrones de Caída del Rey",
+        "description": "Consigue patrones de las armas de Caída del Rey.\n\nPor cada patrón que obtengas, aumentará la probabilidad de que aparezcan rasgos adicionales en las armas de nivel experto de Caída del Rey.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "881978858": "Patrones de Caída del Rey obtenidos",
+            "881978859": "Patrones de Caída del Rey obtenidos",
+            "881978860": "Patrones de Caída del Rey obtenidos",
+            "881978861": "Patrones de Caída del Rey obtenidos",
+            "881978862": "Patrones de Caída del Rey obtenidos",
+            "881978863": "Patrones de Caída del Rey obtenidos"
+        }
+    },
+    "2307589343": {
+        "name": "Verdades fragmentadas",
+        "description": "Saquea todos los cofres ocultos de la incursión \"El filo de la salvación\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2597367548": "Cofres ocultos saqueados",
+            "2597367549": "Cofres ocultos saqueados"
+        }
+    },
+    "2341906351": {
+        "name": "El suelo es lava",
+        "description": "Completa el encuentro de las hijas sin permitir que ningún jugador que esté usando Entre dimensiones toque el suelo en ningún momento.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2775477580": "Completado"
+        }
+    },
+    "2372577075": {
+        "name": "A perpetuidad",
+        "description": "Completa la incursión épica \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2029471016": "Agraios derrotado",
+            "2029471017": "Epoptes derrotado",
+            "2029471018": "Iatros derrotado",
+            "2029471019": "Koregos derrotado"
+        }
+    },
+    "2381358572": {
+        "name": "Hasta la cima",
+        "description": "Completa el desafío \"Hasta la cima\".",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "152238001": "Completado"
+        }
+    },
+    "2383291155": {
+        "name": "Juntos en las profundidades",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada solamente por la misma clase de guardianes.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1924082824": "Adquisición examinada",
+            "1924082825": "Cuidador derrotado",
+            "1924082826": "Inverso conquistado",
+            "1924082827": "Rhulk derrotado"
+        }
+    },
+    "2384429092": {
+        "name": "Velocidad punta",
+        "description": "Completa la incursión \"Cámara de Cristal\" y todos los desafíos de encuentros en las primeras 24 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4240664": "Desafío de las confluencias completado",
+            "4240665": "Cristal fragmentado",
+            "4240666": "Desafío del Templario completado",
+            "4240667": "Desafío de los oráculos completado",
+            "4240668": "Desafío de Atheon completado",
+            "4240669": "Desafío de los custodios completado"
+        }
+    },
+    "2464700601": {
+        "name": "Desconocidos en el tiempo",
+        "description": "Completa el modo Desafío de los custodios.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3370004442": "Completado"
+        }
+    },
+    "2487240675": {
+        "name": "El filo de la salvación",
+        "description": "Completa cualquier versión de la incursión \"El filo de la salvación\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "4215303704": "Encuentro de Sustrato completado",
+            "4215303705": "Encuentro de Disipación completado",
+            "4215303706": "Encuentro de Repositorio completado",
+            "4215303707": "Encuentro de Veracidad completado",
+            "4215303708": "Encuentro del Testigo completado"
+        }
+    },
+    "2487544289": {
+        "name": "Asalto vengativo",
+        "description": "Completa todos los encuentros de la incursión \"El fin de Crota\" con una escuadra formada exclusivamente por guardianes con subclases de arco.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2149142096": "Encuentro de Ir Yût completado",
+            "2149142097": "Encuentro de Crota, hijo de Oryx, completado",
+            "2149142098": "Encuentro del abismo completado",
+            "2149142099": "Encuentro del puente del Trono del Alma Suprema completado"
+        }
+    },
+    "2530940166": {
+        "name": "Los cuatro principales",
+        "description": "Completa el desafío \"Los cuatro principales\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1620265335": "Completado"
+        }
+    },
+    "2571794337": {
+        "name": "Fotosíntesis",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases solares.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1580141328": "Mente Consagrada derrotada",
+            "1580141329": "Mente Santificada derrotada",
+            "1580141330": "Mente consagrada evitada",
+            "1580141331": "Invoca a la Mente Consagrada"
+        }
+    },
+    "2572383496": {
+        "name": "Verdad perfeccionada",
+        "description": "Completa todos los encuentros de la incursión \"El fin de Crota\" sin morir y sin abandonar la actividad.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2189172965": "Todos los encuentros complet."
+        }
+    },
+    "2579096068": {
+        "name": "Regicidio",
+        "description": "Completa la incursión \"Caída del Rey\" y todos los desafíos de encuentros en las primeras 24 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "524808312": "Desafío \"La hierba siempre es más verde\" completado",
+            "524808313": "Incursión \"Caída del Rey\" completada",
+            "524808314": "Desafío \"Mirada asombrada\" completado",
+            "524808315": "Desafío \"Hurto taimado\" completado",
+            "524808316": "Desafío \"Manos libres\" completado",
+            "524808317": "Desafío \"En construcción\" completado"
+        }
+    },
+    "2588923804": {
+        "name": "Descanso invernal",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "265729312": "Shuro Chi derrotada",
+            "265729313": "Kalli derrotada",
+            "265729314": "Depósito infiltrado",
+            "265729315": "Morgeth, el guardián de la espira derrotado",
+            "265729316": "Incursión \"Último deseo\" completada",
+            "265729317": "Riven de las mil voces derrotada"
+        }
+    },
+    "2592913942": {
+        "name": "Cristal fundido",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por guardianes con subclases solares.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "556662723": "Encuentro de Atheon completado",
+            "556662724": "Encuentro de los custodios completado",
+            "556662725": "Encuentro del Templario completado",
+            "556662726": "Encuentro de los oráculos completado",
+            "556662727": "Encuentro de las confluencias completado"
+        }
+    },
+    "2629178011": {
+        "name": "Escarcha en las hojas",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3554541792": "Mente consagrada evitada",
+            "3554541793": "Invoca a la Mente Consagrada",
+            "3554541794": "Mente Consagrada derrotada",
+            "3554541795": "Mente Santificada derrotada"
+        }
+    },
+    "2656634354": {
+        "name": "Dolor infernal",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada por subclases solares.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3589976584": "Encuentro de Nezarec completado",
+            "3589976585": "Encuentro de Macrocosmos completado",
+            "3589976586": "Encuentro de Escisión completado",
+            "3589976587": "Encuentro de Cataclismo completado"
+        }
+    },
+    "2659238005": {
+        "name": "Non plus ultra",
+        "description": "Completa todos los encuentros de la incursión épica \"El desierto perpetuo\" con proezas activas.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3573934268": "Iatros derrotado",
+            "3573934269": "Koregos derrotado",
+            "3573934270": "Agraios derrotado",
+            "3573934271": "Epoptes derrotado"
+        }
+    },
+    "2699580344": {
+        "name": "Recién salido de la Cripta",
+        "description": "Completa la incursión \"Cripta de la Piedra Profunda\" en las primeras 24 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "4132628244": "Atraks-1 derrotada",
+            "4132628245": "Seguridad de la cripta eludida",
+            "4132628246": "Taniks, la Abominación, derrotado",
+            "4132628247": "Descenso superado"
+        }
+    },
+    "2705769344": {
+        "name": "Ruta pintoresca",
+        "description": "Completa el desafío \"Ruta pintoresca\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3081296045": "Completado"
+        }
+    },
+    "2730634807": {
+        "name": "Desafío a la muerte",
+        "description": "Completa todos los encuentros de la incursión \"El desierto perpetuo\" sin que ningún miembro de tu escuadra muera o vuelva a la órbita.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2774285828": "Incursión \"El desierto perpetuo\" completada"
+        }
+    },
+    "2732129876": {
+        "name": "Cumbre de la montaña",
+        "description": "Consigue puntos en todos los encuentros de El Panteón.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2732129877": {
+        "name": "Con altura",
+        "description": "Consigue puntos en todos los encuentros de El Panteón.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2750088202": {
+        "name": "Cámara de Cristal impecable",
+        "description": "Completa la incursión \"Cámara de Cristal\" sin morir.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1399410227": "Cristal fragmentado"
+        }
+    },
+    "2756328801": {
+        "name": "Incursión: Último deseo",
+        "description": "Completa la insignia asociada en la pantalla de colecciones para reclamar este Triunfo.",
+        "icon": "/common/destiny2_content/icons/810ad29c6a563affe6534542db8148c4.png",
+        "objectives": {
+            "2672006354": ""
+        }
+    },
+    "2758399574": {
+        "name": "Detén el reloj II",
+        "description": "Completa la incursión épica \"El desierto perpetuo\" en las primeras 48 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3995090948": "Koregos derrotado",
+            "3995090949": "Iatros derrotado",
+            "3995090950": "Epoptes derrotado",
+            "3995090951": "Agraios derrotado"
+        }
+    },
+    "2764233436": {
+        "name": "Escudos activados",
+        "description": "En Escisión, no derrotes a ningún combatiente con escudo armonizado en el suelo hasta que ambas cadenas de nodos estén completas en ese mismo suelo.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "370342497": "Completado"
+        }
+    },
+    "2778920213": {
+        "name": "Fuego cruzado",
+        "description": "Completa el desafío \"Fuego cruzado\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1534480478": "Completado"
+        }
+    },
+    "2782679117": {
+        "name": "Incursión: Cámara de Cristal",
+        "description": "Trofeos de la incursión \"Cámara de Cristal\" en Venus.",
+        "icon": "/common/destiny2_content/icons/7049fbb34ea9fa16c11ca5cd28622770.jpg",
+        "objectives": {
+            "577790022": ""
+        }
+    },
+    "2821192338": {
+        "name": "Cristal Escarchado",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "478733864": "Encuentro de los custodios completado",
+            "478733865": "Encuentro del Templario completado",
+            "478733866": "Encuentro de los oráculos completado",
+            "478733867": "Encuentro de las confluencias completado",
+            "478733871": "Encuentro de Atheon completado"
+        }
+    },
+    "2826160801": {
+        "name": "Ave nocturna",
+        "description": "Completa todos los encuentros de la incursión con una escuadra compuesta solamente por subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1978432528": "Morgeth, el guardián de la espira derrotado",
+            "1978432529": "Depósito infiltrado",
+            "1978432530": "Kalli derrotada",
+            "1978432531": "Shuro Chi derrotada",
+            "1978432534": "Riven de las mil voces derrotada",
+            "1978432535": "Incursión \"Último deseo\" completada"
+        }
+    },
+    "2829170247": {
+        "name": "Victoria revolucionaria",
+        "description": "Completa todos los encuentros de \"El Panteón: Insurrección Primaria revolucionaria\".",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2589693968": "Has derrotado a Calus",
+            "2589693969": "Has derrotado a Morgeth",
+            "2589693970": "Has derrotado a la Insurrección Primaria",
+            "2589693972": "Has derrotado a Argos",
+            "2589693973": "Has derrotado al Sacerdote de Guerra",
+            "2589693974": "Has derrotado a Gahlran",
+            "2589693975": "Has derrotado a la Mente Consagrada"
+        }
+    },
+    "2830411595": {
+        "name": "Fin de la línea de universo",
+        "description": "Completa cualquier versión de la incursión \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "402305296": "Agraios derrotado",
+            "402305297": "Epoptes derrotado",
+            "402305298": "Iatros derrotado",
+            "402305299": "Koregos derrotado"
+        }
+    },
+    "2840536766": {
+        "name": "Mirada asombrada",
+        "description": "Completa el modo Desafío de \"Mirada asombrada\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2332573343": "Completado"
+        }
+    },
+    "2855838855": {
+        "name": "Victoria desafiante",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con la proeza Desafíos de encuentros activa.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2719635284": "Epoptes derrotado",
+            "2719635285": "Iatros derrotado",
+            "2719635286": "Agraios derrotado",
+            "2719635287": "Koregos derrotado"
+        }
+    },
+    "3000516033": {
+        "name": "Alcanzado por un rayo",
+        "description": "Completa todos los encuentros de la incursión con una escuadra compuesta solamente por subclases de elemento arco.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1294258608": "Morgeth, el guardián de la espira derrotado",
+            "1294258609": "Depósito infiltrado",
+            "1294258610": "Kalli derrotada",
+            "1294258611": "Shuro Chi derrotada",
+            "1294258614": "Riven de las mil voces derrotada",
+            "1294258615": "Incursión \"Último deseo\" completada"
+        }
+    },
+    "3025362184": {
+        "name": "Horticultura",
+        "description": "Completa \"Raíz de las pesadillas\" en las primeras 48 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "4107540708": "Encuentro de Escisión completado",
+            "4107540709": "Encuentro de Cataclismo completado",
+            "4107540710": "Encuentro de Nezarec completado",
+            "4107540711": "Encuentro de Macrocosmos completado"
+        }
+    },
+    "3047702042": {
+        "name": "Caída del Rey",
+        "description": "Completa cualquier versión de la incursión \"Caída del Rey\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "4253124355": "Incursión \"Caída del Rey\" completada"
+        }
+    },
+    "3063423821": {
+        "name": "Presentación",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con proezas activas.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "831082818": "Completa con proezas activas: {var:2250144788}",
+            "831082820": "Completa con proezas activas: {var:2250144788}",
+            "831082821": "Completa con proezas activas: {var:2250144788}",
+            "831082822": "Completa con proezas activas: {var:2250144788}",
+            "831082823": "Completa con proezas activas: {var:2250144788}"
+        }
+    },
+    "3106039192": {
+        "name": "Reliquia furibunda",
+        "description": "Completa el encuentro con los custodios usando únicamente daño de súper de la reliquia para derrotar pretorianos.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1734231925": "Completado"
+        }
+    },
+    "3114569402": {
+        "name": "Cámara de Cristal",
+        "description": "Completa cualquier versión de la incursión \"Cámara de Cristal\".",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3651710499": "Cristal fragmentado"
+        }
+    },
+    "3123571268": {
+        "name": "Desbloqueos del libro de historia \"El filo de la salvación\"",
+        "description": "Desbloquea el libro de historia \"El filo de la salvación\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "888955064": "Completado",
+            "888955065": "Completado",
+            "888955066": "Completado",
+            "888955067": "Completado",
+            "888955068": "Completado",
+            "888955069": "Completado",
+            "888955070": "Completado",
+            "888955071": "Completado"
+        }
+    },
+    "3147255355": {
+        "name": "La sociedad abisal",
+        "description": "Completa todos los encuentros de la incursión \"Caída del Rey\" con una escuadra formada exclusivamente por guardianes con subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3356757760": "Encuentro de la Basílica completado",
+            "3356757761": "Encuentro del Sacerdote de Guerra completado",
+            "3356757762": "Encuentro de Golgoroth completado",
+            "3356757763": "Encuentro de las hijas completado",
+            "3356757764": "Encuentro de Oryx completado"
+        }
+    },
+    "3185876102": {
+        "name": "Cripta de la Piedra Profunda",
+        "description": "Completa la \"Cripta de la Piedra Profunda\".",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2491436023": ""
+        }
+    },
+    "3191912777": {
+        "name": "Manos libres",
+        "description": "Completa el modo Desafío de \"Manos libres\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2065666218": "Completado"
+        }
+    },
+    "3200831458": {
+        "name": "Fundición",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases solares.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3724034872": "Taniks, la Abominación, derrotado",
+            "3724034873": "Descenso superado",
+            "3724034874": "Atraks-1 derrotada",
+            "3724034875": "Seguridad de la cripta eludida"
+        }
+    },
+    "3202450274": {
+        "name": "Luz encendida",
+        "description": "Completa todos los desafíos de encuentros en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2540939704": "Geometría diversa",
+            "2540939705": "Dieta equilibrada",
+            "2540939706": "Al completo",
+            "2540939707": "Ruta pintoresca",
+            "2540939711": "Esfuerzos coordinados"
+        }
+    },
+    "3215569786": {
+        "name": "Desbloqueos del libro de historia \"El desierto perpetuo\"",
+        "description": "Desbloquea el libro de historia \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3535159776": "Completado",
+            "3535159777": "Completado",
+            "3535159778": "Completado",
+            "3535159779": "Completado",
+            "3535159780": "Completado",
+            "3535159781": "Completado",
+            "3535159782": "Completado",
+            "3535159783": "Completado"
+        }
+    },
+    "3234595894": {
+        "name": "No pasar",
+        "description": "Completa el desafío No pasar.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3750846823": "Desafío completado"
+        }
+    },
+    "3293215595": {
+        "name": "Antimarcas",
+        "description": "Completa el encuentro del Sacerdote de Guerra sin permitir que un mismo jugador vuelva a conseguir la marca antes de que todos los demás lo hayan hecho una vez.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2086668336": "Completado"
+        }
+    },
+    "3323713181": {
+        "name": "Tocar fondo",
+        "description": "Consigue todos los registros de la Desconocida exo.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "73046290": "CPP-777-CLB escuchado",
+            "73046292": "CPP-777-ANB escuchado",
+            "73046293": "CPP-777-SCB escuchado",
+            "73046294": "CPP-777-ALB escuchado",
+            "73046295": "CPP-777-WIB escuchado"
+        }
+    },
+    "3326449249": {
+        "name": "Batalla de batallones",
+        "description": "Completa todos los encuentros de \"El desierto perpetuo\" con la proeza Batallones activa.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "552667088": "Agraios derrotado",
+            "552667089": "Koregos derrotado",
+            "552667090": "Epoptes derrotado",
+            "552667091": "Iatros derrotado"
+        }
+    },
+    "3330343477": {
+        "name": "Viaje con el clan",
+        "description": "Completa la incursión \"Juramento del discípulo\" con una escuadra compuesta por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1923530878": "Incursión \"Juramento del discípulo\" completada"
+        }
+    },
+    "3385103507": {
+        "name": "El desierto perpetuo",
+        "description": "Trofeos de la incursión \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/ea0122b1663ae0349d31cb7677bdb234.png",
+        "objectives": {
+            "510033160": ""
+        }
+    },
+    "3388215749": {
+        "name": "Un único rey",
+        "description": "Completa el nivel maestro de \"Caída del Rey\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3430145870": "Incursión \"Caída del Rey\" completada"
+        }
+    },
+    "3392946091": {
+        "name": "Patrones de \"El filo de la salvación\" obtenidos",
+        "description": "Obtén patrones de arma de \"El filo de la salvación\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1667168368": "Patrones de \"El filo de la salvación\" obtenidos",
+            "1667168369": "Patrones de \"El filo de la salvación\" obtenidos",
+            "1667168370": "Patrones de \"El filo de la salvación\" obtenidos",
+            "1667168371": "Patrones de \"El filo de la salvación\" obtenidos",
+            "1667168372": "Patrones de \"El filo de la salvación\" obtenidos",
+            "1667168373": "Patrones de \"El filo de la salvación\" obtenidos"
+        }
+    },
+    "3413963390": {
+        "name": "Miedo cristalizado",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada por subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "908791132": "Encuentro de Nezarec completado",
+            "908791133": "Encuentro de Macrocosmos completado",
+            "908791134": "Encuentro de Escisión completado",
+            "908791135": "Encuentro de Cataclismo completado"
+        }
+    },
+    "3427328428": {
+        "name": "Follaje fluorescente",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de arco.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "8764528": "Invoca a la Mente Consagrada",
+            "8764529": "Mente consagrada evitada",
+            "8764530": "Mente Santificada derrotada",
+            "8764531": "Mente Consagrada derrotada"
+        }
+    },
+    "3448775736": {
+        "name": "Oh, mi asesino",
+        "description": "Completa la incursión el \"Último deseo\".",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "498314389": "Incursión completada"
+        }
+    },
+    "3455875964": {
+        "name": "Hurto taimado",
+        "description": "Completa el modo Desafío de \"Hurto taimado\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1804718721": "Completado"
+        }
+    },
+    "3504856768": {
+        "name": "Incursión: Cripta de la Piedra Profunda",
+        "description": "Trofeos de la incursión \"Cripta de la Piedra Profunda\", en Europa.",
+        "icon": "/common/destiny2_content/icons/ee3cec197ac9f92bdb6ebf635ab7a972.png",
+        "objectives": {
+            "3116076525": ""
+        }
+    },
+    "3533973498": {
+        "name": "Campeón del coliseo",
+        "description": "Completa el desafío Campeón del coliseo.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1605276515": "Desafío completado"
+        }
+    },
+    "3539714738": {
+        "name": "Crisálida",
+        "description": "Completa todos los encuentros de la incursión \"Caída del Rey\" con una escuadra formada exclusivamente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3261245384": "Encuentro de las hijas completado",
+            "3261245385": "Encuentro de Golgoroth completado",
+            "3261245386": "Encuentro del Sacerdote de Guerra completado",
+            "3261245387": "Encuentro de la Basílica completado",
+            "3261245391": "Encuentro de Oryx completado"
+        }
+    },
+    "3553593767": {
+        "name": "A toda costa",
+        "description": "Completa todos los encuentros de la incursión \"El filo de la salvación\" sin que ningún miembro de tu escuadra muera o vuelva a la órbita.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1245426036": "Incursión \"El filo de la salvación\" completada"
+        }
+    },
+    "3559052610": {
+        "name": "Encuentro temerario",
+        "description": "Completa cualquier encuentro con la proeza Límite de fichas activa.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "4131103771": "Encuentro completado"
+        }
+    },
+    "3560923614": {
+        "name": "Ley del más fuerte",
+        "description": "Completa todos los encuentros de la incursión \"Cripta de la Piedra Profunda\" sin que ningún miembro de tu escuadra muera.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3272549823": "Incursión \"Cripta de la Piedra Profunda\" completada"
+        }
+    },
+    "3620246150": {
+        "name": "Llama oscura",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada solamente por subclases solares.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2589695476": "Rhulk derrotado",
+            "2589695477": "Inverso conquistado",
+            "2589695478": "Cuidador derrotado",
+            "2589695479": "Adquisición examinada"
+        }
+    },
+    "3630249365": {
+        "name": "Hilando fino",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3007571420": "Descenso superado",
+            "3007571421": "Taniks, la Abominación, derrotado",
+            "3007571422": "Seguridad de la cripta eludida",
+            "3007571423": "Atraks-1 derrotada"
+        }
+    },
+    "3666607158": {
+        "name": "Ráfaga solar",
+        "description": "Completa todos los encuentros de la incursión \"Caída del Rey\" con una escuadra formada exclusivamente por guardianes con subclases solares.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1262750051": "Encuentro de Oryx completado",
+            "1262750052": "Encuentro de las hijas completado",
+            "1262750053": "Encuentro de Golgoroth completado",
+            "1262750054": "Encuentro del Sacerdote de Guerra completado",
+            "1262750055": "Encuentro de la Basílica completado"
+        }
+    },
+    "3668181374": {
+        "name": "Servicio técnico de la red",
+        "description": "Purga todas las interferencias de las anomalías de la incursión épica \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "1784746591": "Anclajes analizados"
+        }
+    },
+    "3685101448": {
+        "name": "Poder sobrecogedor",
+        "description": "Completa el encuentro de Oryx detonando las bombas suficientes para activar Último bastión en la misma ronda.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3914413157": "Completado"
+        }
+    },
+    "3702810582": {
+        "name": "Conservación de energía",
+        "description": "Completa el modo Desafío de \"Conservación de energía\".",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3270045831": "Completada"
+        }
+    },
+    "3719309782": {
+        "name": "Las sobras",
+        "description": "Completa el desafío \"Mantente con vida\".",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3434448519": "Completado"
+        }
+    },
+    "3730746991": {
+        "name": "Desafío a la muerte II",
+        "description": "Completa todos los encuentros de la incursión épica \"El desierto perpetuo\" sin que ningún miembro de tu escuadra muera o vuelva a la órbita.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2476847884": "Incursión \"El desierto perpetuo\" completada"
+        }
+    },
+    "3751004057": {
+        "name": "Arsenal de El Panteón",
+        "description": "Trofeos de El Panteón.",
+        "icon": "/common/destiny2_content/icons/bdc74a528495440c5e9033ea85a01afe.png",
+        "objectives": {
+            "2776362298": ""
+        }
+    },
+    "3771160417": {
+        "name": "A 5 segundos del paraíso",
+        "description": "Derrota a Atraks-1 mientras eliminas a todos los sirvientes con un intervalo de menos de 5 segundos.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2890789586": "Completado"
+        }
+    },
+    "3778413954": {
+        "name": "Sincronicidad",
+        "description": "Durante el combate final con Nezarec, activa ambos sets de nodos antes de que pasen 5 segundos entre cada activación y completa el encuentro.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3607749211": "Completado"
+        }
+    },
+    "3790077074": {
+        "name": "Cristalero virtuoso",
+        "description": "Completa todos los desafíos de encuentros en \"Cámara de Cristal\", en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3517725736": "Desafío de los custodios completado",
+            "3517725737": "Desafío del Templario completado",
+            "3517725738": "Desafío de los oráculos completado",
+            "3517725739": "Desafío de las confluencias completado",
+            "3517725743": "Desafío de Atheon completado"
+        }
+    },
+    "3804486505": {
+        "name": "Jardín de la Salvación",
+        "description": "Completa la incursión \"Jardín de la Salvación\".",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1703998410": "\"Jardín de la Salvación\" completada"
+        }
+    },
+    "3834307795": {
+        "name": "Ovejas eléctricas",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de arco.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3348399688": "Seguridad de la cripta eludida",
+            "3348399689": "Atraks-1 derrotada",
+            "3348399690": "Descenso superado",
+            "3348399691": "Taniks, la Abominación, derrotado"
+        }
+    },
+    "3860668859": {
+        "name": "Reunión de repetidores",
+        "description": "Derrota a la Mente consagrada sin permitir que ningún jugador con el incrementador del repetidor acabe con un combatiente.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2475939200": "Completado"
+        }
+    },
+    "3866024089": {
+        "name": "Deber sagrado",
+        "description": "Completa la insignia asociada en la pantalla de colecciones para reclamar este Triunfo.",
+        "icon": "/common/destiny2_content/icons/c4736626768185546d1aca33f97834bb.png",
+        "objectives": {
+            "617695290": ""
+        }
+    },
+    "3875695735": {
+        "name": "Vacío de todo",
+        "description": "Completa todos los encuentros con una escuadra formada íntegramente por subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1900342852": "Seguridad de la cripta eludida",
+            "1900342853": "Atraks-1 derrotada",
+            "1900342854": "Descenso superado",
+            "1900342855": "Taniks, la Abominación, derrotado"
+        }
+    },
+    "3890225317": {
+        "name": "Maestro cristalero",
+        "description": "Completa \"Cámara de Cristal\" en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1453868078": "Cristal fragmentado"
+        }
+    },
+    "3903615031": {
+        "name": "Teletransportación templada",
+        "description": "Completa el encuentro del Templario sin bloquear la teletransportación del Templario.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1090016260": "Completado"
+        }
+    },
+    "3915960278": {
+        "name": "Sogas divinas",
+        "description": "Completa los 4 rompecabezas de ensogamiento en El Panteón.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2505205895": ""
+        }
+    },
+    "3922046691": {
+        "name": "El fin de Crota",
+        "description": "Trofeos de la incursión \"El fin de Crota\".",
+        "icon": "/common/destiny2_content/icons/b5ac39ffc1739b3ba8950eb7acb21b70.png",
+        "objectives": {
+            "2169715480": ""
+        }
+    },
+    "3949104239": {
+        "name": "No te pegues",
+        "description": "Derrota a la Mente Santificada tras acabar con 20 combatientes con instancia vex.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2301951244": "Completado"
+        }
+    },
+    "3950568572": {
+        "name": "Secretos de la pirámide hundida",
+        "description": "Saquea cofres ocultos en la incursión \"Juramento del discípulo\".",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1820652928": "Cofres ocultos saqueados",
+            "1820652929": "Cofres ocultos saqueados"
+        }
+    },
+    "3958740669": {
+        "name": "Maestría combinada",
+        "description": "Completa cualquier versión de la incursión \"El desierto perpetuo\".",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3855046836": "Iatros derrotado",
+            "3855046837": "Koregos derrotado",
+            "3855046838": "Agraios derrotado",
+            "3855046839": "Epoptes derrotado"
+        }
+    },
+    "3969659747": {
+        "name": "Cámara de clases",
+        "description": "Completa todos los encuentros de la incursión \"Cámara de Cristal\" con una escuadra formada exclusivamente por guardianes de la misma clase.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1901739160": "Encuentro de las confluencias completado",
+            "1901739161": "Encuentro de los oráculos completado",
+            "1901739162": "Encuentro del Templario completado",
+            "1901739163": "Encuentro de los custodios completado",
+            "1901739164": "Encuentro de Atheon completado"
+        }
+    },
+    "3975049489": {
+        "name": "Parangón",
+        "description": "Completa \"El filo de la salvación\" en las primeras 48 horas tras su lanzamiento.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "882548992": "Encuentro de Repositorio completado",
+            "882548993": "Encuentro de Veracidad completado",
+            "882548994": "Encuentro de Sustrato completado",
+            "882548995": "Encuentro de Disipación completado",
+            "882548998": "Encuentro del Testigo completado"
+        }
+    },
+    "3984168074": {
+        "name": "Exceso de fervor",
+        "description": "Completa el encuentro de la Basílica sin permitir en ningún momento que haya más de un jugador cerca de un tótem.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "61625267": "Completado"
+        }
+    },
+    "3991904123": {
+        "name": "Conquistador de pirámides",
+        "description": "Completa todos los desafíos de encuentros en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2134147648": "Destrucción rápida",
+            "2134147649": "Información básica",
+            "2134147650": "Abajo las defensas",
+            "2134147651": "Catalizador en bucle"
+        }
+    },
+    "4011815996": {
+        "name": "La venganza se sirve fría",
+        "description": "Completa todos los encuentros de la incursión \"El fin de Crota\" con una escuadra formada exclusivamente por guardianes con subclases de estasis.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "597303616": "Encuentro del puente del Trono del Alma Suprema completado",
+            "597303617": "Encuentro del abismo completado",
+            "597303618": "Encuentro de Crota, hijo de Oryx, completado",
+            "597303619": "Encuentro de Ir Yût completado"
+        }
+    },
+    "4019717242": {
+        "name": "Renacidos de las profundidades",
+        "description": "Completa todos los encuentros en la incursión \"Juramento del discípulo\" sin que ningún miembro de tu escuadra muera.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3777453283": "Incursión \"Juramento del discípulo\" completada"
+        }
+    },
+    "4078980921": {
+        "name": "Noche de clan: Último deseo",
+        "description": "Completa la incursión el \"Último deseo\" con una escuadra compuesta por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "894326618": "Incursión completada"
+        }
+    },
+    "4098731599": {
+        "name": "Dieta equilibrada",
+        "description": "Completa el desafío \"Dieta equilibrada\".",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1458338924": "Completado"
+        }
+    },
+    "4104207016": {
+        "name": "En construcción",
+        "description": "Completa el modo Desafío de \"En construcción\".",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1627065349": "Completado"
+        }
+    },
+    "4105510833": {
+        "name": "Soga voltaica",
+        "description": "Escapa de la Mente Consagrada y solo permite ensogarse a los jugadores con Sobrecarga voltaica.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1251281826": "Completado"
+        }
+    },
+    "4120799163": {
+        "name": "Deseo trenzado",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada íntegramente por guardianes con subclases de atadura.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3251869568": "Kalli derrotada",
+            "3251869569": "Shuro Chi derrotada",
+            "3251869570": "Morgeth, el guardián de la espira derrotado",
+            "3251869571": "Depósito infiltrado",
+            "3251869572": "Riven de las mil voces derrotada",
+            "3251869573": "Incursión \"Último deseo\" completada"
+        }
+    },
+    "4149006431": {
+        "name": "Pesadilla final",
+        "description": "Completa todos los desafíos de encuentros en dificultad maestra.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1138171260": "Tormento iluminado",
+            "1138171261": "Fuego cruzado",
+            "1138171262": "Equilibrio cósmico",
+            "1138171263": "Todos a una"
+        }
+    },
+    "4162933187": {
+        "name": "Golpe al sistema",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada por subclases de arco.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2903425016": "Encuentro de Cataclismo completado",
+            "2903425017": "Encuentro de Escisión completado",
+            "2903425018": "Encuentro de Macrocosmos completado",
+            "2903425019": "Encuentro de Nezarec completado"
+        }
+    },
+    "4170123161": {
+        "name": "Guarida del dragón",
+        "description": "Completa el encuentro de las confluencias y derrota guivernos únicamente con daño de súper.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3700403514": "Completado"
+        }
+    },
+    "4216504853": {
+        "name": "Contención de recursos",
+        "description": "Desactiva la seguridad de la cripta usando solo 2 de las 3 terminales de aumento.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "132202334": "Completado"
+        }
+    },
+    "4234448353": {
+        "name": "Victoria resplandeciente",
+        "description": "Completa todos los encuentros de \"El Panteón: Calus resplandeciente\".",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2527058512": "Has derrotado a Calus",
+            "2527058514": "Has derrotado a Argos",
+            "2527058515": "Has derrotado a Gahlran"
+        }
+    },
+    "4241035147": {
+        "name": "Abismo oscuro",
+        "description": "Completa todos los encuentros de incursión con una escuadra formada solamente por subclases de vacío.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3591934288": "Adquisición examinada",
+            "3591934289": "Cuidador derrotado",
+            "3591934290": "Inverso conquistado",
+            "3591934291": "Rhulk derrotado"
+        }
+    },
+    "4259447007": {
+        "name": "Alcance amenazante",
+        "description": "Derrota a todos los empuñaespadas en el encuentro del puente del Trono del Alma Suprema desde el otro extremo del abismo.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1948713724": "Completada"
+        }
+    },
+    "4266339619": {
+        "name": "Garra calcinada",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases solares.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2376873304": "Encuentro de Sustrato completado",
+            "2376873305": "Encuentro de Disipación completado",
+            "2376873306": "Encuentro de Repositorio completado",
+            "2376873307": "Encuentro de Veracidad completado",
+            "2376873308": "Encuentro del Testigo completado"
+        }
+    },
+    "4268824781": {
+        "name": "Caída del Rey",
+        "description": "Trofeos de la incursión Caída del Rey.",
+        "icon": "/common/destiny2_content/icons/270f44ec50e00fefc38d43faefd49ac6.png",
+        "objectives": {
+            "915590598": ""
+        }
+    },
+    "4270724598": {
+        "name": "Raíz de las pesadillas",
+        "description": "Completa cualquier versión de la incursión \"Raíz de las pesadillas\".",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "838512423": ""
+        }
+    },
+    "4283220514": {
+        "name": "Fuerza electrostática",
+        "description": "Completa todos los encuentros de \"El filo de la salvación\" con una escuadra formada exclusivamente por subclases de arco.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2799778680": "Encuentro de Veracidad completado",
+            "2799778681": "Encuentro de Repositorio completado",
+            "2799778682": "Encuentro de Disipación completado",
+            "2799778683": "Encuentro de Sustrato completado",
+            "2799778687": "Encuentro del Testigo completado"
+        }
+    },
+    "4293716153": {
+        "name": "Conciencia colectiva",
+        "description": "Completa todos los encuentros de \"Raíz de las pesadillas\" con una escuadra formada exclusivamente por compañeros de clan.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3866779610": "Incursión \"Raíz de las pesadillas\" completada"
+        }
+    }
+}

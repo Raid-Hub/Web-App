@@ -1,0 +1,11 @@
+{
+    "heading": "Seals",
+    "private": "Triumphs are private",
+    "earned": "Earned",
+    "progress": "{done} / {total} triumphs",
+    "unavailable": "No longer available",
+    "howEarned": "Was earned by completing {total} triumphs in {activity}",
+    "sealTriumphs": "Seal triumphs",
+    "otherTriumphs": "Other raid triumphs",
+    "open": "View {title} triumphs"
+}

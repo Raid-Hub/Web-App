@@ -42,6 +42,7 @@ export const MESSAGE_NAMESPACES = [
     "profile-header",
     "profile-history",
     "profile-raids",
+    "profile-seals",
     "profile-tags",
     "profile-teammates",
     "profile-together",

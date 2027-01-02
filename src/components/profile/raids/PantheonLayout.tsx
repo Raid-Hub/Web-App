@@ -11,6 +11,7 @@ import {
     type RaidHubPantheonVersionFirstEntry,
     type RaidHubWorldFirstEntry
 } from "~/services/raidhub/types"
+import { ActivitySeal } from "../seals/ActivitySeal"
 import { RaidCardContext } from "./RaidCardContext"
 import RaidCard from "./card/RaidCard"
 
@@ -23,16 +24,19 @@ const getPantheonSectionTitle = (activityName: string, isPantheon: boolean) => {
 }
 
 const PantheonSectionHeader = ({
+    activityId,
     title,
     showPantheonLabel
 }: {
+    activityId: number
     title: string
     showPantheonLabel: boolean
 }) => {
     const { t } = useTranslations("profile-raids", profileRaids)
 
     return (
-        <header className="border-line border-b pb-3">
+        <header className="border-line relative border-b pr-12 pb-3">
+            <ActivitySeal activityId={activityId} className="absolute right-0 bottom-2" />
             {showPantheonLabel && (
                 <span className="text-subtle block text-[10px] font-medium tracking-widest uppercase sm:text-[11px]">
                     {t("pantheon.heading")}
@@ -216,6 +220,7 @@ export const PantheonLayout = ({
             {pantheonSections.map(section => (
                 <section key={section.activityId} className="flex flex-col gap-4">
                     <PantheonSectionHeader
+                        activityId={section.activityId}
                         title={section.title}
                         showPantheonLabel={section.showPantheonLabel}
                     />

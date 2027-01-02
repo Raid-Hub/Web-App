@@ -1,0 +1,2404 @@
+{
+    "22094034": {
+        "name": "Red Rover",
+        "description": "Complete the \"Red Rover\" challenge.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2958973035": "Complete"
+        }
+    },
+    "31076871": {
+        "name": "Harbingers of Nothingness",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2302237652": "Cataclysm",
+            "2302237653": "Scission",
+            "2302237654": "Macrocosm",
+            "2302237655": "Nezarec"
+        }
+    },
+    "44547560": {
+        "name": "Repulsion Theory",
+        "description": "Summon the Consecrated Mind without tethering to a relay while Enlightened.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1776894789": "Completed"
+        }
+    },
+    "61627171": {
+        "name": "At Capacity",
+        "description": "Complete the \"At Capacity\" challenge.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1105456984": "Complete"
+        }
+    },
+    "64856166": {
+        "name": "Copies of Copies",
+        "description": "Complete the \"Copies of Copies\" challenge.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "700065239": "Complete"
+        }
+    },
+    "70932677": {
+        "name": "Court of Jesters",
+        "description": "Complete all encounters in \"King's Fall\" with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2990296142": "\"King's Fall\" raid"
+        }
+    },
+    "86267802": {
+        "name": "Root of Nightmares Patterns",
+        "description": "Collect patterns for the Root of Nightmares weapons.\n\nEach pattern acquired will increase the chance of additional weapon traits appearing on Root of Nightmares Adept weapons.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1902645120": "Root of Nightmares patterns collected",
+            "1902645121": "Root of Nightmares patterns collected",
+            "1902645122": "Root of Nightmares patterns collected",
+            "1902645123": "Root of Nightmares patterns collected",
+            "1902645126": "Root of Nightmares patterns collected",
+            "1902645127": "Root of Nightmares patterns collected"
+        }
+    },
+    "116345475": {
+        "name": "Unbowed",
+        "description": "Complete all encounters in \"Crota's End\" with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "552809144": "\"Crota's End\" raid"
+        }
+    },
+    "133832942": {
+        "name": "Vault of Glass Patterns",
+        "description": "Collect Patterns for the Vault of Glass weapons.\n\nEach Pattern acquired will increase the chance of additional weapon traits appearing on Vault of Glass Adept weapons.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "146760714": "",
+            "146760715": "",
+            "146760716": "",
+            "146760717": "",
+            "146760718": "",
+            "146760719": ""
+        }
+    },
+    "134885948": {
+        "name": "Not a Scratch",
+        "description": "Bring all Pikes from the starting heat bubble to the final heat bubble.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1699023681": ""
+        }
+    },
+    "139617739": {
+        "name": "\"Root of Nightmares\" Lore Book Unlocks",
+        "description": "Unlock the \"Root of Nightmares\" lore book.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1856991376": "Completed",
+            "1856991377": "Completed",
+            "1856991378": "Completed",
+            "1856991379": "Completed",
+            "1856991380": "Completed",
+            "1856991381": "Completed",
+            "1856991382": "Completed",
+            "1856991383": "Completed",
+            "1856991384": "Completed",
+            "1856991385": "Completed"
+        }
+    },
+    "146328065": {
+        "name": "Base Information",
+        "description": "Complete the \"Base Information\" challenge.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1183566322": "Complete"
+        }
+    },
+    "154213552": {
+        "name": "Out of Its Way",
+        "description": "Complete the Templar challenge mode.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "2220013021": "Completed"
+        }
+    },
+    "210713679": {
+        "name": "All Hands",
+        "description": "Complete the \"All Hands\" challenge.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3781449324": "Completed"
+        }
+    },
+    "277137394": {
+        "name": "Shade in the Garden",
+        "description": "Complete all raid encounters with a fireteam made entirely of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2866235400": "Sanctified Mind defeated",
+            "2866235401": "Consecrated Mind defeated",
+            "2866235402": "Summon the Consecrated Mind",
+            "2866235403": "Evaded the Consecrated Mind"
+        }
+    },
+    "279569799": {
+        "name": "Controlled Dunks",
+        "description": "Complete the Hall of Souls encounter while never letting the same players deposit relics until everyone else has.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1576125012": "Completed"
+        }
+    },
+    "292491321": {
+        "name": "Taking Turns",
+        "description": "Complete the Golgoroth encounter while never letting the same player taunt Golgoroth until everyone else has.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1201291866": "Completed"
+        }
+    },
+    "295018272": {
+        "name": "Conquest By Virtue",
+        "description": "Complete all encounter challenges in the Master tier of \"Crota's End.\"",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3256765900": "The \"Precarious Balance\" challenge",
+            "3256765901": "The \"Conservation of Energy\"challenge",
+            "3256765902": "The \"All For One\" challenge",
+            "3256765903": "The \"Equal Vessels\" challenge"
+        }
+    },
+    "307846729": {
+        "name": "Webspinner",
+        "description": "Complete all encounters in the \"King's Fall\" raid with a full fireteam of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1256900520": "Golgoroth",
+            "1256900521": "The Daughters",
+            "1256900522": "Basilica",
+            "1256900523": "Warpriest",
+            "1256900526": "Oryx"
+        }
+    },
+    "337542929": {
+        "name": "Of All Trades",
+        "description": "Complete the \"Of All Trades\" challenge.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1054997250": "Complete"
+        }
+    },
+    "342038729": {
+        "name": "The New Meta",
+        "description": "Complete all raid encounters with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "134011688": "Morgeth, the Spirekeeper defeated",
+            "134011689": "Vault infiltrated",
+            "134011690": "Kalli defeated",
+            "134011691": "Shuro Chi defeated",
+            "134011694": "Riven of a Thousand Voices defeated",
+            "134011695": "\"Last Wish\" raid"
+        }
+    },
+    "354655351": {
+        "name": "Ternary Gifts",
+        "description": "Loot all hidden chests in the \"The Desert Perpetual\" raid.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2141191748": "Hidden chests looted",
+            "2141191749": "Hidden chests looted",
+            "2141191750": "Hidden chests looted"
+        }
+    },
+    "380332968": {
+        "name": "Petra's Run",
+        "description": "Complete the Petra's Run version of the \"Last Wish\" raid.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1709885189": "Raid"
+        }
+    },
+    "391307104": {
+        "name": "Master Difficulty \"Root of Nightmares\"",
+        "description": "Complete the \"Root of Nightmares\" raid on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "730674445": ""
+        }
+    },
+    "397062446": {
+        "name": "Living Nightmares",
+        "description": "Complete all encounters in \"Root of Nightmares\" without any member of your fireteam dying.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3122351951": "\"Root of Nightmares\" raid"
+        }
+    },
+    "417313118": {
+        "name": "Vow of the Disciple Patterns",
+        "description": "Collect Patterns for the Vow of the Disciple Weapons.\n\nEach pattern acquired will increase the chance of additional weapon traits appearing on Vow of the Disciple Adept weapons.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "754696250": "Vow of the Disciple Patterns collected",
+            "754696251": "Vow of the Disciple Patterns collected",
+            "754696252": "Vow of the Disciple Patterns collected",
+            "754696253": "Vow of the Disciple Patterns collected",
+            "754696254": "Vow of the Disciple Patterns collected",
+            "754696255": "Vow of the Disciple Patterns collected"
+        }
+    },
+    "486676807": {
+        "name": "\"Vow of the Disciple\" Lore Book Unlocks",
+        "description": "Unlock the \"Vow of the Disciple\" lore book.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "602978576": "Complete",
+            "602978577": "Complete",
+            "602978578": "Complete",
+            "602978579": "Complete",
+            "602978580": "Complete",
+            "602978581": "Complete",
+            "602978582": "Complete",
+            "602978583": "Complete",
+            "602978588": "Complete",
+            "602978589": "Complete"
+        }
+    },
+    "499953236": {
+        "name": "Singular Orbit",
+        "description": "In Macrocosm, a player cannot gain Planetary Insight twice in the same Planetary Shift.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "4050438153": "Completed"
+        }
+    },
+    "513707022": {
+        "name": "Freezing Point",
+        "description": "Complete all raid encounters with a fireteam made entirely of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "524787884": "Taniks, the Abomination defeated",
+            "524787885": "Descent survived",
+            "524787886": "Atraks-1 defeated",
+            "524787887": "Crypt security bypassed"
+        }
+    },
+    "518342793": {
+        "name": "Clan Night: Deep Stone Crypt",
+        "description": "Complete the \"Deep Stone Crypt\" raid with a team made entirely of clanmates.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3012976874": "The \"Deep Stone Crypt\" raid"
+        }
+    },
+    "521675034": {
+        "name": "Divinity's Call",
+        "description": "Acquire the Exotic Trace Rifle Divinity.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3488688131": "Garden of Salvation"
+        }
+    },
+    "564366615": {
+        "name": "Control Group",
+        "description": "Complete all raid encounters with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "746456548": "Crypt security bypassed",
+            "746456549": "Atraks-1 defeated",
+            "746456550": "Descent survived",
+            "746456551": "Taniks, the Abomination defeated"
+        }
+    },
+    "578313932": {
+        "name": "Temporal Caches",
+        "description": "Loot all hidden chests in the \"Vault of Glass\" raid.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4020541200": "Chest looted",
+            "4020541201": "Chest looted",
+            "4020541202": "Chest looted",
+            "4020541203": "Chest looted"
+        }
+    },
+    "610864524": {
+        "name": "Master Difficulty \"Vow of the Disciple\"",
+        "description": "Complete the \"Vow of the Disciple\" raid on Master Difficulty.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "4216059601": ""
+        }
+    },
+    "623283604": {
+        "name": "Sunburn",
+        "description": "Complete all raid encounters with a fireteam made entirely of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3670796616": "Shuro Chi defeated",
+            "3670796617": "Kalli defeated",
+            "3670796618": "Vault infiltrated",
+            "3670796619": "Morgeth, the Spirekeeper defeated",
+            "3670796620": "\"Last Wish\" raid",
+            "3670796621": "Riven of a Thousand Voices defeated"
+        }
+    },
+    "628370196": {
+        "name": "Treasure Trove",
+        "description": "Loot hidden chests in the \"Last Wish\" raid 10 times.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1743363529": "Hidden chests looted"
+        }
+    },
+    "632048942": {
+        "name": "Changing Tactics",
+        "description": "In Dissipation, complete the encounter while only using Resonance from alternate wings to charge conductors.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3641344847": "Complete"
+        }
+    },
+    "637935773": {
+        "name": "A Link to the Chain",
+        "description": "Complete the A Link to the Chain challenge.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2240022294": "Completed"
+        }
+    },
+    "651338370": {
+        "name": "Brutal Efficiency",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with the Phase Race feat active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3061039448": "Koregos defeated",
+            "3061039449": "Agraios defeated",
+            "3061039450": "Iatros defeated",
+            "3061039451": "Epoptes defeated"
+        }
+    },
+    "674616608": {
+        "name": "Raid: Root of Nightmares",
+        "description": "Trophies from the \"Root of Nightmares\" raid.",
+        "icon": "/common/destiny2_content/icons/1bf10397ce25b3563550ac90e79837ac.png",
+        "objectives": {
+            "3522715597": ""
+        }
+    },
+    "680822308": {
+        "name": "Equal Vessels",
+        "description": "Complete the \"Equal Vessels\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1997649689": "Completed"
+        }
+    },
+    "706596766": {
+        "name": "Wait for It…",
+        "description": "Complete the confluxes challenge mode.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1435730303": "Completed"
+        }
+    },
+    "710681626": {
+        "name": "Spoils of Conquest",
+        "description": "Loot all hidden chests in the \"Crota's End\" raid.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1832003842": "Chests looted",
+            "1832003843": "Chests looted"
+        }
+    },
+    "717856991": {
+        "name": "Habitual Wisher",
+        "description": "Make 10 wishes in the \"Last Wish\" raid.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "2155799292": "Wishes wished"
+        }
+    },
+    "752641838": {
+        "name": "All For One",
+        "description": "Complete the \"All For One\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3466977615": ""
+        }
+    },
+    "787552349": {
+        "name": "Take Cover",
+        "description": "Don't defeat any Hobgoblins during the Oracles encounter.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3783891670": "Completed"
+        }
+    },
+    "801186532": {
+        "name": "Symmetrical Energy",
+        "description": "Any energy deposit in Dominion must be accompanied by another deposit within 5 seconds.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "484337625": "Complete"
+        }
+    },
+    "819153082": {
+        "name": "Once More, Together",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1392045091": "\"Salvation's Edge\" raid"
+        }
+    },
+    "870477756": {
+        "name": "Coordinated Efforts",
+        "description": "Complete the \"Coordinated Efforts\" challenge.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2291900353": "Complete"
+        }
+    },
+    "874956966": {
+        "name": "Break No Plates",
+        "description": "Complete the Waking Ruins encounter while not losing a single sync plate to the Vex.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "448183575": "Completed"
+        }
+    },
+    "894827020": {
+        "name": "Defeat All Stage 1 Bosses",
+        "description": "Defeat all Stage 1 Bosses on any difficulty.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "921507736": {
+        "name": "Terraformed Secrets",
+        "description": "Loot all hidden chests in the \"Root of Nightmares\" raid.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2673159540": "Hidden chests looted",
+            "2673159541": "Hidden chests looted"
+        }
+    },
+    "922211732": {
+        "name": "Day at the Pyramid",
+        "description": "Complete the \"Vow of the Disciple\" raid within the first 24 hours of release.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1180631368": "The Caretaker defeated",
+            "1180631369": "Acquisition navigated",
+            "1180631370": "Rhulk defeated",
+            "1180631371": "The Upended summited"
+        }
+    },
+    "932039090": {
+        "name": "Pearl of Glass",
+        "description": "Find all of the collectibles hidden within the Vault of Glass.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "948196546": "Completed",
+            "948196547": "Completed",
+            "948196552": "Completed",
+            "948196553": "Completed",
+            "948196554": "Completed",
+            "948196555": "Completed",
+            "948196556": "Completed",
+            "948196557": "Completed",
+            "948196558": "Completed",
+            "948196559": "Completed",
+            "3260119502": "Completed",
+            "3260119503": "Completed"
+        }
+    },
+    "942933865": {
+        "name": "In Unison",
+        "description": "Complete all encounters in \"Crota's End\" with a full fireteam of the same class.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1357535176": "Ir Yût",
+            "1357535177": "Crota, Son of Oryx",
+            "1357535178": "Abyss",
+            "1357535179": "Oversoul Throne Bridge"
+        }
+    },
+    "989244596": {
+        "name": "Forever Fight",
+        "description": "Complete the Forever Fight challenge.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "832060137": "Challenge"
+        }
+    },
+    "990479197": {
+        "name": "Looping Catalyst",
+        "description": "Complete the \"Looping Catalyst\" challenge.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2190742486": "Complete"
+        }
+    },
+    "991121189": {
+        "name": "Vault of Clans",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "278844334": "Shattered Glass"
+        }
+    },
+    "992355976": {
+        "name": "Cryptkeeper",
+        "description": "Loot hidden chests in the \"Deep Stone Crypt\" raid.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "4216467812": "Hidden chests looted",
+            "4216467813": "Hidden chests looted"
+        }
+    },
+    "1001835628": {
+        "name": "Endless Abyss",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "514666288": "Dissipation",
+            "514666289": "Substratum",
+            "514666290": "Verity",
+            "514666291": "Repository",
+            "514666293": "Witness"
+        }
+    },
+    "1018843056": {
+        "name": "Crota's End Patterns",
+        "description": "Collect Patterns for the Crota's End Weapons.\n\nEach pattern acquired will increase the chance of additional weapon traits appearing on Crota's End Adept weapons.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "704300760": "Crota's End Patterns collected",
+            "704300761": "Crota's End Patterns collected",
+            "704300764": "Crota's End Patterns collected",
+            "704300765": "Crota's End Patterns collected",
+            "704300766": "Crota's End Patterns collected",
+            "704300767": "Crota's End Patterns collected"
+        }
+    },
+    "1024875083": {
+        "name": "Eyes on Atheon",
+        "description": "Defeat Atheon without destroying any Supplicants.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1052787216": "Completed"
+        }
+    },
+    "1053120087": {
+        "name": "Dark Charge",
+        "description": "Complete all raid encounters with a fireteam made entirely of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3347420964": "Acquisition navigated",
+            "3347420965": "The Caretaker defeated",
+            "3347420966": "The Upended summited",
+            "3347420967": "Rhulk defeated"
+        }
+    },
+    "1120467498": {
+        "name": "Glyph to Glyph",
+        "description": "Kill each set of Glyphkeepers in Exhibition within 5 seconds of each other.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "520205907": "Complete"
+        }
+    },
+    "1129667036": {
+        "name": "Ensemble's Refrain",
+        "description": "Complete the \"Ensemble's Refrain\" challenge in the Atheon encounter.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "998035297": "Completed"
+        }
+    },
+    "1160810407": {
+        "name": "Classic Horror",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2091955060": "Cataclysm",
+            "2091955061": "Scission",
+            "2091955062": "Macrocosm",
+            "2091955063": "Nezarec"
+        }
+    },
+    "1174708723": {
+        "name": "Defeat All Stage 4 Bosses",
+        "description": "Complete all encounters in The Pantheon: Nezarec Sublime.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "1221037312": {
+        "name": "Clan Night: Garden of Salvation",
+        "description": "Complete the \"Garden of Salvation\" raid with a team made entirely of clanmates.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1616965933": "Garden of Salvation"
+        }
+    },
+    "1228853337": {
+        "name": "Dark Entanglement",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "758449144": "The Upended summited",
+            "758449145": "Rhulk defeated",
+            "758449146": "Acquisition navigated",
+            "758449147": "The Caretaker defeated"
+        }
+    },
+    "1247482413": {
+        "name": "Cosmic Equilibrium",
+        "description": "Complete the \"Cosmic Equilibrium\" challenge.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3532353190": "Completed"
+        }
+    },
+    "1277450448": {
+        "name": "Short Circuit",
+        "description": "Confront Taniks while allowing only one player from your fireteam to deposit nuclear cores.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3154087677": "Complete"
+        }
+    },
+    "1286905586": {
+        "name": "Threads of Fate",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3090343176": "Verity",
+            "3090343177": "Repository",
+            "3090343178": "Dissipation",
+            "3090343179": "Substratum",
+            "3090343183": "Witness"
+        }
+    },
+    "1287928419": {
+        "name": "Feats of Revolution",
+        "description": "Complete all encounters in \"The Pantheon: Insurrection Prime Revolutionary\" with two or more feats enabled.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "716040600": "Argos defeated",
+            "716040601": "Warpriest defeated",
+            "716040602": "Gahlran defeated",
+            "716040603": "Consecrated Mind defeated",
+            "716040604": "Calus defeated",
+            "716040605": "Morgeth defeated",
+            "716040606": "Insurrection Prime defeated"
+        }
+    },
+    "1287928420": {
+        "name": "Total Revolution",
+        "description": "Complete all encounters in \"The Pantheon: Insurrection Prime Revolutionary\" with all feats enabled.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2400098904": "Warpriest defeated",
+            "2400098905": "Argos defeated",
+            "2400098906": "Consecrated Mind defeated",
+            "2400098907": "Gahlran defeated",
+            "2400098908": "Morgeth defeated",
+            "2400098909": "Calus defeated",
+            "2400098911": "Insurrection Prime defeated"
+        }
+    },
+    "1311861933": {
+        "name": "Varied Geometry",
+        "description": "Complete the \"Varied Geometry\" challenge.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1709990438": "Complete"
+        }
+    },
+    "1316855926": {
+        "name": "The Sharpest Encounter",
+        "description": "Complete any encounter with the Cutthroat Combat feat active.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "1348383399": "Encounter complete"
+        }
+    },
+    "1329091971": {
+        "name": "Hive Mind",
+        "description": "Complete all encounters in \"King's Fall\" with a full fireteam of the same class.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3172502456": "Basilica",
+            "3172502457": "Warpriest",
+            "3172502458": "Golgoroth",
+            "3172502459": "The Daughters",
+            "3172502460": "Oryx"
+        }
+    },
+    "1334890488": {
+        "name": "Precarious Balance",
+        "description": "Complete the \"Precarious Balance\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "323203925": "Completed"
+        }
+    },
+    "1359055399": {
+        "name": "Put a Flag on It",
+        "description": "Plant 5 \"Last Wish\" Raid Banners.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1427801844": "Banners planted"
+        }
+    },
+    "1360511082": {
+        "name": "Crux of the King",
+        "description": "Complete the \"King's Fall\" raid without dying.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "967942035": "Without dying, defeat Oryx, the Taken King."
+        }
+    },
+    "1417273794": {
+        "name": "Superior Swordplay",
+        "description": "Complete the \"Crota's End\" raid and all encounter challenges within the first 48 hours.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "992312728": "The \"Equal Vessels\" challenge",
+            "992312729": "The \"Precarious Balance\" challenge",
+            "992312730": "The \"Conservation of Energy\"challenge",
+            "992312731": "\"Crota's End\" raid",
+            "992312735": "The \"All For One\" challenge"
+        }
+    },
+    "1431020244": {
+        "name": "This Is War",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with the Cutthroat Combat feat active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2674301320": "Iatros defeated",
+            "2674301321": "Epoptes defeated",
+            "2674301322": "Koregos defeated",
+            "2674301323": "Agraios defeated"
+        }
+    },
+    "1447905713": {
+        "name": "Feather-Light",
+        "description": "Complete the Abyss encounter in the Stills without letting any player reach 10 stacks of Weight of Darkness.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2596477346": "Completed"
+        }
+    },
+    "1470555531": {
+        "name": "Psionic Purge",
+        "description": "In Cataclysm, defeat all Psions within 1 second of each other.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2126283600": "Completed"
+        }
+    },
+    "1487317889": {
+        "name": "Ready, Set, Go!",
+        "description": "Defeat Taniks, the Abomination while activating pairs of conduit nodes within 5 seconds of each other.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2746935922": "Complete"
+        }
+    },
+    "1510515137": {
+        "name": "Hidden Depths",
+        "description": "Complete all encounters in the \"Crota's End\" raid with a full fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1218158000": "Ir Yût",
+            "1218158001": "Crota, Son of Oryx",
+            "1218158002": "Abyss",
+            "1218158003": "Oversoul Throne Bridge"
+        }
+    },
+    "1522774125": {
+        "name": "Inherent Perfection",
+        "description": "Complete all encounters in the \"Garden of Salvation\" raid without any member of your fireteam dying.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1864182246": "Garden of Salvation"
+        }
+    },
+    "1523324457": {
+        "name": "Frozen Over",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2021964936": "Repository",
+            "2021964937": "Verity",
+            "2021964938": "Substratum",
+            "2021964939": "Dissipation",
+            "2021964942": "Witness"
+        }
+    },
+    "1538747266": {
+        "name": "Singular Torment",
+        "description": "In Repository, complete the encounter with only one player killing Tormentors.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2625569883": "Complete"
+        }
+    },
+    "1568864289": {
+        "name": "Raid: Salvation's Edge",
+        "description": "Trophies from the \"Salvation's Edge\" raid.",
+        "icon": "/common/destiny2_content/icons/217d4c1c15acff014cb39346b730e2b6.png",
+        "objectives": {
+            "4175782034": ""
+        }
+    },
+    "1594888684": {
+        "name": "King's Ransom",
+        "description": "Loot all hidden chests in the \"King's Fall\" raid.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2377915312": "Chests looted",
+            "2377915313": "Chests looted",
+            "2377915315": "Chests looted"
+        }
+    },
+    "1607471906": {
+        "name": "Dark Chill",
+        "description": "Complete all raid encounters with a fireteam made entirely of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1842959992": "Rhulk defeated",
+            "1842959993": "The Upended summited",
+            "1842959994": "The Caretaker defeated",
+            "1842959995": "Acquisition navigated"
+        }
+    },
+    "1673084356": {
+        "name": "On My Go",
+        "description": "Only kill Abated Adherents when they've started attacking an Obelisk in Acquisition.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "111716153": "Complete"
+        }
+    },
+    "1682546621": {
+        "name": "Swift Destruction",
+        "description": "Complete the \"Swift Destruction\" challenge.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2455919542": "Complete"
+        }
+    },
+    "1682552548": {
+        "name": "Unphased Encounter",
+        "description": "Complete any encounter with the Phase Limit feat active.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2272084953": "Encounter complete"
+        }
+    },
+    "1711136422": {
+        "name": "Strength of Memory",
+        "description": "Complete the Strength of Memory challenge.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "18378519": "Challenge"
+        }
+    },
+    "1728165205": {
+        "name": "Master Difficulty \"Salvation's Edge\"",
+        "description": "Complete \"Salvation's Edge\" raid on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "913452698": "Witness",
+            "913452700": "Repository",
+            "913452701": "Verity",
+            "913452702": "Substratum",
+            "913452703": "Dissipation"
+        }
+    },
+    "1729647218": {
+        "name": "Raid: Vow of the Disciple",
+        "description": "Trophies from the \"Vow of the Disciple\" raid in the Throne World.",
+        "icon": "/common/destiny2_content/icons/57ecb24f1f8deb62b19761fc715cf5ed.png",
+        "objectives": {
+            "2630306699": ""
+        }
+    },
+    "1732432755": {
+        "name": "Broken Throne",
+        "description": "Complete the Master tier of \"Crota's End.\"",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1149714536": "Abyss",
+            "1149714537": "Oversoul Throne Bridge",
+            "1149714538": "Ir Yût",
+            "1149714539": "Crota, Son of Oryx"
+        }
+    },
+    "1760261415": {
+        "name": "Spark of Defiance",
+        "description": "Complete all encounters in the \"King's Fall\" raid with a full fireteam of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "345341936": "Oryx",
+            "345341940": "Basilica",
+            "345341941": "Warpriest",
+            "345341942": "Golgoroth",
+            "345341943": "The Daughters"
+        }
+    },
+    "1783937755": {
+        "name": "Raveled Reality",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2921237024": "Abyss",
+            "2921237025": "Oversoul Throne Bridge",
+            "2921237026": "Ir Yût",
+            "2921237027": "Crota, Son of Oryx"
+        }
+    },
+    "1801648027": {
+        "name": "Overrun Encounter",
+        "description": "Complete any encounter with the Battalions feat active.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "351270880": "Encounter complete"
+        }
+    },
+    "1803186219": {
+        "name": "Too Fast, Two Gorgons",
+        "description": "Complete the Gorgons' Labyrinth encounter while defeating 2 or more Gorgons within 3 seconds of each other.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4220640752": "Completed"
+        }
+    },
+    "1830799772": {
+        "name": "Garden Party",
+        "description": "Complete all raid encounters with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "59726624": "Summon the Consecrated Mind",
+            "59726625": "Evaded the Consecrated Mind",
+            "59726626": "Sanctified Mind defeated",
+            "59726627": "Consecrated Mind defeated"
+        }
+    },
+    "1837704669": {
+        "name": "Defeat All Stage 2 Bosses",
+        "description": "Defeat all Stage 2 Bosses on Stage 2 difficulty or higher.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "1843442132": {
+        "name": "Equal Distribution",
+        "description": "In Verity, complete the encounter without depositing on the same statue twice in a row.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2920717961": "Complete"
+        }
+    },
+    "1847670729": {
+        "name": "Summoning Ritual",
+        "description": "Complete the Summoning Ritual challenge.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1160417322": "Challenge"
+        }
+    },
+    "1888851130": {
+        "name": "The Only Oracle for You",
+        "description": "Complete the Oracles challenge mode.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "323858467": "Completed"
+        }
+    },
+    "1896685129": {
+        "name": "Singular Sensation",
+        "description": "Complete the Crota, Son of Oryx encounter with only one player Enlightened at a time.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3300657066": "Completed"
+        }
+    },
+    "1904303292": {
+        "name": "Surpassing Victory",
+        "description": "Complete all encounters in \"The Pantheon: Morgeth Surpassing.\"",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "1054928576": "Consecrated Mind defeated",
+            "1054928577": "Warpriest defeated",
+            "1054928579": "Morgeth defeated"
+        }
+    },
+    "1922270325": {
+        "name": "Secret Garden",
+        "description": "Loot hidden chests in the \"Garden of Salvation\" raid.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3893548222": "Hidden chests looted"
+        }
+    },
+    "1937728407": {
+        "name": "The Grass Is Always Greener",
+        "description": "Complete \"The Grass Is Always Greener\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1195691364": "Completed"
+        }
+    },
+    "1959737632": {
+        "name": "Handle With Care",
+        "description": "Defeat the Caretaker while having every member of your fireteam stun it at least once per floor.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "596782029": "Complete"
+        }
+    },
+    "1961032859": {
+        "name": "Empty Glass",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1646808800": "Confluxes",
+            "1646808801": "Oracles",
+            "1646808802": "Templar",
+            "1646808803": "Gatekeepers",
+            "1646808804": "Atheon"
+        }
+    },
+    "1982000933": {
+        "name": "Dream Weavers",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "967750572": "Macrocosm",
+            "967750573": "Nezarec",
+            "967750574": "Cataclysm",
+            "967750575": "Scission"
+        }
+    },
+    "1983700615": {
+        "name": "Charged Glass",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3280409936": "Atheon",
+            "3280409940": "Confluxes",
+            "3280409941": "Oracles",
+            "3280409942": "Templar",
+            "3280409943": "Gatekeepers"
+        }
+    },
+    "2003855362": {
+        "name": "Defeat All Stage 3 Bosses",
+        "description": "Defeat all Stage 3 Bosses on Stage 3 difficulty or higher.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2006434999": {
+        "name": "Defenses Down",
+        "description": "Complete the \"Defenses Down\" challenge.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1521894788": "Complete"
+        }
+    },
+    "2009395386": {
+        "name": "At the Zenith",
+        "description": "Complete all encounters in The Pantheon: Nezarec Sublime with a high score.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395388": {
+        "name": "Unseat the King",
+        "description": "Complete all encounters in The Pantheon: Oryx Exalted with a high score.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395389": {
+        "name": "Double-Edged",
+        "description": "Complete all encounters in The Pantheon: Rhulk Indomitable with a high score.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2009395391": {
+        "name": "Conquer the Crypt",
+        "description": "Complete all encounters in The Pantheon: Atraks Sovereign with a high score.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2010125540": {
+        "name": "Severed Salvation",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2964065752": "Summon the Consecrated Mind",
+            "2964065753": "Evaded the Consecrated Mind",
+            "2964065754": "Sanctified Mind defeated",
+            "2964065755": "Consecrated Mind defeated"
+        }
+    },
+    "2037346146": {
+        "name": "Stop the Clock",
+        "description": "Complete \"The Desert Perpetual\" within the first 48 hours of release.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "258756024": "Koregos defeated",
+            "258756025": "Iatros defeated",
+            "258756026": "Epoptes defeated",
+            "258756027": "Agraios defeated"
+        }
+    },
+    "2044897173": {
+        "name": "A Greater Challenge",
+        "description": "Complete any encounter with the Encounter Challenges feat active.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "3507293150": "Encounter complete"
+        }
+    },
+    "2045104041": {
+        "name": "Fibered Glass",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4266992904": "Templar",
+            "4266992905": "Gatekeepers",
+            "4266992906": "Confluxes",
+            "4266992907": "Oracles",
+            "4266992910": "Atheon"
+        }
+    },
+    "2045739672": {
+        "name": "Crota's End",
+        "description": "Complete any version of the \"Crota's End\" raid.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "950904436": "Oversoul Throne Bridge",
+            "950904437": "Abyss",
+            "950904438": "Crota, Son of Oryx",
+            "950904439": "Ir Yût"
+        }
+    },
+    "2062070439": {
+        "name": "Touch and Go",
+        "description": "In Substratum, complete the encounter without any player acquiring an additional stack of Resonance before the rest of the fireteam has gained a stack of Resonance.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3349353588": "Complete"
+        }
+    },
+    "2084487708": {
+        "name": "Illuminated Torment",
+        "description": "Complete the \"Illuminated Torment\" challenge.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "489674913": "Completed"
+        }
+    },
+    "2120297138": {
+        "name": "King of Kings",
+        "description": "Complete all encounter challenges in the Master tier of \"King's Fall.\"",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "906436552": "The \"Under Construction\" challenge",
+            "906436553": "The \"Gaze Amaze\" challenge",
+            "906436554": "The \"Devious Thievery\" challenge",
+            "906436555": "\"The Grass Is Always Greener\" challenge",
+            "906436559": "The \"Hands Off\" challenge"
+        }
+    },
+    "2168422218": {
+        "name": "Vow of the Disciple",
+        "description": "Complete the \"Vow of the Disciple\" raid.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "578065523": ""
+        }
+    },
+    "2174160579": {
+        "name": "Kaleidoscopic",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Prismatic subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1168178936": "Substratum",
+            "1168178937": "Dissipation",
+            "1168178938": "Repository",
+            "1168178939": "Verity",
+            "1168178940": "Witness"
+        }
+    },
+    "2191554152": {
+        "name": "Zero to One Hundred",
+        "description": "Complete the Zero to One Hundred challenge.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3804037317": "Completed"
+        }
+    },
+    "2194860860": {
+        "name": "Cherished Lifetimes",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with the Token Limit feat active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2407636544": "Iatros defeated",
+            "2407636545": "Epoptes defeated",
+            "2407636546": "Koregos defeated",
+            "2407636547": "Agraios defeated"
+        }
+    },
+    "2203607979": {
+        "name": "Careful Calculation",
+        "description": "In Zenith, complete the encounter without any player exceeding 2 stacks of any resonant energy.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1192166512": "Complete"
+        }
+    },
+    "2237801267": {
+        "name": "Communal Rites",
+        "description": "During each round of the Ir Yût encounter, at least one player must expunge Ir Yût.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1459820840": "Completed"
+        }
+    },
+    "2238088494": {
+        "name": "Unified Front",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2569399115": "Witness",
+            "2569399116": "Verity",
+            "2569399117": "Repository",
+            "2569399118": "Dissipation",
+            "2569399119": "Substratum"
+        }
+    },
+    "2259810484": {
+        "name": "Enlightened Emanation",
+        "description": "Complete all encounters in the \"Crota's End\" raid with a full fireteam of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1514143464": "Oversoul Throne Bridge",
+            "1514143465": "Abyss",
+            "1514143466": "Crota, Son of Oryx",
+            "1514143467": "Ir Yût"
+        }
+    },
+    "2297765454": {
+        "name": "King's Fall Patterns",
+        "description": "Collect Patterns for the King's Fall weapons.\n\nEach Pattern acquired will increase the chance of additional weapon traits appearing on King's Fall Adept weapons.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "881978858": "King's Fall Patterns collected",
+            "881978859": "King's Fall Patterns collected",
+            "881978860": "King's Fall Patterns collected",
+            "881978861": "King's Fall Patterns collected",
+            "881978862": "King's Fall Patterns collected",
+            "881978863": "King's Fall Patterns collected"
+        }
+    },
+    "2307589343": {
+        "name": "Fragmented Truths",
+        "description": "Loot all hidden chests in the \"Salvation's Edge\" raid.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2597367548": "Hidden chests looted",
+            "2597367549": "Hidden chests looted"
+        }
+    },
+    "2341906351": {
+        "name": "The Floor Is Lava",
+        "description": "Complete the Daughters encounter while never letting a Torn Between Dimensions player touch the ground.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2775477580": "Completed"
+        }
+    },
+    "2372577075": {
+        "name": "In Perpetuity",
+        "description": "Complete \"The Desert Perpetual\" Epic raid.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2029471016": "Agraios defeated",
+            "2029471017": "Epoptes defeated",
+            "2029471018": "Iatros defeated",
+            "2029471019": "Koregos defeated"
+        }
+    },
+    "2381358572": {
+        "name": "To the Top",
+        "description": "Complete the To the Top challenge.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "152238001": "Completed"
+        }
+    },
+    "2383291155": {
+        "name": "Together in the Deep",
+        "description": "Complete all raid encounters with a fireteam made entirely of the same Guardian class.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1924082824": "Acquisition navigated",
+            "1924082825": "The Caretaker defeated",
+            "1924082826": "The Upended summited",
+            "1924082827": "Rhulk defeated"
+        }
+    },
+    "2384429092": {
+        "name": "Tempo's Edge",
+        "description": "Complete the \"Vault of Glass\" raid and all encounter challenges within the first 24 hours.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "4240664": "Confluxes challenge",
+            "4240665": "Shattered Glass",
+            "4240666": "Templar challenge",
+            "4240667": "Oracles challenge",
+            "4240668": "Atheon challenge",
+            "4240669": "Gatekeepers challenge"
+        }
+    },
+    "2464700601": {
+        "name": "Strangers in Time",
+        "description": "Complete the Gatekeepers challenge mode.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3370004442": "Completed"
+        }
+    },
+    "2487240675": {
+        "name": "Salvation's Edge",
+        "description": "Complete any version of the \"Salvation's Edge\" raid.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "4215303704": "Substratum",
+            "4215303705": "Dissipation",
+            "4215303706": "Repository",
+            "4215303707": "Verity",
+            "4215303708": "Witness"
+        }
+    },
+    "2487544289": {
+        "name": "Retributive Charge",
+        "description": "Complete all encounters in the \"Crota's End\" raid with a full fireteam of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2149142096": "Ir Yût",
+            "2149142097": "Crota, Son of Oryx",
+            "2149142098": "Abyss",
+            "2149142099": "Oversoul Throne Bridge"
+        }
+    },
+    "2530940166": {
+        "name": "The Core Four",
+        "description": "Complete \"The Core Four\" challenge.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1620265335": "Complete"
+        }
+    },
+    "2571794337": {
+        "name": "Photosynthesis",
+        "description": "Complete all raid encounters with a fireteam made entirely of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1580141328": "Consecrated Mind defeated",
+            "1580141329": "Sanctified Mind defeated",
+            "1580141330": "Evaded the Consecrated Mind",
+            "1580141331": "Summon the Consecrated Mind"
+        }
+    },
+    "2572383496": {
+        "name": "Perfected Truth",
+        "description": "Complete all encounters in the \"Crota's End\" raid without dying and without leaving the activity.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "2189172965": "All encounters"
+        }
+    },
+    "2579096068": {
+        "name": "Regicide",
+        "description": "Complete the \"King's Fall\" raid and all encounter challenges within the first 24 hours.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "524808312": "\"The Grass Is Always Greener\" challenge",
+            "524808313": "\"King's Fall\" raid",
+            "524808314": "The \"Gaze Amaze\" challenge",
+            "524808315": "The \"Devious Thievery\" challenge",
+            "524808316": "The \"Hands Off\" challenge",
+            "524808317": "The \"Under Construction\" challenge"
+        }
+    },
+    "2588923804": {
+        "name": "Winter's Rest",
+        "description": "Complete all raid encounters with a fireteam made entirely of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "265729312": "Shuro Chi defeated",
+            "265729313": "Kalli defeated",
+            "265729314": "Vault infiltrated",
+            "265729315": "Morgeth, the Spirekeeper defeated",
+            "265729316": "\"Last Wish\" raid",
+            "265729317": "Riven of a Thousand Voices defeated"
+        }
+    },
+    "2592913942": {
+        "name": "Melted Glass",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "556662723": "Atheon",
+            "556662724": "Gatekeepers",
+            "556662725": "Templar",
+            "556662726": "Oracles",
+            "556662727": "Confluxes"
+        }
+    },
+    "2629178011": {
+        "name": "Frost on the Leaves",
+        "description": "Complete all raid encounters with a fireteam made entirely of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3554541792": "Evaded the Consecrated Mind",
+            "3554541793": "Summon the Consecrated Mind",
+            "3554541794": "Consecrated Mind defeated",
+            "3554541795": "Sanctified Mind defeated"
+        }
+    },
+    "2656634354": {
+        "name": "Infernal Pain",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3589976584": "Nezarec",
+            "3589976585": "Macrocosm",
+            "3589976586": "Scission",
+            "3589976587": "Cataclysm"
+        }
+    },
+    "2659238005": {
+        "name": "Ne Plus Ultra",
+        "description": "Complete all encounters in \"The Desert Perpetual\" Epic raid with feats active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3573934268": "Iatros defeated",
+            "3573934269": "Koregos defeated",
+            "3573934270": "Agraios defeated",
+            "3573934271": "Epoptes defeated"
+        }
+    },
+    "2699580344": {
+        "name": "Fresh from the Crypt",
+        "description": "Complete the \"Deep Stone Crypt\" raid within the first 24 hours of release.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "4132628244": "Atraks-1 defeated",
+            "4132628245": "Crypt security bypassed",
+            "4132628246": "Taniks, the Abomination defeated",
+            "4132628247": "Descent survived"
+        }
+    },
+    "2705769344": {
+        "name": "Scenic Route",
+        "description": "Complete the \"Scenic Route\" challenge.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "3081296045": "Complete"
+        }
+    },
+    "2730634807": {
+        "name": "Death-Defiant",
+        "description": "Complete all encounters in the \"The Desert Perpetual\" raid without any member of your fireteam dying or returning to orbit.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2774285828": "\"The Desert Perpetual\" raid"
+        }
+    },
+    "2732129876": {
+        "name": "Mountain's Peak",
+        "description": "Earn points across all encounters in The Pantheon.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2732129877": {
+        "name": "Rising High",
+        "description": "Earn points across all encounters in The Pantheon.",
+        "icon": "/common/destiny2_content/icons/660899690112212eb5c3536d8ebed9bd.png",
+        "objectives": {}
+    },
+    "2750088202": {
+        "name": "Flawless Vault of Glass",
+        "description": "Complete the \"Vault of Glass\" raid without dying.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1399410227": "Shattered Glass"
+        }
+    },
+    "2756328801": {
+        "name": "Raid: Last Wish",
+        "description": "Complete the associated badge on the Collections screen in order to claim this Triumph.",
+        "icon": "/common/destiny2_content/icons/810ad29c6a563affe6534542db8148c4.png",
+        "objectives": {
+            "2672006354": ""
+        }
+    },
+    "2758399574": {
+        "name": "Stop the Clock II",
+        "description": "Complete \"The Desert Perpetual\" Epic raid within the first 48 hours of release.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3995090948": "Koregos defeated",
+            "3995090949": "Iatros defeated",
+            "3995090950": "Epoptes defeated",
+            "3995090951": "Agraios defeated"
+        }
+    },
+    "2764233436": {
+        "name": "Shields Up",
+        "description": "In Scission, do not defeat any attuned shielded combatants on a floor until both node chains are complete on that same floor.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "370342497": "Completed"
+        }
+    },
+    "2778920213": {
+        "name": "Crossfire",
+        "description": "Complete the \"Crossfire\" challenge.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1534480478": "Completed"
+        }
+    },
+    "2782679117": {
+        "name": "Raid: Vault of Glass",
+        "description": "Trophies from the \"Vault of Glass\" raid on Venus.",
+        "icon": "/common/destiny2_content/icons/7049fbb34ea9fa16c11ca5cd28622770.jpg",
+        "objectives": {
+            "577790022": ""
+        }
+    },
+    "2821192338": {
+        "name": "Frosted Glass",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "478733864": "Gatekeepers",
+            "478733865": "Templar",
+            "478733866": "Oracles",
+            "478733867": "Confluxes",
+            "478733871": "Atheon"
+        }
+    },
+    "2826160801": {
+        "name": "Night Owl",
+        "description": "Complete all raid encounters with a fireteam made entirely of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1978432528": "Morgeth, the Spirekeeper defeated",
+            "1978432529": "Vault infiltrated",
+            "1978432530": "Kalli defeated",
+            "1978432531": "Shuro Chi defeated",
+            "1978432534": "Riven of a Thousand Voices defeated",
+            "1978432535": "\"Last Wish\" raid"
+        }
+    },
+    "2829170247": {
+        "name": "Revolutionary Victory",
+        "description": "Complete all encounters in \"The Pantheon: Insurrection Prime Revolutionary.\"",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2589693968": "Calus defeated",
+            "2589693969": "Morgeth defeated",
+            "2589693970": "Insurrection Prime defeated",
+            "2589693972": "Argos defeated",
+            "2589693973": "Warpriest defeated",
+            "2589693974": "Gahlran defeated",
+            "2589693975": "Consecrated Mind defeated"
+        }
+    },
+    "2830411595": {
+        "name": "End of the Worldline",
+        "description": "Complete any version of the \"The Desert Perpetual\" raid.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "402305296": "Agraios defeated",
+            "402305297": "Epoptes defeated",
+            "402305298": "Iatros defeated",
+            "402305299": "Koregos defeated"
+        }
+    },
+    "2840536766": {
+        "name": "Gaze Amaze",
+        "description": "Complete the \"Gaze Amaze\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2332573343": "Completed"
+        }
+    },
+    "2855838855": {
+        "name": "Challenging Victory",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with the Encounter Challenges feat active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2719635284": "Epoptes defeated",
+            "2719635285": "Iatros defeated",
+            "2719635286": "Agraios defeated",
+            "2719635287": "Koregos defeated"
+        }
+    },
+    "3000516033": {
+        "name": "Thunderstruck",
+        "description": "Complete all raid encounters with a fireteam made entirely of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1294258608": "Morgeth, the Spirekeeper defeated",
+            "1294258609": "Vault infiltrated",
+            "1294258610": "Kalli defeated",
+            "1294258611": "Shuro Chi defeated",
+            "1294258614": "Riven of a Thousand Voices defeated",
+            "1294258615": "\"Last Wish\" raid"
+        }
+    },
+    "3025362184": {
+        "name": "Horticulturist",
+        "description": "Complete \"Root of Nightmares\" within the first 48 hours of release.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "4107540708": "Scission",
+            "4107540709": "Cataclysm",
+            "4107540710": "Nezarec",
+            "4107540711": "Macrocosm"
+        }
+    },
+    "3047702042": {
+        "name": "King's Fall",
+        "description": "Complete any version of the \"King's Fall\" raid.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "4253124355": "\"King's Fall\" raid"
+        }
+    },
+    "3063423821": {
+        "name": "Feature Presentation",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with feats active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "831082818": "Complete with feats active: {var:2250144788}",
+            "831082820": "Complete with feats active: {var:2250144788}",
+            "831082821": "Complete with feats active: {var:2250144788}",
+            "831082822": "Complete with feats active: {var:2250144788}",
+            "831082823": "Complete with feats active: {var:2250144788}"
+        }
+    },
+    "3106039192": {
+        "name": "Rabid Relic",
+        "description": "Complete the Gatekeepers encounter while only using Relic Super damage to defeat Praetorians.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1734231925": "Completed"
+        }
+    },
+    "3114569402": {
+        "name": "Vault of Glass",
+        "description": "Complete any version of the \"Vault of Glass\" raid.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3651710499": "Shattered Glass"
+        }
+    },
+    "3123571268": {
+        "name": "\"Salvation's Edge\" Lore Book Unlocks",
+        "description": "Unlock the \"Salvation's Edge\" lore book.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "888955064": "Complete",
+            "888955065": "Complete",
+            "888955066": "Complete",
+            "888955067": "Complete",
+            "888955068": "Complete",
+            "888955069": "Complete",
+            "888955070": "Complete",
+            "888955071": "Complete"
+        }
+    },
+    "3147255355": {
+        "name": "The Abyssal Society",
+        "description": "Complete all encounters in the \"King's Fall\" raid with a full fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3356757760": "Basilica",
+            "3356757761": "Warpriest",
+            "3356757762": "Golgoroth",
+            "3356757763": "The Daughters",
+            "3356757764": "Oryx"
+        }
+    },
+    "3185876102": {
+        "name": "Deep Stone Crypt",
+        "description": "Complete the \"Deep Stone Crypt.\"",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2491436023": ""
+        }
+    },
+    "3191912777": {
+        "name": "Hands Off",
+        "description": "Complete the \"Hands Off\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2065666218": "Completed"
+        }
+    },
+    "3200831458": {
+        "name": "Meltdown",
+        "description": "Complete all raid encounters with a fireteam made entirely of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3724034872": "Taniks, the Abomination defeated",
+            "3724034873": "Descent survived",
+            "3724034874": "Atraks-1 defeated",
+            "3724034875": "Crypt security bypassed"
+        }
+    },
+    "3202450274": {
+        "name": "Ignited Light",
+        "description": "Complete all encounter challenges on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2540939704": "Varied Geometry",
+            "2540939705": "Balanced Diet",
+            "2540939706": "At Capacity",
+            "2540939707": "Scenic Route",
+            "2540939711": "Coordinated Efforts"
+        }
+    },
+    "3215569786": {
+        "name": "\"The Desert Perpetual\" Lore Book Unlocks",
+        "description": "Unlock the \"The Desert Perpetual\" lore book.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3535159776": "Completed",
+            "3535159777": "Completed",
+            "3535159778": "Completed",
+            "3535159779": "Completed",
+            "3535159780": "Completed",
+            "3535159781": "Completed",
+            "3535159782": "Completed",
+            "3535159783": "Completed"
+        }
+    },
+    "3234595894": {
+        "name": "Keep Out",
+        "description": "Complete the Keep Out challenge.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3750846823": "Challenge"
+        }
+    },
+    "3293215595": {
+        "name": "Brand Buster",
+        "description": "Complete the Warpriest encounter while never letting the same player obtain the Brand until everyone else has.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "2086668336": "Completed"
+        }
+    },
+    "3323713181": {
+        "name": "Rock Bottom",
+        "description": "Collect all Exo Stranger logs.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "73046290": "DSC-777-CLB heard",
+            "73046292": "DSC-777-ANB heard",
+            "73046293": "DSC-777-SCB heard",
+            "73046294": "DSC-777-ALB heard",
+            "73046295": "DSC-777-WIB heard"
+        }
+    },
+    "3326449249": {
+        "name": "Battling Battalions",
+        "description": "Complete all encounters in \"The Desert Perpetual\" with the Battalions feat active.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "552667088": "Agraios defeated",
+            "552667089": "Koregos defeated",
+            "552667090": "Epoptes defeated",
+            "552667091": "Iatros defeated"
+        }
+    },
+    "3330343477": {
+        "name": "Clan Fieldtrip",
+        "description": "Complete the \"Vow of the Disciple\" raid with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1923530878": "\"Vow of the Disciple\" raid"
+        }
+    },
+    "3385103507": {
+        "name": "The Desert Perpetual",
+        "description": "Trophies from the \"The Desert Perpetual\" raid.",
+        "icon": "/common/destiny2_content/icons/ea0122b1663ae0349d31cb7677bdb234.png",
+        "objectives": {
+            "510033160": ""
+        }
+    },
+    "3388215749": {
+        "name": "One True King",
+        "description": "Complete the Master tier of \"King's Fall.\"",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3430145870": "\"King's Fall\" raid"
+        }
+    },
+    "3392946091": {
+        "name": "\"Salvation's Edge\" Patterns Collected",
+        "description": "Collect \"Salvation's Edge\" weapon patterns.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1667168368": "\"Salvation's Edge\" patterns collected",
+            "1667168369": "\"Salvation's Edge\" patterns collected",
+            "1667168370": "\"Salvation's Edge\" patterns collected",
+            "1667168371": "\"Salvation's Edge\" patterns collected",
+            "1667168372": "\"Salvation's Edge\" patterns collected",
+            "1667168373": "\"Salvation's Edge\" patterns collected"
+        }
+    },
+    "3413963390": {
+        "name": "Crystallized Fear",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "908791132": "Nezarec",
+            "908791133": "Macrocosm",
+            "908791134": "Scission",
+            "908791135": "Cataclysm"
+        }
+    },
+    "3427328428": {
+        "name": "Fluorescent Foliage",
+        "description": "Complete all raid encounters with a fireteam made entirely of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "8764528": "Summon the Consecrated Mind",
+            "8764529": "Evaded the Consecrated Mind",
+            "8764530": "Sanctified Mind defeated",
+            "8764531": "Consecrated Mind defeated"
+        }
+    },
+    "3448775736": {
+        "name": "O Murderer Mine",
+        "description": "Complete the \"Last Wish\" raid.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "498314389": "Raid"
+        }
+    },
+    "3455875964": {
+        "name": "Devious Thievery",
+        "description": "Complete the \"Devious Thievery\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1804718721": "Completed"
+        }
+    },
+    "3504856768": {
+        "name": "Raid: Deep Stone Crypt",
+        "description": "Trophies from the \"Deep Stone Crypt\" raid on Europa.",
+        "icon": "/common/destiny2_content/icons/ee3cec197ac9f92bdb6ebf635ab7a972.png",
+        "objectives": {
+            "3116076525": ""
+        }
+    },
+    "3533973498": {
+        "name": "Coliseum Champion",
+        "description": "Complete the Coliseum Champion challenge.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "1605276515": "Challenge"
+        }
+    },
+    "3539714738": {
+        "name": "Chrysalis",
+        "description": "Complete all encounters in the \"King's Fall\" raid with a full fireteam of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3261245384": "The Daughters",
+            "3261245385": "Golgoroth",
+            "3261245386": "Warpriest",
+            "3261245387": "Basilica",
+            "3261245391": "Oryx"
+        }
+    },
+    "3553593767": {
+        "name": "At All Costs",
+        "description": "Complete all encounters in the \"Salvation's Edge\" raid without any member of your fireteam dying or returning to orbit.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1245426036": "\"Salvation's Edge\" raid"
+        }
+    },
+    "3559052610": {
+        "name": "Death-Defying Encounter",
+        "description": "Complete any encounter with the Token Limit feat active.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "4131103771": "Encounter complete"
+        }
+    },
+    "3560923614": {
+        "name": "Survival of the Fittest",
+        "description": "Complete all encounters in the \"Deep Stone Crypt\" raid without any member of your fireteam dying.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3272549823": "The \"Deep Stone Crypt\" raid"
+        }
+    },
+    "3620246150": {
+        "name": "Dark Flame",
+        "description": "Complete all raid encounters with a fireteam made entirely of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2589695476": "Rhulk defeated",
+            "2589695477": "The Upended summited",
+            "2589695478": "The Caretaker defeated",
+            "2589695479": "Acquisition navigated"
+        }
+    },
+    "3630249365": {
+        "name": "Thread Setters",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3007571420": "Descent survived",
+            "3007571421": "Taniks, the Abomination defeated",
+            "3007571422": "Crypt security bypassed",
+            "3007571423": "Atraks-1 defeated"
+        }
+    },
+    "3666607158": {
+        "name": "Sunburst",
+        "description": "Complete all encounters in the \"King's Fall\" raid with a full fireteam of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1262750051": "Oryx",
+            "1262750052": "The Daughters",
+            "1262750053": "Golgoroth",
+            "1262750054": "Warpriest",
+            "1262750055": "Basilica"
+        }
+    },
+    "3668181374": {
+        "name": "Network Technician",
+        "description": "Purge all interference from the anomalies found in \"The Desert Perpetual\" Epic raid.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "1784746591": "Anchors analyzed"
+        }
+    },
+    "3685101448": {
+        "name": "Overwhelming Power",
+        "description": "Complete the Oryx encounter by detonating enough bombs to trigger the last stand in the same round.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "3914413157": "Completed"
+        }
+    },
+    "3702810582": {
+        "name": "Conservation of Energy",
+        "description": "Complete the \"Conservation of Energy\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "3270045831": "Completed"
+        }
+    },
+    "3719309782": {
+        "name": "Leftovers",
+        "description": "Complete the Staying Alive challenge.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "3434448519": "Completed"
+        }
+    },
+    "3730746991": {
+        "name": "Death-Defiant II",
+        "description": "Complete all encounters in \"The Desert Perpetual\" Epic raid without any member of your fireteam dying or returning to orbit.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "2476847884": "\"The Desert Perpetual\" raid"
+        }
+    },
+    "3751004057": {
+        "name": "Pantheon Arsenal",
+        "description": "Trophies from the Pantheon.",
+        "icon": "/common/destiny2_content/icons/bdc74a528495440c5e9033ea85a01afe.png",
+        "objectives": {
+            "2776362298": ""
+        }
+    },
+    "3771160417": {
+        "name": "5 Seconds to Paradise",
+        "description": "Defeat Atraks-1 while destroying all Servitors within 5 seconds of each other.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "2890789586": "Complete"
+        }
+    },
+    "3778413954": {
+        "name": "Synchronicity",
+        "description": "During the final battle with Nezarec, activate both sets of nodes within 5 seconds of each other, for every activation, and complete the encounter.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3607749211": "Completed"
+        }
+    },
+    "3790077074": {
+        "name": "Maestro Glasser",
+        "description": "Complete all encounter challenges in \"Vault of Glass\" on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3517725736": "Gatekeepers challenge",
+            "3517725737": "Templar challenge",
+            "3517725738": "Oracles challenge",
+            "3517725739": "Confluxes challenge",
+            "3517725743": "Atheon challenge"
+        }
+    },
+    "3804486505": {
+        "name": "Garden of Salvation",
+        "description": "Complete the \"Garden of Salvation\" raid.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1703998410": "Garden of Salvation"
+        }
+    },
+    "3834307795": {
+        "name": "Electric Sheep",
+        "description": "Complete all raid encounters with a fireteam made entirely of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "3348399688": "Crypt security bypassed",
+            "3348399689": "Atraks-1 defeated",
+            "3348399690": "Descent survived",
+            "3348399691": "Taniks, the Abomination defeated"
+        }
+    },
+    "3860668859": {
+        "name": "Relay Rally",
+        "description": "Defeat the Consecrated Mind without allowing any player with the Relay buff to kill a combatant.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2475939200": "Completed"
+        }
+    },
+    "3866024089": {
+        "name": "Sacred Duty",
+        "description": "Complete the associated badge on the Collections screen in order to claim this Triumph.",
+        "icon": "/common/destiny2_content/icons/c4736626768185546d1aca33f97834bb.png",
+        "objectives": {
+            "617695290": ""
+        }
+    },
+    "3875695735": {
+        "name": "Devoid of the Rest",
+        "description": "Complete all encounters with an entire fireteam of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "1900342852": "Crypt security bypassed",
+            "1900342853": "Atraks-1 defeated",
+            "1900342854": "Descent survived",
+            "1900342855": "Taniks, the Abomination defeated"
+        }
+    },
+    "3890225317": {
+        "name": "Master Glasser",
+        "description": "Complete \"Vault of Glass\" on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1453868078": "Shattered Glass"
+        }
+    },
+    "3903615031": {
+        "name": "Tempered Teleport",
+        "description": "Complete the Templar encounter while never blocking the Templar's teleport.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1090016260": "Completed"
+        }
+    },
+    "3915960278": {
+        "name": "End of Your Tether",
+        "description": "Complete all 4 tether puzzles within the Pantheon.",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2505205895": ""
+        }
+    },
+    "3922046691": {
+        "name": "Crota's End",
+        "description": "Trophies from the \"Crota's End\" raid.",
+        "icon": "/common/destiny2_content/icons/b5ac39ffc1739b3ba8950eb7acb21b70.png",
+        "objectives": {
+            "2169715480": ""
+        }
+    },
+    "3949104239": {
+        "name": "Stop Hitting Yourself",
+        "description": "Defeat the Sanctified Mind after destroying 20 combatants with Vex Instantiation.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "2301951244": "Completed"
+        }
+    },
+    "3950568572": {
+        "name": "Secrets of the Sunken Pyramid",
+        "description": "Loot hidden chests in the \"Vow of the Disciple\" raid.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "1820652928": "Hidden chests looted",
+            "1820652929": "Hidden chests looted"
+        }
+    },
+    "3958740669": {
+        "name": "Combined Mastery",
+        "description": "Complete any version of the \"The Desert Perpetual\" raid.",
+        "icon": "/common/destiny2_content/icons/3e37cea4ff8edd40642545eb9fdb074b.png",
+        "objectives": {
+            "3855046836": "Iatros defeated",
+            "3855046837": "Koregos defeated",
+            "3855046838": "Agraios defeated",
+            "3855046839": "Epoptes defeated"
+        }
+    },
+    "3969659747": {
+        "name": "Vault of Class",
+        "description": "Complete all encounters in the \"Vault of Glass\" raid with a full fireteam of the same class.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "1901739160": "Confluxes",
+            "1901739161": "Oracles",
+            "1901739162": "Templar",
+            "1901739163": "Gatekeepers",
+            "1901739164": "Atheon"
+        }
+    },
+    "3975049489": {
+        "name": "Paragon",
+        "description": "Complete \"Salvation's Edge\" within the first 48 hours of release.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "882548992": "Repository",
+            "882548993": "Verity",
+            "882548994": "Substratum",
+            "882548995": "Dissipation",
+            "882548998": "Witness"
+        }
+    },
+    "3984168074": {
+        "name": "Overzealous",
+        "description": "Complete the Basilica encounter while never allowing more than one player to stand near a Totem.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "61625267": "Completed"
+        }
+    },
+    "3991904123": {
+        "name": "Pyramid Conqueror",
+        "description": "Complete all encounter challenges on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "2134147648": "Swift Destruction",
+            "2134147649": "Base Information",
+            "2134147650": "Defenses Down",
+            "2134147651": "Looping Catalyst"
+        }
+    },
+    "4011815996": {
+        "name": "Best Served Cold",
+        "description": "Complete all encounters in the \"Crota's End\" raid with a full fireteam of Stasis subclasses.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "597303616": "Oversoul Throne Bridge",
+            "597303617": "Abyss",
+            "597303618": "Crota, Son of Oryx",
+            "597303619": "Ir Yût"
+        }
+    },
+    "4019717242": {
+        "name": "Risen from the Deep",
+        "description": "Complete all encounters in the \"Vow of the Disciple\" raid without any member of your fireteam dying.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3777453283": "\"Vow of the Disciple\" raid"
+        }
+    },
+    "4078980921": {
+        "name": "Clan Night: Last Wish",
+        "description": "Complete the \"Last Wish\" raid with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "894326618": "Raid"
+        }
+    },
+    "4098731599": {
+        "name": "Balanced Diet",
+        "description": "Complete the \"Balanced Diet\" challenge.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "1458338924": "Complete"
+        }
+    },
+    "4104207016": {
+        "name": "Under Construction",
+        "description": "Complete the \"Under Construction\" challenge mode.",
+        "icon": "/common/destiny2_content/icons/0e515c7cf25a2f2350b788e6f5b7f8eb.png",
+        "objectives": {
+            "1627065349": "Completed"
+        }
+    },
+    "4105510833": {
+        "name": "Voltaic Tether",
+        "description": "Escape the Consecrated Mind while allowing only players with Voltaic Overflow to tether.",
+        "icon": "/common/destiny2_content/icons/e48d301e674a19f17c5cb249a2da0173.png",
+        "objectives": {
+            "1251281826": "Completed"
+        }
+    },
+    "4120799163": {
+        "name": "Woven Wish",
+        "description": "Complete all raid encounters with a fireteam made entirely of Strand subclasses.",
+        "icon": "/common/destiny2_content/icons/597d5fe665eeb011ec0d74a5d9d8137e.png",
+        "objectives": {
+            "3251869568": "Kalli defeated",
+            "3251869569": "Shuro Chi defeated",
+            "3251869570": "Morgeth, the Spirekeeper defeated",
+            "3251869571": "Vault infiltrated",
+            "3251869572": "Riven of a Thousand Voices defeated",
+            "3251869573": "\"Last Wish\" raid"
+        }
+    },
+    "4149006431": {
+        "name": "Final Nightmare",
+        "description": "Complete all encounter challenges on Master difficulty.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "1138171260": "Illuminated Torment",
+            "1138171261": "Crossfire",
+            "1138171262": "Cosmic Equilibrium",
+            "1138171263": "All Hands"
+        }
+    },
+    "4162933187": {
+        "name": "System Shock",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "2903425016": "Cataclysm",
+            "2903425017": "Scission",
+            "2903425018": "Macrocosm",
+            "2903425019": "Nezarec"
+        }
+    },
+    "4170123161": {
+        "name": "Dragon's Den",
+        "description": "Complete the confluxes encounter while defeating Wyverns with only Super damage.",
+        "icon": "/common/destiny2_content/icons/6d2ba4628f33a6884b5d32d62eac6a32.png",
+        "objectives": {
+            "3700403514": "Completed"
+        }
+    },
+    "4216504853": {
+        "name": "Resource Contention",
+        "description": "Shut down Crypt security while only using 2 of the 3 augmentation terminals.",
+        "icon": "/common/destiny2_content/icons/9d6744eed9fa9b55f8190ce975f1872d.png",
+        "objectives": {
+            "132202334": "Complete"
+        }
+    },
+    "4234448353": {
+        "name": "Resplendent Victory",
+        "description": "Complete all encounters in \"The Pantheon: Calus Resplendent.\"",
+        "icon": "/common/destiny2_content/icons/fc6bee6c7fc7ec0d8d7da3a7815d7f56.png",
+        "objectives": {
+            "2527058512": "Calus defeated",
+            "2527058514": "Argos defeated",
+            "2527058515": "Gahlran defeated"
+        }
+    },
+    "4241035147": {
+        "name": "Dark Abyss",
+        "description": "Complete all raid encounters with a fireteam made entirely of Void subclasses.",
+        "icon": "/common/destiny2_content/icons/b84b6ea72dd05de7123aa2ae87ba0d6a.png",
+        "objectives": {
+            "3591934288": "Acquisition navigated",
+            "3591934289": "The Caretaker defeated",
+            "3591934290": "The Upended summited",
+            "3591934291": "Rhulk defeated"
+        }
+    },
+    "4259447007": {
+        "name": "Threatening Reach",
+        "description": "Defeat all Swordbearers in the Oversoul Throne Bridge encounter from the opposite side of the chasm.",
+        "icon": "/common/destiny2_content/icons/d89e12c918cb0c6b1087b073ad14d6c2.png",
+        "objectives": {
+            "1948713724": "Completed"
+        }
+    },
+    "4266339619": {
+        "name": "Scorched Grasp",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Solar subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2376873304": "Substratum",
+            "2376873305": "Dissipation",
+            "2376873306": "Repository",
+            "2376873307": "Verity",
+            "2376873308": "Witness"
+        }
+    },
+    "4268824781": {
+        "name": "King's Fall",
+        "description": "Trophies from the \"King's Fall\" raid.",
+        "icon": "/common/destiny2_content/icons/270f44ec50e00fefc38d43faefd49ac6.png",
+        "objectives": {
+            "915590598": ""
+        }
+    },
+    "4270724598": {
+        "name": "Root of Nightmares",
+        "description": "Complete any version of the \"Root of Nightmares\" raid.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "838512423": ""
+        }
+    },
+    "4283220514": {
+        "name": "Electrostatic Force",
+        "description": "Complete all encounters in \"Salvation's Edge\" with a full fireteam of Arc subclasses.",
+        "icon": "/common/destiny2_content/icons/4da15a79ac0497134721eb8ce11004e3.png",
+        "objectives": {
+            "2799778680": "Verity",
+            "2799778681": "Repository",
+            "2799778682": "Dissipation",
+            "2799778683": "Substratum",
+            "2799778687": "Witness"
+        }
+    },
+    "4293716153": {
+        "name": "Collective Consciousness",
+        "description": "Complete all encounters in \"Root of Nightmares\" with a full fireteam of clanmates.",
+        "icon": "/common/destiny2_content/icons/f2b6ec58e14244e4972705897667c246.png",
+        "objectives": {
+            "3866779610": "\"Root of Nightmares\" raid"
+        }
+    }
+}
