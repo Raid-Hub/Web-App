@@ -29,7 +29,7 @@ export const SealButton = ({
     const { t } = useTranslations("profile-seals", profileSeals)
     const { getActivityString } = useRaidHubManifest()
     const [open, setOpen] = useState(false)
-    const activity = getActivityString(seal.activityId)
+    const activity = getActivityString(seal.activityIds[0])
 
     return (
         <>

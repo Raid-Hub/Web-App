@@ -33,9 +33,9 @@ export const SealRow = () => {
                 <p className="text-subtle flex h-8 items-center text-sm">{t("private")}</p>
             ) : (
                 <div className="flex flex-wrap items-center gap-2.5">
-                    {group(seals.filter(s => s.activityId < PANTHEON_ACTIVITY_MIN_ID))}
+                    {group(seals.filter(s => s.activityIds[0] < PANTHEON_ACTIVITY_MIN_ID))}
                     <span className="bg-line-strong h-6 w-px" aria-hidden />
-                    {group(seals.filter(s => s.activityId >= PANTHEON_ACTIVITY_MIN_ID))}
+                    {group(seals.filter(s => s.activityIds[0] >= PANTHEON_ACTIVITY_MIN_ID))}
                 </div>
             )}
         </div>

@@ -4,7 +4,7 @@ import { TriumphRecords, type TriumphRecordsResponse } from "./TriumphRecords"
 
 const seal = (overrides: Partial<RaidSealDefinition> = {}): RaidSealDefinition => ({
     key: "crotas-end",
-    activityId: 13,
+    activityIds: [13],
     recordHash: 1,
     title: "Swordbearer",
     icon: "/icon.png",

@@ -11,7 +11,7 @@ export const ActivitySeal = ({
     activityId: number
     className?: string
 }) => {
-    const seal = useRaidSeals()?.find(s => s.activityId === activityId)
+    const seal = useRaidSeals()?.find(s => s.activityIds.includes(activityId))
 
     return seal ? <SealButton seal={seal} size={36} className={className} /> : null
 }

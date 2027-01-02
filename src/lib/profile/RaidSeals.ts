@@ -2,7 +2,8 @@ import { type TriumphRecords } from "~/lib/profile/TriumphRecords"
 
 export interface RaidSealDefinition {
     key: string
-    activityId: number
+    /** RaidHub activities the seal covers; the first one names it. */
+    activityIds: number[]
     recordHash: number
     title: string
     icon: string

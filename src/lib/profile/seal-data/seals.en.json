@@ -1,7 +1,7 @@
 [
     {
         "key": "desert-perpetual",
-        "activityId": 15,
+        "activityIds": [15, 16],
         "recordHash": 1213046261,
         "title": "Atemporal",
         "icon": "/common/destiny2_content/icons/822ff185a8af19fe79187378bf44b4e7.png",
@@ -15,7 +15,7 @@
     },
     {
         "key": "salvations-edge",
-        "activityId": 14,
+        "activityIds": [14],
         "recordHash": 1382005115,
         "title": "Iconoclast",
         "icon": "/common/destiny2_content/icons/d5b4d5163d7b60a73ef9f98c6e73753a.png",
@@ -30,7 +30,7 @@
     },
     {
         "key": "crotas-end",
-        "activityId": 13,
+        "activityIds": [13],
         "recordHash": 865076293,
         "title": "Swordbearer",
         "icon": "/common/destiny2_content/icons/67b88e8ebdb0f879584aefb86546b03e.png",
@@ -44,7 +44,7 @@
     },
     {
         "key": "root-of-nightmares",
-        "activityId": 12,
+        "activityIds": [12],
         "recordHash": 2889189256,
         "title": "Dream Warrior",
         "icon": "/common/destiny2_content/icons/0460df1df9f38c4c12813a126bca98d3.png",
@@ -58,7 +58,7 @@
     },
     {
         "key": "kings-fall",
-        "activityId": 11,
+        "activityIds": [11],
         "recordHash": 3910736783,
         "title": "Kingslayer",
         "icon": "/common/destiny2_content/icons/1be2de95099f3b1fc8495b6eddde9024.png",
@@ -72,7 +72,7 @@
     },
     {
         "key": "vow-of-the-disciple",
-        "activityId": 10,
+        "activityIds": [10],
         "recordHash": 1971228746,
         "title": "Disciple-Slayer",
         "icon": "/common/destiny2_content/icons/86d0ef0bc0cecf529c44fb592d3aebd0.png",
@@ -86,7 +86,7 @@
     },
     {
         "key": "vault-of-glass",
-        "activityId": 9,
+        "activityIds": [9],
         "recordHash": 4141971983,
         "title": "Fatebreaker",
         "icon": "/common/destiny2_content/icons/7dfda29f41a56fe2a6eebc4cb7c27d19.png",
@@ -101,7 +101,7 @@
     },
     {
         "key": "deep-stone-crypt",
-        "activityId": 8,
+        "activityIds": [8],
         "recordHash": 540377256,
         "title": "Descendant",
         "icon": "/common/destiny2_content/icons/ad2541fdf939dbd13f497c7730ebb7fb.png",
@@ -115,7 +115,7 @@
     },
     {
         "key": "garden-of-salvation",
-        "activityId": 7,
+        "activityIds": [7],
         "recordHash": 2909250963,
         "title": "Enlightened",
         "icon": "/common/destiny2_content/icons/73145145af7557234148e93a9f504518.png",
@@ -129,7 +129,7 @@
     },
     {
         "key": "last-wish",
-        "activityId": 4,
+        "activityIds": [4],
         "recordHash": 1384029371,
         "title": "Rivensbane",
         "icon": "/common/destiny2_content/icons/9457a85d386aff3a5170287bf24b3ae2.png",
@@ -143,7 +143,7 @@
     },
     {
         "key": "pantheon-monument-of-triumph",
-        "activityId": 102,
+        "activityIds": [102],
         "recordHash": 3800818323,
         "title": "Godsbane",
         "icon": "/common/destiny2_content/icons/3eee89c01cdd8d70f8ee99b36b445cc2.png",
@@ -156,7 +156,7 @@
     },
     {
         "key": "pantheon-into-the-light",
-        "activityId": 101,
+        "activityIds": [101],
         "recordHash": 3137935313,
         "title": "Godslayer",
         "icon": "/common/destiny2_content/icons/0b3457fbac5cd3a9cc8ee1fef34155c4.png",

@@ -109,7 +109,7 @@ export const SealDialog = ({ seal, onClose }: { seal: RaidSeal; onClose: () => v
             ).default,
         staleTime: Infinity
     })
-    const activity = getActivityString(seal.activityId)
+    const activity = getActivityString(seal.activityIds[0])
 
     const summarize = (hashes: readonly number[]) => {
         const visible = records ? hashes.filter(hash => !records.isHidden(hash)) : []
