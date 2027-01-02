@@ -88,6 +88,103 @@ export interface paths {
       };
     };
   };
+  "/manifest/seals": {
+    /**
+     * /manifest/seals
+     * @description Raid and Pantheon seals with the triumphs of each, copied from the Bungie manifest.
+     */
+    get: {
+      parameters: {
+        query?: {
+          language?: "en" | "es";
+        };
+      };
+      responses: {
+        /** @description Success */
+        200: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: true;
+              readonly response: components["schemas"]["ManifestSealsResponse"];
+            };
+          };
+        };
+        /** @description Bad request */
+        400: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "QueryValidationError";
+              readonly error: components["schemas"]["QueryValidationError"];
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "ApiKeyError";
+              readonly error: components["schemas"]["ApiKeyError"];
+            };
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InsufficientPermissionsError";
+              readonly error: components["schemas"]["InsufficientPermissionsError"];
+            };
+          };
+        };
+        /** @description Too Many Requests */
+        429: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "RateLimitError";
+              readonly error: components["schemas"]["RateLimitError"];
+            };
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          content: {
+            readonly "application/json": {
+              /** Format: date-time */
+              readonly minted: string;
+              /** @enum {boolean} */
+              readonly success: false;
+              /** @enum {string} */
+              readonly code: "InternalServerError";
+              readonly error: components["schemas"]["InternalServerError"];
+            };
+          };
+        };
+      };
+    };
+  };
   "/status": {
     /**
      * /status
@@ -5143,6 +5240,33 @@ export interface components {
       readonly associatedActivityId: number | null;
       readonly isChallengeMode: boolean;
     };
+    readonly RaidSeal: {
+      readonly key: string;
+      /** @description RaidHub activities the seal covers; the first one names it */
+      readonly activityIds: readonly number[];
+      /**
+       * Format: uint32
+       * @description Bungie record that says whether a player holds the seal
+       */
+      readonly recordHash: number;
+      readonly title: string;
+      /** @description Path on bungie.net */
+      readonly icon: string;
+      /** @description The seal can no longer be earned */
+      readonly legacy: boolean;
+      readonly triumphs: readonly number[];
+      /** @description Triumphs of the raid that are not part of the seal */
+      readonly otherTriumphs: readonly number[];
+    };
+    readonly SealTriumph: {
+      readonly name: string;
+      readonly description: string;
+      readonly icon: string | null;
+      /** @description Label of each Bungie objective hash */
+      readonly objectives: {
+        [key: string]: string;
+      };
+    };
     readonly WeaponMetric: {
       /** Format: uint32 */
       readonly hash: number;
@@ -5377,6 +5501,14 @@ export interface components {
       /** @description The checkpoint encounter name for each Pantheon versionId, used in lowman tag labels */
       readonly versionCheckpointNames: {
         [key: string]: string;
+      };
+    };
+    readonly ManifestSealsResponse: {
+      /** @description Newest activity first */
+      readonly seals: readonly components["schemas"]["RaidSeal"][];
+      /** @description Every triumph the seals name, by record hash */
+      readonly triumphs: {
+        [key: string]: components["schemas"]["SealTriumph"];
       };
     };
     readonly StatusResponse: {

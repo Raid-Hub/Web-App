@@ -1,16 +1,16 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
 import { ChevronRight } from "lucide-react"
 import Image from "next/image"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { useTriumphRecords } from "~/hooks/profile/useRaidSeals"
+import { useSealCatalog, useTriumphRecords } from "~/hooks/profile/useRaidSeals"
 import { bungieProfileIconUrl } from "~/lib/destiny"
 import { type RaidSeal } from "~/lib/profile/RaidSeals"
 import { type TriumphRecords } from "~/lib/profile/TriumphRecords"
 import { cn } from "~/lib/tw"
 import profileSeals from "~/messages/en/profile-seals.json"
+import { type RaidHubSealTriumph } from "~/services/raidhub/types"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/shad/dialog"
 import { Skeleton } from "~/shad/skeleton"
 import { SealIcon } from "./SealIcon"
@@ -24,25 +24,13 @@ const CompletionBox = ({ complete, className }: { complete: boolean; className?:
     </span>
 )
 
-type TriumphDefinitions = Partial<
-    Record<
-        string,
-        {
-            name: string
-            description: string
-            icon: string | null
-            objectives: Partial<Record<string, string>>
-        }
-    >
->
-
 const Triumph = ({
     hash,
     definition,
     records
 }: {
     hash: number
-    definition: NonNullable<TriumphDefinitions[string]>
+    definition: RaidHubSealTriumph
     records: TriumphRecords
 }) => {
     const earned = records.isEarned(hash)
@@ -97,18 +85,10 @@ const Triumph = ({
 }
 
 export const SealDialog = ({ seal, onClose }: { seal: RaidSeal; onClose: () => void }) => {
-    const { t, language } = useTranslations("profile-seals", profileSeals)
+    const { t } = useTranslations("profile-seals", profileSeals)
     const { getActivityString } = useRaidHubManifest()
     const records = useTriumphRecords()
-    const { data: definitions } = useQuery({
-        queryKey: ["raid-seal-triumphs", language],
-        queryFn: async (): Promise<TriumphDefinitions> =>
-            (language === "es"
-                ? await import("~/lib/profile/seal-data/triumphs.es.json")
-                : await import("~/lib/profile/seal-data/triumphs.en.json")
-            ).default,
-        staleTime: Infinity
-    })
+    const definitions = useSealCatalog().data?.triumphs
     const activity = getActivityString(seal.activityIds[0])
 
     const summarize = (hashes: readonly number[]) => {

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import { RaidSeals, type RaidSealDefinition } from "./RaidSeals"
+import { type RaidHubRaidSeal } from "~/services/raidhub/types"
+import { RaidSeals } from "./RaidSeals"
 import { TriumphRecords, type TriumphRecordsResponse } from "./TriumphRecords"
 
-const seal = (overrides: Partial<RaidSealDefinition> = {}): RaidSealDefinition => ({
+const seal = (overrides: Partial<RaidHubRaidSeal> = {}): RaidHubRaidSeal => ({
     key: "crotas-end",
     activityIds: [13],
     recordHash: 1,

@@ -1,28 +1,14 @@
 import { type TriumphRecords } from "~/lib/profile/TriumphRecords"
+import { type RaidHubRaidSeal } from "~/services/raidhub/types"
 
-export interface RaidSealDefinition {
-    key: string
-    /** RaidHub activities the seal covers; the first one names it. */
-    activityIds: number[]
-    recordHash: number
-    title: string
-    icon: string
-    legacy: boolean
-    triumphs: number[]
-    otherTriumphs: number[]
-}
-
-export interface RaidSeal extends RaidSealDefinition {
+export type RaidSeal = RaidHubRaidSeal & {
     status: "earned" | "unearned" | "unavailable"
     done: number
     total: number
 }
 
 export class RaidSeals {
-    static evaluate(
-        definitions: readonly RaidSealDefinition[],
-        records: TriumphRecords
-    ): RaidSeal[] {
+    static evaluate(definitions: readonly RaidHubRaidSeal[], records: TriumphRecords): RaidSeal[] {
         return definitions.map(definition => ({
             ...definition,
             status: records.isEarned(definition.recordHash)
@@ -35,7 +21,7 @@ export class RaidSeals {
     }
 
     /** A seal can need fewer triumphs than it lists, so its own record says how many. */
-    private static progress(definition: RaidSealDefinition, records: TriumphRecords) {
+    private static progress(definition: RaidHubRaidSeal, records: TriumphRecords) {
         const [objective] = records.objectives(definition.recordHash)
         if (objective) {
             return {

@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
-import { useRaidSeals } from "~/hooks/profile/useRaidSeals"
+import { useRaidSeals, useSealCatalog } from "~/hooks/profile/useRaidSeals"
 import { RaidSeals, type RaidSeal } from "~/lib/profile/RaidSeals"
 import profileSeals from "~/messages/en/profile-seals.json"
 import { Skeleton } from "~/shad/skeleton"
@@ -11,11 +11,15 @@ const PANTHEON_ACTIVITY_MIN_ID = 100
 
 export const SealRow = () => {
     const { t } = useTranslations("profile-seals", profileSeals)
+    const catalog = useSealCatalog()
     const seals = useRaidSeals()
     const count = seals && RaidSeals.count(seals)
 
     const group = (list: readonly RaidSeal[]) =>
         list.map(seal => <SealButton key={seal.key} seal={seal} size={32} showActivity />)
+
+    // Nothing to show until RaidHub has described the seals
+    if (catalog.isError || catalog.data?.seals.length === 0) return null
 
     return (
         <div className="border-line border-t pt-3">
