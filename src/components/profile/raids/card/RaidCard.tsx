@@ -4,6 +4,7 @@ import { Collection } from "@discordjs/collection"
 import { useMemo, useState } from "react"
 import { CloudflareActivitySplash } from "~/components/CloudflareImage"
 import { useRaidCardContext } from "~/components/profile/raids/RaidCardContext"
+import { ActivitySeal } from "~/components/profile/seals/ActivitySeal"
 import { useRaidHubManifest } from "~/components/providers/RaidHubManifestManager"
 import { useFormatLocale, useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useInstanceLoadouts } from "~/hooks/profile/useInstanceLoadouts"
@@ -172,7 +173,7 @@ export default function RaidCard({
                         />
                     )}
                 </div>
-                <div className="absolute bottom-4 px-4">
+                <div className="absolute bottom-4 pr-16 pl-4">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {tags?.map(tag => (
                             <div key={tag.activity.instanceId} className="flex items-stretch">
@@ -204,6 +205,9 @@ export default function RaidCard({
                             : getVersionString(displayVersionId)}
                     </span>
                 </div>
+                {versionId === undefined && (
+                    <ActivitySeal activityId={raidId} className="absolute right-3 bottom-3" />
+                )}
             </div>
             <div className="h-full bg-black/20 px-6">
                 <div className="relative flex items-stretch justify-between gap-2">

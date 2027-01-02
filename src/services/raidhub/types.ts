@@ -40,6 +40,7 @@ export type RaidHubActivityDefinition = Component<"ActivityDefinition">
 export type RaidHubVersionDefinition = Component<"VersionDefinition">
 export type RaidHubFeatDefinition = Component<"FeatDefinition">
 export type RaidHubModifierDefinition = Component<"ModifierDefinition">
+export type RaidHubRaidSeal = Component<"RaidSeal">
 
 export type RaidHubPlayerInfo = Component<"PlayerInfo">
 export type RaidHubInstance = Component<"Instance">

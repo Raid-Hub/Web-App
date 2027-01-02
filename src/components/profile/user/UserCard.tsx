@@ -9,6 +9,7 @@ import Link from "~/components/Link"
 import { usePageProps } from "~/components/PageWrapper"
 import { TaxiBadge } from "~/components/TaxiBadge"
 import { VisitedVisualRecorder } from "~/components/navigation/VisitedVisualRecorder"
+import { SealRow } from "~/components/profile/seals/SealRow"
 import { useTranslations } from "~/components/providers/SiteLanguageProvider"
 import { useSession } from "~/hooks/app/useSession"
 import { useItemDefinition } from "~/hooks/dexie"
@@ -244,6 +245,7 @@ export function UserCard() {
                     />
                 </div>
 
+                <SealRow />
                 <UserRanks />
             </div>
         </Card>

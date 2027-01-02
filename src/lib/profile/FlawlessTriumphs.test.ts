@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { InstanceFactory } from "~/test/factories"
-import { FlawlessTriumphs, type TriumphRecords } from "./FlawlessTriumphs"
+import { FlawlessTriumphs } from "./FlawlessTriumphs"
+import { type TriumphRecordsResponse } from "./TriumphRecords"
 
 const DEEP_STONE_CRYPT = 3560923614
 const LAST_WISH = 380332968
@@ -12,7 +13,7 @@ const records = (profile: Record<number, number>, character: Record<number, numb
     return {
         profileRecords: { data: { records: scope(profile) } },
         characterRecords: { data: { "1": { records: scope(character) } } }
-    } as unknown as TriumphRecords
+    } as unknown as TriumphRecordsResponse
 }
 
 describe("FlawlessTriumphs.earned", () => {
@@ -29,7 +30,7 @@ describe("FlawlessTriumphs.earned", () => {
     })
 
     test("private records are unknown rather than not earned", () => {
-        expect(FlawlessTriumphs.earned({} as TriumphRecords)).toBeNull()
+        expect(FlawlessTriumphs.earned({} as TriumphRecordsResponse)).toBeNull()
     })
 
     test("a claimed record on a retired raid counts even when marked not completed", () => {

@@ -1,5 +1,5 @@
-import type { DestinyProfileResponse } from "bungie-net-core/models/Destiny/Responses/DestinyProfileResponse"
 import { RaidTags } from "~/lib/profile/RaidTags"
+import { TriumphRecords, type TriumphRecordsResponse } from "~/lib/profile/TriumphRecords"
 import { type RaidHubInstanceForPlayer } from "~/services/raidhub/types"
 
 /** Bungie record hash of each raid's flawless triumph, keyed by RaidHub activity id. */
@@ -19,40 +19,15 @@ const RECORDS: Readonly<Record<number, number>> = {
     16: 3730746991
 }
 
-const RECORD_REDEEMED = 1
-const OBJECTIVE_NOT_COMPLETED = 4
-
-export type TriumphRecords = Pick<
-    DestinyProfileResponse<[900]>,
-    "profileRecords" | "characterRecords"
->
-
 export class FlawlessTriumphs {
     /** Activity ids whose flawless triumph the player holds; null when the records are private. */
-    static earned({
-        profileRecords,
-        characterRecords
-    }: TriumphRecords): ReadonlySet<number> | null {
-        if (!profileRecords?.data) return null
-
-        const scopes = [
-            profileRecords.data.records,
-            ...Object.values(characterRecords?.data ?? {}).map(c => c.records)
-        ]
+    static earned(response: TriumphRecordsResponse): ReadonlySet<number> | null {
+        const records = TriumphRecords.from(response)
+        if (!records) return null
 
         return new Set(
             Object.entries(RECORDS)
-                .filter(([, hash]) =>
-                    scopes.some(records => {
-                        const record = records?.[hash]
-                        // Retired raids report a claimed record as not completed
-                        return (
-                            !!record &&
-                            (!!(record.state & RECORD_REDEEMED) ||
-                                !(record.state & OBJECTIVE_NOT_COMPLETED))
-                        )
-                    })
-                )
+                .filter(([, hash]) => records.isEarned(hash))
                 .map(([activityId]) => Number(activityId))
         )
     }
